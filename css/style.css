@@ -6214,3 +6214,58 @@ button.cal-dia:active { transform: translateY(1px); }
 .rest-col.der.compacta .rest-fila-botones .boton,
 .rest-col.der.compacta .rest-relajado { min-height: 30px; font-size: 11px; padding: 3px 4px; }
 .rest-col.der.compacta .rest-cuantas { display: none; }
+
+.capa-stickers .visor-sticker { cursor: grab; } 
+.modo-lente { display: flex; flex-direction: column; gap: 2px; }
+.chip-modo {
+  min-width: 56px;
+  min-height: 26px;
+  border: none;
+  padding: 5px 6px;
+  font-family: var(--fuente-display);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+  color: rgba(244, 238, 226, 0.6);
+  background: transparent;
+  cursor: pointer;
+}
+.chip-modo.activo { color: var(--tinta); background: var(--papel); }
+.lente.modo-video .obturador span { background: rgb(214, 62, 66); }
+.obturador.grabando span { width: 24px; height: 24px; border-radius: 4px; animation: latido-suave 1s steps(2) infinite; }
+.lente.grabando .modo-lente,
+.lente.grabando #lente-girar { opacity: 0.35; pointer-events: none; }
+.tiempo-rec { color: rgb(255, 214, 210); }
+.lente.grabando .visor-rotulo .rec { background: rgb(240, 70, 70); }
+.revelado-marco { position: relative; }
+.revelado-video {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  display: block;
+  object-fit: cover;
+  background: #181618;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+.revelado-sonido {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  padding: 4px 6px;
+  font-family: var(--fuente-display);
+  font-size: 8px;
+  color: var(--papel);
+  background: rgba(24, 18, 16, 0.78);
+  pointer-events: none;
+}
+.revelado-video.oculto,
+.revelado-sonido.oculto,
+.revelado-lienzo.oculto { display: none; }
+.velo-clips { align-items: center; background: rgba(20, 16, 24, 0.55); }
+.cartel-clips.papel { flex: 0 0 auto; height: auto; min-height: 0; width: auto; max-width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; color: var(--tinta); box-shadow: 0 0 0 2px var(--tinta), 4px 5px 0 2px rgba(0, 0, 0, 0.3); }
+.clips-marco { display: flex; align-items: center; gap: 8px; min-height: 0; }
+.clip-video { display: block; height: min(58vh, 300px); aspect-ratio: 4 / 3; max-width: 70vw; background: #181618; object-fit: cover; image-rendering: pixelated; }
+.flecha-clip[disabled] { opacity: 0.3; }
+.cartel-clips .pie-estilo { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+.capa-stickers .sticker-quitar { top: -20px; right: -20px; }
