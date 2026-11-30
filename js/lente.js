@@ -8,7 +8,9 @@ import * as Sonido from "./sonido.js";
 
 import { vibrar } from "./actuadores.js";
 
-import { guardarFotoEnGaleria } from "./galeria.js";
+import { guardarFotoEnGaleria, guardarVideoEnGaleria } from "./galeria.js";
+
+import * as Clips from "./clips.js";
 
 const MS_ENTRE_CUADROS = 45;
 
@@ -36,6 +38,16 @@ const CLAVE_FILTRO = "baozi_filtro";
 const MAX_STICKERS = 8;
 
 const ESCALA_CON_STICKERS = 2;
+
+const ESCALA_VIDEO = 4;
+
+const MAX_VIDEO_MS = 2e4;
+
+const BITS_VIDEO = 25e5;
+
+const LADO_TOQUE = 56;
+
+const MARGEN_TOQUE = 10;
 
 function leerFiltro() {
     try {
@@ -71,7 +83,11 @@ export function abrirLente(contenedor, opts = {}) {
     const puestos = [];
     let elegido = null;
     let stickersDeLaFoto = [];
-    contenedor.innerHTML = `\n    <div class="lente modo-${modo}">\n      <div class="visor" id="visor">\n        <canvas class="visor-lienzo" id="visor-lienzo" width="${ANCHO_FOTO}" height="${ALTO_FOTO}"></canvas>\n        <video class="visor-video" id="visor-video" playsinline muted autoplay></video>\n        <div class="visor-esquinas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>\n        <div class="visor-rotulo"><span class="rec"></span>${escaparHtml(titulo)}</div>\n        ${ensayo ? `<div class="visor-rotulo derecha">REHEARSAL</div>` : ""}\n        <div class="visor-flash" id="visor-flash"></div>\n        <div class="visor-aviso oculto" id="visor-aviso"></div>\n        ${esPedido ? "" : `<div class="capa-stickers" id="capa-stickers"></div>\n               <div class="bandeja-stickers oculto" id="bandeja-stickers" data-sin-nombre>\n                 <div class="bandeja-pestanas">\n                   ${grupos.map((g => `<button class="pestana-sticker" data-grupo="${g.id}">${g.html || escaparHtml(g.nombre)}</button>`)).join("")}\n                   <span class="bandeja-poses">\n                     <button class="chip-filtro" data-pose="parado">STAND</button>\n                     <button class="chip-filtro" data-pose="sentado">SIT</button>\n                   </span>\n                   <button class="bandeja-cerrar" id="bandeja-cerrar" aria-label="Close"><i class="glifo g-cerrar"></i></button>\n                 </div>\n                 <div class="bandeja-grilla" id="bandeja-grilla"></div>\n               </div>\n               <div class="visor-filtros" id="visor-filtros">\n                 ${FILTROS.map((f => `<button class="chip-filtro" data-filtro="${f.id}">${f.nombre}</button>`)).join("")}\n               </div>`}\n      </div>\n      <div class="lente-lateral">\n        <button class="boton-icono" id="lente-volver" aria-label="Back"><i class="glifo g-atras"></i></button>\n        ${esPedido || !catalogo.length ? "" : `<button class="boton-icono boton-sticker" id="lente-sticker" aria-label="Stickers">${opts.iconoSticker || ""}</button>`}\n        <button class="obturador" id="lente-obturador" aria-label="Take photo"><span></span></button>\n        <button class="boton-icono" id="lente-girar" aria-label="Flip camera"><i class="glifo g-girar"></i></button>\n      </div>\n      <div class="lente-revelado oculto" id="lente-revelado">\n        <div class="revelado-marco">\n          <canvas class="revelado-lienzo" id="revelado-lienzo" width="${ANCHO_FOTO}" height="${ALTO_FOTO}"></canvas>\n        </div>\n        ${esPedido ? "" : `<div class="revelado-botones">\n                 <button class="boton boton-fantasma" id="revelado-otra">Retake</button>\n                 <button class="boton boton-fantasma boton-galeria" id="revelado-galeria" type="button">Save to Photos</button>\n                 <button class="boton" id="revelado-guardar"><i class="glifo g-check"></i> Keep</button>\n               </div>`}\n      </div>\n    </div>\n  `;
+    const conVideo = !esPedido && !!opts.conVideo && Clips.sePuedeGrabar();
+    let modoCaptura = "foto";
+    let rec = null;
+    let clip = null;
+    contenedor.innerHTML = `\n    <div class="lente modo-${modo}">\n      <div class="visor" id="visor">\n        <canvas class="visor-lienzo" id="visor-lienzo" width="${ANCHO_FOTO}" height="${ALTO_FOTO}"></canvas>\n        <video class="visor-video" id="visor-video" playsinline muted autoplay></video>\n        <div class="visor-esquinas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>\n        <div class="visor-rotulo"><span class="rec"></span>${escaparHtml(titulo)}<span class="tiempo-rec" id="tiempo-rec"></span></div>\n        ${ensayo ? `<div class="visor-rotulo derecha">REHEARSAL</div>` : ""}\n        <div class="visor-flash" id="visor-flash"></div>\n        <div class="visor-aviso oculto" id="visor-aviso"></div>\n        ${esPedido ? "" : `<div class="capa-stickers" id="capa-stickers"></div>\n               <div class="bandeja-stickers oculto" id="bandeja-stickers" data-sin-nombre>\n                 <div class="bandeja-pestanas">\n                   ${grupos.map((g => `<button class="pestana-sticker" data-grupo="${g.id}">${g.html || escaparHtml(g.nombre)}</button>`)).join("")}\n                   <span class="bandeja-poses">\n                     <button class="chip-filtro" data-pose="parado">STAND</button>\n                     <button class="chip-filtro" data-pose="sentado">SIT</button>\n                   </span>\n                   <button class="bandeja-cerrar" id="bandeja-cerrar" aria-label="Close"><i class="glifo g-cerrar"></i></button>\n                 </div>\n                 <div class="bandeja-grilla" id="bandeja-grilla"></div>\n               </div>\n               <div class="visor-filtros" id="visor-filtros">\n                 ${FILTROS.map((f => `<button class="chip-filtro" data-filtro="${f.id}">${f.nombre}</button>`)).join("")}\n               </div>`}\n      </div>\n      <div class="lente-lateral">\n        <button class="boton-icono" id="lente-volver" aria-label="Back"><i class="glifo g-atras"></i></button>\n        ${esPedido || !catalogo.length ? "" : `<button class="boton-icono boton-sticker" id="lente-sticker" aria-label="Stickers">${opts.iconoSticker || ""}</button>`}\n        <button class="obturador" id="lente-obturador" aria-label="Take photo"><span></span></button>\n        ${conVideo ? `<div class="modo-lente" role="group" aria-label="Photo or video"><button class="chip-modo activo" data-modo="foto" aria-pressed="true">PHOTO</button><button class="chip-modo" data-modo="video" aria-pressed="false">VIDEO</button></div>` : ""}\n        <button class="boton-icono" id="lente-girar" aria-label="Flip camera"><i class="glifo g-girar"></i></button>\n      </div>\n      <div class="lente-revelado oculto" id="lente-revelado">\n        <div class="revelado-marco">\n          <canvas class="revelado-lienzo" id="revelado-lienzo" width="${ANCHO_FOTO}" height="${ALTO_FOTO}"></canvas>\n          ${conVideo ? `<video class="revelado-video oculto" id="revelado-video" playsinline loop></video><span class="revelado-sonido oculto" id="revelado-sonido">TAP FOR SOUND</span>` : ""}\n        </div>\n        ${esPedido ? "" : `<div class="revelado-botones">\n                 <button class="boton boton-fantasma" id="revelado-otra">Retake</button>\n                 <button class="boton boton-fantasma boton-galeria" id="revelado-galeria" type="button">Save to Photos</button>\n                 <button class="boton" id="revelado-guardar"><i class="glifo g-check"></i> Keep</button>\n               </div>`}\n      </div>\n    </div>\n  `;
     const $ = id => contenedor.querySelector(`#${id}`);
     const lienzo = $("visor-lienzo");
     const vctx = lienzo.getContext("2d");
@@ -167,6 +183,7 @@ export function abrirLente(contenedor, opts = {}) {
         } : medidos;
         aplicarFiltro(datos, niveles, filtro);
         vctx.putImageData(datos, 0, 0);
+        if (rec) cuadroDeVideo();
     }
     function destellar() {
         const f = $("visor-flash");
@@ -202,8 +219,7 @@ export function abrirLente(contenedor, opts = {}) {
         return pegarStickers(copia);
     }
     function pegarStickers(foto) {
-        const listos = puestos.filter((p => p.imgs.every((i => i.complete && i.naturalWidth))));
-        if (!listos.length) return foto;
+        if (!puestos.some(cargado)) return foto;
         const k = ESCALA_CON_STICKERS;
         const c = document.createElement("canvas");
         c.width = foto.width * k;
@@ -211,16 +227,27 @@ export function abrirLente(contenedor, opts = {}) {
         const g = c.getContext("2d");
         g.imageSmoothingEnabled = false;
         g.drawImage(foto, 0, 0, c.width, c.height);
-        for (const p of listos) {
-            const lado = p.def.lado || Math.max(p.imgs[0].naturalWidth, p.imgs[0].naturalHeight);
-            const esc = Math.max(.5, Math.round(p.s * c.height / lado * 2) / 2);
+        dibujarStickers(g, c.width, c.height);
+        return c;
+    }
+    const cargado = p => p.imgs.every((i => i.complete && i.naturalWidth));
+    function escalaSticker(p) {
+        const i0 = p.imgs[0];
+        if (!i0 || !i0.naturalWidth) return null;
+        const lado = p.def.lado || Math.max(i0.naturalWidth, i0.naturalHeight);
+        return Math.max(.5, Math.round(p.s * ALTO_FOTO * ESCALA_CON_STICKERS / lado * 2) / 2);
+    }
+    function dibujarStickers(g, W, H) {
+        const k = H / (ALTO_FOTO * ESCALA_CON_STICKERS);
+        for (const p of puestos) {
+            if (!cargado(p)) continue;
+            const esc = escalaSticker(p) * k;
             for (const i of p.imgs) {
-                const w = i.naturalWidth * esc;
-                const h = i.naturalHeight * esc;
-                g.drawImage(i, Math.round(p.x * c.width - w / 2), Math.round(p.y * c.height - h / 2), w, h);
+                const w = Math.round(i.naturalWidth * esc);
+                const h = Math.round(i.naturalHeight * esc);
+                g.drawImage(i, Math.round(p.x * W - w / 2), Math.round(p.y * H - h / 2), w, h);
             }
         }
-        return c;
     }
     function sacarFoto() {
         if (congelado || !video.videoWidth) return;
@@ -250,6 +277,216 @@ export function abrirLente(contenedor, opts = {}) {
         if (!esPedido) Sonido.sonar("guardado");
         cerrar();
         alGuardar(foto);
+    }
+    const tiempoRec = () => $("tiempo-rec");
+    const mmss = ms => `${Math.floor(ms / 6e4)}:${String(Math.floor(ms % 6e4 / 1e3)).padStart(2, "0")}`;
+    function ponerModo(m) {
+        if (rec || congelado || m === modoCaptura) return;
+        modoCaptura = m;
+        contenedor.querySelector(".lente").classList.toggle("modo-video", m === "video");
+        for (const b of contenedor.querySelectorAll("[data-modo]")) {
+            b.classList.toggle("activo", b.dataset.modo === m);
+            b.setAttribute("aria-pressed", String(b.dataset.modo === m));
+        }
+        $("lente-obturador").setAttribute("aria-label", m === "video" ? "Record video" : "Take photo");
+        Sonido.sonar("tocar");
+    }
+    function cuadroDeVideo() {
+        const {g: g, lienzo: c} = rec;
+        g.imageSmoothingEnabled = false;
+        g.drawImage(lienzo, 0, 0, c.width, c.height);
+        dibujarStickers(g, c.width, c.height);
+    }
+    async function empezarVideo() {
+        if (rec || congelado || !video.videoWidth) return;
+        const c = document.createElement("canvas");
+        c.width = ANCHO_FOTO * ESCALA_VIDEO;
+        c.height = ALTO_FOTO * ESCALA_VIDEO;
+        const g = c.getContext("2d");
+        const r = {
+            lienzo: c,
+            g: g,
+            partes: [],
+            mic: null,
+            pistas: [],
+            t0: 0,
+            timer: 0,
+            mr: null,
+            mime: "",
+            parando: false
+        };
+        rec = r;
+        $("lente-obturador").classList.add("grabando");
+        cuadroDeVideo();
+        try {
+            r.mic = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: false,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                },
+                video: false
+            });
+        } catch (e) {
+            r.mic = null;
+        }
+        if (!vivo || rec !== r) {
+            if (r.mic) r.mic.getTracks().forEach((t => t.stop()));
+            return;
+        }
+        const imagen = c.captureStream(24);
+        r.pistas = [ ...imagen.getVideoTracks(), ...r.mic ? r.mic.getAudioTracks() : [] ];
+        const flujo = new MediaStream(r.pistas);
+        const tipo = Clips.tipoParaGrabar();
+        try {
+            r.mr = new MediaRecorder(flujo, {
+                ...tipo ? {
+                    mimeType: tipo
+                } : {},
+                videoBitsPerSecond: BITS_VIDEO
+            });
+        } catch (e) {
+            try {
+                r.mr = new MediaRecorder(flujo);
+            } catch (e2) {
+                r.mr = null;
+            }
+        }
+        if (!r.mr) {
+            cortarGrabacion(r);
+            mostrarAvisoCorto("Couldn't record here. Photos still work ♥");
+            return;
+        }
+        r.mime = r.mr.mimeType || tipo || "video/mp4";
+        r.mr.ondataavailable = e => {
+            if (e.data && e.data.size) r.partes.push(e.data);
+        };
+        r.mr.onstop = () => terminarVideo(r);
+        r.mr.start(1e3);
+        r.t0 = performance.now();
+        contenedor.querySelector(".lente").classList.add("grabando");
+        Sonido.sonar("obturador");
+        vibrar(20);
+        const pintarTiempo = () => {
+            const t = performance.now() - r.t0;
+            const el = tiempoRec();
+            if (el) el.textContent = ` ${mmss(t)} / ${mmss(MAX_VIDEO_MS)}`;
+            if (t >= MAX_VIDEO_MS) pararVideo();
+        };
+        pintarTiempo();
+        r.timer = setInterval(pintarTiempo, 250);
+    }
+    function pararVideo() {
+        const r = rec;
+        if (!r || r.parando) return;
+        r.parando = true;
+        clearInterval(r.timer);
+        r.dur = performance.now() - r.t0;
+        vibrar(20);
+        try {
+            if (r.mr && r.mr.state !== "inactive") r.mr.stop(); else terminarVideo(r);
+        } catch (e) {
+            terminarVideo(r);
+        }
+    }
+    function cortarGrabacion(r) {
+        clearInterval(r.timer);
+        for (const t of r.pistas) t.stop();
+        if (r.mic) r.mic.getTracks().forEach((t => t.stop()));
+        if (rec === r) rec = null;
+        const o = $("lente-obturador");
+        if (o) o.classList.remove("grabando");
+        const l = contenedor.querySelector(".lente");
+        if (l) l.classList.remove("grabando");
+        const el = tiempoRec();
+        if (el) el.textContent = "";
+    }
+    function terminarVideo(r) {
+        cortarGrabacion(r);
+        if (!vivo) return;
+        const blob = new Blob(r.partes, {
+            type: (r.mime || "video/mp4").split(";")[0]
+        });
+        if (!blob.size || (r.dur || 0) < 400) return;
+        mostrarReveladoVideo(blob, r.dur || 0, r.mime);
+    }
+    function mostrarAvisoCorto(texto) {
+        mostrarAviso(`<div class="aviso-texto">${escaparHtml(texto)}</div>`);
+        setTimeout(ocultarAviso, 2600);
+    }
+    function mostrarReveladoVideo(blob, dur, mime) {
+        congelado = true;
+        stickersDeLaFoto = puestos.map((p => p.def.id));
+        clip = {
+            blob: blob,
+            url: URL.createObjectURL(blob),
+            dur: dur,
+            mime: mime
+        };
+        const rev = $("lente-revelado");
+        const v = $("revelado-video");
+        const aviso = $("revelado-sonido");
+        $("revelado-lienzo").classList.add("oculto");
+        v.classList.remove("oculto");
+        v.src = clip.url;
+        v.muted = false;
+        rev.classList.remove("oculto", "imprimiendo");
+        rev.classList.add("con-video");
+        v.play().catch((() => {
+            v.muted = true;
+            v.play().catch((() => {}));
+            aviso.classList.remove("oculto");
+        }));
+    }
+    function cerrarReveladoVideo() {
+        const v = $("revelado-video");
+        if (v) {
+            v.pause();
+            v.removeAttribute("src");
+            v.load();
+            v.classList.add("oculto");
+        }
+        const aviso = $("revelado-sonido");
+        if (aviso) aviso.classList.add("oculto");
+        const rl = $("revelado-lienzo");
+        if (rl) rl.classList.remove("oculto");
+        const rev = $("lente-revelado");
+        if (rev) rev.classList.remove("con-video");
+        if (clip) URL.revokeObjectURL(clip.url);
+        clip = null;
+    }
+    async function guardarVideo() {
+        if (guardando || !clip) return;
+        guardando = true;
+        const c = clip;
+        const dia = claveDelDia();
+        let id = null;
+        if (!ensayo) id = await Clips.guardar({
+            blob: c.blob,
+            dia: dia,
+            dur: c.dur,
+            mime: c.mime,
+            filtro: filtro,
+            stickers: stickersDeLaFoto
+        });
+        if (!ensayo && !id) {
+            guardando = false;
+            const b = $("revelado-guardar");
+            if (b) b.textContent = "No space… try Save to Photos";
+            Sonido.sonar("no");
+            return;
+        }
+        Sonido.sonar("guardado");
+        cerrarReveladoVideo();
+        cerrar();
+        alGuardar({
+            tipo: "video",
+            clip: id,
+            dia: dia,
+            lugar: lugar,
+            filtro: filtro,
+            stickers: stickersDeLaFoto
+        });
     }
     function mostrarAviso(html) {
         const a = $("visor-aviso");
@@ -288,12 +525,21 @@ export function abrirLente(contenedor, opts = {}) {
     }
     function alCambiarVisibilidad() {
         if (!vivo) return;
+        if (document.visibilityState === "hidden" && rec) pararVideo();
         if (document.visibilityState === "hidden") detenerStream(); else if (!stream && !congelado) iniciarStream();
     }
     function cerrar() {
         if (!vivo) return;
         vivo = false;
         cancelAnimationFrame(raf);
+        if (rec) {
+            const r = rec;
+            try {
+                if (r.mr && r.mr.state !== "inactive") r.mr.stop();
+            } catch (e) {}
+            cortarGrabacion(r);
+        }
+        if (clip) cerrarReveladoVideo();
         detenerStream();
         document.removeEventListener("visibilitychange", alCambiarVisibilidad);
     }
@@ -307,7 +553,18 @@ export function abrirLente(contenedor, opts = {}) {
         niveles = null;
         iniciarStream();
     }));
-    $("lente-obturador").addEventListener("click", sacarFoto);
+    $("lente-obturador").addEventListener("click", (() => {
+        if (modoCaptura !== "video") sacarFoto(); else if (rec) pararVideo(); else empezarVideo();
+    }));
+    for (const b of contenedor.querySelectorAll("[data-modo]")) b.addEventListener("click", (() => ponerModo(b.dataset.modo)));
+    if (conVideo) {
+        $("revelado-video").addEventListener("click", (() => {
+            const v = $("revelado-video");
+            v.muted = !v.muted;
+            if (v.paused) v.play().catch((() => {}));
+            $("revelado-sonido").classList.add("oculto");
+        }));
+    }
     function marcarFiltro() {
         for (const b of contenedor.querySelectorAll("[data-filtro]")) b.classList.toggle("activo", b.dataset.filtro === filtro);
     }
@@ -325,21 +582,34 @@ export function abrirLente(contenedor, opts = {}) {
     marcarFiltro();
     const capa = $("capa-stickers");
     const bandeja = $("bandeja-stickers");
+    const visorEl = $("visor");
     function ubicar(p) {
+        const esc = escalaSticker(p);
+        const i0 = p.imgs[0];
+        const f = esc ? Math.max(i0.naturalWidth, i0.naturalHeight) * esc / (ALTO_FOTO * ESCALA_CON_STICKERS) : p.s;
         p.el.style.left = `${p.x * 100}%`;
         p.el.style.top = `${p.y * 100}%`;
-        p.el.style.height = `${p.s * 100}%`;
-        p.el.style.width = `${p.s * 75}%`;
+        p.el.style.height = `${f * 100}%`;
+        p.el.style.width = `${f * 75}%`;
     }
     function elegir(p) {
         elegido = p;
         for (const q of puestos) q.el.classList.toggle("elegido", q === p);
+    }
+    function alFrente(p) {
+        const i = puestos.indexOf(p);
+        if (i >= 0 && i !== puestos.length - 1) {
+            puestos.splice(i, 1);
+            puestos.push(p);
+        }
+        capa.appendChild(p.el);
     }
     function quitar(p) {
         const i = puestos.indexOf(p);
         if (i >= 0) puestos.splice(i, 1);
         p.el.remove();
         if (elegido === p) elegir(puestos[puestos.length - 1] || null);
+        if (gesto && gesto.p === p) gesto = null;
         Sonido.sonar("tocar");
     }
     function poner(def) {
@@ -355,78 +625,116 @@ export function abrirLente(contenedor, opts = {}) {
             x: Math.min(.85, .5 + (n % 3 - 1) * .18),
             y: .56,
             s: def.grupo === "extras" ? .24 : .62,
-            imgs: def.capas.map((src => {
-                const i = new Image;
-                i.src = src;
-                return i;
-            }))
+            imgs: []
         };
+        p.imgs = def.capas.map((src => {
+            const i = new Image;
+            i.onload = () => ubicar(p);
+            i.src = src;
+            return i;
+        }));
         capa.appendChild(el);
         puestos.push(p);
         ubicar(p);
         elegir(p);
-        movible(p);
-        el.querySelector(".sticker-quitar").addEventListener("pointerdown", (ev => {
+        const x = el.querySelector(".sticker-quitar");
+        x.addEventListener("pointerdown", (ev => ev.stopPropagation()));
+        x.addEventListener("click", (ev => {
             ev.stopPropagation();
-            ev.preventDefault();
             quitar(p);
         }));
     }
-    function movible(p) {
-        const dedos = new Map;
-        let inicio = null;
-        const visorEl = $("visor");
-        const el = p.el;
-        el.addEventListener("pointerdown", (ev => {
-            el.setPointerCapture(ev.pointerId);
+    function stickerEn(cx, cy) {
+        for (let i = puestos.length - 1; i >= 0; i--) {
+            const r = puestos[i].el.getBoundingClientRect();
+            const ex = Math.max(MARGEN_TOQUE, (LADO_TOQUE - r.width) / 2);
+            const ey = Math.max(MARGEN_TOQUE, (LADO_TOQUE - r.height) / 2);
+            if (cx >= r.left - ex && cx <= r.right + ex && cy >= r.top - ey && cy <= r.bottom + ey) return puestos[i];
+        }
+        return null;
+    }
+    const dedos = new Map;
+    let gesto = null;
+    const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
+    function medirDedos() {
+        const ps = [ ...dedos.values() ];
+        const cx = ps.reduce(((t, q) => t + q.x), 0) / ps.length;
+        const cy = ps.reduce(((t, q) => t + q.y), 0) / ps.length;
+        const d = ps.length >= 2 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0;
+        return {
+            cx: cx,
+            cy: cy,
+            d: d
+        };
+    }
+    function rearmar() {
+        if (!gesto || !dedos.size) return;
+        const m = medirDedos();
+        gesto.base = {
+            x: gesto.p.x,
+            y: gesto.p.y,
+            s: gesto.p.s,
+            ...m
+        };
+    }
+    function soltarDedo(ev) {
+        if (!dedos.has(ev.pointerId)) return;
+        dedos.delete(ev.pointerId);
+        if (!dedos.size) gesto = null; else rearmar();
+    }
+    if (capa) {
+        visorEl.addEventListener("pointerdown", (ev => {
+            if (congelado || ev.target.closest(".bandeja-stickers, .visor-filtros, .visor-aviso, button")) return;
+            if (!dedos.size) {
+                const p = stickerEn(ev.clientX, ev.clientY);
+                if (p) {
+                    elegir(p);
+                    alFrente(p);
+                    gesto = {
+                        p: p,
+                        arrastra: true
+                    };
+                } else if (elegido) gesto = {
+                    p: elegido,
+                    arrastra: false
+                }; else return;
+            } else if (!gesto) return;
             dedos.set(ev.pointerId, {
                 x: ev.clientX,
                 y: ev.clientY
             });
-            inicio = {
-                x: p.x,
-                y: p.y,
-                s: p.s,
-                dedos: new Map(dedos)
-            };
-            elegir(p);
-            capa.appendChild(el);
+            try {
+                visorEl.setPointerCapture(ev.pointerId);
+            } catch (e) {}
+            rearmar();
             ev.preventDefault();
         }));
-        el.addEventListener("pointermove", (ev => {
-            if (!dedos.has(ev.pointerId) || !inicio) return;
+        visorEl.addEventListener("pointermove", (ev => {
+            if (!gesto || !dedos.has(ev.pointerId)) return;
             dedos.set(ev.pointerId, {
                 x: ev.clientX,
                 y: ev.clientY
             });
+            const {p: p, arrastra: arrastra, base: base} = gesto;
+            if (!base) return;
             const r = visorEl.getBoundingClientRect();
-            const ps = [ ...dedos.values() ];
-            const ps0 = [ ...inicio.dedos.values() ];
-            if (ps.length >= 2 && ps0.length >= 2) {
-                const d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
-                const d0 = Math.hypot(ps0[0].x - ps0[1].x, ps0[0].y - ps0[1].y) || 1;
-                p.s = Math.min(1.2, Math.max(.16, inicio.s * (d / d0)));
-            } else if (ps.length === 1 && ps0.length >= 1) {
-                p.x = Math.min(1, Math.max(0, inicio.x + (ps[0].x - ps0[0].x) / r.width));
-                p.y = Math.min(1.1, Math.max(0, inicio.y + (ps[0].y - ps0[0].y) / r.height));
+            const m = medirDedos();
+            if (dedos.size >= 2 && base.d > 0) p.s = limitar(base.s * (m.d / base.d), .12, 1.3);
+            if (dedos.size >= 2 || arrastra) {
+                p.x = limitar(base.x + (m.cx - base.cx) / r.width, 0, 1);
+                p.y = limitar(base.y + (m.cy - base.cy) / r.height, 0, 1.1);
             }
             ubicar(p);
-        }));
-        const soltar = ev => {
-            dedos.delete(ev.pointerId);
-            inicio = {
-                x: p.x,
-                y: p.y,
-                s: p.s,
-                dedos: new Map(dedos)
-            };
-        };
-        el.addEventListener("pointerup", soltar);
-        el.addEventListener("pointercancel", soltar);
-        el.addEventListener("wheel", (ev => {
             ev.preventDefault();
-            p.s = Math.min(1.2, Math.max(.16, p.s * (ev.deltaY < 0 ? 1.08 : .93)));
-            ubicar(p);
+        }));
+        visorEl.addEventListener("pointerup", soltarDedo);
+        visorEl.addEventListener("pointercancel", soltarDedo);
+        visorEl.addEventListener("lostpointercapture", soltarDedo);
+        visorEl.addEventListener("wheel", (ev => {
+            if (!elegido || congelado) return;
+            ev.preventDefault();
+            elegido.s = limitar(elegido.s * (ev.deltaY < 0 ? 1.08 : .93), .12, 1.3);
+            ubicar(elegido);
         }), {
             passive: false
         });
@@ -478,18 +786,19 @@ export function abrirLente(contenedor, opts = {}) {
     }
     if (!esPedido) {
         $("revelado-otra").addEventListener("click", (() => {
+            if (clip) cerrarReveladoVideo();
             $("lente-revelado").classList.add("oculto");
             congelado = false;
             if (!stream) iniciarStream();
         }));
-        $("revelado-guardar").addEventListener("click", guardarRevelado);
+        $("revelado-guardar").addEventListener("click", (() => clip ? guardarVideo() : guardarRevelado()));
         let guardandoEnGaleria = false;
         $("revelado-galeria").addEventListener("click", (async () => {
             const b = $("revelado-galeria");
             if (guardandoEnGaleria || !b) return;
             guardandoEnGaleria = true;
             Sonido.sonar("tocar");
-            const r = await guardarFotoEnGaleria($("revelado-lienzo"), lugar ? `baozi-${lugar}` : "baozi");
+            const r = clip ? await guardarVideoEnGaleria(clip.blob, "baozi-video") : await guardarFotoEnGaleria($("revelado-lienzo"), lugar ? `baozi-${lugar}` : "baozi");
             guardandoEnGaleria = false;
             const aviso = {
                 compartido: "Saved ♥",

@@ -415,9 +415,396 @@ export const CATALOGO = [ {
         energia: 5
     },
     texto: "Fresh from the balcony garden."
+}, {
+    id: "natilla",
+    tipo: "comida",
+    nombre: "Natilla",
+    precio: 18,
+    fecha: "2026-12-05",
+    semana: 99,
+    arte: "tienda/comida_natilla.png",
+    accion: "feed",
+    efecto: {
+        hambre: 15,
+        felicidad: 12
+    },
+    texto: "Cinnamon custard squares, like at the December novenas."
+}, {
+    id: "bufanda",
+    tipo: "accesorio",
+    nombre: "Red scarf",
+    precio: 100,
+    fecha: "2026-12-05",
+    semana: 99,
+    arte: "tienda/acc_bufanda.png",
+    texto: "A warm knitted scarf for the first cold days."
+}, {
+    id: "velitas",
+    tipo: "sticker",
+    nombre: "Candle stickers",
+    precio: 30,
+    fecha: "2026-12-05",
+    semana: 99,
+    arte: "tienda/sticker_velita.png",
+    stickers: [ "velita", "farolito" ],
+    texto: "Little candles and paper lanterns, for December photos."
+}, {
+    id: "estufa",
+    tipo: "decoracion",
+    nombre: "Wood stove",
+    precio: 170,
+    fecha: "2026-12-05",
+    semana: 99,
+    arte: "tienda/deco_estufa.png",
+    texto: "A little iron stove with a kettle on top. Glows warm at night."
+}, {
+    id: "castanas",
+    tipo: "comida",
+    nombre: "Roasted chestnuts",
+    precio: 15,
+    fecha: "2026-12-12",
+    semana: 99,
+    arte: "tienda/comida_castanas.png",
+    accion: "feed",
+    efecto: {
+        hambre: 15,
+        felicidad: 8
+    },
+    texto: "糖炒栗子 · Sweet roasted chestnuts from a street cart."
+}, {
+    id: "orejeras",
+    tipo: "accesorio",
+    nombre: "Earmuffs",
+    precio: 90,
+    fecha: "2026-12-12",
+    semana: 99,
+    arte: "tienda/acc_orejeras.png",
+    texto: "Fluffy pink earmuffs. No more cold ears!"
+}, {
+    id: "bola_nieve",
+    tipo: "decoracion",
+    nombre: "Snow globe",
+    precio: 160,
+    fecha: "2026-12-12",
+    semana: 99,
+    arte: "tienda/deco_bola_nieve.png",
+    texto: "The Broken Bridge in the snow (断桥残雪), inside a glass ball."
+}, {
+    id: "nieve",
+    tipo: "sticker",
+    nombre: "Snow stickers",
+    precio: 30,
+    fecha: "2026-12-12",
+    semana: 99,
+    arte: "tienda/sticker_copo.png",
+    stickers: [ "copo", "muneco" ],
+    texto: "Snowflakes and a little snowman."
+}, {
+    id: "manzana_paz",
+    tipo: "comida",
+    nombre: "Peace apple",
+    precio: 12,
+    fecha: "2026-12-19",
+    semana: 99,
+    arte: "tienda/comida_manzana_paz.png",
+    accion: "feed",
+    efecto: {
+        felicidad: 15,
+        energia: 5
+    },
+    texto: "平安果 · In China, an apple on Christmas Eve wishes you a peaceful year."
+}, {
+    id: "gorronoel",
+    tipo: "accesorio",
+    nombre: "Santa hat",
+    precio: 110,
+    fecha: "2026-12-19",
+    semana: 99,
+    arte: "tienda/acc_gorronoel.png",
+    texto: "Ho ho ho! A floppy red Santa hat."
+}, {
+    id: "astas",
+    tipo: "accesorio",
+    nombre: "Reindeer antlers",
+    precio: 100,
+    fecha: "2026-12-19",
+    semana: 99,
+    arte: "tienda/acc_astas.png",
+    texto: "Antlers with two little bells. Jingle jingle."
+}, {
+    id: "navidad",
+    tipo: "sticker",
+    nombre: "Christmas stickers",
+    precio: 30,
+    fecha: "2026-12-19",
+    semana: 99,
+    arte: "tienda/sticker_arbolito.png",
+    stickers: [ "arbolito", "regalo" ],
+    texto: "A Christmas tree and a present, for your photos."
+}, {
+    id: "uvas",
+    tipo: "comida",
+    nombre: "12 grapes",
+    precio: 15,
+    fecha: "2026-12-26",
+    semana: 99,
+    arte: "tienda/comida_uvas.png",
+    accion: "feed",
+    efecto: {
+        felicidad: 12,
+        hambre: 8
+    },
+    texto: "One grape for every stroke of midnight, one wish for each."
+}, {
+    id: "gafasfiesta",
+    tipo: "accesorio",
+    nombre: "Star glasses",
+    precio: 90,
+    fecha: "2026-12-26",
+    semana: 99,
+    arte: "tienda/acc_gafasfiesta.png",
+    texto: "Golden star glasses to welcome the new year."
+}, {
+    id: "gorrofiesta",
+    tipo: "accesorio",
+    nombre: "Party hat",
+    precio: 80,
+    fecha: "2026-12-26",
+    semana: 99,
+    arte: "tienda/acc_gorrofiesta.png",
+    texto: "A striped party hat with a pompom."
+}, {
+    id: "fuegos",
+    tipo: "sticker",
+    nombre: "New Year stickers",
+    precio: 30,
+    fecha: "2026-12-26",
+    semana: 99,
+    arte: "tienda/sticker_fuego.png",
+    stickers: [ "fuego", "brindis" ],
+    texto: "Fireworks and a toast. Cheers!"
+}, {
+    id: "cartagena",
+    tipo: "cuarto",
+    nombre: "Cartagena house",
+    precio: 1e3,
+    fecha: "2027-01-02",
+    semana: 99,
+    arte: "tienda/cuarto_cartagena.png",
+    texto: "A colonial house with a bougainvillea balcony, looking out at the walled city and the sea."
+}, {
+    id: "cocadas",
+    tipo: "comida",
+    nombre: "Cocadas",
+    precio: 15,
+    fecha: "2027-01-02",
+    semana: 99,
+    arte: "tienda/comida_cocadas.png",
+    accion: "feed",
+    efecto: {
+        felicidad: 14,
+        energia: 4
+    },
+    texto: "Coconut sweets from the Portal de los Dulces in Cartagena."
+}, {
+    id: "buganvilla",
+    tipo: "accesorio",
+    nombre: "Bougainvillea",
+    precio: 100,
+    fecha: "2027-01-02",
+    semana: 99,
+    arte: "tienda/acc_buganvilla.png",
+    texto: "A little sprig of magenta bougainvillea for your hair."
+}, {
+    id: "postal",
+    tipo: "decoracion",
+    nombre: "Postcard",
+    precio: 120,
+    fecha: "2027-01-02",
+    semana: 99,
+    arte: "tienda/deco_postal.png",
+    texto: "A postcard of Cartagena's colorful balconies, pinned to the map."
+}, {
+    id: "caribe",
+    tipo: "sticker",
+    nombre: "Caribbean stickers",
+    precio: 30,
+    fecha: "2027-01-02",
+    semana: 99,
+    arte: "tienda/sticker_palmera.png",
+    stickers: [ "palmera", "sol" ],
+    texto: "A palm tree and the Caribbean sun."
+}, {
+    id: "capibara",
+    tipo: "mascota",
+    nombre: "Capybara",
+    precio: 300,
+    fecha: "2027-01-09",
+    semana: 99,
+    arte: "mascotas/capibara_sentado.png",
+    texto: "A chigüiro from the Colombian plains. The calmest friend in the world."
+}, {
+    id: "batata",
+    tipo: "comida",
+    nombre: "Roasted sweet potato",
+    precio: 15,
+    fecha: "2027-01-09",
+    semana: 99,
+    arte: "tienda/comida_batata.png",
+    accion: "feed",
+    efecto: {
+        hambre: 20,
+        felicidad: 6
+    },
+    texto: "烤红薯 · Hot and sweet, to warm your hands in winter."
+}, {
+    id: "gorrolana",
+    tipo: "accesorio",
+    nombre: "Wool beanie",
+    precio: 100,
+    fecha: "2027-01-09",
+    semana: 99,
+    arte: "tienda/acc_gorrolana.png",
+    texto: "A mustard beanie with a pompom."
+}, {
+    id: "capibaras",
+    tipo: "sticker",
+    nombre: "Capybara stickers",
+    precio: 35,
+    fecha: "2027-01-09",
+    semana: 99,
+    arte: "tienda/sticker_capi.png",
+    stickers: [ "capi", "capi_naranja" ],
+    texto: "A capybara, and a capybara with a mandarin on its head."
+}, {
+    id: "laba",
+    tipo: "comida",
+    nombre: "Laba porridge",
+    precio: 18,
+    fecha: "2027-01-16",
+    semana: 99,
+    arte: "tienda/comida_laba.png",
+    accion: "feed",
+    efecto: {
+        hambre: 20,
+        felicidad: 8
+    },
+    texto: "腊八粥 · Sweet porridge with beans, dates and nuts, for the Laba festival."
+}, {
+    id: "jade",
+    tipo: "accesorio",
+    nombre: "Jade hairpin",
+    precio: 120,
+    fecha: "2027-01-16",
+    semana: 99,
+    arte: "tienda/acc_jade.png",
+    texto: "A silver hairpin with a jade bead and a red tassel."
+}, {
+    id: "gato_suerte",
+    tipo: "decoracion",
+    nombre: "Lucky cat",
+    precio: 150,
+    fecha: "2027-01-16",
+    semana: 99,
+    arte: "tienda/deco_gato_suerte.png",
+    texto: "招财猫 · A lucky cat for the top of the TV. Waves hello!"
+}, {
+    id: "tinta",
+    tipo: "sticker",
+    nombre: "Tea stickers",
+    precio: 30,
+    fecha: "2027-01-16",
+    semana: 99,
+    arte: "tienda/sticker_tetera.png",
+    stickers: [ "tetera", "sello" ],
+    texto: "A clay teapot and a red seal."
+}, {
+    id: "chunjie",
+    tipo: "cuarto",
+    nombre: "Spring Festival house",
+    precio: 1100,
+    fecha: "2027-01-23",
+    semana: 99,
+    arte: "tienda/cuarto_chunjie.png",
+    texto: "An old Hangzhou house dressed for Chinese New Year: red lanterns, couplets and a lantern street outside."
+}, {
+    id: "niangao",
+    tipo: "comida",
+    nombre: "Nian gao",
+    precio: 18,
+    fecha: "2027-01-23",
+    semana: 99,
+    arte: "tienda/comida_niangao.png",
+    accion: "feed",
+    efecto: {
+        hambre: 18,
+        felicidad: 10
+    },
+    texto: "年糕 · Rice cakes: each year a little higher."
+}, {
+    id: "fu",
+    tipo: "decoracion",
+    nombre: "Fu paper",
+    precio: 130,
+    fecha: "2027-01-23",
+    semana: 99,
+    arte: "tienda/deco_fu.png",
+    texto: '福 · Good fortune, pasted upside down so it "arrives".'
+}, {
+    id: "suerte",
+    tipo: "sticker",
+    nombre: "Lucky stickers",
+    precio: 30,
+    fecha: "2027-01-23",
+    semana: 99,
+    arte: "tienda/sticker_farol_rojo.png",
+    stickers: [ "farol_rojo", "fu" ],
+    texto: "A red lantern and a Fu for the new year."
+}, {
+    id: "cabra",
+    tipo: "mascota",
+    nombre: "Little goat",
+    precio: 300,
+    fecha: "2027-01-30",
+    semana: 99,
+    arte: "mascotas/cabra_sentado.png",
+    texto: "2027 is the Year of the Goat! A fluffy little goat for the room."
+}, {
+    id: "mandarinas",
+    tipo: "comida",
+    nombre: "Lucky mandarins",
+    precio: 12,
+    fecha: "2027-01-30",
+    semana: 99,
+    arte: "tienda/comida_mandarinas.png",
+    accion: "feed",
+    efecto: {
+        felicidad: 12,
+        energia: 6
+    },
+    texto: "橘子 · Mandarins bring luck (jí) for the new year."
+}, {
+    id: "cuernitos",
+    tipo: "accesorio",
+    nombre: "Goat horns",
+    precio: 110,
+    fecha: "2027-01-30",
+    semana: 99,
+    arte: "tienda/acc_cuernitos.png",
+    texto: "Little goat horns for the Year of the Goat."
+}, {
+    id: "cabra_st",
+    tipo: "sticker",
+    nombre: "Goat stickers",
+    precio: 35,
+    fecha: "2027-01-30",
+    semana: 99,
+    arte: "tienda/sticker_cabrita.png",
+    stickers: [ "cabrita", "hongbao" ],
+    texto: "A little goat and a red envelope (红包)."
 } ];
 
-export const ULTIMA_SEMANA = Math.max(...CATALOGO.filter((c => !c.noSeVende)).map((c => c.semana)));
+export const ULTIMA_SEMANA = Math.max(...CATALOGO.filter((c => !c.noSeVende && !c.fecha)).map((c => c.semana)));
 
 export const ACCESORIOS_TIENDA = Object.fromEntries(CATALOGO.filter((c => c.tipo === "accesorio")).map((c => [ c.acc || c.id, c.arte ])));
 
@@ -472,6 +859,11 @@ export const PREMIOS = {
     propio: 20
 };
 
+const medianoche = fecha => {
+    const [y, m, d] = String(fecha).split("-").map(Number);
+    return new Date(y, m - 1, d).getTime();
+};
+
 const claveDia = t => {
     const d = new Date(t);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -492,6 +884,7 @@ export class Tienda {
         this.pasosPagados = {};
         this.rachaPremiada = 0;
         this.avisoSemana = -1;
+        this.avisoEntrega = -1;
         this.todoDesbloqueado = false;
         this.cuarto = "depto";
         this.mascota = null;
@@ -521,13 +914,23 @@ export class Tienda {
         if (this.todoDesbloqueado) return 99;
         return Math.max(0, Math.floor((ahora - this.inicio) / SEMANA_MS));
     }
+    llegada(c) {
+        return c.fecha ? medianoche(c.fecha) : this.inicio + c.semana * SEMANA_MS;
+    }
     disponibles(ahora = Date.now()) {
-        const s = this.semanaActual(ahora);
-        return CATALOGO.filter((c => c.semana <= s && !c.noSeVende));
+        return CATALOGO.filter((c => !c.noSeVende && (this.todoDesbloqueado || this.llegada(c) <= ahora)));
+    }
+    ultimaEntrega(ahora = Date.now()) {
+        const t = this.disponibles(ahora).map((c => this.llegada(c)));
+        return t.length ? Math.max(...t) : -1;
     }
     deEstaSemana(ahora = Date.now()) {
-        const s = Math.min(this.semanaActual(ahora), Math.max(...CATALOGO.map((c => c.semana))));
-        return CATALOGO.filter((c => c.semana === s));
+        const ultima = this.ultimaEntrega(ahora);
+        if (ultima < 0 || ahora - ultima >= SEMANA_MS) return [];
+        return this.disponibles(ahora).filter((c => this.llegada(c) === ultima));
+    }
+    quedanPorLlegar(ahora = Date.now()) {
+        return !this.todoDesbloqueado && CATALOGO.some((c => !c.noSeVende && this.llegada(c) > ahora));
     }
     nuevas(ahora = Date.now()) {
         return this.disponibles(ahora).filter((c => !this.vistas.has(c.id)));
@@ -681,6 +1084,7 @@ export class Tienda {
             pasosPagados: this.pasosPagados,
             rachaPremiada: this.rachaPremiada,
             avisoSemana: this.avisoSemana,
+            avisoEntrega: this.avisoEntrega,
             todoDesbloqueado: this.todoDesbloqueado,
             cuarto: this.cuarto,
             mascota: this.mascota,
@@ -716,6 +1120,7 @@ export class Tienda {
         for (const [id, d] of Object.entries(datos.usadoHoy || {})) if (porId(id) && typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d)) t.usadoHoy[id] = d;
         t.rachaPremiada = entero(datos.rachaPremiada);
         t.avisoSemana = Number.isInteger(datos.avisoSemana) ? datos.avisoSemana : -1;
+        t.avisoEntrega = Number.isFinite(datos.avisoEntrega) ? datos.avisoEntrega : t.avisoSemana >= 0 ? t.inicio + t.avisoSemana * SEMANA_MS : -1;
         t.todoDesbloqueado = datos.todoDesbloqueado === true;
         if (typeof datos.cuarto === "string") t.ponerCuarto(datos.cuarto);
         if (typeof datos.mascota === "string") t.ponerMascota(datos.mascota);

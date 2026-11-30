@@ -40,7 +40,7 @@ import { FINAL, FECHAS, DESEOS_PROPIOS, MUDANZA } from "./config.js";
 
 import { Deseos } from "./deseos.js";
 
-import { crearPieza, posicionEnMapa, dentroDelDibujo, ponerCuarto } from "./pieza.js";
+import { crearPieza, posicionEnMapa, dentroDelDibujo, ponerCuarto, reencenderVelitas } from "./pieza.js";
 
 import * as Clima from "./clima.js";
 
@@ -64,6 +64,8 @@ import { iniciarTejo, leerRecordTejo } from "./tejo.js";
 
 import * as Galeria from "./galeria.js";
 
+import * as Clips from "./clips.js";
+
 import * as Grabacion from "./grabacion.js";
 
 import * as Donde from "./dondeEstuvimos.js";
@@ -75,6 +77,8 @@ import * as Corcho from "./corchoReal.js";
 import { crearVisor } from "./visorMapa.js";
 
 import * as Fechas from "./fechas.js";
+
+import * as Fiestas from "./fiestas.js";
 
 import { Jardin, PLANTAS as PLANTAS_JARDIN, SEMILLAS_DE_REGALO } from "./jardin.js";
 
@@ -655,6 +659,9 @@ function arrancar() {
     MapaDia.precargarMapas().then((() => {
         if (controller.vista === "consulta" && controller.consultaActual === "diary") renderVistaActual();
     }));
+    Clips.precargar().then((n => {
+        if (n && controller.vista === "consulta" && controller.consultaActual === "diary") renderVistaActual();
+    }));
     fotosListas.then((() => {
         if (controller.vista === "consulta" && controller.consultaActual === "diary") renderVistaActual();
     }));
@@ -699,10 +706,11 @@ function arrancar() {
         }
         const vista = ultimaVista() || Number(guardado.guardadoEn) || Date.now();
         const horasSinVerla = (Date.now() - Math.max(mascota.ultimaInteraccion || 0, vista)) / 36e5;
+        const velada = Fiestas.esVeladaDeAnioNuevo();
         mascota.actualizarTiempo(Date.now(), {
-            suenioAuto: ![ "pedido", "en_curso" ].includes(Final.fase())
+            suenioAuto: ![ "pedido", "en_curso" ].includes(Final.fase()) && !velada
         });
-        mascota.revisarSuenioAutomatico(Date.now());
+        if (!velada) mascota.revisarSuenioAutomatico(Date.now());
         mascota.decaerRasgosPorDias(Date.now());
         cuidarParaElFinal();
         programarProximoParpadeo();
@@ -1205,7 +1213,8 @@ function estadoPieza() {
         clima: Clima.tipo(),
         temperatura: Clima.temperatura(),
         diaEspecial: diaEspecialHoy(),
-        velitas: esNocheDeVelitas(),
+        velitas: Fiestas.esNocheDeVelitas(),
+        fiestas: Fiestas.estadoFiestas(),
         jardin: jardin.estados(claveDelDia()),
         globo: globo.texto,
         globoRosa: globo.rosa
@@ -1710,12 +1719,14 @@ function aplicarCuarto() {
 function talVezAvisarTienda() {
     if (!mascota || controller.vista !== "cara" || visita || !puedeComentar()) return false;
     if ([ "armado", "pedido", "en_curso" ].includes(Final.fase())) return false;
-    const semana = tienda.semanaActual();
-    if (semana <= tienda.avisoSemana || !tienda.nuevas().length) return false;
-    tienda.avisoSemana = semana;
+    const entrega = tienda.ultimaEntrega();
+    if (entrega <= tienda.avisoEntrega || !tienda.nuevas().length) return false;
+    const primera = tienda.avisoEntrega < 0;
+    tienda.avisoEntrega = entrega;
+    tienda.avisoSemana = Math.max(tienda.avisoSemana, tienda.semanaActual());
     guardarTodo();
     const nuevas = tienda.nuevas();
-    const texto = semana === 0 ? "I opened a little shop in the notebook! ♪" : nuevas.some((c => c.tipo === "cuarto")) ? "A whole new room at the shop! ♪" : nuevas.some((c => c.tipo === "mascota")) ? "There's a little friend waiting at the shop! ♪" : "New things at the shop! ♪";
+    const texto = primera ? "I opened a little shop in the notebook! ♪" : nuevas.some((c => c.tipo === "cuarto")) ? "A whole new room at the shop! ♪" : nuevas.some((c => c.tipo === "mascota")) ? "There's a little friend waiting at the shop! ♪" : "New things at the shop! ♪";
     decir(texto, 5e3);
     return true;
 }
@@ -1922,30 +1933,98 @@ function mostrarEspecial(nombre, ms, luego = null) {
     if (controller.vista === "cara") renderVistaActual();
 }
 
-let velitasForzadas = null;
-
-function esNocheDeVelitas(f = new Date) {
-    if (velitasForzadas !== null) return velitasForzadas;
-    const m = f.getMonth();
-    const d = f.getDate();
-    const h = f.getHours();
-    return m === 11 && (d === 7 && h >= 17 || d === 8 && h < 3);
-}
-
-function talVezContarVelitas() {
-    if (!esNocheDeVelitas() || !mascota || mascota.dormida || controller.vista !== "cara" || visita || !puedeComentar()) return false;
-    const clave = `baozi_velitas_${(new Date).getFullYear()}`;
+function primeraVez(clave) {
     try {
         if (localStorage.getItem(clave)) return false;
         localStorage.setItem(clave, "1");
+        return true;
     } catch (e) {
         return false;
     }
+}
+
+function puedeContarFiesta() {
+    return !!mascota && !mascota.dormida && controller.vista === "cara" && !visita && puedeComentar();
+}
+
+function decirDos(a, b, ms1 = 6e3, ms2 = 6500) {
+    decir(a, ms1);
+    setTimeout((() => {
+        if (controller.vista === "cara" && mascota && !mascota.dormida) decir(b, ms2);
+    }), ms1 + 400);
+}
+
+function talVezContarVelitas() {
+    if (!Fiestas.esNocheDeVelitas() || !puedeContarFiesta()) return false;
+    if (!primeraVez(`baozi_velitas_${(new Date).getFullYear()}`)) return false;
     if (diario) diario.anotarHito("Día de las Velitas ♥");
     guardarTodo();
-    decir("It's the Day of the Little Candles! In Colombia we light them tonight ♥", 6e3);
+    decirDos("It's the Day of the Little Candles! In Colombia we light them tonight ♥", "Every little candle is a wish… let's make one together ♥");
     return true;
 }
+
+function talVezContarNavidad() {
+    if (!Fiestas.esTemporadaNavidad() || !puedeContarFiesta()) return false;
+    const hoy = new Date;
+    const anio = hoy.getMonth() === 0 ? hoy.getFullYear() - 1 : hoy.getFullYear();
+    if (Fiestas.esNevadaNavidena(hoy)) {
+        if (!primeraVez(`baozi_navidad_${anio}`)) return false;
+        primeraVez(`baozi_arbol_${anio}`);
+        tienda.darComida("bunuelos", 3);
+        if (diario) diario.anotarHito("Christmas ♥");
+        guardarTodo();
+        Sonido.sonar("hito");
+        const otra = hoy.getDate() === 24 ? "In China, people give apples on Christmas Eve… for a peaceful year ♥" : "You're my favorite present ♥";
+        decirDos("Merry Christmas!! ♥ I left you buñuelos in the fridge.", otra);
+        return true;
+    }
+    const noches = Fiestas.nochesParaNavidad(hoy);
+    if (noches === null || noches < 1) return false;
+    if (!primeraVez(`baozi_arbol_${anio}`)) return false;
+    const otra = hoy.getDate() === 16 ? "Tonight the Novena starts in Colombia: nine nights of carols and buñuelos!" : noches === 1 ? "Only one more sleep until Christmas!" : `Only ${noches} more sleeps until Christmas!`;
+    decirDos("I put up our Christmas tree! ♥", otra);
+    return true;
+}
+
+function talVezContarAnioNuevo() {
+    if (!puedeContarFiesta()) return false;
+    const hoy = new Date;
+    const m = hoy.getMonth();
+    const d = hoy.getDate();
+    if (m === 0 && d === 1) {
+        const anio = hoy.getFullYear();
+        if (!primeraVez(`baozi_anio_nuevo_${anio}`)) return false;
+        if (diario) diario.anotarHito(`Happy New Year ${anio} ♥`);
+        guardarTodo();
+        Sonido.sonar("hito");
+        decirDos("Happy New Year!! ♥", "Here's to another year together… let's make it the best one yet ♥");
+        return true;
+    }
+    if (m === 11 && d === 31 && hoy.getHours() >= 20 && Fiestas.segundosParaAnioNuevo(hoy) === null) {
+        if (!primeraVez(`baozi_nochevieja_${hoy.getFullYear()}`)) return false;
+        decirDos("It's New Year's Eve! ♥ Look out the window, the fireworks started!", "In Colombia we eat 12 grapes at midnight… one wish for each!");
+        return true;
+    }
+    return false;
+}
+
+let ultimaCuenta = null;
+
+setInterval((() => {
+    const s = Fiestas.segundosParaAnioNuevo();
+    if (s !== null && s <= 10) {
+        if (s !== ultimaCuenta && puedeContarFiesta()) {
+            ultimaCuenta = s;
+            decir(`${s}…`, 1100);
+            Sonido.sonar("tecla");
+        }
+        return;
+    }
+    if (ultimaCuenta !== null && s === null) {
+        ultimaCuenta = null;
+        talVezContarAnioNuevo();
+    }
+}), 1e3);
 
 function puedeComentar() {
     return !!mascota && !mascota.dormida && !Final.fotoPedida() && !finalOcupado();
@@ -2972,11 +3051,12 @@ function abrirLenteEnPantalla(opts = {}) {
 function abrirLenteDesdeMenu() {
     abrirLenteEnPantalla({
         modo: "foto",
-        alGuardar: () => {
+        conVideo: true,
+        alGuardar: foto => {
             if (mascota) diario.anotarFoto();
             guardarTodo();
             conTransicion((() => {
-                R.renderFeedback(screenEl, "Saved to the diary", {
+                R.renderFeedback(screenEl, foto && foto.tipo === "video" ? "Video saved to the diary" : "Saved to the diary", {
                     icono: "camara"
                 });
                 prepararVista("feedback");
@@ -4062,6 +4142,11 @@ function wirePolaroid(fig) {
             releerCarta(nota.dataset.leerCarta);
             return;
         }
+        if (e.target.closest("[data-ver-clips]")) {
+            Sonido.sonar("tocar");
+            abrirClips(fig.dataset.dia);
+            return;
+        }
         if (e.target.closest("[data-ver-mapa]")) {
             Sonido.sonar("tocar");
             abrirMapaDia(fig.dataset.dia);
@@ -4087,6 +4172,65 @@ function wirePolaroid(fig) {
         if (Number(fig.dataset.total) > 1) {
             Sonido.sonar("tocar");
             R.siguienteFotoPolaroid(fig);
+        }
+    }));
+}
+
+async function abrirClips(dia, i = 0) {
+    const lista = Clips.delDia(dia);
+    const viejo = document.getElementById("velo-clips");
+    if (viejo) viejo.remove();
+    if (!lista.length) return;
+    i = Math.max(0, Math.min(lista.length - 1, i));
+    const c = lista[i];
+    const blob = await Clips.video(c.id);
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    screenEl.insertAdjacentHTML("beforeend", R.htmlClips({
+        dia: dia,
+        i: i,
+        total: lista.length,
+        dur: c.dur
+    }));
+    const velo = document.getElementById("velo-clips");
+    const v = velo.querySelector("video");
+    v.src = url;
+    v.play().catch((() => {}));
+    let borrar = false;
+    const cerrarlo = () => {
+        v.pause();
+        URL.revokeObjectURL(url);
+        velo.remove();
+    };
+    velo.addEventListener("click", (async ev => {
+        const b = ev.target.closest("button");
+        if (ev.target === velo || b && b.id === "btn-clips-cerrar") {
+            Sonido.sonar("tocar");
+            cerrarlo();
+            return;
+        }
+        if (!b) return;
+        if (b.dataset.irClip) {
+            Sonido.sonar("tocar");
+            cerrarlo();
+            abrirClips(dia, i + Number(b.dataset.irClip));
+        } else if (b.id === "btn-clip-galeria") {
+            const r = await Galeria.guardarVideoEnGaleria(blob, `baozi-video-${dia}`);
+            if (r === "compartido" || r === "descargado") {
+                Sonido.sonar("guardado");
+                b.textContent = "Saved ♥";
+            }
+        } else if (b.id === "btn-clip-borrar") {
+            if (!borrar) {
+                borrar = true;
+                b.textContent = "Tap again";
+                return;
+            }
+            await Clips.borrar(c.id);
+            cerrarlo();
+            Sonido.sonar("tocar");
+            refrescarPolaroid(dia);
+            if (Clips.delDia(dia).length) abrirClips(dia, i);
         }
     }));
 }
@@ -5245,7 +5389,7 @@ function tick() {
     const ahora = Date.now();
     const sinSuenioAuto = [ "pedido", "en_curso" ].includes(Final.fase());
     const {suenio: suenioEnElTiempo} = mascota.actualizarTiempo(ahora, {
-        suenioAuto: !sinSuenioAuto
+        suenioAuto: !sinSuenioAuto && !Fiestas.esVeladaDeAnioNuevo()
     });
     actualizarFondoPorHora();
     if (!document.hidden) marcarVista();
@@ -5256,7 +5400,7 @@ function tick() {
     vigilarLugarFinal();
     intentarPedido();
     cuidarParaElFinal();
-    const cambioSuenio = (sinSuenioAuto ? null : mascota.revisarSuenioAutomatico(ahora)) || suenioEnElTiempo;
+    const cambioSuenio = (sinSuenioAuto || Fiestas.esVeladaDeAnioNuevo() ? null : mascota.revisarSuenioAutomatico(ahora)) || suenioEnElTiempo;
     if (cambioSuenio) {
         Sonido.sonar(cambioSuenio === "durmio" ? "dormir" : "despertar");
         guardarTodo();
@@ -5282,7 +5426,7 @@ function tick() {
         puesto: amigos.puesto
     });
     talVezLluviaRiega();
-    if (!talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
+    if (!talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezContarNavidad() && !talVezContarAnioNuevo() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
         talVezVisita();
         talVezPedirDiario();
     }
@@ -5371,7 +5515,11 @@ window.__mochi = {
     mudanza: () => mudanza,
     pescaReg: () => pescaReg,
     velitas: si => {
-        velitasForzadas = si === null || si === undefined ? null : !!si;
+        Fiestas.forzar("velitas", si);
+        reencenderVelitas();
+    },
+    fiesta: (que, si) => {
+        Fiestas.forzar(que, si);
     },
     sinVisita: () => {
         visita = null;

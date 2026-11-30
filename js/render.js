@@ -18,11 +18,13 @@ import { SECCIONES_ALBUM, TOTAL_ALBUM, srcStickerLugar, tieneSticker } from "./a
 
 import { fotosDelDia, fotoDeLugar } from "./camara.js";
 
+import { delDia as clipsDelDia } from "./clips.js";
+
 import { RECORTES_MENU } from "./recortes.js";
 
 import { AMIGOS, REGALOS, MAX_CORAZONES } from "./amigos.js";
 
-import { CATALOGO, ULTIMA_SEMANA } from "./tienda.js";
+import { CATALOGO } from "./tienda.js";
 
 import { rutaCuarto } from "./pieza.js";
 
@@ -764,13 +766,34 @@ const TAM_ARTE_TIENDA = {
     luces: [ 70, 9 ],
     peluche: [ 18, 18 ],
     loto: [ 13, 13 ],
-    corazones: [ 13, 13 ]
+    corazones: [ 13, 13 ],
+    cartagena: [ 92, 52 ],
+    chunjie: [ 92, 52 ],
+    capibara: [ 22, 21 ],
+    cabra: [ 22, 21 ],
+    estufa: [ 20, 24 ],
+    bola_nieve: [ 9, 11 ],
+    postal: [ 17, 12 ],
+    gato_suerte: [ 12, 13 ],
+    fu: [ 13, 13 ],
+    velitas: [ 13, 13 ],
+    nieve: [ 13, 13 ],
+    navidad: [ 13, 13 ],
+    fuegos: [ 13, 13 ],
+    caribe: [ 13, 13 ],
+    capibaras: [ 13, 13 ],
+    tinta: [ 13, 13 ],
+    suerte: [ 13, 13 ],
+    cabra_st: [ 13, 13 ]
 };
 
 const DESPLAZAR_ACC_VISTA = {
     lentes: -32,
     ruana: -57,
-    mochila: -63
+    mochila: -63,
+    bufanda: -57,
+    gafasfiesta: -29,
+    orejeras: -16
 };
 
 function vistaAcc(rutaArte, id) {
@@ -861,9 +884,9 @@ export function renderTienda(container, tienda, opts = {}) {
     const ahora = opts.ahora || Date.now();
     const todas = tienda.disponibles(ahora);
     const semana = tienda.deEstaSemana(ahora).filter((c => todas.includes(c)));
-    const hayNuevasSemana = tienda.semanaActual(ahora) > 0 && semana.length;
+    const hayNuevasSemana = semana.length > 0 && semana.length < todas.length;
     const resto = hayNuevasSemana ? todas.filter((c => !semana.includes(c))) : todas;
-    const faltan = tienda.semanaActual(ahora) < ULTIMA_SEMANA;
+    const faltan = tienda.quedanPorLlegar(ahora);
     container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-cabeza">\n        <div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>\n        <div class="tienda-ayuda">Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n      </div>\n      ${elegirCasa(tienda)}\n      ${elegirDecos(o.decos)}\n      ${hayNuevasSemana ? `<div class="subtitulo-lista">New this week</div><div class="grilla-tienda">${semana.map((c => tarjetaTienda(c, tienda, o))).join("")}</div>` : ""}\n      <div class="subtitulo-lista">${hayNuevasSemana ? "Everything else" : "Everything"}</div>\n      <div class="grilla-tienda">${resto.map((c => tarjetaTienda(c, tienda, o))).join("")}</div>\n      ${faltan ? `<div class="vacio-suave">New things arrive every week ♥</div>` : ""}\n    </div>`;
 }
 
@@ -1068,7 +1091,7 @@ export function htmlPolaroid(e, {puedeRepetirFinal: puedeRepetirFinal = false, h
     const hitos = e.hitos.slice(-2).map((h => `<div class="hito-polaroid">${glifo("estrella")} ${esc(h)}</div>`)).join("");
     const imagen = items.length ? imagenDeItem(items[0]) : fotoArteDelDia(e);
     const lugares = Donde.pinesDe(e.fecha).pines.length;
-    return `\n    <figure class="polaroid ${dorada ? "dorada" : ""} ${clasesPagina(e, cuaderno)}" data-dia="${e.fecha}" data-indice="0" data-total="${items.length}">\n      <div class="marco-imagen">\n        ${imagen}\n        ${items.length > 1 ? `<span class="contador-fotos">1/${items.length}</span>` : ""}\n        ${dorada && puedeRepetirFinal ? `<button class="boton chico repetir-final" data-repetir-final="1">${glifo("corazon")} Relive</button>` : ""}\n      </div>\n      <figcaption>\n        <div class="fecha-polaroid">${esc(fechaPolaroid(e.fecha))} ${e.animo ? caraAnimo(e.animo, "mini") : ""}</div>\n        ${e.texto ? `<div class="escrito-polaroid" data-sin-nombre>${esc(e.texto)}</div>` : ""}\n        <div class="texto-polaroid ${e.texto ? "chico" : ""}">${esc(resumenDelDia(e, lugares))}</div>\n        ${hitos}${notas}\n        ${edicion ? "" : `<div class="botones-polaroid">\n          ${hayMapa ? `<button class="boton-mapa-dia" data-ver-mapa="1" type="button">${glifo("pin")} Our day's map</button>` : ""}\n          ${items.length ? `<button class="boton chico boton-fantasma boton-galeria" data-guardar-foto="1" type="button">Save to Photos</button>` : ""}\n          ${items.some((x => x.tipo !== "mapa" && x.tipo !== "final")) ? `<button class="boton-mapa-dia boton-borrar-foto ${items[0].tipo === "mapa" || items[0].tipo === "final" ? "oculto" : ""}" data-borrar-foto="1" type="button" aria-label="Delete this photo">🗑 Delete</button>` : ""}\n          <button class="boton-mapa-dia boton-decorar" data-decorar="1" type="button">✎ Decorate</button>\n        </div>`}\n      </figcaption>\n      ${htmlStickersPagina(e.estilo && e.estilo.stickers, htmlSticker)}\n    </figure>`;
+    return `\n    <figure class="polaroid ${dorada ? "dorada" : ""} ${clasesPagina(e, cuaderno)}" data-dia="${e.fecha}" data-indice="0" data-total="${items.length}">\n      <div class="marco-imagen">\n        ${imagen}\n        ${items.length > 1 ? `<span class="contador-fotos">1/${items.length}</span>` : ""}\n        ${dorada && puedeRepetirFinal ? `<button class="boton chico repetir-final" data-repetir-final="1">${glifo("corazon")} Relive</button>` : ""}\n      </div>\n      <figcaption>\n        <div class="fecha-polaroid">${esc(fechaPolaroid(e.fecha))} ${e.animo ? caraAnimo(e.animo, "mini") : ""}</div>\n        ${e.texto ? `<div class="escrito-polaroid" data-sin-nombre>${esc(e.texto)}</div>` : ""}\n        <div class="texto-polaroid ${e.texto ? "chico" : ""}">${esc(resumenDelDia(e, lugares))}</div>\n        ${hitos}${notas}\n        ${edicion ? "" : `<div class="botones-polaroid">\n          ${hayMapa ? `<button class="boton-mapa-dia" data-ver-mapa="1" type="button">${glifo("pin")} Our day's map</button>` : ""}\n          ${clipsDelDia(e.fecha).length ? `<button class="boton-mapa-dia boton-clips" data-ver-clips="1" type="button">${glifo("camara")} ${clipsDelDia(e.fecha).length === 1 ? "Our video" : `Our videos (${clipsDelDia(e.fecha).length})`}</button>` : ""}\n          ${items.length ? `<button class="boton chico boton-fantasma boton-galeria" data-guardar-foto="1" type="button">Save to Photos</button>` : ""}\n          ${items.some((x => x.tipo !== "mapa" && x.tipo !== "final")) ? `<button class="boton-mapa-dia boton-borrar-foto ${items[0].tipo === "mapa" || items[0].tipo === "final" ? "oculto" : ""}" data-borrar-foto="1" type="button" aria-label="Delete this photo">🗑 Delete</button>` : ""}\n          <button class="boton-mapa-dia boton-decorar" data-decorar="1" type="button">✎ Decorate</button>\n        </div>`}\n      </figcaption>\n      ${htmlStickersPagina(e.estilo && e.estilo.stickers, htmlSticker)}\n    </figure>`;
 }
 
 export function renderDiario(container, diario, opts = {}) {
@@ -1245,4 +1268,9 @@ export function htmlEstiloCuaderno(estilo) {
 
 export function renderCartas(container, cartas) {
     container.innerHTML = `\n    ${encabezado("Letters", "btn-volver-consulta")}\n    <div class="lista-journal lista-cartas">\n      <div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-cartas-volver" type="button">${glifo("atras")} Diary</button></div>\n      <div class="subtitulo-lista">Letters</div>\n      ${cartas.length ? cartas.map((c => `<button class="fila-carta" type="button" data-leer-carta="${esc(c.id)}">\n                  <span class="fila-carta-sello">${glifo("corazon")}</span>\n                  <span class="fila-carta-titulo">${esc(c.titulo)}</span>\n                  ${c.fecha ? `<span class="fila-carta-fecha">${esc(c.fecha)}</span>` : ""}\n                </button>`)).join("") : `<div class="vacio-suave">No letters yet.</div>`}\n    </div>`;
+}
+
+export function htmlClips({dia: dia, i: i = 0, total: total = 1, dur: dur = 0}) {
+    const seg = Math.max(1, Math.round(dur / 1e3));
+    return `\n    <div class="velo-estilo velo-clips" id="velo-clips">\n      <div class="papel cartel-clips" role="dialog" aria-label="Our videos">\n        <div class="titulo-estilo">${esc(fechaPolaroid(dia).toUpperCase())}${total > 1 ? ` · ${i + 1}/${total}` : ""} · ${seg}s</div>\n        <div class="clips-marco">\n          ${total > 1 ? `<button class="boton-icono flecha-clip" type="button" data-ir-clip="-1" aria-label="Previous video" ${i === 0 ? "disabled" : ""}>${glifo("izq")}</button>` : ""}\n          <video class="clip-video" playsinline loop controls></video>\n          ${total > 1 ? `<button class="boton-icono flecha-clip" type="button" data-ir-clip="1" aria-label="Next video" ${i === total - 1 ? "disabled" : ""}>${glifo("der")}</button>` : ""}\n        </div>\n        <div class="pie-estilo">\n          <button class="boton chico boton-fantasma" type="button" id="btn-clip-borrar">Delete</button>\n          <button class="boton chico boton-fantasma boton-galeria" type="button" id="btn-clip-galeria">Save to Photos</button>\n          <button class="boton chico" type="button" id="btn-clips-cerrar">${glifo("check")} Done</button>\n        </div>\n      </div>\n    </div>`;
 }

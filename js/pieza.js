@@ -16,6 +16,14 @@ const FPS = 12;
 
 const TINTA = "rgb(24,18,16)";
 
+const velitasPrendidasEn = {
+    t: 0
+};
+
+export function reencenderVelitas() {
+    velitasPrendidasEn.t = 0;
+}
+
 const cache = new Map;
 
 function img(rel) {
@@ -120,6 +128,16 @@ export const CUARTOS = {
     guatape: {
         luces: {
             farol: [ 246, 26, 92, [ 255, 220, 170 ] ]
+        }
+    },
+    cartagena: {
+        luces: {
+            farol: [ 246, 26, 92, [ 255, 206, 140 ] ]
+        }
+    },
+    chunjie: {
+        luces: {
+            farol: [ 246, 26, 92, [ 255, 150, 110 ] ]
         }
     }
 };
@@ -434,10 +452,15 @@ const DECORACIONES = {
     banderin: [ 28, 10 ],
     orquidea: [ 61, 9 ],
     chiva: [ 274, 117 ],
-    saco: [ 242, 101 ]
+    saco: [ 242, 101 ],
+    estufa: [ 300, 119 ],
+    bola_nieve: [ 185, 45 ],
+    postal: [ 304, 46 ],
+    gato_suerte: [ 299, 69 ],
+    fu: [ 41, 50 ]
 };
 
-const DECOS_TIENDA = new Set([ "luces", "farolitos", "poster", "pecera", "bonsai", "peluche", "banderin", "orquidea", "chiva", "saco" ]);
+const DECOS_TIENDA = new Set([ "luces", "farolitos", "poster", "pecera", "bonsai", "peluche", "banderin", "orquidea", "chiva", "saco", "estufa", "bola_nieve", "postal", "gato_suerte", "fu" ]);
 
 const MARCO = [ 158, 64 ];
 
@@ -507,6 +530,14 @@ const ANIM_DECO = {
     pecera: {
         n: 1,
         cuadro: () => 0
+    },
+    bola_nieve: {
+        n: 4,
+        cuadro: t => Math.floor(t / 600) % 4
+    },
+    gato_suerte: {
+        n: 3,
+        cuadro: t => [ 0, 1, 2, 1 ][Math.floor(t / 260) % 4]
     }
 };
 
@@ -1116,23 +1147,166 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
         }
     }
-    const VELAS = [];
-    for (let x = VX0 - 3; x <= VX1 + 3; x += 9) VELAS.push([ x, VY1 + 5 ]);
-    for (let x = 14; x <= MW - 10; x += 20) if (x < 150 || x > 250) VELAS.push([ x, 146 - (x % 40 === 14 ? 2 : 0) ]);
-    const FAROLES_VELITAS = [ [ 40, 140, "220,60,60" ], [ 92, 143, "246,200,40" ], [ 262, 141, "60,150,90" ], [ 316, 143, "60,100,200" ], [ 150, 145, "230,110,170" ], [ 238, 145, "246,140,40" ] ];
-    function brilloVela(x, y, rgb, a, r = 5) {
+    const azar = (a, b = 0) => {
+        const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+        return s - Math.floor(s);
+    };
+    const resplandores = new Map;
+    function resplandor(x, y, rgb, a, r) {
+        const aa = Math.max(.02, Math.round(a * 50) / 50);
+        const clave = `${rgb}|${r}|${aa}`;
+        let c = resplandores.get(clave);
+        if (!c) {
+            c = document.createElement("canvas");
+            c.width = c.height = r * 2 + 1;
+            const cx = c.getContext("2d");
+            for (let dy = -r; dy <= r; dy++) {
+                for (let dx = -r; dx <= r; dx++) {
+                    const dd = Math.hypot(dx, dy * 1.15);
+                    if (dd > r) continue;
+                    if (BAYER[(dy + 40) % 4][(dx + 40) % 4] > 16 * (1 - dd / r)) continue;
+                    cx.fillStyle = `rgba(${rgb},${(aa * (1 - dd / r)).toFixed(3)})`;
+                    cx.fillRect(dx + r, dy + r, 1, 1);
+                }
+            }
+            resplandores.set(clave, c);
+        }
         m.save();
         m.globalCompositeOperation = "screen";
-        for (let dy = -r; dy <= r; dy++) {
-            for (let dx = -r; dx <= r; dx++) {
-                const dd = Math.hypot(dx, dy * 1.15);
-                if (dd > r) continue;
-                if (BAYER[(y + dy + 40) % 4][(x + dx + 40) % 4] > 16 * (1 - dd / r)) continue;
-                m.fillStyle = `rgba(${rgb},${(a * (1 - dd / r)).toFixed(3)})`;
+        m.drawImage(c, Math.round(x) - r, Math.round(y) - r);
+        m.restore();
+    }
+    function charco(x, y, rgb, a, r) {
+        m.save();
+        m.globalCompositeOperation = "screen";
+        for (let dx = -r; dx <= r; dx++) {
+            for (let dy = 0; dy <= 1; dy++) {
+                const k = 1 - Math.abs(dx) / (r + 1) - dy * .35;
+                if (k <= 0 || BAYER[(y + dy + 40) % 4][(x + dx + 40) % 4] > 16 * k) continue;
+                m.fillStyle = `rgba(${rgb},${(a * k).toFixed(3)})`;
                 m.fillRect(Math.round(x + dx), Math.round(y + dy), 1, 1);
             }
         }
         m.restore();
+    }
+    const VELAS = [];
+    for (let x = VX0 - 2; x <= VX1 + 2; x += 7) VELAS.push({
+        x: x,
+        y: VY1 + 5,
+        alto: 3 + Math.floor(azar(x, 1) * 3),
+        piso: false
+    });
+    for (const x of [ 37, 45, 53 ]) VELAS.push({
+        x: x,
+        y: 38,
+        alto: 2,
+        piso: false
+    });
+    for (const x of [ 34, 52, 60, 70, 88, 96, 106, 124, 132, 256, 274, 284, 292, 310, 318, 327 ]) VELAS.push({
+        x: x,
+        y: 143 - Math.floor(x / 9) % 2 * 2,
+        alto: 4 + Math.floor(azar(x, 2) * 4),
+        piso: true
+    });
+    VELAS.forEach(((v, i) => {
+        v.orden = i;
+        v.chorreo = azar(v.x, 3) < .5 ? azar(v.x, 4) < .5 ? -1 : 2 : 0;
+    }));
+    const FAROLES_VELITAS = [ {
+        x: 39,
+        y: 145,
+        rgb: [ 222, 62, 62 ]
+    }, {
+        x: 75,
+        y: 146,
+        rgb: [ 246, 196, 44 ]
+    }, {
+        x: 111,
+        y: 145,
+        rgb: [ 232, 108, 170 ]
+    }, {
+        x: 141,
+        y: 147,
+        rgb: [ 70, 110, 210 ]
+    }, {
+        x: 243,
+        y: 147,
+        rgb: [ 150, 90, 200 ]
+    }, {
+        x: 261,
+        y: 145,
+        rgb: [ 246, 140, 40 ]
+    }, {
+        x: 297,
+        y: 146,
+        rgb: [ 64, 156, 96 ]
+    } ];
+    const VELAS_AFUERA = Array.from({
+        length: 26
+    }, ((_, i) => {
+        const enLaCalle = i < 16;
+        return {
+            x: vx0 + 2 + Math.floor(azar(i, 5) * (vx1 - vx0 - 3)),
+            y: enLaCalle ? vy1 - 1 - Math.floor(azar(i, 6) * 3) : vy0 + 30 + Math.floor(azar(i, 7) * (vy1 - vy0 - 36)),
+            f: azar(i, 8) * 10
+        };
+    }));
+    function vela(v, ahora, prendida, chispa) {
+        const {x: x, y: y, alto: alto} = v;
+        const tope = y - alto;
+        m.fillStyle = "rgb(150,110,78)";
+        m.fillRect(x - 1, y, 4, 1);
+        m.fillStyle = "rgb(246,240,224)";
+        m.fillRect(x, tope, 2, alto);
+        m.fillStyle = "rgb(208,198,178)";
+        m.fillRect(x + 1, tope, 1, alto);
+        m.fillStyle = "rgb(255,250,236)";
+        m.fillRect(x, tope, 1, 1);
+        if (v.chorreo && alto >= 3) {
+            m.fillStyle = "rgb(240,232,212)";
+            m.fillRect(x + v.chorreo, tope + 1, 1, 1 + (alto > 4 ? 1 : 0));
+        }
+        if (!prendida) {
+            px(x, tope - 1, "rgb(60,44,36)");
+            return;
+        }
+        const tit = Math.floor(ahora / 140 + v.orden * 3.3) % 3;
+        if (v.piso) charco(x + 1, y + 1, "255,170,80", .22, 7);
+        resplandor(x, tope - 2, "255,186,96", chispa ? .6 : .34 + tit * .04, v.piso ? 7 : 6);
+        px(x, tope - 1, "rgb(255,140,50)");
+        px(x, tope - 2, tit === 2 ? "rgb(255,248,210)" : "rgb(255,232,156)");
+        px(x + (tit === 0 ? 1 : 0), tope - 3 - (tit === 1 ? 1 : 0), "rgb(255,190,84)");
+        if (chispa) px(x, tope - 5, "rgb(255,255,255)");
+    }
+    function farolDePapel(f, ahora, i, encendido) {
+        const {x: x, y: y, rgb: rgb} = f;
+        const tit = Math.floor(ahora / 170 + i * 2.1) % 2;
+        const [r, g, b] = rgb;
+        const col = k => `rgb(${Math.min(255, Math.round(r * k))},${Math.min(255, Math.round(g * k))},${Math.min(255, Math.round(b * k))})`;
+        const claro = `rgb(${Math.min(255, r + 70)},${Math.min(255, g + 70)},${Math.min(255, b + 60)})`;
+        if (encendido) resplandor(x + 4, y - 5, rgb.join(","), .32 + tit * .05, 10);
+        if (encendido) charco(x + 4, y + 1, rgb.join(","), .16, 8);
+        const TAPA = "rgb(58,38,30)";
+        px(x + 3, y - 13, TAPA);
+        px(x + 5, y - 13, TAPA);
+        px(x + 4, y - 14, TAPA);
+        m.fillStyle = TAPA;
+        m.fillRect(x + 1, y - 12, 7, 1);
+        m.fillRect(x + 1, y, 7, 1);
+        m.fillStyle = col(encendido ? 1 : .6);
+        m.fillRect(x + 1, y - 11, 7, 1);
+        m.fillRect(x, y - 10, 9, 9);
+        m.fillRect(x + 1, y - 1, 7, 1);
+        m.fillStyle = col(encendido ? .72 : .45);
+        for (const cx of [ x + 2, x + 6 ]) m.fillRect(cx, y - 10, 1, 9);
+        m.fillRect(x, y - 6, 9, 1);
+        if (encendido) {
+            m.fillStyle = claro;
+            m.fillRect(x + 3, y - 9, 3, 7);
+            m.fillStyle = tit ? "rgb(255,246,200)" : "rgb(255,226,140)";
+            m.fillRect(x + 4, y - 6, 1, 2);
+        }
+        px(x + 4, y + 1, col(.6));
     }
     const FLOR_MINI = {
         girasol: "252,206,52",
@@ -1177,32 +1351,361 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         px(X0, Y0, 30, 1, noche ? "146,92,64" : "206,134,92");
         px(X0, Y0 + 5, 30, 1, noche ? "88,52,36" : "130,74,48");
     }
+    const MS_ENTRE_VELAS = 110;
     function velitas(ahora) {
-        VELAS.forEach((([x, y], i) => {
-            const tit = Math.floor(ahora / 140 + i * 3.3) % 3;
-            brilloVela(x, y - 5, "255,190,100", .32 + tit * .04, 6);
-            m.fillStyle = "rgb(244,240,226)";
-            m.fillRect(x, y - 4, 2, 4);
-            m.fillStyle = "rgb(206,198,180)";
-            m.fillRect(x + 1, y - 4, 1, 4);
-            m.fillStyle = tit === 2 ? "rgb(255,236,170)" : "rgb(255,200,90)";
-            m.fillRect(x, y - 6 - (tit === 1 ? 1 : 0), 1, 2);
-            m.fillStyle = "rgb(255,150,50)";
-            m.fillRect(x + (tit === 0 ? 1 : 0), y - 5, 1, 1);
+        if (!velitasPrendidasEn.t || ahora < velitasPrendidasEn.t) velitasPrendidasEn.t = ahora;
+        const t = ahora - velitasPrendidasEn.t - 600;
+        const tibio = Math.max(0, Math.min(1, t / (VELAS.length * MS_ENTRE_VELAS)));
+        if (tibio > 0) {
+            m.save();
+            m.globalCompositeOperation = "screen";
+            const gr = m.createLinearGradient(0, MH, 0, 112);
+            gr.addColorStop(0, `rgba(255,160,80,${(.16 * tibio).toFixed(3)})`);
+            gr.addColorStop(1, "rgba(255,160,80,0)");
+            m.fillStyle = gr;
+            m.fillRect(0, 112, MW, MH - 112);
+            m.restore();
+        }
+        VELAS.forEach((v => {
+            const cuando = v.orden * MS_ENTRE_VELAS;
+            vela(v, ahora, t >= cuando, t >= cuando && t < cuando + 220);
         }));
-        FAROLES_VELITAS.forEach((([x, y, rgb], i) => {
-            const tit = Math.floor(ahora / 170 + i * 2.1) % 2;
-            brilloVela(x + 3, y - 4, rgb, .3 + tit * .05, 8);
-            m.fillStyle = `rgb(${rgb})`;
-            m.fillRect(x, y - 8, 7, 8);
-            m.fillStyle = "rgba(255,240,200,0.75)";
-            m.fillRect(x + 2, y - 6, 3, 5);
-            m.fillStyle = "rgb(60,40,30)";
-            m.fillRect(x, y - 9, 7, 1);
-            m.fillRect(x, y, 7, 1);
-            m.fillStyle = tit ? "rgb(255,230,150)" : "rgb(255,200,90)";
-            m.fillRect(x + 3, y - 4, 1, 2);
+        FAROLES_VELITAS.forEach(((f, i) => {
+            const cerca = VELAS.filter((v => v.piso && Math.abs(v.x - f.x) < 14)).map((v => v.orden));
+            const cuando = (cerca.length ? Math.max(...cerca) : VELAS.length) * MS_ENTRE_VELAS + 120;
+            farolDePapel(f, ahora, i, t >= cuando);
         }));
+    }
+    function velitasAfuera(ahora) {
+        m.save();
+        m.beginPath();
+        m.rect(vx0, vy0, vx1 - vx0 + 1, vy1 - vy0 + 1);
+        m.clip();
+        for (const v of VELAS_AFUERA) {
+            const tit = Math.floor(ahora / 230 + v.f) % 4;
+            resplandor(v.x, v.y, "255,180,90", .2 + (tit === 0 ? .08 : 0), 3);
+            px(v.x, v.y, tit === 0 ? "rgb(255,240,190)" : "rgb(255,200,110)");
+        }
+        m.restore();
+    }
+    const ARBOL = {
+        x: 29,
+        y: 83,
+        cx: 23,
+        ancho: 46,
+        alto: 62
+    };
+    const PISOS_ARBOL = [ {
+        arriba: 34,
+        abajo: 52,
+        mitad: 21
+    }, {
+        arriba: 24,
+        abajo: 42,
+        mitad: 17
+    }, {
+        arriba: 14,
+        abajo: 31,
+        mitad: 13
+    }, {
+        arriba: 5,
+        abajo: 20,
+        mitad: 9
+    } ];
+    function mitadArbol(y) {
+        let h = -1;
+        for (const piso of PISOS_ARBOL) {
+            if (y < piso.arriba || y > piso.abajo) continue;
+            h = Math.max(h, Math.round(1 + (piso.mitad - 1) * (y - piso.arriba) / (piso.abajo - piso.arriba)));
+        }
+        return h;
+    }
+    function puntosEnElArbol(n, semilla, margen) {
+        const lista = [];
+        for (let i = 0; lista.length < n && i < n * 40; i++) {
+            const y = 7 + Math.floor(azar(i, semilla) * 45);
+            const h = mitadArbol(y) - margen;
+            if (h < 1) continue;
+            const x = ARBOL.cx - h + Math.floor(azar(i, semilla + 1) * (h * 2 + 1));
+            if (lista.some((([x2, y2]) => Math.abs(x2 - x) + Math.abs(y2 - y) < 5))) continue;
+            lista.push([ x, y ]);
+        }
+        return lista;
+    }
+    const BOLITAS_ARBOL = puntosEnElArbol(12, 21, 3);
+    const COLORES_BOLITAS = [ "rgb(214,56,64)", "rgb(70,120,214)", "rgb(232,176,60)", "rgb(226,120,180)", "rgb(236,236,240)" ];
+    let lienzoArbol = null;
+    function arbolDibujado() {
+        if (lienzoArbol) return lienzoArbol;
+        const c = document.createElement("canvas");
+        c.width = ARBOL.ancho;
+        c.height = ARBOL.alto;
+        const a = c.getContext("2d");
+        const p = (x, y, col) => {
+            a.fillStyle = col;
+            a.fillRect(x, y, 1, 1);
+        };
+        const cx = ARBOL.cx;
+        a.fillStyle = "rgb(104,70,48)";
+        a.fillRect(cx - 2, 51, 5, 4);
+        a.fillStyle = "rgb(206,84,70)";
+        a.fillRect(cx - 8, 54, 17, 1);
+        a.fillStyle = "rgb(178,58,52)";
+        a.fillRect(cx - 7, 55, 15, 7);
+        a.fillStyle = "rgb(132,40,40)";
+        a.fillRect(cx + 4, 55, 4, 7);
+        a.fillStyle = "rgb(222,176,72)";
+        a.fillRect(cx - 7, 57, 15, 1);
+        a.fillStyle = "rgb(110,32,34)";
+        a.fillRect(cx - 7, 61, 15, 1);
+        for (const piso of PISOS_ARBOL) {
+            for (let y = piso.arriba; y <= piso.abajo; y++) {
+                const half = Math.round(1 + (piso.mitad - 1) * (y - piso.arriba) / (piso.abajo - piso.arriba));
+                for (let x = cx - half; x <= cx + half; x++) {
+                    let col = "rgb(52,122,76)";
+                    if (x === cx - half || x === cx + half) col = "rgb(24,58,40)"; else if (x < cx - half + 3) col = "rgb(84,160,98)"; else if (x > cx + half - 5) col = "rgb(36,92,60)"; else if ((x * 7 + y * 3) % 11 === 0) col = "rgb(36,92,60)"; else if ((x * 5 + y * 13) % 17 === 0) col = "rgb(70,142,88)";
+                    p(x, y, col);
+                }
+                if (y === piso.abajo) for (let x = cx - half + 1; x <= cx + half - 1; x += 2) p(x, y + 1, "rgb(24,58,40)");
+            }
+        }
+        for (const [y0, largo] of [ [ 14, 12 ], [ 23, 18 ], [ 33, 24 ], [ 43, 30 ] ]) {
+            const x0 = cx - Math.floor(largo / 2);
+            for (let k = 0; k < largo; k += 2) {
+                const x = x0 + k;
+                const y = y0 + Math.round(k * .3);
+                if (Math.abs(x - cx) <= mitadArbol(y) - 1) p(x, y, "rgb(236,198,92)");
+            }
+        }
+        BOLITAS_ARBOL.forEach((([x, y], i) => {
+            a.fillStyle = COLORES_BOLITAS[i % COLORES_BOLITAS.length];
+            a.fillRect(x, y, 2, 2);
+            p(x, y, "rgb(255,250,236)");
+        }));
+        lienzoArbol = c;
+        return c;
+    }
+    const LUCES_ARBOL = puntosEnElArbol(30, 31, 1).filter((([x, y]) => !BOLITAS_ARBOL.some((([x2, y2]) => Math.abs(x2 - x) <= 2 && Math.abs(y2 - y) <= 2))));
+    const COLORES_LUCES = [ "255,82,82", "255,214,90", "90,200,120", "110,170,255", "255,140,210" ];
+    function regalos() {
+        const caja = (x, y, w, h, col, sombra, cinta) => {
+            m.fillStyle = col;
+            m.fillRect(x, y, w, h);
+            m.fillStyle = sombra;
+            m.fillRect(x + w - 2, y, 2, h);
+            m.fillStyle = cinta;
+            m.fillRect(x + Math.floor(w / 2), y, 1, h);
+            m.fillRect(x, y + Math.floor(h / 2), w, 1);
+            m.fillRect(x + Math.floor(w / 2) - 2, y - 1, 2, 1);
+            m.fillRect(x + Math.floor(w / 2) + 1, y - 1, 2, 1);
+            m.fillRect(x + Math.floor(w / 2), y - 1, 1, 1);
+        };
+        caja(62, 135, 10, 9, "rgb(206,58,62)", "rgb(160,40,46)", "rgb(240,200,90)");
+        caja(71, 139, 8, 5, "rgb(60,146,96)", "rgb(40,108,70)", "rgb(232,70,70)");
+        caja(33, 137, 9, 7, "rgb(78,118,210)", "rgb(56,88,170)", "rgb(250,250,246)");
+        caja(41, 141, 6, 3, "rgb(240,200,90)", "rgb(206,160,60)", "rgb(206,58,62)");
+    }
+    function navidadMuebles() {
+        m.drawImage(arbolDibujado(), ARBOL.x, ARBOL.y);
+        regalos();
+    }
+    function guirnalda(x0, x1, y, cae, ahora, desfase, conBrillo) {
+        const mid = (x0 + x1) / 2;
+        const half = (x1 - x0) / 2;
+        const yDe = x => Math.round(y + cae * (1 - ((x - mid) / half) ** 2));
+        for (let x = x0; x <= x1; x++) px(x, yDe(x), "rgb(34,66,44)");
+        let k = 0;
+        for (let x = x0 + 2; x <= x1 - 2; x += 5, k++) {
+            const col = COLORES_LUCES[(k + desfase) % COLORES_LUCES.length];
+            const prendida = (Math.floor(ahora / 650) + k) % 3 !== 0;
+            if (prendida && conBrillo) resplandor(x, yDe(x) + 1, col, .22, 3);
+            px(x, yDe(x) + 1, prendida ? `rgb(${col})` : "rgb(90,84,80)");
+        }
+    }
+    function navidadLuces(ahora, deNoche) {
+        if (deNoche) {
+            const cx = ARBOL.x + ARBOL.cx;
+            const cy = ARBOL.y + 32;
+            m.save();
+            m.globalCompositeOperation = "screen";
+            const gr = m.createRadialGradient(cx, cy, 2, cx, cy, 38);
+            gr.addColorStop(0, "rgba(255,206,140,0.2)");
+            gr.addColorStop(1, "rgba(255,206,140,0)");
+            m.fillStyle = gr;
+            m.fillRect(cx - 40, cy - 40, 80, 80);
+            m.restore();
+        }
+        LUCES_ARBOL.forEach((([x, y], i) => {
+            const col = COLORES_LUCES[i % COLORES_LUCES.length];
+            const prendida = (Math.floor(ahora / 520) + i) % 4 !== 0;
+            if (!prendida) return;
+            if (deNoche) resplandor(ARBOL.x + x, ARBOL.y + y, col, .26, 4);
+            px(ARBOL.x + x, ARBOL.y + y, `rgb(${col})`);
+        }));
+        const sx = ARBOL.x + ARBOL.cx;
+        const sy = ARBOL.y + 1;
+        const fuerte = Math.floor(ahora / 900) % 3 === 0;
+        resplandor(sx, sy + 1, "255,226,120", deNoche ? fuerte ? .5 : .36 : .18, deNoche ? 7 : 4);
+        const ORO = "rgb(255,214,80)";
+        px(sx, sy - 1, ORO);
+        m.fillStyle = ORO;
+        m.fillRect(sx - 2, sy, 5, 1);
+        m.fillRect(sx - 1, sy + 1, 3, 1);
+        px(sx - 1, sy + 2, ORO);
+        px(sx + 1, sy + 2, ORO);
+        px(sx, sy, fuerte ? "rgb(255,255,240)" : "rgb(255,236,150)");
+        guirnalda(VX0 - 4, VX1 + 4, VY0 - 3, 4, ahora, 0, deNoche);
+        guirnalda(150, 193, 57, 4, ahora, 2, deNoche);
+        guirnalda(193, 236, 57, 4, ahora, 4, deNoche);
+    }
+    function nevadaNavidena(ahora) {
+        const w = vx1 - vx0 + 1;
+        const h = vy1 - vy0 + 1;
+        m.save();
+        m.beginPath();
+        m.rect(vx0, vy0, w, h);
+        m.clip();
+        m.fillStyle = "rgb(244,246,252)";
+        for (let i = 0; i < 30; i++) {
+            const g = gotas[i];
+            const y = vy0 + (g.y + ahora / 1e3 * 9 * g.v) % h;
+            const x = vx0 + ((g.x + Math.sin(ahora / 800 + i) * 2) % w + w) % w;
+            m.fillRect(Math.round(x), Math.round(y), i % 5 === 0 ? 2 : 1, 1);
+        }
+        m.restore();
+    }
+    const fuegos = {
+        cohetes: [],
+        chispas: [],
+        prox: 0,
+        ultimo: 0,
+        destello: null
+    };
+    const COLORES_FUEGOS = [ "255,90,90", "255,210,90", "120,220,140", "120,180,255", "255,140,220", "255,255,240" ];
+    function fuegosArtificiales(ahora, intenso) {
+        const dt = fuegos.ultimo ? Math.min(250, ahora - fuegos.ultimo) / 1e3 : 0;
+        fuegos.ultimo = ahora;
+        const w = vx1 - vx0 + 1;
+        if (ahora > fuegos.prox) {
+            fuegos.cohetes.push({
+                x: vx0 + 6 + Math.random() * (w - 12),
+                y: vy1 - 6,
+                v: 30 + Math.random() * 14,
+                hasta: vy0 + 6 + Math.random() * 20,
+                col: COLORES_FUEGOS[Math.floor(Math.random() * COLORES_FUEGOS.length)],
+                estela: []
+            });
+            fuegos.prox = ahora + (intenso ? 220 + Math.random() * 420 : 900 + Math.random() * 1500);
+        }
+        m.save();
+        m.beginPath();
+        m.rect(vx0, vy0, w, vy1 - vy0 + 1);
+        m.clip();
+        for (const c of fuegos.cohetes) {
+            c.estela.unshift([ c.x, c.y ]);
+            c.estela.length = Math.min(c.estela.length, 4);
+            c.y -= c.v * dt;
+            c.x += Math.sin(c.y / 3) * .2;
+            c.estela.forEach((([x, y], k) => px(x, y, `rgba(255,220,170,${(.6 - k * .14).toFixed(2)})`)));
+            px(c.x, c.y, "rgb(255,246,220)");
+            if (c.y <= c.hasta) {
+                c.listo = true;
+                const n = intenso ? 30 : 22 + Math.floor(Math.random() * 7);
+                const rapidez = 15 + Math.random() * 8;
+                const doble = Math.random() < .35;
+                for (let k = 0; k < n; k++) {
+                    const ang = k / n * Math.PI * 2 + Math.random() * .2;
+                    const vel = rapidez * (.75 + Math.random() * .3);
+                    fuegos.chispas.push({
+                        x: c.x,
+                        y: c.y,
+                        px: c.x,
+                        py: c.y,
+                        vx: Math.cos(ang) * vel,
+                        vy: Math.sin(ang) * vel,
+                        t: 0,
+                        vida: 1.3 + Math.random() * .7,
+                        col: c.col
+                    });
+                    if (doble && k % 2 === 0) fuegos.chispas.push({
+                        x: c.x,
+                        y: c.y,
+                        px: c.x,
+                        py: c.y,
+                        vx: Math.cos(ang) * vel * .5,
+                        vy: Math.sin(ang) * vel * .5,
+                        t: 0,
+                        vida: 1,
+                        col: "255,255,240"
+                    });
+                }
+                fuegos.destello = {
+                    col: c.col,
+                    t: ahora,
+                    x: c.x,
+                    y: c.y
+                };
+            }
+        }
+        fuegos.cohetes = fuegos.cohetes.filter((c => !c.listo));
+        const d = fuegos.destello;
+        if (d && ahora - d.t < 160) {
+            resplandor(d.x, d.y, d.col, .5, 6);
+            m.fillStyle = "rgb(255,255,245)";
+            m.fillRect(Math.round(d.x) - 1, Math.round(d.y) - 1, 3, 3);
+        }
+        for (const s of fuegos.chispas) {
+            s.px = s.x;
+            s.py = s.y;
+            s.t += dt;
+            s.vx *= 1 - .8 * dt;
+            s.vy = s.vy * (1 - .8 * dt) + 8 * dt;
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            const k = s.t / s.vida;
+            if (k >= 1) continue;
+            if (k > .7 && Math.random() < .4) continue;
+            const a = k < .2 ? 1 : 1 - (k - .2) / .8;
+            if (k < .35) resplandor(s.x, s.y, s.col, .16, 2);
+            if (k < .5) linea(s.px, s.py, s.x, s.y, `rgba(${s.col},${(a * .55).toFixed(2)})`);
+            px(s.x, s.y, k < .12 ? "rgb(255,255,245)" : `rgba(${s.col},${a.toFixed(2)})`);
+        }
+        fuegos.chispas = fuegos.chispas.filter((s => s.t < s.vida));
+        m.restore();
+    }
+    function destelloDeFuegos(ahora) {
+        const d = fuegos.destello;
+        if (!d) return;
+        const k = (ahora - d.t) / 500;
+        if (k >= 1) return;
+        const cx = (VX0 + VX1) / 2;
+        const cy = (VY0 + VY1) / 2;
+        m.save();
+        m.globalCompositeOperation = "screen";
+        const gr = m.createRadialGradient(cx, cy, 4, cx, cy, 110);
+        gr.addColorStop(0, `rgba(${d.col},${(.2 * (1 - k)).toFixed(3)})`);
+        gr.addColorStop(1, `rgba(${d.col},0)`);
+        m.fillStyle = gr;
+        m.fillRect(0, 0, MW, MH);
+        m.restore();
+    }
+    const PAPELITOS = Array.from({
+        length: 46
+    }, ((_, i) => ({
+        x: SX0 + azar(i, 9) * (SX1 - SX0),
+        v: 14 + azar(i, 10) * 16,
+        f: azar(i, 11) * 100,
+        col: COLORES_FUEGOS[i % (COLORES_FUEGOS.length - 1)]
+    })));
+    function papelitos(ahora) {
+        const alto = MH + 10;
+        for (const p of PAPELITOS) {
+            const y = (p.f * 37 + ahora / 1e3 * p.v) % alto - 6;
+            const x = p.x + Math.sin(ahora / 420 + p.f) * 3;
+            const gira = Math.floor(ahora / 180 + p.f) % 3;
+            m.fillStyle = `rgb(${p.col})`;
+            m.fillRect(Math.round(x), Math.round(y), gira === 1 ? 1 : 2, gira === 1 ? 2 : 1);
+        }
     }
     function pixel(x, y, c) {
         m.fillStyle = c;
@@ -1370,7 +1873,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const VEL_MASCOTA = {
         gato: 20,
         perro: 26,
-        serpiente: 8
+        serpiente: 8,
+        capibara: 10,
+        cabra: 22
     };
     const mas = {
         id: null,
@@ -1386,7 +1891,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const CUADROS_MASCOTA = {
         gato: [ "sentado", "sentado_b", "parpadeo", "dormido", "dormido_b", "camina", "camina_b", "camina_c", "camina_d" ],
         perro: [ "sentado", "sentado_b", "parpadeo", "contento", "dormido", "dormido_b", "camina", "camina_b", "camina_c", "camina_d" ],
-        serpiente: [ "enroscada", "alta", "lengua", "dormida", "repta", "repta_b", "repta_c", "repta_d", "repta_e", "repta_f" ]
+        serpiente: [ "enroscada", "alta", "lengua", "dormida", "repta", "repta_b", "repta_c", "repta_d", "repta_e", "repta_f" ],
+        capibara: [ "sentado", "sentado_b", "parpadeo", "dormido", "dormido_b", "camina", "camina_b", "camina_c", "camina_d" ],
+        cabra: [ "sentado", "sentado_b", "parpadeo", "dormido", "dormido_b", "camina", "camina_b", "camina_c", "camina_d" ]
     };
     let ultimoCuadro = null;
     const masC = document.createElement("canvas");
@@ -1455,6 +1962,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (mas.corazon && ahora - mas.corazon < 2e3) return "perro_contento";
             return `perro_sentado${alt(240) ? "_b" : ""}`;
         }
+        if (id === "capibara") return `capibara_sentado${ahora % 5200 < 400 ? "_b" : ""}`;
+        if (id === "cabra") return `cabra_sentado${Math.floor(ahora / 900) % 5 === 0 ? "_b" : ""}`;
         return `gato_sentado${Math.floor(ahora / 650) % 4 === 0 ? "_b" : ""}`;
     }
     function dibujarMascota(e, ahora) {
@@ -1898,6 +2407,12 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
         if (e.jardin) jardinera(e.jardin, e.momento);
         if (gris) climaVentana(cuarto === "cabana" && (clima === "lluvia" || clima === "llovizna") ? "nieve" : cuarto === "cabana" && clima === "tormenta" ? "ventisca" : clima, ahora);
+        const fi = e.fiestas || {
+            velitas: !!e.velitas
+        };
+        if (fi.velitas && clave !== "dia" && clave !== "siesta") velitasAfuera(ahora);
+        if (fi.nevada && !gris) nevadaNavidena(ahora);
+        if (fi.fuegos) fuegosArtificiales(ahora, !!fi.medianoche);
         sprite(rutaCuarto("fondo.png"), 0, 0);
         cortinasVivas(ahora);
         if (cuarto === "depto") petalosDelFlorero(ahora);
@@ -1920,6 +2435,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
         for (const id of e.decoraciones || []) dibujarDeco(id, e, ahora);
         vidaDecos(e.decoraciones || [], e, ahora, clave);
+        if (fi.navidad) navidadMuebles();
         if (e.companero) {
             const f = img(rutaCuarto("fondo.png"));
             if (listo(f)) m.drawImage(f, 168, 120, 56, 19, COMP_X - 28, 120, 56, 19);
@@ -2081,6 +2597,15 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 dibujarDeco("farolitos", e, ahora);
                 for (const [lx, ly] of FOCOS_FAROLITOS) halo(fx + lx, fy + ly, "255,130,90", .22);
             }
+            if (decos.includes("estufa")) {
+                const [ex, ey] = DECORACIONES.estufa;
+                const tit = Math.floor(ahora / 180) % 3;
+                resplandor(ex + 10, ey + 15, "255,150,70", .34 + tit * .05, 16);
+                charco(ex + 10, ey + 24, "255,150,70", .18, 12);
+                m.fillStyle = tit === 1 ? "rgb(255,214,120)" : "rgb(255,170,80)";
+                m.fillRect(ex + 8, ey + 14, 4, 3);
+                if (tit === 2) px(ex + 9, ey + 13, "rgb(255,240,190)");
+            }
             if (decos.includes("luces")) {
                 const [lx0, ly0] = DECORACIONES.luces;
                 dibujarDeco("luces", e, ahora);
@@ -2089,7 +2614,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 }));
             }
         }
-        if (e.velitas && clave !== "dia" && clave !== "siesta") velitas(ahora);
+        if (fi.velitas && clave !== "dia" && clave !== "siesta") velitas(ahora);
+        if (fi.navidad) navidadLuces(ahora, clave !== "dia");
+        if (fi.fuegos) destelloDeFuegos(ahora);
         if (clima === "tormenta") {
             if (!rayo.prox) rayo.prox = ahora + 5e3 + Math.random() * 12e3;
             if (ahora > rayo.prox) {
@@ -2230,6 +2757,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             alto: alto
         } : null;
         dibujarMascota(e, ahora);
+        if (fi.medianoche) papelitos(ahora);
         for (const id of e.avisos) aviso(id, ahora);
         if (e.deseo === "nuevo" && !e.dormido) {
             let yNube = y0 + fig.arriba - 16;
