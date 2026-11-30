@@ -668,6 +668,20 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             lado: -1
         }
     };
+    function luzDeBorde(destC, destX, auxX, rim, lado, alfa) {
+        auxX.globalCompositeOperation = "source-over";
+        auxX.clearRect(0, 0, 96, 96);
+        auxX.drawImage(destC, 0, 0);
+        auxX.globalCompositeOperation = "destination-out";
+        auxX.drawImage(destC, lado < 0 ? 1 : -1, 1);
+        auxX.globalCompositeOperation = "source-in";
+        auxX.fillStyle = `rgb(${rim.col.join(",")})`;
+        auxX.fillRect(0, 0, 96, 96);
+        auxX.globalCompositeOperation = "source-over";
+        destX.globalAlpha = alfa;
+        destX.drawImage(auxX.canvas, 0, 0);
+        destX.globalAlpha = 1;
+    }
     let vw = 1;
     let vh = 1;
     let dpr = 1;
@@ -1817,6 +1831,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             const i = img(capa.src);
             if (listo(i)) compX.drawImage(i, 0, 0);
         }
+        const rimC = BORDE_LUZ[luzDe(e)];
+        if (rimC) luzDeBorde(compC, compX, compTinX, rimC, volteado ? -rimC.lado : rimC.lado, rimC.a * (e.clima && e.clima !== "despejado" ? .5 : 1));
         const luz = c.quien === "mantou" ? LUZ_CLARO[dormido ? e.momento === "noche" ? "dormido" : "siesta" : e.momento] : null;
         if (luz) {
             compTinX.globalCompositeOperation = "source-over";
@@ -2704,21 +2720,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 if (listo(a)) act.drawImage(a, 0, 0);
             }
             const rim = BORDE_LUZ[luzDe(e)];
-            if (rim) {
-                let lado = rim.lado;
-                if (volteado) lado = -lado;
-                tin.globalCompositeOperation = "source-over";
-                tin.clearRect(0, 0, 96, 96);
-                tin.drawImage(actC, 0, 0);
-                tin.globalCompositeOperation = "destination-out";
-                tin.drawImage(actC, lado < 0 ? 1 : -1, 1);
-                tin.globalCompositeOperation = "source-in";
-                tin.fillStyle = `rgb(${rim.col.join(",")})`;
-                tin.fillRect(0, 0, 96, 96);
-                act.globalAlpha = rim.a * (gris ? .5 : 1);
-                act.drawImage(tinC, 0, 0);
-                act.globalAlpha = 1;
-            }
+            if (rim) luzDeBorde(actC, act, tin, rim, volteado ? -rim.lado : rim.lado, rim.a * (gris ? .5 : 1));
             const luz = Personaje.esMantou() ? LUZ_CLARO[luzDe(e)] : null;
             if (luz) {
                 tin.globalCompositeOperation = "source-over";

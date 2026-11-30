@@ -309,7 +309,22 @@ function cargarFechasDeElla(datos) {
     fechasDeElla = (Array.isArray(datos) ? datos : []).map(Fechas.fechaValida).filter(Boolean).slice(0, Fechas.MAX_FECHAS);
 }
 
-const todasLasFechas = () => [ ...Fechas.fechasDeConfig(FECHAS), ...fechasDeElla ];
+const todasLasFechas = () => [ ...Fechas.fechasDeConfig(FECHAS), ...fechaDelCompromiso(), ...fechasDeElla ];
+
+function fechaDelCompromiso() {
+    const si = Final.dijoQueSi() && Final.fechaDelSi();
+    if (!si) return [];
+    const d = new Date(si);
+    return [ {
+        id: "compromiso",
+        nombre: "Our engagement",
+        mes: d.getMonth() + 1,
+        dia: d.getDate(),
+        anio: d.getFullYear(),
+        tipo: "aniversario",
+        fija: true
+    } ];
+}
 
 const bodaEsHoy = () => Fechas.bodaEsHoy(fechasDeElla);
 
@@ -613,10 +628,25 @@ const CLAVE_AVISO_BACKUP = "baozi_aviso_backup";
 
 const SEMANA_MS = 7 * 864e5;
 
+const CLAVE_AVISO_BACKUP_SI = "baozi_aviso_backup_si";
+
 function talVezAvisarBackup(ahora = Date.now()) {
     if (!mascota || controller.vista !== "cara" || visita || !puedeComentar() || finalOcupado()) return false;
     const hora = new Date(ahora).getHours();
     if (hora < 10 || hora >= 22) return false;
+    const si = Final.dijoQueSi() && Final.fechaDelSi();
+    if (si && ahora - si > 4 * 36e5 && (storage.ultimoBackup() || 0) < si) {
+        const hoy = claveDelDia(new Date(ahora));
+        try {
+            if (localStorage.getItem(CLAVE_AVISO_BACKUP_SI) === hoy) return false;
+            localStorage.setItem(CLAVE_AVISO_BACKUP_SI, hoy);
+        } catch (e) {
+            return false;
+        }
+        const hayVideo = !!(Final.estadoParaGuardar().videoDelSi || (Final.estadoParaGuardar().videos || []).length);
+        if (hayVideo) decirDos("Let's keep our video safe ♥ It's at the top of the diary: Save to Photos.", "And a backup too: Notebook → Settings → Save backup ♥", 7e3, 7e3); else decir("Let's keep that day safe ♥ Notebook → Settings → Save backup", 7e3);
+        return true;
+    }
     const desde = storage.ultimoBackup() || mascota.creadoEn || ahora;
     if (ahora - desde < SEMANA_MS) return false;
     try {
@@ -1226,7 +1256,12 @@ function fotoDelAnillo() {
     return finales.length ? finales[finales.length - 1].dataUrl : null;
 }
 
+let hablandoHasta = 0;
+
+const estaHablando = () => Date.now() < hablandoHasta;
+
 function decir(texto, ms = 2600) {
+    hablandoHasta = Math.max(hablandoHasta, Date.now() + ms);
     globoTemporal = Personaje.conNombre(texto);
     clearTimeout(timeoutGlobo);
     timeoutGlobo = setTimeout((() => {
@@ -1947,8 +1982,16 @@ function puedeContarFiesta() {
     return !!mascota && !mascota.dormida && controller.vista === "cara" && !visita && puedeComentar();
 }
 
+function companeroFesteja(texto, retraso = 1800) {
+    if (mudanza.estado !== "vive") return;
+    setTimeout((() => {
+        if (controller.vista === "cara" && mascota && !mascota.dormida) decirCompanero(texto, 5200);
+    }), retraso);
+}
+
 function decirDos(a, b, ms1 = 6e3, ms2 = 6500) {
     decir(a, ms1);
+    hablandoHasta = Math.max(hablandoHasta, Date.now() + ms1 + 400 + ms2);
     setTimeout((() => {
         if (controller.vista === "cara" && mascota && !mascota.dormida) decir(b, ms2);
     }), ms1 + 400);
@@ -1960,6 +2003,7 @@ function talVezContarVelitas() {
     if (diario) diario.anotarHito("Día de las Velitas ♥");
     guardarTodo();
     decirDos("It's the Day of the Little Candles! In Colombia we light them tonight ♥", "Every little candle is a wish… let's make one together ♥");
+    companeroFesteja("I lit one for us ♥");
     return true;
 }
 
@@ -1976,6 +2020,7 @@ function talVezContarNavidad() {
         Sonido.sonar("hito");
         const otra = hoy.getDate() === 24 ? "In China, people give apples on Christmas Eve… for a peaceful year ♥" : "You're my favorite present ♥";
         decirDos("Merry Christmas!! ♥ I left you buñuelos in the fridge.", otra);
+        companeroFesteja("Merry Christmas! Our first one together in this room ♥");
         return true;
     }
     const noches = Fiestas.nochesParaNavidad(hoy);
@@ -1983,6 +2028,7 @@ function talVezContarNavidad() {
     if (!primeraVez(`baozi_arbol_${anio}`)) return false;
     const otra = hoy.getDate() === 16 ? "Tonight the Novena starts in Colombia: nine nights of carols and buñuelos!" : noches === 1 ? "Only one more sleep until Christmas!" : `Only ${noches} more sleeps until Christmas!`;
     decirDos("I put up our Christmas tree! ♥", otra);
+    companeroFesteja("I put the star on top!");
     return true;
 }
 
@@ -1998,14 +2044,33 @@ function talVezContarAnioNuevo() {
         guardarTodo();
         Sonido.sonar("hito");
         decirDos("Happy New Year!! ♥", "Here's to another year together… let's make it the best one yet ♥");
+        companeroFesteja("Happy New Year!! ♥", 900);
         return true;
     }
     if (m === 11 && d === 31 && hoy.getHours() >= 20 && Fiestas.segundosParaAnioNuevo(hoy) === null) {
         if (!primeraVez(`baozi_nochevieja_${hoy.getFullYear()}`)) return false;
         decirDos("It's New Year's Eve! ♥ Look out the window, the fireworks started!", "In Colombia we eat 12 grapes at midnight… one wish for each!");
+        companeroFesteja("I already know all twelve of my wishes ♥");
         return true;
     }
     return false;
+}
+
+function talVezAniversarioDelSi() {
+    const si = Final.dijoQueSi() && Final.fechaDelSi();
+    if (!si || !puedeContarFiesta()) return false;
+    const d = new Date(si);
+    const hoy = new Date;
+    const anios = hoy.getFullYear() - d.getFullYear();
+    if (anios < 1 || hoy.getMonth() !== d.getMonth() || hoy.getDate() !== d.getDate()) return false;
+    if (!primeraVez(`baozi_aniv_si_${hoy.getFullYear()}`)) return false;
+    if (diario) diario.anotarHito(`${anios} ${anios === 1 ? "year" : "years"} engaged ♥`);
+    guardarTodo();
+    Sonido.sonar("hito");
+    mostrarEspecial("enamorado", 5e3);
+    decirDos(`Happy anniversary!! ♥ ${anios === 1 ? "One year" : `${anios} years`} since you said yes.`, "I'd say yes all over again ♥");
+    companeroFesteja("Best day ever. Still. ♥", 2500);
+    return true;
 }
 
 let ultimaCuenta = null;
@@ -5426,7 +5491,7 @@ function tick() {
         puesto: amigos.puesto
     });
     talVezLluviaRiega();
-    if (!talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezContarNavidad() && !talVezContarAnioNuevo() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
+    if (!estaHablando() && !talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezContarNavidad() && !talVezContarAnioNuevo() && !talVezAniversarioDelSi() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
         talVezVisita();
         talVezPedirDiario();
     }
