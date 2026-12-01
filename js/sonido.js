@@ -279,6 +279,16 @@ const VOCES = {
         forma: "square",
         vol: .025
     }),
+    hoja: t => {
+        ruido(t, .16, {
+            vol: .07,
+            corte: 2600
+        });
+        nota(1760, t + .04, .03, {
+            forma: "triangle",
+            vol: .02
+        });
+    },
     grieta: t => {
         nota(160, t, .05, {
             forma: "sawtooth",

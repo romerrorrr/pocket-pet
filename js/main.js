@@ -88,6 +88,8 @@ import { limpiarCuaderno } from "./estiloDiario.js";
 
 import { Palabras, PALABRAS, decirEnVoz, hayVoz } from "./palabras.js";
 
+import { PreguntasPareja, preguntaPorId, RESPUESTAS_QUIEN, MAX_NOTA } from "./preguntas.js";
+
 import { tieneSticker, srcStickerLugar, cuantosTiene } from "./album.js";
 
 import { resumenDelMes, abrirLibrito, mesDe, mesAnterior, nombreDelMes } from "./nuestroMes.js";
@@ -108,7 +110,7 @@ const tabbarEl = document.getElementById("tabbar");
 
 const marcoEl = document.querySelector(".marco-manito");
 
-const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "descubrimiento", "lugarcerca", "encuentro", "carta", "final", "lente", "caminar", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "ritmo", "tejo", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles" ]);
+const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "descubrimiento", "lugarcerca", "encuentro", "carta", "final", "lente", "caminar", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "ritmo", "tejo", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles", "pregunta" ]);
 
 const VISTAS_CON_TABBAR = new Set([]);
 
@@ -139,6 +141,7 @@ function guardarTodo() {
         jardin: jardin.aObjeto(),
         cuaderno: estiloCuaderno,
         palabras: palabras.aObjeto(),
+        preguntas: preguntasReg.aObjeto(),
         meses: mesesReg,
         restaurante: restauranteReg.aObjeto()
     });
@@ -248,6 +251,10 @@ let jardin = new Jardin;
 let estiloCuaderno = limpiarCuaderno(null);
 
 let palabras = new Palabras;
+
+let preguntasReg = new PreguntasPareja;
+
+let preguntaAbierta = null;
 
 let restauranteReg = new Restaurante;
 
@@ -728,6 +735,7 @@ function arrancar() {
         jardin = Jardin.desdeObjeto(guardado.extras && guardado.extras.jardin);
         estiloCuaderno = limpiarCuaderno(guardado.extras && guardado.extras.cuaderno);
         palabras = Palabras.desdeObjeto(guardado.extras && guardado.extras.palabras);
+        preguntasReg = PreguntasPareja.desdeObjeto(guardado.extras && guardado.extras.preguntas);
         mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
         restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
         if (restauranteReg.reembolso) {
@@ -875,6 +883,7 @@ function confirmarNombre() {
     jardin = new Jardin;
     estiloCuaderno = limpiarCuaderno(null);
     palabras = new Palabras;
+    preguntasReg = new PreguntasPareja;
     mesesReg = cargarMeses(null);
     restauranteReg = new Restaurante;
     cargarLugaresDeElla(null);
@@ -963,6 +972,10 @@ function renderVistaActual() {
 
       case "palabra":
         renderPalabraActual();
+        break;
+
+      case "pregunta":
+        renderPreguntaActual();
         break;
 
       case "mes":
@@ -2054,6 +2067,119 @@ function talVezContarAnioNuevo() {
         return true;
     }
     return false;
+}
+
+function talVezPreguntaDeLaNoche() {
+    if (!mascota || controller.vista !== "cara" || visita || lenteAbierto || Final.fotoPedida() || finalOcupado()) return false;
+    if (!PreguntasPareja.esHora()) return false;
+    const clave = claveDelDiaLogico();
+    if (preguntasReg.avisada === clave || preguntasReg.respondida(clave)) return false;
+    preguntasReg.avisada = clave;
+    preguntasReg.deLaNoche(clave);
+    guardarTodo();
+    if (mascota.dormida) {
+        abrirPregunta(clave, "casa");
+        return true;
+    }
+    decir("It's question time ♥ Tonight's one is for both of you.", 3600);
+    setTimeout((() => {
+        if (controller.vista === "cara" && !lenteAbierto) abrirPregunta(clave, "casa");
+    }), 3e3);
+    return true;
+}
+
+function abrirPregunta(clave, volver = "casa") {
+    const ya = preguntasReg.porDia[clave];
+    preguntasReg.deLaNoche(clave);
+    preguntaAbierta = {
+        clave: clave,
+        volver: volver,
+        eleccion: ya && ya.respuesta || null,
+        nota: ya && ya.nota || ""
+    };
+    conTransicion((() => {
+        prepararVista("pregunta");
+        renderVistaActual();
+    }));
+}
+
+function renderPreguntaActual() {
+    if (!preguntaAbierta) return conTransicion(irACasa);
+    const {clave: clave} = preguntaAbierta;
+    const q = preguntasReg.deLaNoche(clave);
+    const r = preguntasReg.porDia[clave];
+    R.renderPregunta(screenEl, q, {
+        fecha: fechaLegible(clave),
+        eleccion: preguntaAbierta.eleccion,
+        nota: preguntaAbierta.nota,
+        yaRespondida: !!(r && r.t),
+        max: MAX_NOTA
+    });
+    const guardar = document.getElementById("btn-pregunta-guardar");
+    const nota = document.getElementById("nota-pregunta");
+    const listo = () => {
+        if (guardar) guardar.disabled = q.tipo === "quien" && !preguntaAbierta.eleccion;
+    };
+    listo();
+    for (const b of screenEl.querySelectorAll("[data-respuesta]")) b.addEventListener("click", (() => {
+        Sonido.sonar("tocar");
+        preguntaAbierta.eleccion = b.dataset.respuesta;
+        for (const x of screenEl.querySelectorAll("[data-respuesta]")) {
+            x.classList.toggle("elegido", x === b);
+            x.setAttribute("aria-checked", String(x === b));
+        }
+        listo();
+    }));
+    if (nota) nota.addEventListener("input", (() => preguntaAbierta.nota = nota.value));
+    const despues = document.getElementById("btn-pregunta-luego");
+    if (despues) despues.addEventListener("click", (() => {
+        Sonido.sonar("tocar");
+        const v = preguntaAbierta.volver;
+        preguntaAbierta = null;
+        conTransicion(v === "diario" ? irAlDiario : irACasa);
+    }));
+    if (guardar) guardar.addEventListener("click", (() => {
+        if (q.tipo === "quien" && !preguntaAbierta.eleccion) return;
+        guardar.disabled = true;
+        const primera = preguntasReg.responder(clave, {
+            respuesta: preguntaAbierta.eleccion,
+            nota: nota ? nota.value : preguntaAbierta.nota
+        });
+        if (diario) diario._entradaCreando(clave);
+        const monedas = primera ? tienda.ganar("pregunta") : 0;
+        guardarTodo();
+        Sonido.sonar("guardado");
+        const v = preguntaAbierta.volver;
+        const sub = q.tipo === "quien" && preguntaAbierta.eleccion === "ambos" ? "Both of you. Of course ♥" : "It's in tonight's diary page.";
+        preguntaAbierta = null;
+        paginaParaMostrar = clave;
+        controller.vista = "feedback";
+        conTransicion((() => R.renderFeedback(screenEl, primera ? "Answer saved ♥" : "Answer updated ♥", {
+            especial: "enamorado",
+            sub: sub
+        })));
+        if (monedas) setTimeout((() => mostrarMonedas(monedas)), 700);
+        setTimeout((() => conTransicion(v === "diario" ? irAlDiario : irACasa)), DURACION_FEEDBACK_MS + 900);
+    }));
+}
+
+function preguntaParaCabeza() {
+    if (!PreguntasPareja.esHora()) return null;
+    const r = preguntasReg.porDia[claveDelDiaLogico()];
+    return {
+        respondida: !!(r && r.t)
+    };
+}
+
+function preguntaParaPolaroid(dia) {
+    const r = preguntasReg.respondida(dia);
+    if (!r || !r.pregunta) return null;
+    const quien = RESPUESTAS_QUIEN.find((x => x.id === r.respuesta));
+    return {
+        texto: r.pregunta.texto,
+        respuesta: quien ? quien.nombre : "",
+        nota: r.nota || ""
+    };
 }
 
 function talVezAniversarioDelSi() {
@@ -3327,6 +3453,7 @@ function renderConsulta() {
             album: cuantosTiene(lugaresReg.desbloqueados),
             pasos: pasosDeLaTarjeta(),
             ventana: ventanaDiario(),
+            preguntaNoche: preguntaParaCabeza(),
             ...opcionesPagina()
         });
     } else if (tipo === "stats") {
@@ -3636,7 +3763,8 @@ function opcionesPagina() {
     const html = new Map(cat.stickers.map((s => [ s.id, s.html ])));
     return {
         htmlSticker: id => html.get(id) || "",
-        cuaderno: estiloCuaderno
+        cuaderno: estiloCuaderno,
+        preguntaDe: preguntaParaPolaroid
     };
 }
 
@@ -3927,15 +4055,98 @@ function suenoDeBaozi() {
     setTimeout((() => el.isConnected && quitar()), 6500);
 }
 
-function resumenDe(mes) {
+function resumenDe(mes, conExtras = false) {
     return resumenDelMes(mes, {
         entradas: diario ? diario.entradas : [],
         fotosDelDia: k => Camara.fotosDelDia(k).filter((f => f.tipo !== "final")),
         nombreLugar: nombreDeLugar,
         arteLugar: arteDeRecuerdo,
-        conSticker: tieneSticker
+        conSticker: tieneSticker,
+        ...conExtras ? extrasDelMes(mes) : {}
     });
 }
+
+function extrasDelMes(mes) {
+    const [y, m] = mes.split("-").map(Number);
+    const dias = new Date(y, m, 0).getDate();
+    const claves = Array.from({
+        length: dias
+    }, ((_, k) => `${mes}-${String(k + 1).padStart(2, "0")}`));
+    const hoy = claveDelDia();
+    const preguntas = claves.map((k => {
+        const q = preguntasReg.respondida(k);
+        return q && q.pregunta ? {
+            texto: q.pregunta.texto,
+            tipo: q.pregunta.tipo,
+            respuesta: q.respuesta,
+            nota: q.nota,
+            d: Number(k.slice(8))
+        } : null;
+    })).filter(Boolean);
+    const aUTC = k => Date.UTC(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, Number(k.slice(8, 10)));
+    const vistas = new Set(palabras.vistas);
+    const idx = [];
+    if (palabras.desde) for (const k of claves) {
+        if (k < palabras.desde || k > hoy) continue;
+        const i = Math.round((aUTC(k) - aUTC(palabras.desde)) / 864e5) % PALABRAS.length;
+        if (vistas.has(i) && !idx.includes(i)) idx.push(i);
+    }
+    const puntos = [];
+    for (const k of claves) for (const p of Donde.pinesDe(k).pines) puntos.push({
+        lat: p.lat,
+        lon: p.lon,
+        d: Number(k.slice(8))
+    });
+    for (const [id, t] of Object.entries(lugaresReg ? lugaresReg.fechas : {})) {
+        const k = claveDelDia(new Date(t));
+        const l = LUGARES.find((x => x.id === id));
+        if (l && k.startsWith(mes)) puntos.push({
+            lat: l.lat,
+            lon: l.lon,
+            d: Number(k.slice(8))
+        });
+    }
+    const sig = m === 12 ? 1 : m + 1;
+    const corto = MESES_CORTOS[sig - 1];
+    const proximo = todasLasFechas().filter((f => f.mes === sig)).sort(((a, b) => a.dia - b.dia)).map((f => `${corto} ${f.dia} · ${f.nombre}`));
+    return {
+        preguntas: preguntas,
+        palabras: idx.map((i => PALABRAS[i])),
+        puntos: puntos,
+        proximo: proximo
+    };
+}
+
+function mapaParaElMes() {
+    const real = Corcho.listo();
+    if (real) return {
+        src: real.png,
+        w: real.enc.w,
+        h: real.enc.h,
+        pos: (la, lo) => Corcho.posicion(la, lo),
+        max: 3
+    };
+    return {
+        src: arte("pieza/mapa.png"),
+        w: 320,
+        h: 150,
+        pos: (la, lo) => {
+            const p = posicionEnMapa(la, lo);
+            return {
+                x: p.x * 320,
+                y: p.y * 150
+            };
+        },
+        max: 5
+    };
+}
+
+const CARAS_MES = {
+    feliz: [ "ojo_base_energia_alta.png", "boca_base_feliz.png" ],
+    dormida: [ "ojo_dormida.png", "boca_dormida.png" ]
+};
+
+const caraMes = cara => CARAS_MES[cara] || [ `ojo_especial_${cara}.png`, `boca_especial_${cara}.png` ];
 
 function mesesDisponibles() {
     if (!diario) return [];
@@ -3968,22 +4179,35 @@ function abrirMes(mes, volver) {
 }
 
 function renderMesActual() {
-    const r = mesAbierto && resumenDe(mesAbierto.mes);
+    const r = mesAbierto && resumenDe(mesAbierto.mes, true);
     if (!r) {
         mesAbierto = null;
         irACasa();
         return;
     }
     if (librito) librito.destruir();
+    if (Sonido.sonidoHabilitado() && Musica.escenaSonando() !== "carta") Musica.tocar("carta");
     librito = abrirLibrito(screenEl, r, {
         carita: a => R.caritaAnimo(a),
-        baozi: cara => cara === "euforico" ? R.spriteCara("ojo_especial_euforico.png", "boca_especial_euforico.png") : R.spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png"),
+        baozi: (cara, quien) => R.spriteCara(...caraMes(cara), false, "", quien ? {
+            quien: quien
+        } : {}),
+        capas: (cara, quien) => Personaje.capas(...caraMes(cara), "parado", quien || Personaje.actual()).map((c => arte(c.src))),
         sticker: id => arte(srcStickerLugar(id)),
+        companero: mudanza.estado === "vive" ? companeroId() : null,
+        quien: Personaje.actual(),
+        nombre: mascota ? mascota.nombre : "",
+        personaje: Personaje.nombre(),
+        mapa: mapaParaElMes(),
+        guardar: (url, nombre) => Galeria.guardarFotoEnGaleria(url, nombre),
+        arte: arte,
+        vibrar: ms => vibrar(ms),
         sonar: n => Sonido.sonar(n),
         alCerrar: () => {
             const volver = mesAbierto ? mesAbierto.volver : "casa";
             librito = null;
             mesAbierto = null;
+            Musica.detener();
             conTransicion(volver === "diario" ? irAlDiario : irACasa);
         }
     });
@@ -4167,6 +4391,11 @@ function wireDiario() {
         clave: null,
         alDiario: false
     })))));
+    const preguntaBtn = document.getElementById("btn-pregunta-noche");
+    if (preguntaBtn) preguntaBtn.addEventListener("click", (() => {
+        Sonido.sonar("tocar");
+        abrirPregunta(claveDelDiaLogico(), "diario");
+    }));
     for (const fig of screenEl.querySelectorAll(".polaroid")) wirePolaroid(fig);
     const dias = [ ...screenEl.querySelectorAll(".polaroid") ].map((f => f.dataset.dia)).filter((d => Donde.hayMapa(d)));
     MapaDia.hacerPendientes(dias, refrescarPolaroid);
@@ -4210,6 +4439,12 @@ function wirePolaroid(fig) {
         if (e.target.closest("[data-ver-clips]")) {
             Sonido.sonar("tocar");
             abrirClips(fig.dataset.dia);
+            return;
+        }
+        if (e.target.closest("[data-ver-pregunta]")) {
+            Sonido.sonar("tocar");
+            paginaParaMostrar = fig.dataset.dia;
+            abrirPregunta(fig.dataset.dia, "diario");
             return;
         }
         if (e.target.closest("[data-ver-mapa]")) {
@@ -4667,6 +4902,7 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
             jardin = Jardin.desdeObjeto(guardado.extras && guardado.extras.jardin);
             estiloCuaderno = limpiarCuaderno(guardado.extras && guardado.extras.cuaderno);
             palabras = Palabras.desdeObjeto(guardado.extras && guardado.extras.palabras);
+            preguntasReg = PreguntasPareja.desdeObjeto(guardado.extras && guardado.extras.preguntas);
             mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
             restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
             mascota.actualizarTiempo(Date.now());
@@ -5491,7 +5727,7 @@ function tick() {
         puesto: amigos.puesto
     });
     talVezLluviaRiega();
-    if (!estaHablando() && !talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezContarNavidad() && !talVezContarAnioNuevo() && !talVezAniversarioDelSi() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
+    if (!estaHablando() && !talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezContarNavidad() && !talVezContarAnioNuevo() && !talVezAniversarioDelSi() && !talVezPreguntaDeLaNoche() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
         talVezVisita();
         talVezPedirDiario();
     }
@@ -5561,6 +5797,11 @@ window.__mochi = {
         renderVistaActual();
     },
     guardar: () => guardarTodo(),
+    preguntas: () => preguntasReg,
+    abrirMes: mes => abrirMes(mes, "casa"),
+    librito: () => librito,
+    palabras: () => palabras,
+    abrirPregunta: (clave, volver) => abrirPregunta(clave || claveDelDiaLogico(), volver),
     diario: () => diario,
     donde: Donde,
     lugares: () => lugaresReg,

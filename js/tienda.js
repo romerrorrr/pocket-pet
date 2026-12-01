@@ -818,7 +818,8 @@ export const TOPES = {
     foto: 6,
     saludo: 4,
     propio: 20,
-    record: 15
+    record: 15,
+    pregunta: 5
 };
 
 export const JUEGO_PRIMERA_MAX = 15;
@@ -856,7 +857,8 @@ export const PREMIOS = {
     mision: 30,
     racha: 25,
     record: 5,
-    propio: 20
+    propio: 20,
+    pregunta: 5
 };
 
 const medianoche = fecha => {
