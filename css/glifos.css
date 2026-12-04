@@ -37,3 +37,5 @@
 .glifo.x4.g-girar { width: 32px; height: 32px; -webkit-mask-image: url("../assets/ui/g_girar@4.png"); mask-image: url("../assets/ui/g_girar@4.png"); }
 .g-pie { width: 12px; height: 16px; -webkit-mask-image: url("../assets/ui/g_pie@2.png"); mask-image: url("../assets/ui/g_pie@2.png"); }
 .glifo.x4.g-pie { width: 24px; height: 32px; -webkit-mask-image: url("../assets/ui/g_pie@4.png"); mask-image: url("../assets/ui/g_pie@4.png"); }
+.g-galeria { width: 20px; height: 16px; -webkit-mask-image: url("../assets/ui/g_galeria@2.png"); mask-image: url("../assets/ui/g_galeria@2.png"); }
+.glifo.x4.g-galeria { width: 40px; height: 32px; -webkit-mask-image: url("../assets/ui/g_galeria@4.png"); mask-image: url("../assets/ui/g_galeria@4.png"); }
