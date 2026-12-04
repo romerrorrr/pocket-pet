@@ -2578,6 +2578,7 @@ async function revisarLugares(forzar = false) {
 function abrirMapa(seleccion = null) {
     if (seleccion) mapaSeleccion = seleccion;
     formLugar = null;
+    sellarIgual = null;
     vistaMapa = null;
     Corcho.asegurar(LUGARES).then((nuevo => {
         if (nuevo && controller.vista === "mapa" && !formLugar) renderMapaActual();
@@ -2651,7 +2652,8 @@ function renderMapaActual() {
             h: real.enc.h,
             posicion: Corcho.posicion
         } : null,
-        armando: Corcho.armando()
+        armando: Corcho.armando(),
+        sellarIgual: sellarIgual
     });
     if (real) montarVisor(real); else if (visor) {
         visor.destruir();
@@ -2659,6 +2661,7 @@ function renderMapaActual() {
     }
     document.getElementById("btn-volver-mapa").addEventListener("click", (() => {
         formLugar = null;
+        sellarIgual = null;
         conTransicion(irACasa);
     }));
     for (const b of screenEl.querySelectorAll("[data-lugar]")) {
@@ -2666,10 +2669,12 @@ function renderMapaActual() {
             Sonido.sonar("tocar");
             mapaSeleccion = siguienteEnLaPila(b.dataset.lugar, sellados);
             formLugar = null;
+            sellarIgual = null;
             renderMapaActual();
         }));
     }
     wireLugaresDeElla();
+    wireSellarIgual();
     const btnUbicacion = document.getElementById("btn-ubicacion");
     if (btnUbicacion) {
         btnUbicacion.addEventListener("click", (() => {
@@ -2727,11 +2732,74 @@ function siguienteEnLaPila(id, sellados) {
 
 let formLugar = null;
 
+let sellarIgual = null;
+
+function mediodiaDe(clave) {
+    const [y, m, d] = clave.split("-").map(Number);
+    return new Date(y, m - 1, d, 12, 0, 0);
+}
+
+function wireSellarIgual() {
+    const abrir = document.getElementById("btn-sellar-igual");
+    if (abrir) {
+        abrir.addEventListener("click", (() => {
+            Sonido.sonar("tocar");
+            formLugar = null;
+            sellarIgual = {
+                id: mapaSeleccion,
+                dia: claveDelDia()
+            };
+            renderMapaActual();
+        }));
+    }
+    if (!sellarIgual) return;
+    for (const b of screenEl.querySelectorAll("[data-dia-sello]")) {
+        b.addEventListener("click", (() => {
+            Sonido.sonar("tocar");
+            sellarIgual.dia = b.dataset.diaSello;
+            renderMapaActual();
+        }));
+    }
+    const input = document.getElementById("input-dia-sello");
+    if (input) {
+        input.addEventListener("change", (() => {
+            const v = input.value;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > claveDelDia()) return;
+            sellarIgual.dia = v;
+            renderMapaActual();
+        }));
+    }
+    const cancelar = document.getElementById("btn-igual-cancelar");
+    if (cancelar) {
+        cancelar.addEventListener("click", (() => {
+            Sonido.sonar("tocar");
+            sellarIgual = null;
+            renderMapaActual();
+        }));
+    }
+    const sellar = document.getElementById("btn-igual-sellar");
+    if (sellar) {
+        sellar.addEventListener("click", (() => {
+            const {id: id, dia: dia} = sellarIgual;
+            const lugar = LUGARES.find((l => l.id === id));
+            sellarIgual = null;
+            if (!lugar || lugaresReg.desbloqueados.has(lugar.id)) {
+                renderMapaActual();
+                return;
+            }
+            abrirSello(lugar, {
+                dia: dia
+            });
+        }));
+    }
+}
+
 function wireLugaresDeElla() {
     const agregar = document.getElementById("btn-agregar-lugar");
     if (agregar) {
         agregar.addEventListener("click", (() => {
             Sonido.sonar("tocar");
+            sellarIgual = null;
             formLugar = {
                 modo: "nuevo",
                 nombre: "",
@@ -2918,10 +2986,14 @@ function borrarLugarDeElla(id) {
 
 let lugarDelSello = null;
 
-function abrirSello(lugar) {
+let diaDelSello = null;
+
+function abrirSello(lugar, {dia: dia = null} = {}) {
     if (!mascota || lugaresReg.desbloqueados.has(lugar.id)) return;
     lugarDelSello = lugaresReg.descubrir(mascota, lugar.id, Date.now()) || lugar;
-    diario.anotarLugar(lugar.id);
+    diaDelSello = dia && dia !== claveDelDia() ? dia : null;
+    if (diaDelSello) lugaresReg.fechas[lugar.id] = mediodiaDe(diaDelSello).getTime();
+    diario.anotarLugar(lugar.id, diaDelSello ? mediodiaDe(diaDelSello) : new Date);
     alSellar(lugar.id);
     guardarTodo();
     Musica.tocar("descubrimiento");
@@ -2959,8 +3031,9 @@ function wireSello(lugar) {
             modo: "foto",
             lugar: lugar.id,
             titulo: lugar.nombre.toUpperCase(),
+            dia: diaDelSello,
             alGuardar: () => {
-                if (mascota) diario.anotarFoto();
+                if (mascota) diario.anotarFoto(diaDelSello ? mediodiaDe(diaDelSello) : new Date);
                 guardarTodo();
                 mostrarPostal(lugar);
             },
@@ -2985,6 +3058,7 @@ function mostrarPostal(lugar) {
 
 function terminarSello(lugar) {
     lugarDelSello = null;
+    diaDelSello = null;
     mapaSeleccion = lugar.id;
     if (mostrarCartaSiCorresponde({
         lugarDescubierto: lugar.id

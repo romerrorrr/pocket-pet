@@ -72,7 +72,7 @@ function escaparHtml(s) {
 }
 
 export function abrirLente(contenedor, opts = {}) {
-    const {modo: modo = "foto", lugar: lugar = null, tipoFoto: tipoFoto = "diario", ensayo: ensayo = false, titulo: titulo = `${Personaje.nombre().toUpperCase()} LENS`, alGuardar: alGuardar = () => {}, alSalir: alSalir = () => {}} = opts;
+    const {modo: modo = "foto", lugar: lugar = null, tipoFoto: tipoFoto = "diario", ensayo: ensayo = false, dia: dia = null, titulo: titulo = `${Personaje.nombre().toUpperCase()} LENS`, alGuardar: alGuardar = () => {}, alSalir: alSalir = () => {}} = opts;
     let frontal = !!opts.frontal;
     const esPedido = modo === "pedido";
     let filtro = esPedido ? "pixel" : leerFiltro();
@@ -87,7 +87,7 @@ export function abrirLente(contenedor, opts = {}) {
     let modoCaptura = "foto";
     let rec = null;
     let clip = null;
-    contenedor.innerHTML = `\n    <div class="lente modo-${modo}">\n      <div class="visor" id="visor">\n        <canvas class="visor-lienzo" id="visor-lienzo" width="${ANCHO_FOTO}" height="${ALTO_FOTO}"></canvas>\n        <video class="visor-video" id="visor-video" playsinline muted autoplay></video>\n        <div class="visor-esquinas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>\n        <div class="visor-rotulo"><span class="rec"></span>${escaparHtml(titulo)}<span class="tiempo-rec" id="tiempo-rec"></span></div>\n        ${ensayo ? `<div class="visor-rotulo derecha">REHEARSAL</div>` : ""}\n        <div class="visor-flash" id="visor-flash"></div>\n        <div class="visor-aviso oculto" id="visor-aviso"></div>\n        ${esPedido ? "" : `<div class="capa-stickers" id="capa-stickers"></div>\n               <div class="bandeja-stickers oculto" id="bandeja-stickers" data-sin-nombre>\n                 <div class="bandeja-pestanas">\n                   ${grupos.map((g => `<button class="pestana-sticker" data-grupo="${g.id}">${g.html || escaparHtml(g.nombre)}</button>`)).join("")}\n                   <span class="bandeja-poses">\n                     <button class="chip-filtro" data-pose="parado">STAND</button>\n                     <button class="chip-filtro" data-pose="sentado">SIT</button>\n                   </span>\n                   <button class="bandeja-cerrar" id="bandeja-cerrar" aria-label="Close"><i class="glifo g-cerrar"></i></button>\n                 </div>\n                 <div class="bandeja-grilla" id="bandeja-grilla"></div>\n               </div>\n               <div class="visor-filtros" id="visor-filtros">\n                 ${FILTROS.map((f => `<button class="chip-filtro" data-filtro="${f.id}">${f.nombre}</button>`)).join("")}\n               </div>`}\n      </div>\n      <div class="lente-lateral">\n        <button class="boton-icono" id="lente-volver" aria-label="Back"><i class="glifo g-atras"></i></button>\n        ${esPedido || !catalogo.length ? "" : `<button class="boton-icono boton-sticker" id="lente-sticker" aria-label="Stickers">${opts.iconoSticker || ""}</button>`}\n        <button class="obturador" id="lente-obturador" aria-label="Take photo"><span></span></button>\n        ${conVideo ? `<div class="modo-lente" role="group" aria-label="Photo or video"><button class="chip-modo activo" data-modo="foto" aria-pressed="true">PHOTO</button><button class="chip-modo" data-modo="video" aria-pressed="false">VIDEO</button></div>` : ""}\n        <button class="boton-icono" id="lente-girar" aria-label="Flip camera"><i class="glifo g-girar"></i></button>\n      </div>\n      <div class="lente-revelado oculto" id="lente-revelado">\n        <div class="revelado-marco">\n          <canvas class="revelado-lienzo" id="revelado-lienzo" width="${ANCHO_FOTO}" height="${ALTO_FOTO}"></canvas>\n          ${conVideo ? `<video class="revelado-video oculto" id="revelado-video" playsinline loop></video><span class="revelado-sonido oculto" id="revelado-sonido">TAP FOR SOUND</span>` : ""}\n        </div>\n        ${esPedido ? "" : `<div class="revelado-botones">\n                 <button class="boton boton-fantasma" id="revelado-otra">Retake</button>\n                 <button class="boton boton-fantasma boton-galeria" id="revelado-galeria" type="button">Save to Photos</button>\n                 <button class="boton" id="revelado-guardar"><i class="glifo g-check"></i> Keep</button>\n               </div>`}\n      </div>\n    </div>\n  `;
+    contenedor.innerHTML = `\n    <div class="lente modo-${modo}">\n      <div class="visor" id="visor">\n        <canvas class="visor-lienzo" id="visor-lienzo" width="${ANCHO_FOTO}" height="${ALTO_FOTO}"></canvas>\n        <video class="visor-video" id="visor-video" playsinline muted autoplay></video>\n        <div class="visor-esquinas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>\n        <div class="visor-rotulo"><span class="rec"></span>${escaparHtml(titulo)}<span class="tiempo-rec" id="tiempo-rec"></span></div>\n        ${ensayo ? `<div class="visor-rotulo derecha">REHEARSAL</div>` : ""}\n        <div class="visor-flash" id="visor-flash"></div>\n        <div class="visor-aviso oculto" id="visor-aviso"></div>\n        ${esPedido ? "" : `<div class="capa-stickers" id="capa-stickers"></div>\n               <div class="bandeja-stickers oculto" id="bandeja-stickers" data-sin-nombre>\n                 <div class="bandeja-pestanas">\n                   ${grupos.map((g => `<button class="pestana-sticker" data-grupo="${g.id}">${g.html || escaparHtml(g.nombre)}</button>`)).join("")}\n                   <span class="bandeja-poses">\n                     <button class="chip-filtro" data-pose="parado">STAND</button>\n                     <button class="chip-filtro" data-pose="sentado">SIT</button>\n                   </span>\n                   <button class="bandeja-cerrar" id="bandeja-cerrar" aria-label="Close"><i class="glifo g-cerrar"></i></button>\n                 </div>\n                 <div class="bandeja-grilla" id="bandeja-grilla"></div>\n               </div>\n               <div class="visor-filtros" id="visor-filtros">\n                 ${FILTROS.map((f => `<button class="chip-filtro" data-filtro="${f.id}">${f.nombre}</button>`)).join("")}\n               </div>`}\n      </div>\n      <div class="lente-lateral">\n        <button class="boton-icono" id="lente-volver" aria-label="Back"><i class="glifo g-atras"></i></button>\n        ${esPedido || !catalogo.length ? "" : `<button class="boton-icono boton-sticker" id="lente-sticker" aria-label="Stickers">${opts.iconoSticker || ""}</button>`}\n        <button class="obturador" id="lente-obturador" aria-label="Take photo"><span></span></button>\n        ${conVideo ? `<div class="modo-lente" role="group" aria-label="Photo or video"><button class="chip-modo activo" data-modo="foto" aria-pressed="true">PHOTO</button><button class="chip-modo" data-modo="video" aria-pressed="false">VIDEO</button></div>` : ""}\n        <button class="boton-icono" id="lente-girar" aria-label="Flip camera"><i class="glifo g-girar"></i></button>\n        ${esPedido ? "" : `<button class="boton-icono boton-galeria-lente" id="lente-galeria" aria-label="Choose from Photos"><i class="glifo g-galeria"></i></button>`}\n      </div>\n      <div class="lente-revelado oculto" id="lente-revelado">\n        <div class="revelado-marco">\n          <canvas class="revelado-lienzo" id="revelado-lienzo" width="${ANCHO_FOTO}" height="${ALTO_FOTO}"></canvas>\n          ${conVideo ? `<video class="revelado-video oculto" id="revelado-video" playsinline loop></video><span class="revelado-sonido oculto" id="revelado-sonido">TAP FOR SOUND</span>` : ""}\n        </div>\n        ${esPedido ? "" : `<div class="revelado-botones">\n                 <button class="boton boton-fantasma" id="revelado-otra">Retake</button>\n                 <button class="boton boton-fantasma boton-galeria" id="revelado-galeria" type="button">Save to Photos</button>\n                 <button class="boton" id="revelado-guardar"><i class="glifo g-check"></i> Keep</button>\n               </div>`}\n      </div>\n    </div>\n  `;
     const $ = id => contenedor.querySelector(`#${id}`);
     const lienzo = $("visor-lienzo");
     const vctx = lienzo.getContext("2d");
@@ -267,7 +267,7 @@ export function abrirLente(contenedor, opts = {}) {
         const dataUrl = rl.toDataURL("image/png");
         let foto = {
             dataUrl: dataUrl,
-            dia: claveDelDia(),
+            dia: dia || claveDelDia(),
             lugar: lugar,
             tipo: tipoFoto,
             filtro: filtro,
@@ -506,13 +506,15 @@ export function abrirLente(contenedor, opts = {}) {
         mostrarAviso(`\n      <div class="aviso-texto">${textos[motivo] || textos["sin-camara"]}</div>\n      <div class="aviso-botones">\n        ${motivo !== "no-soportado" ? `<button class="boton boton-fantasma" id="aviso-reintentar">Try again</button>` : ""}\n        <button class="boton" id="aviso-app"><i class="glifo g-camara"></i> Use camera app</button>\n      </div>\n    `);
         const reintentar = $("aviso-reintentar");
         if (reintentar) reintentar.addEventListener("click", iniciarStream);
-        $("aviso-app").addEventListener("click", usarAppDeCamara);
+        $("aviso-app").addEventListener("click", (() => usarAppDeCamara()));
     }
-    async function usarAppDeCamara() {
+    async function usarAppDeCamara(galeria = false) {
+        if (congelado || rec) return;
         const archivo = await abrirCaptura({
-            frontal: frontal
+            frontal: frontal,
+            galeria: galeria
         });
-        if (!archivo || !vivo) return;
+        if (!archivo || !vivo || congelado) return;
         try {
             const img = await cargarImagen(archivo);
             const lista = pegarStickers(fotoTramada(img, img.naturalWidth, img.naturalHeight, {
@@ -552,6 +554,12 @@ export function abrirLente(contenedor, opts = {}) {
         frontal = !frontal;
         niveles = null;
         iniciarStream();
+    }));
+    const btnGaleria = $("lente-galeria");
+    if (btnGaleria) btnGaleria.addEventListener("click", (() => {
+        if (modoCaptura === "video") return;
+        Sonido.sonar("tocar");
+        usarAppDeCamara(true);
     }));
     $("lente-obturador").addEventListener("click", (() => {
         if (modoCaptura !== "video") sacarFoto(); else if (rec) pararVideo(); else empezarVideo();

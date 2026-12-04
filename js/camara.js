@@ -353,12 +353,12 @@ export async function importarFotos(lista) {
     return nuevas.length;
 }
 
-export function abrirCaptura({frontal: frontal = false} = {}) {
+export function abrirCaptura({frontal: frontal = false, galeria: galeria = false} = {}) {
     return new Promise((resolve => {
         const input = document.createElement("input");
         input.type = "file";
         input.accept = "image/*";
-        input.setAttribute("capture", frontal ? "user" : "environment");
+        if (!galeria) input.setAttribute("capture", frontal ? "user" : "environment");
         input.style.position = "fixed";
         input.style.left = "-9999px";
         input.style.top = "-9999px";
