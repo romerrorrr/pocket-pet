@@ -453,7 +453,7 @@ const DECORACIONES = {
     orquidea: [ 61, 9 ],
     chiva: [ 274, 117 ],
     saco: [ 242, 101 ],
-    estufa: [ 300, 119 ],
+    estufa: [ 294, 113 ],
     bola_nieve: [ 185, 45 ],
     postal: [ 304, 46 ],
     gato_suerte: [ 299, 69 ],
@@ -1133,6 +1133,11 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                     m.fillRect(Math.round(cx - 1 - t * 5), Math.round(cy + 11 - t * 4), t < .5 ? 1 : 2, 1);
                 }
             }
+        }
+        if (hay.has("estufa")) {
+            const [ex, ey] = DECORACIONES.estufa;
+            voluta(ex + 2, ey + 6, ahora, 2800, 0, 7, "255,255,255", .8);
+            voluta(ex + 2, ey + 6, ahora, 2800, 1400, 6, "255,255,255", .65);
         }
         if (hay.has("saco")) {
             const [sx, sy] = DECORACIONES.saco;
@@ -2616,11 +2621,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (decos.includes("estufa")) {
                 const [ex, ey] = DECORACIONES.estufa;
                 const tit = Math.floor(ahora / 180) % 3;
-                resplandor(ex + 10, ey + 15, "255,150,70", .34 + tit * .05, 16);
-                charco(ex + 10, ey + 24, "255,150,70", .18, 12);
-                m.fillStyle = tit === 1 ? "rgb(255,214,120)" : "rgb(255,170,80)";
-                m.fillRect(ex + 8, ey + 14, 4, 3);
-                if (tit === 2) px(ex + 9, ey + 13, "rgb(255,240,190)");
+                resplandor(ex + 11, ey + 19, "255,150,70", .2 + tit * .03, 13);
+                charco(ex + 11, ey + 30, "255,150,70", .2, 13);
+                sprite(`tienda/deco_estufa_fuego_${tit}.png`, ex, ey);
             }
             if (decos.includes("luces")) {
                 const [lx0, ly0] = DECORACIONES.luces;

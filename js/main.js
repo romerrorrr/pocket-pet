@@ -2675,6 +2675,28 @@ function renderMapaActual() {
     }
     wireLugaresDeElla();
     wireSellarIgual();
+    const btnFotoPostal = document.getElementById("btn-foto-postal");
+    if (btnFotoPostal) {
+        btnFotoPostal.addEventListener("click", (() => {
+            const lugar = LUGARES.find((l => l.id === mapaSeleccion));
+            if (!lugar || !lugaresReg.desbloqueados.has(lugar.id)) return;
+            Sonido.sonar("tocar");
+            const fecha = new Date(lugaresReg.fechas[lugar.id] || Date.now());
+            const id = lugar.id;
+            conTransicion((() => abrirLenteEnPantalla({
+                modo: "foto",
+                lugar: id,
+                titulo: lugar.nombre.toUpperCase(),
+                dia: claveDelDia(fecha),
+                alGuardar: () => {
+                    if (mascota) diario.anotarFoto(fecha);
+                    guardarTodo();
+                    abrirMapa(id);
+                },
+                alSalir: () => abrirMapa(id)
+            })));
+        }));
+    }
     const btnUbicacion = document.getElementById("btn-ubicacion");
     if (btnUbicacion) {
         btnUbicacion.addEventListener("click", (() => {

@@ -427,7 +427,7 @@ export function renderMapa(container, opts) {
     if (form) {
         lado = formLugar(form);
     } else if (hecho) {
-        lado = `\n      <figure class="postal">\n        <div class="postal-foto">${imagenDePostal(sel, fotoDe(sel.id))}${stickerBaozi()}</div>\n        <img class="postal-sello" src="${arte("pieza/sello_" + sel.sello + ".png")}" alt="" draggable="false" />\n        <figcaption>\n          <div class="postal-nombre" ${sel.deElla ? "data-sin-nombre" : ""}>${esc(sel.nombre)}</div>\n          <div class="postal-fecha">Stamped ${esc(fechaDeMs(fechas[sel.id] || Date.now()))}</div>\n          <div class="postal-frase" ${sel.deElla ? "data-sin-nombre" : ""}>“${esc(sel.recuerdo || sel.frase)}”</div>\n          ${sel.deElla ? `<button class="boton-texto editar-lugar" type="button" id="btn-editar-lugar">Edit</button>` : ""}\n        </figcaption>\n      </figure>`;
+        lado = `\n      <figure class="postal">\n        <div class="postal-foto">${imagenDePostal(sel, fotoDe(sel.id))}${stickerBaozi()}<button class="boton-foto-postal" type="button" id="btn-foto-postal">${glifo("camara")} ${fotoDe(sel.id) ? "Change photo" : "Add a photo"}</button></div>\n        <img class="postal-sello" src="${arte("pieza/sello_" + sel.sello + ".png")}" alt="" draggable="false" />\n        <figcaption>\n          <div class="postal-nombre" ${sel.deElla ? "data-sin-nombre" : ""}>${esc(sel.nombre)}</div>\n          <div class="postal-fecha">Stamped ${esc(fechaDeMs(fechas[sel.id] || Date.now()))}</div>\n          <div class="postal-frase" ${sel.deElla ? "data-sin-nombre" : ""}>“${esc(sel.recuerdo || sel.frase)}”</div>\n          ${sel.deElla ? `<button class="boton-texto editar-lugar" type="button" id="btn-editar-lugar">Edit</button>` : ""}\n        </figcaption>\n      </figure>`;
     } else if (sellarIgual && sellarIgual.id === sel.id) {
         lado = htmlSellarIgual(sel, sellarIgual.dia);
     } else {
@@ -796,7 +796,7 @@ const TAM_ARTE_TIENDA = {
     chunjie: [ 92, 52 ],
     capibara: [ 22, 21 ],
     cabra: [ 22, 21 ],
-    estufa: [ 20, 24 ],
+    estufa: [ 30, 31 ],
     bola_nieve: [ 9, 11 ],
     postal: [ 17, 12 ],
     gato_suerte: [ 12, 13 ],
