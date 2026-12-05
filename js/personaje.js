@@ -26,6 +26,10 @@ const PARECIDAS = {
     asqueado: "neutral"
 };
 
+const ACC_MANTOU = {
+    bufanda: "tienda/acc_bufanda_mantou.png"
+};
+
 let id = "baozi";
 
 let accesorio = null;
@@ -100,10 +104,13 @@ export function caraMantou(estado) {
 
 export function capas(archivoOjo, archivoBoca, pose = "parado", quien = id) {
     const lista = capasBase(archivoOjo, archivoBoca, pose, quien);
-    if (accesorio && quien === id) lista.push({
-        src: ACCESORIOS_TIENDA[accesorio] || `amigos/acc_${accesorio}.png`,
-        tipo: "accesorio"
-    });
+    if (accesorio && quien === id) {
+        const src = quien === "mantou" && ACC_MANTOU[accesorio] || ACCESORIOS_TIENDA[accesorio] || `amigos/acc_${accesorio}.png`;
+        lista.push({
+            src: src,
+            tipo: "accesorio"
+        });
+    }
     return lista;
 }
 
