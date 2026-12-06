@@ -107,7 +107,8 @@ export const CUARTOS = {
     te: {
         luces: {
             farol: [ 246, 26, 92, [ 255, 178, 130 ] ]
-        }
+        },
+        jardinera: [ 98, 72 ]
     },
     bote: {
         luces: {
@@ -118,12 +119,14 @@ export const CUARTOS = {
         luces: {
             chimenea: [ 196, 102, 78, [ 255, 158, 88 ] ]
         },
-        fuego: [ 172, 220 ]
+        fuego: [ 172, 220 ],
+        jardinera: [ 99, 73 ]
     },
     finca: {
         luces: {
             farol: [ 246, 26, 92, [ 255, 206, 130 ] ]
-        }
+        },
+        jardinera: [ 100, 66 ]
     },
     guatape: {
         luces: {
@@ -133,12 +136,14 @@ export const CUARTOS = {
     cartagena: {
         luces: {
             farol: [ 246, 26, 92, [ 255, 206, 140 ] ]
-        }
+        },
+        jardinera: [ 99, 72 ]
     },
     chunjie: {
         luces: {
             farol: [ 246, 26, 92, [ 255, 150, 110 ] ]
-        }
+        },
+        jardinera: [ 99, 66 ]
     }
 };
 
@@ -176,7 +181,7 @@ function dentroHaz(x, y, hueco = null) {
     if (y <= VY1 + 6) return false;
     const corre = (y - VY1) * inclinacionHaz;
     if (!(x >= VX0 + 4 + corre && x <= VX1 - 4 + corre && y < 158)) return false;
-    if (hueco && cuarto === "depto") {
+    if (hueco) {
         const xs = Math.round(x - corre);
         const fila = VY0 + 40;
         if (xs < VX0 || xs > VX1 || !hueco[fila * MW + xs]) return false;
@@ -1338,7 +1343,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         osmanto: "250,170,48"
     };
     function jardinera(estados, momento) {
-        const X0 = 112, Y0 = 72;
+        const [X0, Y0] = CUARTOS[cuarto].jardinera || [ 112, 72 ];
         const noche = momento === "noche";
         const px = (x, y, w, h, c) => {
             m.fillStyle = `rgb(${c})`;
@@ -2459,7 +2464,15 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (fi.navidad) navidadMuebles();
         if (e.companero) {
             const f = img(rutaCuarto("fondo.png"));
-            if (listo(f)) m.drawImage(f, 168, 120, 56, 19, COMP_X - 28, 120, 56, 19);
+            if (listo(f)) {
+                const dx = COMP_X - bcx;
+                const fila = (y, xa, xb) => m.drawImage(f, xa, y, xb - xa + 1, 1, xa + dx, y, xb - xa + 1, 1);
+                fila(123, bcx - 21, bcx - 21);
+                fila(123, bcx + 21, bcx + 21);
+                for (let y = 124; y <= 133; y++) fila(y, Math.floor(bcx - 21 - (y - 124) * .5), Math.ceil(bcx + 21 + (y - 124) * .5));
+                fila(134, bcx - 27, bcx + 26);
+                fila(135, bcx - 25, bcx + 25);
+            }
         }
         if (e.companero && e.companero.valija) sprite("tienda/valija.png", COMP_X + 28, 114);
         if (e.fotoAnillo) {
