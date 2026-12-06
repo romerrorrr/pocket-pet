@@ -1582,6 +1582,23 @@ html[data-cuarto="cabana"][data-momento="amanecer"] .pantalla-encuentro { backgr
 html[data-cuarto="cabana"][data-momento="atardecer"] .pantalla-encuentro { background-image: url("../assets/pieza/cabana/vista_atardecer.png"); }
 html[data-cuarto="cabana"][data-momento="noche"] .pantalla-encuentro { background-image: url("../assets/pieza/cabana/vista_noche.png"); }
 
+html[data-cuarto="finca"] .pantalla-encuentro { background-image: url("../assets/pieza/finca/vista_dia.png"); }
+html[data-cuarto="finca"][data-momento="amanecer"] .pantalla-encuentro { background-image: url("../assets/pieza/finca/vista_amanecer.png"); }
+html[data-cuarto="finca"][data-momento="atardecer"] .pantalla-encuentro { background-image: url("../assets/pieza/finca/vista_atardecer.png"); }
+html[data-cuarto="finca"][data-momento="noche"] .pantalla-encuentro { background-image: url("../assets/pieza/finca/vista_noche.png"); }
+html[data-cuarto="guatape"] .pantalla-encuentro { background-image: url("../assets/pieza/guatape/vista_dia.png"); }
+html[data-cuarto="guatape"][data-momento="amanecer"] .pantalla-encuentro { background-image: url("../assets/pieza/guatape/vista_amanecer.png"); }
+html[data-cuarto="guatape"][data-momento="atardecer"] .pantalla-encuentro { background-image: url("../assets/pieza/guatape/vista_atardecer.png"); }
+html[data-cuarto="guatape"][data-momento="noche"] .pantalla-encuentro { background-image: url("../assets/pieza/guatape/vista_noche.png"); }
+html[data-cuarto="cartagena"] .pantalla-encuentro { background-image: url("../assets/pieza/cartagena/vista_dia.png"); }
+html[data-cuarto="cartagena"][data-momento="amanecer"] .pantalla-encuentro { background-image: url("../assets/pieza/cartagena/vista_amanecer.png"); }
+html[data-cuarto="cartagena"][data-momento="atardecer"] .pantalla-encuentro { background-image: url("../assets/pieza/cartagena/vista_atardecer.png"); }
+html[data-cuarto="cartagena"][data-momento="noche"] .pantalla-encuentro { background-image: url("../assets/pieza/cartagena/vista_noche.png"); }
+html[data-cuarto="chunjie"] .pantalla-encuentro { background-image: url("../assets/pieza/chunjie/vista_dia.png"); }
+html[data-cuarto="chunjie"][data-momento="amanecer"] .pantalla-encuentro { background-image: url("../assets/pieza/chunjie/vista_amanecer.png"); }
+html[data-cuarto="chunjie"][data-momento="atardecer"] .pantalla-encuentro { background-image: url("../assets/pieza/chunjie/vista_atardecer.png"); }
+html[data-cuarto="chunjie"][data-momento="noche"] .pantalla-encuentro { background-image: url("../assets/pieza/chunjie/vista_noche.png"); }
+
 .pantalla-encuentro::before {
   content: "";
   position: absolute;
@@ -3294,6 +3311,11 @@ html[data-momento="noche"] .pantalla-encuentro .npc-grande:not(.npc-sombra) { fi
 :root[data-cuarto="te"] .con-cuarto::before { background-image: url("../assets/pieza/te/fondo.png"); }
 :root[data-cuarto="bote"] .con-cuarto::before { background-image: url("../assets/pieza/bote/fondo.png"); }
 :root[data-cuarto="cabana"] .con-cuarto::before { background-image: url("../assets/pieza/cabana/fondo.png"); }
+
+:root[data-cuarto="finca"] .con-cuarto::before { background-image: url("../assets/pieza/finca/fondo.png"); }
+:root[data-cuarto="guatape"] .con-cuarto::before { background-image: url("../assets/pieza/guatape/fondo.png"); }
+:root[data-cuarto="cartagena"] .con-cuarto::before { background-image: url("../assets/pieza/cartagena/fondo.png"); }
+:root[data-cuarto="chunjie"] .con-cuarto::before { background-image: url("../assets/pieza/chunjie/fondo.png"); }
 :root[data-momento="noche"] .con-cuarto::before { filter: blur(3px) brightness(0.32) saturate(0.8) hue-rotate(-8deg); }
 :root[data-momento="atardecer"] .con-cuarto::before { filter: blur(3px) brightness(0.42) sepia(0.2); }
 
