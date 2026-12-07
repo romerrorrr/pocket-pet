@@ -2646,7 +2646,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 }));
             }
         }
-        if (fi.velitas && clave !== "dia" && clave !== "siesta") velitas(ahora);
+        if (fi.velitas && clave !== "siesta") velitas(ahora);
         if (fi.navidad) navidadLuces(ahora, clave !== "dia");
         if (fi.fuegos) destelloDeFuegos(ahora);
         if (clima === "tormenta") {
