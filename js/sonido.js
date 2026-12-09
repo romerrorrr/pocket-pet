@@ -98,6 +98,71 @@ function ruido(inicio, dur, {vol: vol = .3, corte: corte = 1200} = {}) {
 }
 
 const VOCES = {
+    campana: t => {
+        nota(523, t, 1.1, {
+            forma: "sine",
+            vol: .2
+        });
+        nota(1046, t, .8, {
+            forma: "sine",
+            vol: .08
+        });
+        nota(1568, t, .4, {
+            forma: "triangle",
+            vol: .04
+        });
+    },
+    uva: t => {
+        nota(880, t, .05, {
+            forma: "triangle",
+            vol: .14,
+            desliz: 440
+        });
+        nota(1320, t + .05, .06, {
+            forma: "square",
+            vol: .05
+        });
+    },
+    papel: t => {
+        ruido(t, .18, {
+            vol: .12,
+            corte: 4e3
+        });
+    },
+    crepitar: t => {
+        for (let i = 0; i < 6; i++) ruido(t + i * .06 + Math.random() * .04, .04, {
+            vol: .1 + Math.random() * .1,
+            corte: 2500 + Math.random() * 3e3
+        });
+    },
+    petardo: t => {
+        ruido(t, .35, {
+            vol: .5,
+            corte: 1800
+        });
+        nota(90, t, .2, {
+            forma: "sawtooth",
+            vol: .12,
+            desliz: 40
+        });
+    },
+    cascabel: t => {
+        for (let i = 0; i < 5; i++) nota(2093 + i % 2 * 300, t + i * .07, .08, {
+            forma: "square",
+            vol: .04
+        });
+    },
+    fosforo: t => {
+        ruido(t, .3, {
+            vol: .25,
+            corte: 5e3
+        });
+        nota(200, t + .05, .3, {
+            forma: "sawtooth",
+            vol: .04,
+            desliz: 400
+        });
+    },
     comer: t => {
         nota(523, t, .08);
         nota(659, t + .09, .08);
@@ -271,9 +336,9 @@ const VOCES = {
         });
     },
     hallazgo: t => {
-        [ 523, 659, 784, 1047, 1319, 1568 ].forEach(((f, i) => nota(f, t + i * .07, .12, {
+        [ 523, 659, 784, 1047, 1319, 1568 ].forEach((f, i) => nota(f, t + i * .07, .12, {
             vol: .11
-        })));
+        }));
     },
     tecla: t => nota(620 + Math.random() * 60, t, .025, {
         forma: "square",
@@ -359,7 +424,7 @@ export function sonar(tipo) {
     if (!voz) return;
     const c = contexto();
     if (!c) return;
-    if (c.state !== "running") c.resume().catch((() => {}));
+    if (c.state !== "running") c.resume().catch(() => {});
     try {
         voz(c.currentTime + .01);
     } catch (e) {}
@@ -370,7 +435,7 @@ export function despertarConPrimerToque() {
     const abrir = () => {
         const c = contexto();
         if (!c) return;
-        if (c.state !== "running") c.resume().catch((() => {}));
+        if (c.state !== "running") c.resume().catch(() => {});
         if (desbloqueado) return;
         try {
             const b = c.createBuffer(1, 1, 22050);
@@ -379,9 +444,9 @@ export function despertarConPrimerToque() {
             s.connect(c.destination);
             s.start(0);
         } catch (e) {}
-        if (c.state === "running") desbloqueado = true; else c.resume().then((() => {
+        if (c.state === "running") desbloqueado = true; else c.resume().then(() => {
             if (c.state === "running") desbloqueado = true;
-        })).catch((() => {}));
+        }).catch(() => {});
     };
     for (const ev of [ "pointerdown", "touchstart", "touchend", "click" ]) window.addEventListener(ev, abrir, {
         passive: true,

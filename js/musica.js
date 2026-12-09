@@ -22,13 +22,13 @@ function frecuencia(nombre) {
 }
 
 function parsear(texto) {
-    return texto.trim().split(/\s+/).map((tok => {
+    return texto.trim().split(/\s+/).map(tok => {
         const [n, p] = tok.split("/");
         return {
             frec: n === "-" ? null : frecuencia(n),
             pasos: Number(p || 1)
         };
-    }));
+    });
 }
 
 const ACORDES = {
@@ -60,26 +60,26 @@ const ARPEGIOS = {
 };
 
 function bajo(acordes, pasosPorNota = 2) {
-    return acordes.map((a => ACORDES[a].map((n => `${n}/${pasosPorNota}`)).join(" "))).join(" ");
+    return acordes.map(a => ACORDES[a].map(n => `${n}/${pasosPorNota}`).join(" ")).join(" ");
 }
 
 function arpegio(acordes) {
-    return acordes.map((a => [ ...ARPEGIOS[a], ...ARPEGIOS[a] ].map((n => `${n}/1`)).join(" "))).join(" ");
+    return acordes.map(a => [ ...ARPEGIOS[a], ...ARPEGIOS[a] ].map(n => `${n}/1`).join(" ")).join(" ");
 }
 
 function largas(acordes) {
-    return acordes.map((a => `${ACORDES[a][0]}/8`)).join(" ");
+    return acordes.map(a => `${ACORDES[a][0]}/8`).join(" ");
 }
 
 function arpegioLento(acordes) {
-    return acordes.map((a => ARPEGIOS[a].map((n => `${n}/2`)).join(" "))).join(" ");
+    return acordes.map(a => ARPEGIOS[a].map(n => `${n}/2`).join(" ")).join(" ");
 }
 
 function bajoSaltarin(acordes) {
-    return acordes.map((a => {
+    return acordes.map(a => {
         const [r, , o] = ACORDES[a];
         return `${r}/1 ${o}/1 ${r}/1 ${o}/1 ${r}/1 ${o}/1 ${r}/1 ${o}/1`;
-    })).join(" ");
+    }).join(" ");
 }
 
 const TE_ACORDES = [ "D", "Bm", "G", "A", "D", "Bm", "G", "D", "G", "A", "D", "Bm", "G", "A", "D", "D" ];
@@ -91,17 +91,17 @@ const LLUVIA_ACORDES = [ "Am", "F", "C", "G", "Am", "F", "Em", "Am", "Am", "F", 
 const CUMBIA_ACORDES = [ "Am", "Am", "Dm", "Dm", "G", "G", "C", "E", "Am", "Am", "Dm", "Dm", "E", "E", "Am", "Am" ];
 
 function bajoCumbia(acordes) {
-    return acordes.map((a => {
+    return acordes.map(a => {
         const [r, q] = ACORDES[a];
         return `${r}/2 ${q}/2 ${r}/2 ${q}/2`;
-    })).join(" ");
+    }).join(" ");
 }
 
 function contratiempo(acordes) {
-    return acordes.map((a => {
+    return acordes.map(a => {
         const n = ARPEGIOS[a];
         return `-/1 ${n[0]}/1 -/1 ${n[1]}/1 -/1 ${n[2]}/1 -/1 ${n[1]}/1`;
-    })).join(" ");
+    }).join(" ");
 }
 
 const NOCHE_ACORDES = [ "Dm", "Bb", "C", "A", "Dm", "Bb", "C", "Dm", "Bb", "C", "Am", "Dm", "Bb", "C", "A", "A" ];
@@ -193,7 +193,7 @@ const ESTACIONES_TEMAS = {
         }, {
             onda: "pulso12",
             vol: .005,
-            notas: CUMBIA_ACORDES.map((() => "A7/1 -/1 A7/1 A7/1 A7/1 -/1 A7/1 A7/1")).join(" ")
+            notas: CUMBIA_ACORDES.map(() => "A7/1 -/1 A7/1 A7/1 A7/1 -/1 A7/1 A7/1").join(" ")
         } ]
     }
 };
@@ -229,10 +229,10 @@ const TEMAS = {
         }, {
             onda: "triangle",
             vol: .16,
-            notas: `G2/2 G3/2 G2/2 G3/2 ` + [ "G", "C", "D", "G", "Em", "C", "D", "G" ].map((a => {
+            notas: `G2/2 G3/2 G2/2 G3/2 ` + [ "G", "C", "D", "G", "Em", "C", "D", "G" ].map(a => {
                 const [r, , o] = ACORDES[a];
                 return `${r}/1 ${o}/1 ${r}/1 ${o}/1 ${r}/1 ${o}/1 ${r}/1 ${o}/1`;
-            })).join(" ")
+            }).join(" ")
         }, {
             onda: "pulso12",
             vol: .02,
@@ -300,6 +300,181 @@ const TEMAS = {
 
 Object.assign(TEMAS, ESTACIONES_TEMAS);
 
+const B6 = {
+    C: [ "C3", "G3" ],
+    G: [ "G2", "D3" ],
+    F: [ "F2", "C3" ],
+    Am: [ "A2", "E3" ],
+    Dm: [ "D2", "A2" ],
+    E: [ "E2", "B2" ],
+    D: [ "D3", "A3" ],
+    A: [ "A2", "E3" ],
+    Bb: [ "Bb2", "F3" ]
+};
+
+function bajo68(acordes) {
+    return acordes.map(a => `${B6[a][0]}/3 ${B6[a][1]}/3`).join(" ");
+}
+
+function arp68(acordes) {
+    return acordes.map(a => {
+        const n = ARPEGIOS[a];
+        return `${n[0]}/1 ${n[1]}/1 ${n[2]}/1 ${n[1]}/1 ${n[0]}/1 ${n[1]}/1`;
+    }).join(" ");
+}
+
+function bajoValse(acordes) {
+    return acordes.map(a => `${B6[a][0]}/2 ${B6[a][1]}/2 ${B6[a][1]}/2`).join(" ");
+}
+
+function tiple(acordes) {
+    return acordes.map(a => {
+        const n = ARPEGIOS[a];
+        return `-/2 ${n[0]}/1 ${n[1]}/1 ${n[0]}/1 ${n[1]}/1`;
+    }).join(" ");
+}
+
+const PAZ_ACORDES = [ "C", "C", "C", "C", "G", "G", "C", "C", "F", "F", "C", "C", "F", "F", "C", "C", "G", "G", "C", "C", "C", "G", "C", "C" ];
+
+const PAZ_MELODIA = `G5/3 A5/1 G5/2 E5/6  G5/3 A5/1 G5/2 E5/6  D6/4 D6/2 B5/6  C6/4 C6/2 G5/6\n                A5/4 A5/2 C6/3 B5/1 A5/2  G5/3 A5/1 G5/2 E5/6  A5/4 A5/2 C6/3 B5/1 A5/2  G5/3 A5/1 G5/2 E5/6\n                D6/4 D6/2 F6/3 D6/1 B5/2  C6/6 E6/6  C6/3 G5/1 E5/2 G5/3 F5/1 D5/2  C5/6 -/6`;
+
+const AGUINALDO_ACORDES = [ "D", "A", "D", "G", "D", "A", "D", "A", "D", "A", "D", "G", "D", "A", "A", "D" ];
+
+const AGUINALDO_MELODIA = `A4/2 D5/2 F#5/2  E5/3 D5/1 C#5/2  D5/2 F#5/2 A5/2  G5/6\n                F#5/2 E5/2 D5/2  E5/2 F#5/2 G5/2  F#5/3 E5/1 D5/2  A4/6\n                A4/2 D5/2 F#5/2  E5/3 D5/1 C#5/2  D5/2 F#5/2 A5/2  B5/6\n                A5/2 G5/2 F#5/2  E5/2 F#5/2 E5/2  D5/3 C#5/1 E5/2  D5/6`;
+
+const PORRO_ACORDES = [ "F", "Bb", "C", "F", "F", "Bb", "C", "F", "F", "Bb", "F", "C", "Bb", "F", "C", "F" ];
+
+const PORRO_MELODIA = `C5/1 F5/1 A5/2 G5/1 F5/1 C5/2  D5/1 F5/1 Bb5/2 A5/2 G5/2  E5/1 G5/1 C6/2 Bb5/1 G5/1 E5/2  F5/6 -/2\n                A5/1 A5/1 A5/2 G5/1 F5/1 G5/2  Bb5/1 Bb5/1 Bb5/2 A5/1 G5/1 A5/2  C6/2 A5/2 G5/1 F5/1 E5/2  F5/6 C5/2\n                F5/1 A5/1 C6/2 D6/1 C6/1 A5/2  Bb5/1 D6/1 F6/2 D6/1 Bb5/1 G5/2  A5/1 C6/1 F6/2 E6/1 C6/1 G5/2  F5/2 A5/2 C6/2 -/2\n                D6/1 C6/1 Bb5/1 A5/1 G5/2 E5/2  C6/1 Bb5/1 A5/1 G5/1 F5/2 D5/2  C5/2 E5/2 G5/2 Bb5/2  A5/2 F5/2 F5/4`;
+
+const FOGATA_ACORDES = [ "Am", "Am", "Dm", "Am", "Am", "Dm", "E", "Am", "Am", "E", "Am", "Dm", "Dm", "Am", "E", "Am" ];
+
+const FOGATA_MELODIA = `E5/3 A5/3  G5/2 F5/1 E5/3  D5/3 F5/3  E5/6  C5/3 E5/3  A5/2 G5/1 F5/3  E5/3 D5/2 B4/1  A4/6\n                A5/3 C6/3  B5/2 A5/1 G#5/3  A5/3 E5/3  F5/6  D5/3 F5/3  E5/2 D5/1 C5/3  B4/3 E5/2 G#4/1  A4/6`;
+
+const TEMAS_DICIEMBRE = {
+    radio_paz: {
+        bpm: 76,
+        loop: true,
+        voces: [ {
+            onda: "pulso25",
+            vol: .05,
+            notas: PAZ_MELODIA
+        }, {
+            onda: "triangle",
+            vol: .12,
+            notas: bajo68(PAZ_ACORDES)
+        }, {
+            onda: "pulso12",
+            vol: .014,
+            notas: arp68(PAZ_ACORDES)
+        } ]
+    },
+    radio_aguinaldo: {
+        bpm: 150,
+        loop: true,
+        voces: [ {
+            onda: "pulso25",
+            vol: .05,
+            notas: AGUINALDO_MELODIA
+        }, {
+            onda: "triangle",
+            vol: .12,
+            notas: bajoValse(AGUINALDO_ACORDES)
+        }, {
+            onda: "pulso12",
+            vol: .016,
+            notas: tiple(AGUINALDO_ACORDES)
+        }, {
+            onda: "pulso12",
+            vol: .004,
+            notas: AGUINALDO_ACORDES.map(() => "A7/1 A7/1 -/2 A7/1 -/1").join(" ")
+        } ]
+    },
+    radio_porro: {
+        bpm: 116,
+        loop: true,
+        voces: [ {
+            onda: "pulso25",
+            vol: .05,
+            notas: PORRO_MELODIA
+        }, {
+            onda: "triangle",
+            vol: .13,
+            notas: bajoCumbia(PORRO_ACORDES)
+        }, {
+            onda: "pulso12",
+            vol: .016,
+            notas: contratiempo(PORRO_ACORDES)
+        }, {
+            onda: "pulso12",
+            vol: .005,
+            notas: PORRO_ACORDES.map(() => "A7/1 -/1 A7/1 A7/1 A7/1 -/1 A7/1 A7/1").join(" ")
+        } ]
+    }
+};
+
+const TEMAS_FIESTA = {
+    novena: {
+        bpm: 66,
+        loop: true,
+        voces: [ {
+            onda: "sine",
+            vol: .08,
+            notas: PAZ_MELODIA
+        }, {
+            onda: "triangle",
+            vol: .11,
+            notas: bajo68(PAZ_ACORDES)
+        }, {
+            onda: "pulso12",
+            vol: .01,
+            notas: arp68(PAZ_ACORDES)
+        } ]
+    },
+    aguinaldo: {
+        ...TEMAS_DICIEMBRE.radio_aguinaldo,
+        bpm: 160
+    },
+    fogata: {
+        bpm: 84,
+        loop: true,
+        voces: [ {
+            onda: "sine",
+            vol: .075,
+            notas: FOGATA_MELODIA
+        }, {
+            onda: "triangle",
+            vol: .12,
+            notas: bajo68(FOGATA_ACORDES)
+        }, {
+            onda: "pulso12",
+            vol: .012,
+            notas: arp68(FOGATA_ACORDES)
+        } ]
+    },
+    porro: {
+        ...TEMAS_DICIEMBRE.radio_porro,
+        bpm: 124
+    },
+    jingle: {
+        bpm: 168,
+        voces: [ {
+            onda: "pulso25",
+            vol: .06,
+            notas: "E5/2 E5/2 E5/4 E5/2 E5/2 E5/4 E5/2 G5/2 C5/3 D5/1 E5/8 F5/2 F5/2 F5/3 F5/1 F5/2 E5/2 E5/2 E5/1 E5/1 E5/2 D5/2 D5/2 E5/2 D5/4 G5/4"
+        }, {
+            onda: "triangle",
+            vol: .12,
+            notas: "C3/4 G3/4 C3/4 G3/4 C3/4 G3/4 C3/4 G3/4 F3/4 C3/4 C3/4 G3/4 G3/4 D3/4 G3/4 G2/4"
+        }, {
+            onda: "pulso12",
+            vol: .006,
+            notas: Array(32).fill("C8/1 E7/1").join(" ")
+        } ]
+    }
+};
+
+Object.assign(TEMAS, TEMAS_DICIEMBRE, TEMAS_FIESTA);
+
 const ondasPulso = {};
 
 function ondaPulso(c, ciclo) {
@@ -348,14 +523,14 @@ function tocarTema(c, tema, maestro, alTerminar, t0Forzado = null, desdePaso = 0
         }
         largo = Math.max(largo, pos);
     }
-    eventos.sort(((x, y) => x.inicio - y.inicio));
+    eventos.sort((x, y) => x.inicio - y.inicio);
     const loopDesde = tema.loopDesde || 0;
-    const primerEventoLoop = Math.max(0, eventos.findIndex((e => e.inicio >= loopDesde)));
+    const primerEventoLoop = Math.max(0, eventos.findIndex(e => e.inicio >= loopDesde));
     const t0 = t0Forzado !== null ? t0Forzado : c.currentTime + .08;
     let base = 0;
     let k = 0;
     if (desdePaso > 0) {
-        k = eventos.findIndex((e => e.inicio >= desdePaso - 1e-6));
+        k = eventos.findIndex(e => e.inicio >= desdePaso - 1e-6);
         if (k < 0) k = eventos.length;
     }
     let vivo = true;
@@ -368,7 +543,7 @@ function tocarTema(c, tema, maestro, alTerminar, t0Forzado = null, desdePaso = 0
                     vivo = false;
                     clearInterval(intervalo);
                     const fin = t0 + (base + largo) * paso;
-                    setTimeout((() => alTerminar && alTerminar()), Math.max(0, (fin - c.currentTime) * 1e3) + 300);
+                    setTimeout(() => alTerminar && alTerminar(), Math.max(0, (fin - c.currentTime) * 1e3) + 300);
                     return;
                 }
                 base += largo - loopDesde;
@@ -391,7 +566,7 @@ function tocarTema(c, tema, maestro, alTerminar, t0Forzado = null, desdePaso = 0
 
 const buffers = {};
 
-const esPropia = escena => ESTACIONES_PROPIAS.some((e => e && e.archivo === escena));
+const esPropia = escena => ESTACIONES_PROPIAS.some(e => e && e.archivo === escena);
 
 async function cargarClip(c, escena) {
     if (!MUSICA_CLIPS.includes(escena) && !esPropia(escena)) return null;
@@ -400,7 +575,7 @@ async function cargarClip(c, escena) {
         const r = await fetch(arte(`musica/${escena}.mp3`));
         if (!r.ok) throw new Error(String(r.status));
         const datos = await r.arrayBuffer();
-        buffers[escena] = await new Promise(((ok, mal) => c.decodeAudioData(datos, ok, mal)));
+        buffers[escena] = await new Promise((ok, mal) => c.decodeAudioData(datos, ok, mal));
     } catch (e) {
         buffers[escena] = null;
     }
@@ -412,14 +587,22 @@ export function precargar(escena) {
     if (c) cargarClip(c, escena);
 }
 
-const LOOPEA = new Set([ "propuesta", "si", "busqueda", ...Object.keys(ESTACIONES_TEMAS) ]);
+const LOOPEA = new Set([ "propuesta", "si", "busqueda", ...Object.keys(ESTACIONES_TEMAS), ...Object.keys(TEMAS_DICIEMBRE), "novena", "aguinaldo", "fogata", "porro" ]);
 
 const VOLUMEN = {
     radio_te: .55,
     radio_lago: .5,
     radio_lluvia: .6,
     radio_noche: .5,
-    radio_cumbia: .5
+    radio_cumbia: .5,
+    radio_paz: .55,
+    radio_aguinaldo: .5,
+    radio_porro: .5,
+    novena: .6,
+    aguinaldo: .45,
+    fogata: .55,
+    porro: .5,
+    jingle: .5
 };
 
 const VOLUMEN_PROPIA = .45;
@@ -443,16 +626,47 @@ const NOMBRES_ESTACIONES = [ {
     nombre: "Radio Cumbia"
 } ];
 
+export function estacionesDeTemporada(f = new Date) {
+    const k = (f.getMonth() + 1) * 100 + f.getDate();
+    const navidad = k >= 1216 || k <= 106;
+    const fin = k >= 1226 || k <= 101;
+    return [ ...fin ? [ {
+        id: "radio_porro",
+        nombre: "New Year's Porro"
+    } ] : [], ...navidad ? [ {
+        id: "radio_paz",
+        nombre: "Noche de Paz"
+    }, {
+        id: "radio_aguinaldo",
+        nombre: "Aguinaldo Radio"
+    } ] : [] ];
+}
+
 export function estaciones() {
-    const propias = ESTACIONES_PROPIAS.filter((e => e && e.archivo)).map((e => ({
+    const propias = ESTACIONES_PROPIAS.filter(e => e && e.archivo).map(e => ({
         id: e.archivo,
         nombre: e.nombre || "Our song",
         propia: true
-    })));
-    return [ ...NOMBRES_ESTACIONES, ...propias ];
+    }));
+    return [ ...estacionesDeTemporada(), ...NOMBRES_ESTACIONES, ...propias ];
 }
 
-export const esEstacion = escena => !!escena && estaciones().some((e => e.id === escena));
+export function ponerEstacionDeTemporada(f = new Date) {
+    const lista = estacionesDeTemporada(f);
+    if (!lista.length) return null;
+    const clave = `baozi_estacion_temporada_${f.getMonth() === 0 ? f.getFullYear() - 1 : f.getFullYear()}_${lista[0].id}`;
+    try {
+        if (localStorage.getItem(clave)) return null;
+        localStorage.setItem(clave, "1");
+        if (localStorage.getItem(CLAVE_ESTACION) === "off") return null;
+        localStorage.setItem(CLAVE_ESTACION, lista[0].id);
+    } catch (e) {
+        return null;
+    }
+    return lista[0];
+}
+
+export const esEstacion = escena => !!escena && estaciones().some(e => e.id === escena);
 
 export function estacionActual() {
     let id = null;
@@ -463,13 +677,13 @@ export function estacionActual() {
     }
     if (id === "off") return null;
     const lista = estaciones();
-    return lista.find((e => e.id === id)) || lista[0];
+    return lista.find(e => e.id === id) || lista[0];
 }
 
 export function siguienteEstacion() {
     const lista = estaciones();
     const act = estacionActual();
-    const i = act ? lista.findIndex((e => e.id === act.id)) : -1;
+    const i = act ? lista.findIndex(e => e.id === act.id) : -1;
     const nueva = act && i === lista.length - 1 ? null : lista[i + 1] || lista[0];
     try {
         localStorage.setItem(CLAVE_ESTACION, nueva ? nueva.id : "off");
@@ -479,7 +693,7 @@ export function siguienteEstacion() {
 
 export function numeroDeEstacion(est) {
     const lista = estaciones();
-    const i = est ? lista.findIndex((e => e.id === est.id)) : -1;
+    const i = est ? lista.findIndex(e => e.id === est.id) : -1;
     return i < 0 ? "" : `${i + 1}/${lista.length}`;
 }
 
@@ -489,7 +703,7 @@ export async function tocar(escena, opts = {}) {
     if (!sonidoHabilitado() && !opts.forzar) return;
     const c = contexto();
     if (!c) return;
-    if (c.state !== "running") c.resume().catch((() => {}));
+    if (c.state !== "running") c.resume().catch(() => {});
     const vol = esPropia(escena) ? VOLUMEN_PROPIA : (TEMAS[escena] && !MUSICA_CLIPS.includes(escena) ? 1.8 : 1) * (VOLUMEN[escena] || 1);
     const maestro = c.createGain();
     maestro.gain.value = opts.fadeIn ? 1e-4 : vol;
@@ -539,12 +753,12 @@ export function detener(fundido = .6) {
         maestro.gain.setValueAtTime(maestro.gain.value, t);
         maestro.gain.linearRampToValueAtTime(1e-4, t + fundido);
     } catch (e) {}
-    setTimeout((() => {
+    setTimeout(() => {
         if (cortar) cortar();
         try {
             maestro.disconnect();
         } catch (e) {}
-    }), fundido * 1e3 + 60);
+    }, fundido * 1e3 + 60);
 }
 
 export function escenaSonando() {
@@ -554,7 +768,7 @@ export function escenaSonando() {
 export const ESCENAS_MUSICA = Object.keys(TEMAS);
 
 export function estacionesParaJugar() {
-    return NOMBRES_ESTACIONES.filter((e => ESTACIONES_TEMAS[e.id]));
+    return NOMBRES_ESTACIONES.filter(e => ESTACIONES_TEMAS[e.id]);
 }
 
 export function melodiaDe(escena) {
@@ -570,9 +784,9 @@ export function melodiaDe(escena) {
         });
         pos += n.pasos;
     }
-    const largo = Math.max(...tema.voces.map((v => parsear(v.notas).reduce(((a, n) => a + n.pasos), 0))));
+    const largo = Math.max(...tema.voces.map(v => parsear(v.notas).reduce((a, n) => a + n.pasos, 0)));
     const acompanamiento = [];
-    tema.voces.slice(1).forEach(((v, i) => {
+    tema.voces.slice(1).forEach((v, i) => {
         let p = 0;
         for (const n of parsear(v.notas)) {
             if (n.frec) acompanamiento.push({
@@ -583,8 +797,8 @@ export function melodiaDe(escena) {
             });
             p += n.pasos;
         }
-    }));
-    acompanamiento.sort(((a, b) => a.inicio - b.inicio || a.voz - b.voz));
+    });
+    acompanamiento.sort((a, b) => a.inicio - b.inicio || a.voz - b.voz);
     return {
         melodia: melodia,
         acompanamiento: acompanamiento,
@@ -629,7 +843,7 @@ export function tocarParaJuego(escena, {adelanto: adelanto = 2} = {}) {
             }
         };
     }
-    if (c.state !== "running") c.resume().catch((() => {}));
+    if (c.state !== "running") c.resume().catch(() => {});
     const t0 = c.currentTime + adelanto;
     const tema = {
         ...ESTACIONES_TEMAS[escena],
@@ -676,7 +890,7 @@ export function tocarParaJuego(escena, {adelanto: adelanto = 2} = {}) {
             if (pausaEn === null) return fuente !== pagina;
             if (fuente !== pagina && c.state !== "running") {
                 try {
-                    await Promise.race([ c.resume(), new Promise((r => setTimeout(r, 1200))) ]);
+                    await Promise.race([ c.resume(), new Promise(r => setTimeout(r, 1200)) ]);
                 } catch (e) {}
             }
             const desde = pausaEn;
@@ -698,7 +912,7 @@ export function metronomo({bpm: bpm = 80, golpes: golpes = 20, adelanto: adelant
     const c = contexto();
     if (!c || !sonidoHabilitado()) return null;
     detener(.2);
-    if (c.state !== "running") c.resume().catch((() => {}));
+    if (c.state !== "running") c.resume().catch(() => {});
     const maestro = c.createGain();
     maestro.gain.value = .9;
     maestro.connect(c.destination);
@@ -739,8 +953,8 @@ export function metronomo({bpm: bpm = 80, golpes: golpes = 20, adelanto: adelant
 export function _duracionesDeVoces() {
     const r = {};
     for (const [k, t] of Object.entries(TEMAS)) {
-        r[k] = t.voces.map((v => parsear(v.notas).reduce(((a, n) => a + n.pasos), 0)));
-        r[k].notasInvalidas = t.voces.flatMap((v => v.notas.trim().split(/\s+/).filter((tok => !tok.startsWith("-") && !frecuencia(tok.split("/")[0])))));
+        r[k] = t.voces.map(v => parsear(v.notas).reduce((a, n) => a + n.pasos, 0));
+        r[k].notasInvalidas = t.voces.flatMap(v => v.notas.trim().split(/\s+/).filter(tok => !tok.startsWith("-") && !frecuencia(tok.split("/")[0])));
     }
     return r;
 }

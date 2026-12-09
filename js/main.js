@@ -80,6 +80,8 @@ import * as Fechas from "./fechas.js";
 
 import * as Fiestas from "./fiestas.js";
 
+import * as FiestaCo from "./fiesta_co.js";
+
 import { Jardin, PLANTAS as PLANTAS_JARDIN, SEMILLAS_DE_REGALO } from "./jardin.js";
 
 import { abrirDecorar } from "./decorar.js";
@@ -110,7 +112,7 @@ const tabbarEl = document.getElementById("tabbar");
 
 const marcoEl = document.querySelector(".marco-manito");
 
-const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "descubrimiento", "lugarcerca", "encuentro", "carta", "final", "lente", "caminar", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "ritmo", "tejo", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles", "pregunta" ]);
+const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "descubrimiento", "lugarcerca", "encuentro", "carta", "final", "lente", "caminar", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "ritmo", "tejo", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles", "pregunta", "fiesta" ]);
 
 const VISTAS_CON_TABBAR = new Set([]);
 
@@ -143,7 +145,8 @@ function guardarTodo() {
         palabras: palabras.aObjeto(),
         preguntas: preguntasReg.aObjeto(),
         meses: mesesReg,
-        restaurante: restauranteReg.aObjeto()
+        restaurante: restauranteReg.aObjeto(),
+        fiestaCo: FiestaCo.aObjeto()
     });
 }
 
@@ -158,10 +161,10 @@ function momentoTranquiloParaActualizar() {
 function registrarServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
     if (!location.protocol.startsWith("http")) return;
-    window.addEventListener("load", (() => {
+    window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js", {
             updateViaCache: "none"
-        }).then((reg => {
+        }).then(reg => {
             if (!reg) return;
             let ultimaBusqueda = Date.now();
             let guardadaDesde = 0;
@@ -171,10 +174,10 @@ function registrarServiceWorker() {
                 pedimosActivar = "recargando";
                 location.reload();
             };
-            navigator.serviceWorker.addEventListener("controllerchange", (() => {
+            navigator.serviceWorker.addEventListener("controllerchange", () => {
                 if (pedimosActivar) recargar();
-            }));
-            document.addEventListener("visibilitychange", (() => {
+            });
+            document.addEventListener("visibilitychange", () => {
                 if (document.visibilityState === "hidden") {
                     guardadaDesde = Date.now();
                     return;
@@ -192,11 +195,11 @@ function registrarServiceWorker() {
                 }
                 if (Date.now() - ultimaBusqueda >= SW_BUSCAR_CADA_MS) {
                     ultimaBusqueda = Date.now();
-                    reg.update().catch((() => {}));
+                    reg.update().catch(() => {});
                 }
-            }));
-        })).catch((() => {}));
-    }));
+            });
+        }).catch(() => {});
+    });
 }
 
 function conTransicion(fn) {
@@ -206,18 +209,18 @@ function conTransicion(fn) {
     }
     veloEl.classList.add("activo");
     clearTimeout(conTransicion._guardia);
-    conTransicion._guardia = setTimeout((() => veloEl.classList.remove("activo")), 1500);
-    setTimeout((() => {
+    conTransicion._guardia = setTimeout(() => veloEl.classList.remove("activo"), 1500);
+    setTimeout(() => {
         try {
             fn();
         } finally {
-            requestAnimationFrame((() => veloEl.classList.remove("activo")));
+            requestAnimationFrame(() => veloEl.classList.remove("activo"));
         }
-    }), DURACION_VELO_MS);
+    }, DURACION_VELO_MS);
 }
 
 function sinZoom() {
-    for (const ev of [ "gesturestart", "gesturechange", "gestureend" ]) document.addEventListener(ev, (e => e.preventDefault()), {
+    for (const ev of [ "gesturestart", "gesturechange", "gestureend" ]) document.addEventListener(ev, e => e.preventDefault(), {
         passive: false
     });
     const vv = window.visualViewport;
@@ -225,15 +228,15 @@ function sinZoom() {
     if (!vv || !meta) return;
     const original = meta.getAttribute("content");
     let t = null;
-    vv.addEventListener("resize", (() => {
+    vv.addEventListener("resize", () => {
         clearTimeout(t);
-        t = setTimeout((() => {
+        t = setTimeout(() => {
             const escribiendo = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
             if (vv.scale <= 1.02 || escribiendo) return;
             meta.setAttribute("content", `${original}, minimum-scale=1`);
-            setTimeout((() => meta.setAttribute("content", original)), 300);
-        }), 350);
-    }));
+            setTimeout(() => meta.setAttribute("content", original), 300);
+        }, 350);
+    });
 }
 
 sinZoom();
@@ -265,7 +268,7 @@ let mesesReg = {
 };
 
 const cargarMeses = d => ({
-    entregados: (d && Array.isArray(d.entregados) ? d.entregados : []).filter((m => typeof m === "string" && /^\d{4}-\d{2}$/.test(m)))
+    entregados: (d && Array.isArray(d.entregados) ? d.entregados : []).filter(m => typeof m === "string" && /^\d{4}-\d{2}$/.test(m))
 });
 
 let mudanza = {
@@ -298,10 +301,10 @@ function cargarPesca(datos) {
     };
     if (!datos || typeof datos !== "object") return;
     for (const [id, n] of Object.entries(datos.libro || {})) if (pezPorId(id) && Number.isFinite(n) && n > 0) pescaReg.libro[id] = Math.floor(n);
-    pescaReg.pecera = (datos.pecera || []).filter((id => PECES_DE_PECERA.has(id))).slice(-4);
+    pescaReg.pecera = (datos.pecera || []).filter(id => PECES_DE_PECERA.has(id)).slice(-4);
 }
 
-registrarAccesoriosExtra((() => tienda.accesorios()));
+registrarAccesoriosExtra(() => tienda.accesorios());
 
 let lugaresDeElla = [];
 
@@ -518,10 +521,10 @@ function abrirPreguntaPasos(dia, {volverA: volverA = "cara"} = {}) {
         volverA: volverA
     };
     Sonido.sonar("tocar");
-    conTransicion((() => {
+    conTransicion(() => {
         controller.vista = "pasos";
         renderVistaActual();
-    }));
+    });
 }
 
 function wirePreguntaPasos() {
@@ -534,14 +537,14 @@ function wirePreguntaPasos() {
             conTransicion(volverACaminar);
         } else if (p.volverA === "diario") abrirCuaderno("diary"); else conTransicion(irACasa);
     };
-    input.addEventListener("input", (() => {
+    input.addEventListener("input", () => {
         const limpio = input.value.replace(/[^0-9]/g, "").slice(0, 6);
         if (limpio !== input.value) input.value = limpio;
-    }));
-    input.addEventListener("keydown", (ev => {
+    });
+    input.addEventListener("keydown", ev => {
         if (ev.key === "Enter") document.getElementById("btn-pasos-guardar").click();
-    }));
-    document.getElementById("btn-pasos-luego").addEventListener("click", (() => {
+    });
+    document.getElementById("btn-pasos-luego").addEventListener("click", () => {
         try {
             localStorage.setItem(CLAVE_PASOS_LUEGO, JSON.stringify({
                 clave: p.clave,
@@ -549,8 +552,8 @@ function wirePreguntaPasos() {
             }));
         } catch (e) {}
         salir();
-    }));
-    document.getElementById("btn-pasos-guardar").addEventListener("click", (() => {
+    });
+    document.getElementById("btn-pasos-guardar").addEventListener("click", () => {
         const n = Number(input.value.replace(/[^0-9]/g, ""));
         if (!input.value || !Number.isFinite(n)) {
             nota.textContent = "Write the number of steps ♥";
@@ -564,7 +567,7 @@ function wirePreguntaPasos() {
         }
         input.blur();
         guardarPasosAnotados(p, n);
-    }));
+    });
 }
 
 function volverACaminar() {
@@ -596,18 +599,18 @@ function guardarPasosAnotados(p, n) {
         hoy: p.clave === claveDelDia()
     });
     guardarTodo();
-    if (monedas) setTimeout((() => mostrarMonedas(monedas)), 500);
+    if (monedas) setTimeout(() => mostrarMonedas(monedas), 500);
     preguntaPasos = null;
     vibrar([ 20, 40, 20 ]);
     Sonido.sonar(nuevos > 0 ? "hito" : "tocar");
     const titulo = `${Math.max(n, delDia).toLocaleString("en-US")} steps!`;
     const sub = n >= 8e3 ? "We walked so much together!" : n >= 3e3 ? "Thank you for walking with me ♥" : "Every step counts ♥";
     controller.vista = "feedback";
-    conTransicion((() => R.renderFeedback(screenEl, titulo, {
+    conTransicion(() => R.renderFeedback(screenEl, titulo, {
         icono: "pie",
         sub: sub
-    })));
-    setTimeout((() => {
+    }));
+    setTimeout(() => {
         if (controller.vista !== "feedback") return;
         if (mostrarCartaSiCorresponde({
             pasosTotales: mascota.pasosTotales
@@ -615,7 +618,7 @@ function guardarPasosAnotados(p, n) {
         if (p.volverA === "caminar") {
             conTransicion(volverACaminar);
         } else if (p.volverA === "diario") abrirCuaderno("diary"); else conTransicion(irACasa);
-    }), DURACION_FEEDBACK_MS + 300);
+    }, DURACION_FEEDBACK_MS + 300);
 }
 
 function talVezPedirDiario() {
@@ -678,7 +681,7 @@ function nombrarTextos(raiz) {
 }
 
 if (typeof MutationObserver !== "undefined" && screenEl) {
-    new MutationObserver((() => nombrarTextos(screenEl))).observe(screenEl, {
+    new MutationObserver(() => nombrarTextos(screenEl)).observe(screenEl, {
         childList: true,
         subtree: true,
         characterData: true
@@ -693,15 +696,15 @@ function arrancar() {
     const fotosListas = Camara.precargarFotos();
     fotosListasPromesa = fotosListas;
     Corcho.precargar();
-    MapaDia.precargarMapas().then((() => {
+    MapaDia.precargarMapas().then(() => {
         if (controller.vista === "consulta" && controller.consultaActual === "diary") renderVistaActual();
-    }));
-    Clips.precargar().then((n => {
+    });
+    Clips.precargar().then(n => {
         if (n && controller.vista === "consulta" && controller.consultaActual === "diary") renderVistaActual();
-    }));
-    fotosListas.then((() => {
+    });
+    fotosListas.then(() => {
         if (controller.vista === "consulta" && controller.consultaActual === "diary") renderVistaActual();
-    }));
+    });
     Final.iniciar({
         pantalla: screenEl,
         datos: () => ({
@@ -714,10 +717,31 @@ function arrancar() {
         abrirLente: opts => abrirLenteEnPantalla(opts),
         volverACasa: () => conTransicion(irACasa),
         abrirDirector: () => conTransicion(abrirDirector),
-        abrirPin: opts => conTransicion((() => abrirPin(opts))),
+        abrirPin: opts => conTransicion(() => abrirPin(opts)),
         guardarTodo: guardarTodo,
         estadoPieza: estadoPieza
     });
+    FiestaCo.iniciar({
+        pantalla: screenEl,
+        prepararVista: prepararVista,
+        volverACasa: () => conTransicion(irACasa),
+        tienda: () => tienda,
+        diario: () => diario,
+        companero: () => mudanza && mudanza.estado === "vive" ? companeroId() : null,
+        decir: decir,
+        decirDos: decirDos,
+        decirYa: decirYa,
+        companeroFesteja: companeroFesteja,
+        guardarTodo: guardarTodo,
+        puedeContar: () => puedeContarFiesta() && !finalEnMarcha(),
+        vista: () => controller.vista,
+        nombreDeEl: () => FINAL.nombreDeEl || "",
+        lanzarCorazones: n => {
+            const caja = screenEl.querySelector(".caja-cara");
+            if (caja) for (let i = 0; i < n; i++) setTimeout(() => lanzarCorazon(caja), i * 160);
+        }
+    });
+    Personaje.ponerAccesorioDeFiesta(FiestaCo.accesorioDelDia());
     const guardado = storage.cargar();
     guardadoAuto = new storage.GuardadoAutomatico;
     if (guardado) {
@@ -738,6 +762,7 @@ function arrancar() {
         preguntasReg = PreguntasPareja.desdeObjeto(guardado.extras && guardado.extras.preguntas);
         mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
         restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
+        FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
         if (restauranteReg.reembolso) {
             tienda.monedas += restauranteReg.reembolso;
             restauranteReg.reembolso = 0;
@@ -753,17 +778,17 @@ function arrancar() {
         cuidarParaElFinal();
         programarProximoParpadeo();
         if (Final.hayQueRetomar()) {
-            Promise.race([ fotosListas, new Promise((r => setTimeout(r, 2500))) ]).then((() => Final.pantallaRetomar()));
+            Promise.race([ fotosListas, new Promise(r => setTimeout(r, 2500)) ]).then(() => Final.pantallaRetomar());
             return;
         }
         const laExtrano = horasSinVerla >= 18 && !mascota.dormida && !mascota.enferma && !Final.fotoPedida() && !finalOcupado();
         const hora = (new Date).getHours();
         const saludoHora = hora >= 5 && hora < 11 ? `Good morning, ${mascota.nombre}!` : hora >= 22 || hora < 4 ? `Still up, ${mascota.nombre}?` : `Hi, ${mascota.nombre}!`;
         saludoPendiente = laExtrano ? "You're back… I missed you!" : mascota.nombre ? saludoHora : "";
-        setTimeout((() => {
+        setTimeout(() => {
             saludoPendiente = "";
             if (controller.vista === "cara") renderVistaActual();
-        }), 4500);
+        }, 4500);
         controller.irACara();
         renderVistaActual();
         if (laExtrano) mostrarEspecial("decepcionado", 2600, {
@@ -771,10 +796,10 @@ function arrancar() {
             ms: 2400
         });
         if (Final.fotoPedida()) {
-            setTimeout((() => conTransicion((() => Final.abrirPedido()))), 900);
+            setTimeout(() => conTransicion(() => Final.abrirPedido()), 900);
         }
         vigilarLugarFinal();
-        setTimeout((() => revisarLugares(true)), 2500);
+        setTimeout(() => revisarLugares(true), 2500);
     } else {
         diario = new Diario;
         cartasEntregadas = [];
@@ -789,7 +814,7 @@ function wireHuevo() {
     let toques = 0;
     const pantalla = document.getElementById("pantalla-huevo");
     const huevo = document.getElementById("huevo");
-    pantalla.addEventListener("click", (() => {
+    pantalla.addEventListener("click", () => {
         if (toques >= TOQUES_PARA_ECLOSIONAR) return;
         toques += 1;
         huevo.classList.remove("tiembla");
@@ -801,40 +826,40 @@ function wireHuevo() {
         if (toques >= TOQUES_PARA_ECLOSIONAR) {
             pantalla.classList.add("eclosiona");
             Sonido.sonar("eclosion");
-            setTimeout((() => {
+            setTimeout(() => {
                 controller.vista = "nombre";
                 renderVistaActual();
-            }), 900);
+            }, 900);
         }
-    }));
+    });
 }
 
 function wireElegir() {
     const input = document.getElementById("input-restaurar-inicio");
     const mensajeEl = document.getElementById("mensaje-restaurar-inicio");
     if (input && mensajeEl) {
-        input.addEventListener("change", (() => {
+        input.addEventListener("change", () => {
             const archivo = input.files[0];
             input.value = "";
             if (!archivo) return;
-            restaurarDesdeArchivo(archivo, ((texto, clase = "") => {
+            restaurarDesdeArchivo(archivo, (texto, clase = "") => {
                 mensajeEl.textContent = texto;
                 mensajeEl.className = `mensaje-backup ${clase}`;
-            }));
-        }));
+            });
+        });
     }
     for (const b of screenEl.querySelectorAll("[data-personaje]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             Personaje.elegir(b.dataset.personaje);
             Sonido.sonar("tocar");
             b.classList.add("elegida");
-            setTimeout((() => {
-                conTransicion((() => abrirTutorial((() => {
+            setTimeout(() => {
+                conTransicion(() => abrirTutorial(() => {
                     controller.vista = "huevo";
                     renderVistaActual();
-                }))));
-            }), 350);
-        }));
+                }));
+            }, 350);
+        });
     }
 }
 
@@ -845,14 +870,14 @@ function abrirTutorial(alTerminar) {
         screenEl.classList.add("sin-margen");
         R.renderTutorial(screenEl, i);
         const saltar = document.getElementById("tutorial-saltar");
-        if (saltar) saltar.addEventListener("click", (() => conTransicion(alTerminar)));
-        document.getElementById("tutorial-seguir").addEventListener("click", (() => {
+        if (saltar) saltar.addEventListener("click", () => conTransicion(alTerminar));
+        document.getElementById("tutorial-seguir").addEventListener("click", () => {
             Sonido.sonar("tocar");
             if (i >= R.TUTORIAL.length - 1) conTransicion(alTerminar); else {
                 i += 1;
                 mostrar();
             }
-        }));
+        });
     };
     mostrar();
 }
@@ -862,10 +887,10 @@ function wireNombre() {
     escribir(saludo, `Hi!! I'm ${Personaje.nombre()}. What's your name?`);
     const input = document.getElementById("input-nombre");
     document.getElementById("btn-confirmar-nombre").addEventListener("click", confirmarNombre);
-    input.addEventListener("keydown", (e => {
+    input.addEventListener("keydown", e => {
         if (e.key === "Enter") confirmarNombre();
-    }));
-    setTimeout((() => input.focus()), 300);
+    });
+    setTimeout(() => input.focus(), 300);
 }
 
 function confirmarNombre() {
@@ -893,15 +918,15 @@ function confirmarNombre() {
     guardarTodo();
     Sonido.sonar("guardado");
     saludoPendiente = `Nice to meet you, ${nombre}!`;
-    setTimeout((() => {
+    setTimeout(() => {
         saludoPendiente = "";
         if (controller.vista === "cara") renderVistaActual();
-    }), 5e3);
-    conTransicion((() => {
+    }, 5e3);
+    conTransicion(() => {
         controller.irACara();
         renderVistaActual();
         programarProximoParpadeo();
-    }));
+    });
 }
 
 function actualizarTabbar() {
@@ -913,6 +938,7 @@ function actualizarTabbar() {
 
 function prepararVista(nombre) {
     if (lenteAbierto && nombre !== "lente") cerrarLente();
+    if (nombre !== "fiesta") FiestaCo.cerrar();
     controller.vista = nombre;
     actualizarTabbar();
     actualizarMarco();
@@ -921,6 +947,7 @@ function prepararVista(nombre) {
 
 function irACasa() {
     if (lenteAbierto) cerrarLente();
+    FiestaCo.cerrar();
     detenerSensoresCaminar();
     if (minijuego) {
         const m = minijuego;
@@ -1012,13 +1039,13 @@ function renderVistaActual() {
         break;
 
       case "heladera":
-        R.renderHeladera(screenEl, Object.keys(tienda.comida).map((id => productoTienda(id))).filter(Boolean).map((c => ({
+        R.renderHeladera(screenEl, Object.keys(tienda.comida).map(id => productoTienda(id)).filter(Boolean).map(c => ({
             id: c.id,
             arte: c.arte,
             nombre: c.nombre,
             n: tienda.cantidadComida(c.id),
             manana: !tienda.puedeUsarHoy(c.id)
-        }))));
+        })));
         wireHeladera();
         break;
 
@@ -1057,7 +1084,7 @@ function renderVistaActual() {
         break;
 
       case "wheretogo":
-        R.renderWhereTo(screenEl, lugaresReg.pendientes().filter((l => amigos.lugarVisible(l.id, lugaresReg.desbloqueados))));
+        R.renderWhereTo(screenEl, lugaresReg.pendientes().filter(l => amigos.lugarVisible(l.id, lugaresReg.desbloqueados)));
         wireWhereTo();
         break;
 
@@ -1093,20 +1120,20 @@ function renderVistaActual() {
             recordTejo: leerRecordTejo(),
             recordFaroles: leerRecordFaroles(),
             cancionesRitmo: Musica.estacionesParaJugar().length,
-            libro: PECES.map((p => ({
+            libro: PECES.map(p => ({
                 id: p.id,
                 nombre: p.nombre,
                 n: pescaReg.libro[p.id] || 0
-            }))),
-            primeras: Object.fromEntries([ "snack", "pesca", "torre", "ritmo", "tejo", "faroles" ].map((j => [ j, tienda.primeraDelDia(j) ])))
+            })),
+            primeras: Object.fromEntries([ "snack", "pesca", "torre", "ritmo", "tejo", "faroles" ].map(j => [ j, tienda.primeraDelDia(j) ]))
         });
-        document.getElementById("btn-juego-snack").addEventListener("click", (() => conTransicion(iniciarMinijuego)));
-        document.getElementById("btn-juego-pesca").addEventListener("click", (() => conTransicion(iniciarPescaJuego)));
-        document.getElementById("btn-juego-torre").addEventListener("click", (() => conTransicion((() => iniciarJuegoTele("torre")))));
-        document.getElementById("btn-juego-ritmo").addEventListener("click", (() => conTransicion((() => iniciarJuegoTele("ritmo")))));
-        document.getElementById("btn-juego-tejo").addEventListener("click", (() => conTransicion((() => iniciarJuegoTele("tejo")))));
-        document.getElementById("btn-juego-faroles").addEventListener("click", (() => conTransicion((() => iniciarJuegoTele("faroles")))));
-        document.getElementById("btn-volver-juegos").addEventListener("click", (() => conTransicion(irACasa)));
+        document.getElementById("btn-juego-snack").addEventListener("click", () => conTransicion(iniciarMinijuego));
+        document.getElementById("btn-juego-pesca").addEventListener("click", () => conTransicion(iniciarPescaJuego));
+        document.getElementById("btn-juego-torre").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("torre")));
+        document.getElementById("btn-juego-ritmo").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("ritmo")));
+        document.getElementById("btn-juego-tejo").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("tejo")));
+        document.getElementById("btn-juego-faroles").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("faroles")));
+        document.getElementById("btn-volver-juegos").addEventListener("click", () => conTransicion(irACasa));
         break;
 
       case "deseo":
@@ -1151,26 +1178,26 @@ function renderVistaActual() {
                 releer: true,
                 fecha: fechaDeCarta(cartaActual && cartaActual.id)
             });
-            document.getElementById("btn-continuar-carta").addEventListener("click", (() => {
+            document.getElementById("btn-continuar-carta").addEventListener("click", () => {
                 Sonido.sonar("tocar");
-                conTransicion((() => {
+                conTransicion(() => {
                     cartaActual = null;
                     cartaReleida = false;
                     controller.abrirConsulta("diary");
                     controller.vista = "consulta";
                     renderVistaActual();
-                }));
-            }));
+                });
+            });
             break;
         }
         R.renderCarta(screenEl, cartaActual);
-        document.getElementById("btn-continuar-carta").addEventListener("click", (() => {
+        document.getElementById("btn-continuar-carta").addEventListener("click", () => {
             Musica.detener();
-            conTransicion((() => {
+            conTransicion(() => {
                 cartaActual = null;
                 irACasa();
-            }));
-        }));
+            });
+        });
         break;
 
       case "director":
@@ -1232,20 +1259,20 @@ function estadoPieza() {
         parpadea: !dormido && !especialActiva && !fotoPedida && (estado.tipo === "base" || estado.tipo === "aburrido"),
         quieto: fotoPedida || mascota.enferma || finalOcupado(),
         recuerdos: [ ...lugaresReg.desbloqueados ],
-        pines: LUGARES.filter((l => lugaresReg.desbloqueados.has(l.id) && dentroDelDibujo(l.lat, l.lon))).map((l => ({
+        pines: LUGARES.filter(l => lugaresReg.desbloqueados.has(l.id) && dentroDelDibujo(l.lat, l.lon)).map(l => ({
             lat: l.lat,
             lon: l.lon,
             color: l.color
-        }))),
+        })),
         dia: (new Date).getDate(),
         anillo: Final.dijoQueSi(),
         cuarto: tienda.cuarto || "depto",
         mascota: tienda.mascota || null,
-        avisos: fotoPedida ? [] : [ ...new Set([ ...dormido ? [] : R.necesidades(mascota).map((n => n.objeto)).filter(Boolean), ...esHoraDeEscribir() && diario && !diario.hoyEscrito() ? [ "mesita" ] : [], ...puedeComentar() && !finalEnMarcha() && !palabras.vioLaDeHoy(claveDelDia()) ? [ "calendario" ] : [], ...visita && visita.regalo ? [ "ventana" ] : [], ...puedeComentar() && !finalEnMarcha() && (jardin.hayCosecha(claveDelDia()) || jardin.quiereAgua(claveDelDia()) && (new Date).getHours() >= 8) ? [ "ventana" ] : [], ...puedeComentar() && ![ "armado", "pedido", "en_curso" ].includes(Final.fase()) && tienda.nuevas().length ? [ "mesita" ] : [] ]) ],
+        avisos: fotoPedida ? [] : [ ...new Set([ ...dormido ? [] : R.necesidades(mascota).map(n => n.objeto).filter(Boolean), ...esHoraDeEscribir() && diario && !diario.hoyEscrito() ? [ "mesita" ] : [], ...puedeComentar() && !finalEnMarcha() && !palabras.vioLaDeHoy(claveDelDia()) ? [ "calendario" ] : [], ...visita && visita.regalo ? [ "ventana" ] : [], ...puedeComentar() && !finalEnMarcha() && (jardin.hayCosecha(claveDelDia()) || jardin.quiereAgua(claveDelDia()) && (new Date).getHours() >= 8) ? [ "ventana" ] : [], ...puedeComentar() && ![ "armado", "pedido", "en_curso" ].includes(Final.fase()) && tienda.nuevas().length ? [ "mesita" ] : [] ]) ],
         npc: visita ? visita.npc.id : null,
-        decoraciones: [ ...amigos.decoraciones(), ...tienda.decoraciones() ].filter((id => tienda.estaPuesta(id))),
+        decoraciones: [ ...amigos.decoraciones(), ...tienda.decoraciones() ].filter(id => tienda.estaPuesta(id)),
         deseo: deseos.estado === "nuevo" && !fotoPedida && !finalEnMarcha() && !enCalma("deseo") ? "nuevo" : null,
-        peluche: Personaje.IDS.find((q => q !== Personaje.actual())) || "baozi",
+        peluche: Personaje.IDS.find(q => q !== Personaje.actual()) || "baozi",
         pecera: tienda.tiene("pecera") ? pescaReg.pecera : [],
         companero: mudanza.estado === "vive" ? {
             quien: companeroId(),
@@ -1258,6 +1285,7 @@ function estadoPieza() {
         diaEspecial: diaEspecialHoy(),
         velitas: Fiestas.esNocheDeVelitas(),
         fiestas: Fiestas.estadoFiestas(),
+        fiestaCo: FiestaCo.estadoParaPieza(),
         jardin: jardin.estados(claveDelDia()),
         globo: globo.texto,
         globoRosa: globo.rosa
@@ -1265,7 +1293,7 @@ function estadoPieza() {
 }
 
 function fotoDelAnillo() {
-    const finales = Camara.todasLasFotos().filter((f => f.tipo === "final" && f.dataUrl));
+    const finales = Camara.todasLasFotos().filter(f => f.tipo === "final" && f.dataUrl);
     return finales.length ? finales[finales.length - 1].dataUrl : null;
 }
 
@@ -1277,10 +1305,10 @@ function decir(texto, ms = 2600) {
     hablandoHasta = Math.max(hablandoHasta, Date.now() + ms);
     globoTemporal = Personaje.conNombre(texto);
     clearTimeout(timeoutGlobo);
-    timeoutGlobo = setTimeout((() => {
+    timeoutGlobo = setTimeout(() => {
         globoTemporal = "";
         if (controller.vista === "cara") renderVistaActual();
-    }), ms);
+    }, ms);
     if (controller.vista === "cara") renderVistaActual();
 }
 
@@ -1306,10 +1334,10 @@ function tocarObjeto(id) {
 
       case "heladera":
         Sonido.sonar("tocar");
-        conTransicion((() => {
+        conTransicion(() => {
             prepararVista("heladera");
             renderVistaActual();
-        }));
+        });
         break;
 
       case "botiquin":
@@ -1372,6 +1400,9 @@ function tocarObjeto(id) {
       case "ventana":
         tocarVentana();
         break;
+
+      default:
+        FiestaCo.tocar(id);
     }
 }
 
@@ -1382,7 +1413,7 @@ function tocarBaozi() {
             mascota.alternarDormir(Date.now());
             guardarTodo();
         }
-        conTransicion((() => Final.abrirPedido()));
+        conTransicion(() => Final.abrirPedido());
         return;
     }
     if (!mascota) return;
@@ -1390,6 +1421,7 @@ function tocarBaozi() {
         suenoDeBaozi();
         return;
     }
+    if (!finalEnMarcha() && FiestaCo.tocarBaozi()) return;
     const ahora = Date.now();
     if (!finalEnMarcha() && !enCalma("deseo") && deseos.actual()) {
         const d = deseos.actual();
@@ -1414,7 +1446,7 @@ function tocarBaozi() {
 
 function tocarReloj() {
     const ahora = Date.now();
-    toquesReloj = toquesReloj.filter((t => ahora - t < 3e3));
+    toquesReloj = toquesReloj.filter(t => ahora - t < 3e3);
     toquesReloj.push(ahora);
     if (toquesReloj.length >= 5) {
         toquesReloj = [];
@@ -1432,7 +1464,7 @@ function mostrarMonedas(n) {
     el.innerHTML = `<img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><span>+${n}</span>`;
     app.appendChild(el);
     Sonido.sonar("moneda");
-    setTimeout((() => el.remove()), 2e3);
+    setTimeout(() => el.remove(), 2e3);
 }
 
 function ganarMonedas(fuente, cantidad) {
@@ -1495,7 +1527,7 @@ function celebrarDeseo() {
     vibrar([ 20, 40, 20 ]);
     mostrarEspecial("euforico", 3500);
     decir("My wish came true! Thank you ♥", 4200);
-    setTimeout((() => mostrarMonedas(10)), 400);
+    setTimeout(() => mostrarMonedas(10), 400);
     return true;
 }
 
@@ -1508,11 +1540,11 @@ function abrirDeseo(desde = "cara") {
     ultimaTarjetaDeseo = Date.now();
     guardarTodo();
     Sonido.sonar("carta");
-    conTransicion((() => {
+    conTransicion(() => {
         controller.vista = "deseo";
         vistaDeseoDesde = desde;
         renderVistaActual();
-    }));
+    });
 }
 
 let vistaDeseoDesde = "cara";
@@ -1530,7 +1562,7 @@ function wireDeseo() {
     if (luego) luego.addEventListener("click", volver);
     const hecho = document.getElementById("btn-deseo-hecho");
     if (hecho) {
-        hecho.addEventListener("click", (() => {
+        hecho.addEventListener("click", () => {
             if (deseos.hecho()) {
                 tienda.ganar("deseo", 10);
                 mascota.stats.felicidad = Math.min(100, mascota.stats.felicidad + 10);
@@ -1538,7 +1570,7 @@ function wireDeseo() {
                 guardarTodo();
             }
             volver();
-        }));
+        });
     }
 }
 
@@ -1549,10 +1581,10 @@ let borrarFecha = null;
 function abrirFechas() {
     formFecha = null;
     borrarFecha = null;
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("fechas");
         renderVistaActual();
-    }));
+    });
 }
 
 function cabezaDeFechas() {
@@ -1565,7 +1597,7 @@ function cabezaDeFechas() {
 
 function renderFechasActual() {
     const ahora = new Date;
-    const filas = Fechas.ordenadas(todasLasFechas(), ahora).map((f => {
+    const filas = Fechas.ordenadas(todasLasFechas(), ahora).map(f => {
         const dias = Fechas.diasHasta(f, ahora);
         const veces = Fechas.vecesCumplidas(f, ahora);
         return {
@@ -1577,11 +1609,11 @@ function renderFechasActual() {
             falta: dias === 0 ? "Today! ♥" : dias === 1 ? "tomorrow" : `in ${dias} days`,
             hoy: dias === 0
         };
-    }));
-    const tipos = Fechas.TIPOS_FECHA.filter((t => t !== "boda" || Final.dijoQueSi())).map((id => ({
+    });
+    const tipos = Fechas.TIPOS_FECHA.filter(t => t !== "boda" || Final.dijoQueSi()).map(id => ({
         id: id,
         nombre: Fechas.NOMBRES_TIPO[id]
-    })));
+    }));
     R.renderFechas(screenEl, {
         cabeza: cabezaDeFechas(),
         filas: filas,
@@ -1597,10 +1629,10 @@ function renderFechasActual() {
 function wireFechas() {
     const $ = id => document.getElementById(id);
     if (!formFecha) {
-        $("btn-fechas-cerrar").addEventListener("click", (() => conTransicion(irACasa)));
+        $("btn-fechas-cerrar").addEventListener("click", () => conTransicion(irACasa));
         const agregar = $("btn-fecha-agregar");
         if (agregar) {
-            agregar.addEventListener("click", (() => {
+            agregar.addEventListener("click", () => {
                 Sonido.sonar("tocar");
                 const hoy = new Date;
                 formFecha = {
@@ -1612,10 +1644,10 @@ function wireFechas() {
                 };
                 borrarFecha = null;
                 renderFechasActual();
-            }));
+            });
         }
         for (const b of screenEl.querySelectorAll("[data-borrar-fecha]")) {
-            b.addEventListener("click", (() => {
+            b.addEventListener("click", () => {
                 const id = b.dataset.borrarFecha;
                 if (borrarFecha !== id) {
                     borrarFecha = id;
@@ -1623,12 +1655,12 @@ function wireFechas() {
                     renderFechasActual();
                     return;
                 }
-                fechasDeElla = fechasDeElla.filter((f => f.id !== id));
+                fechasDeElla = fechasDeElla.filter(f => f.id !== id);
                 borrarFecha = null;
                 guardarTodo();
                 Sonido.sonar("tocar");
                 renderFechasActual();
-            }));
+            });
         }
         return;
     }
@@ -1643,19 +1675,19 @@ function wireFechas() {
     for (const id of [ "fecha-nombre", "fecha-mes", "fecha-dia", "fecha-anio" ]) $(id).addEventListener("change", leer);
     nombre.addEventListener("input", leer);
     for (const b of screenEl.querySelectorAll("[data-tipo-fecha]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             leer();
             f.tipo = b.dataset.tipoFecha;
             Sonido.sonar("tocar");
             renderFechasActual();
-        }));
+        });
     }
-    $("btn-fecha-cancelar").addEventListener("click", (() => {
+    $("btn-fecha-cancelar").addEventListener("click", () => {
         formFecha = null;
         Sonido.sonar("tocar");
         renderFechasActual();
-    }));
-    $("btn-fecha-guardar").addEventListener("click", (() => {
+    });
+    $("btn-fecha-guardar").addEventListener("click", () => {
         leer();
         const aviso = texto => {
             f.aviso = texto;
@@ -1690,10 +1722,10 @@ function wireFechas() {
         guardarTodo();
         Sonido.sonar("guardado");
         renderFechasActual();
-    }));
+    });
 }
 
-const companeroId = () => Personaje.IDS.find((q => q !== Personaje.actual())) || "baozi";
+const companeroId = () => Personaje.IDS.find(q => q !== Personaje.actual()) || "baozi";
 
 let globoCompanero = "";
 
@@ -1704,9 +1736,9 @@ let ultimaFraseComp = -1;
 function decirCompanero(texto, ms = 3600) {
     globoCompanero = texto;
     clearTimeout(timeoutGloboComp);
-    timeoutGloboComp = setTimeout((() => {
+    timeoutGloboComp = setTimeout(() => {
         globoCompanero = "";
-    }), ms);
+    }, ms);
 }
 
 function talVezMudanza() {
@@ -1718,15 +1750,15 @@ function talVezMudanza() {
     if (mudanza.estado !== "llega" || controller.vista !== "cara" || visita || mascota.dormida || finalEnMarcha()) return false;
     Sonido.sonar("encuentro");
     vibrar([ 30, 80, 30 ]);
-    conTransicion((() => {
+    conTransicion(() => {
         controller.vista = "mudanza";
         renderVistaActual();
-    }));
+    });
     return true;
 }
 
 function wireMudanza() {
-    document.getElementById("btn-mudanza-si").addEventListener("click", (() => {
+    document.getElementById("btn-mudanza-si").addEventListener("click", () => {
         mudanza = {
             estado: "vive",
             desde: Date.now()
@@ -1736,11 +1768,11 @@ function wireMudanza() {
         Sonido.sonar("hallazgo");
         vibrar([ 20, 40, 20, 40, 20 ]);
         controller.vista = "feedback";
-        conTransicion((() => R.renderFeedback(screenEl, MUDANZA.siSeQueda, {
+        conTransicion(() => R.renderFeedback(screenEl, MUDANZA.siSeQueda, {
             especial: "enamorado"
-        })));
-        setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_MS + 1600);
-    }));
+        }));
+        setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 1600);
+    });
 }
 
 function tocarCompanero() {
@@ -1749,7 +1781,7 @@ function tocarCompanero() {
         decirCompanero("Zzz…", 1800);
         return;
     }
-    const frases = (MUDANZA.frases || []).filter((f => typeof f === "string" && f.trim()));
+    const frases = (MUDANZA.frases || []).filter(f => typeof f === "string" && f.trim());
     if (!frases.length) return;
     let i = Math.floor(Math.random() * frases.length);
     if (frases.length > 1 && i === ultimaFraseComp) i = (i + 1) % frases.length;
@@ -1774,7 +1806,7 @@ function talVezAvisarTienda() {
     tienda.avisoSemana = Math.max(tienda.avisoSemana, tienda.semanaActual());
     guardarTodo();
     const nuevas = tienda.nuevas();
-    const texto = primera ? "I opened a little shop in the notebook! ♪" : nuevas.some((c => c.tipo === "cuarto")) ? "A whole new room at the shop! ♪" : nuevas.some((c => c.tipo === "mascota")) ? "There's a little friend waiting at the shop! ♪" : "New things at the shop! ♪";
+    const texto = primera ? "I opened a little shop in the notebook! ♪" : nuevas.some(c => c.tipo === "cuarto") ? "A whole new room at the shop! ♪" : nuevas.some(c => c.tipo === "mascota") ? "There's a little friend waiting at the shop! ♪" : "New things at the shop! ♪";
     decir(texto, 5e3);
     return true;
 }
@@ -1807,7 +1839,7 @@ function eventoAmigos(ev, {sinVisita: sinVisita = false} = {}) {
     guardarTodo();
     if (sinVisita) return;
     if (controller.vista === "cara" && !visita && !mascota.dormida && !finalOcupado()) {
-        const npc = NPCS.find((n => n.id === listos[0]));
+        const npc = NPCS.find(n => n.id === listos[0]);
         if (npc) anunciarVisita(npc, {
             regalo: true
         });
@@ -1821,7 +1853,7 @@ function alSellar(idLugar) {
         lugar: idLugar
     });
     eventoAmigos(estadoParaAmigos());
-    const lugar = LUGARES.find((l => l.id === idLugar));
+    const lugar = LUGARES.find(l => l.id === idLugar);
     ganarMonedas(lugar && lugar.deElla ? "propio" : "sello");
     eventoDeseo({
         tipo: "sello",
@@ -1864,7 +1896,7 @@ function fotoParaAmigos(foto) {
         return;
     }
     if (estadoUbicacion === "ok" && Sensores.geolocationDisponible()) {
-        navigator.geolocation.getCurrentPosition((pos => {
+        navigator.geolocation.getCurrentPosition(pos => {
             ultimaPosicion = {
                 lat: pos.coords.latitude,
                 lon: pos.coords.longitude,
@@ -1872,10 +1904,10 @@ function fotoParaAmigos(foto) {
             };
             anotarDondeEstamos(pos);
             conPosicion(pos.coords.latitude, pos.coords.longitude);
-        }), (() => eventoAmigos({
+        }, () => eventoAmigos({
             ...base,
             lugar: null
-        })), {
+        }), {
             enableHighAccuracy: true,
             timeout: 1e4,
             maximumAge: 12e4
@@ -1899,10 +1931,10 @@ function tocarVentana() {
         };
         diario.anotarNpc(npc.id);
         guardarTodo();
-        conTransicion((() => {
+        conTransicion(() => {
             controller.vista = "encuentro";
             renderVistaActual();
-        }));
+        });
         return;
     }
     abrirJardin();
@@ -1931,7 +1963,7 @@ function talVezVisita() {
     if ([ "armado", "pedido", "en_curso" ].includes(Final.fase())) return;
     const conRegalo = amigos.regaloPendiente();
     if (conRegalo) {
-        const npc = NPCS.find((n => n.id === conRegalo));
+        const npc = NPCS.find(n => n.id === conRegalo);
         if (npc) {
             anunciarVisita(npc, {
                 regalo: true
@@ -1972,12 +2004,12 @@ function mostrarEspecial(nombre, ms, luego = null) {
     especialActiva = nombre;
     especialHastaMs = ahora + ms + 6e3;
     proximoEspecialPermitidoMs = Math.max(proximoEspecialPermitidoMs, ahora + ms + (luego ? luego.ms : 0) + 5e3);
-    timeoutEspecial = setTimeout((() => {
+    timeoutEspecial = setTimeout(() => {
         timeoutEspecial = null;
         if (especialActiva !== nombre) return;
         especialActiva = null;
         if (luego) mostrarEspecial(luego.nombre, luego.ms, luego.luego || null); else if (controller.vista === "cara") renderVistaActual();
-    }), ms);
+    }, ms);
     if (controller.vista === "cara") renderVistaActual();
 }
 
@@ -1997,17 +2029,26 @@ function puedeContarFiesta() {
 
 function companeroFesteja(texto, retraso = 1800) {
     if (mudanza.estado !== "vive") return;
-    setTimeout((() => {
+    setTimeout(() => {
         if (controller.vista === "cara" && mascota && !mascota.dormida) decirCompanero(texto, 5200);
-    }), retraso);
+    }, retraso);
 }
+
+let timerDecirDos = 0;
 
 function decirDos(a, b, ms1 = 6e3, ms2 = 6500) {
     decir(a, ms1);
     hablandoHasta = Math.max(hablandoHasta, Date.now() + ms1 + 400 + ms2);
-    setTimeout((() => {
+    clearTimeout(timerDecirDos);
+    timerDecirDos = setTimeout(() => {
         if (controller.vista === "cara" && mascota && !mascota.dormida) decir(b, ms2);
-    }), ms1 + 400);
+    }, ms1 + 400);
+}
+
+function decirYa(texto, ms = 4e3) {
+    clearTimeout(timerDecirDos);
+    hablandoHasta = 0;
+    decir(texto, ms);
 }
 
 function talVezContarVelitas() {
@@ -2082,9 +2123,9 @@ function talVezPreguntaDeLaNoche() {
         return true;
     }
     decir("It's question time ♥ Tonight's one is for both of you.", 3600);
-    setTimeout((() => {
+    setTimeout(() => {
         if (controller.vista === "cara" && !lenteAbierto) abrirPregunta(clave, "casa");
-    }), 3e3);
+    }, 3e3);
     return true;
 }
 
@@ -2097,10 +2138,10 @@ function abrirPregunta(clave, volver = "casa") {
         eleccion: ya && ya.respuesta || null,
         nota: ya && ya.nota || ""
     };
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("pregunta");
         renderVistaActual();
-    }));
+    });
 }
 
 function renderPreguntaActual() {
@@ -2121,7 +2162,7 @@ function renderPreguntaActual() {
         if (guardar) guardar.disabled = q.tipo === "quien" && !preguntaAbierta.eleccion;
     };
     listo();
-    for (const b of screenEl.querySelectorAll("[data-respuesta]")) b.addEventListener("click", (() => {
+    for (const b of screenEl.querySelectorAll("[data-respuesta]")) b.addEventListener("click", () => {
         Sonido.sonar("tocar");
         preguntaAbierta.eleccion = b.dataset.respuesta;
         for (const x of screenEl.querySelectorAll("[data-respuesta]")) {
@@ -2129,16 +2170,16 @@ function renderPreguntaActual() {
             x.setAttribute("aria-checked", String(x === b));
         }
         listo();
-    }));
-    if (nota) nota.addEventListener("input", (() => preguntaAbierta.nota = nota.value));
+    });
+    if (nota) nota.addEventListener("input", () => preguntaAbierta.nota = nota.value);
     const despues = document.getElementById("btn-pregunta-luego");
-    if (despues) despues.addEventListener("click", (() => {
+    if (despues) despues.addEventListener("click", () => {
         Sonido.sonar("tocar");
         const v = preguntaAbierta.volver;
         preguntaAbierta = null;
         conTransicion(v === "diario" ? irAlDiario : irACasa);
-    }));
-    if (guardar) guardar.addEventListener("click", (() => {
+    });
+    if (guardar) guardar.addEventListener("click", () => {
         if (q.tipo === "quien" && !preguntaAbierta.eleccion) return;
         guardar.disabled = true;
         const primera = preguntasReg.responder(clave, {
@@ -2154,13 +2195,13 @@ function renderPreguntaActual() {
         preguntaAbierta = null;
         paginaParaMostrar = clave;
         controller.vista = "feedback";
-        conTransicion((() => R.renderFeedback(screenEl, primera ? "Answer saved ♥" : "Answer updated ♥", {
+        conTransicion(() => R.renderFeedback(screenEl, primera ? "Answer saved ♥" : "Answer updated ♥", {
             especial: "enamorado",
             sub: sub
-        })));
-        if (monedas) setTimeout((() => mostrarMonedas(monedas)), 700);
-        setTimeout((() => conTransicion(v === "diario" ? irAlDiario : irACasa)), DURACION_FEEDBACK_MS + 900);
-    }));
+        }));
+        if (monedas) setTimeout(() => mostrarMonedas(monedas), 700);
+        setTimeout(() => conTransicion(v === "diario" ? irAlDiario : irACasa), DURACION_FEEDBACK_MS + 900);
+    });
 }
 
 function preguntaParaCabeza() {
@@ -2174,7 +2215,7 @@ function preguntaParaCabeza() {
 function preguntaParaPolaroid(dia) {
     const r = preguntasReg.respondida(dia);
     if (!r || !r.pregunta) return null;
-    const quien = RESPUESTAS_QUIEN.find((x => x.id === r.respuesta));
+    const quien = RESPUESTAS_QUIEN.find(x => x.id === r.respuesta);
     return {
         texto: r.pregunta.texto,
         respuesta: quien ? quien.nombre : "",
@@ -2201,7 +2242,7 @@ function talVezAniversarioDelSi() {
 
 let ultimaCuenta = null;
 
-setInterval((() => {
+setInterval(() => {
     const s = Fiestas.segundosParaAnioNuevo();
     if (s !== null && s <= 10) {
         if (s !== ultimaCuenta && puedeContarFiesta()) {
@@ -2215,7 +2256,7 @@ setInterval((() => {
         ultimaCuenta = null;
         talVezContarAnioNuevo();
     }
-}), 1e3);
+}, 1e3);
 
 function puedeComentar() {
     return !!mascota && !mascota.dormida && !Final.fotoPedida() && !finalOcupado();
@@ -2278,10 +2319,10 @@ function abrirJardin() {
         guardarTodo();
         jardinUI.aviso = "Our balcony! Here are two seeds to start: sunflower and Longjing tea ♥";
     } else if (Clima.llueve(Clima.tipo()) && jardin.hayPlantas()) jardinUI.aviso = "The rain is watering our plants ♪";
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("jardin");
         renderVistaActual();
-    }));
+    });
 }
 
 function avisoJardin(texto, ms = 3200) {
@@ -2292,11 +2333,11 @@ function avisoJardin(texto, ms = 3200) {
         el.classList.toggle("oculto", !texto);
     }
     clearTimeout(timeoutAvisoJardin);
-    timeoutAvisoJardin = setTimeout((() => {
+    timeoutAvisoJardin = setTimeout(() => {
         jardinUI.aviso = "";
         const e2 = document.getElementById("aviso-jardin");
         if (e2) e2.classList.add("oculto");
-    }), ms);
+    }, ms);
 }
 
 function renderJardinActual() {
@@ -2305,12 +2346,12 @@ function renderJardinActual() {
         momento: momentoActual || "dia",
         cuarto: tienda.cuarto || "depto",
         estados: jardin.estados(hoy),
-        semillas: Object.keys(PLANTAS_JARDIN).filter((p => tienda.cantidadSemillas(p) > 0)).map((p => ({
+        semillas: Object.keys(PLANTAS_JARDIN).filter(p => tienda.cantidadSemillas(p) > 0).map(p => ({
             planta: p,
             nombre: PLANTAS_JARDIN[p].nombre,
             n: tienda.cantidadSemillas(p),
             dias: PLANTAS_JARDIN[p].dias
-        }))),
+        })),
         eligiendo: jardinUI.eligiendo,
         aviso: jardinUI.aviso,
         quiereAgua: jardin.quiereAgua(hoy)
@@ -2321,21 +2362,21 @@ function renderJardinActual() {
 
 function wireJardin() {
     const hoy = claveDelDia();
-    document.getElementById("btn-volver-jardin").addEventListener("click", (() => {
+    document.getElementById("btn-volver-jardin").addEventListener("click", () => {
         jardinUI = {
             eligiendo: null,
             aviso: ""
         };
-        conTransicion((() => {
+        conTransicion(() => {
             irACasa();
             if (puedeComentar()) decir(fraseDeLaVentana(), 2600);
-        }));
-    }));
+        });
+    });
     for (const b of screenEl.querySelectorAll("[data-maceta]")) {
-        b.addEventListener("click", (() => tocarMaceta(Number(b.dataset.maceta))));
+        b.addEventListener("click", () => tocarMaceta(Number(b.dataset.maceta)));
     }
     for (const b of screenEl.querySelectorAll("[data-semilla]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             const i = jardinUI.eligiendo;
             const p = b.dataset.semilla;
             if (i === null || !tienda.cantidadSemillas(p) || !jardin.sembrar(i, p, hoy)) return;
@@ -2346,15 +2387,15 @@ function wireJardin() {
             vibrar(15);
             jardinUI.aviso = `${PLANTAS_JARDIN[p].nombre} planted! Water it every day ♥`;
             renderJardinActual();
-        }));
+        });
     }
     const cancelar = document.getElementById("btn-semilla-cancelar");
     if (cancelar) {
-        cancelar.addEventListener("click", (() => {
+        cancelar.addEventListener("click", () => {
             jardinUI.eligiendo = null;
             Sonido.sonar("tocar");
             renderJardinActual();
-        }));
+        });
     }
     document.getElementById("btn-regar").addEventListener("click", regarJardin);
 }
@@ -2401,11 +2442,11 @@ function regarJardin() {
     });
     const regadera = document.getElementById("btn-regar");
     if (regadera) regadera.classList.add("regando");
-    setTimeout((() => {
+    setTimeout(() => {
         if (controller.vista !== "jardin") return;
         jardinUI.aviso = n === 1 ? "Glug glug… watered! ♥" : `Glug glug… ${n} plants watered! ♥`;
         renderJardinActual();
-    }), 1e3);
+    }, 1e3);
 }
 
 function cosecharMaceta(i) {
@@ -2415,7 +2456,7 @@ function cosecharMaceta(i) {
     let texto;
     if (r.cosecha.monedas) {
         const n = tienda.ganar("cosecha", r.cosecha.monedas);
-        setTimeout((() => mostrarMonedas(n)), 300);
+        setTimeout(() => mostrarMonedas(n), 300);
         texto = `${r.nombre}! Sold for ${n} coins ♥`;
     } else {
         tienda.darComida(r.cosecha.comida, r.cosecha.n);
@@ -2442,7 +2483,7 @@ function talVezContarLluvia() {
     const hoy = claveDelDia();
     if (!mascota || controller.vista !== "cara" || visita || !puedeComentar() || jardin.lluviaAvisada === hoy) return false;
     if (!jardin.hayPlantas() || !Clima.llueve(Clima.tipo()) || jardin.quiereAgua(hoy)) return false;
-    if (!jardin.estados(hoy).some((e => e && e.regadaHoy))) return false;
+    if (!jardin.estados(hoy).some(e => e && e.regadaHoy)) return false;
     jardin.lluviaAvisada = hoy;
     guardarTodo();
     decir("The rain is watering our plants ♪", 4200);
@@ -2450,9 +2491,9 @@ function talVezContarLluvia() {
 }
 
 function wireHeladera() {
-    document.getElementById("btn-volver-heladera").addEventListener("click", (() => conTransicion(irACasa)));
+    document.getElementById("btn-volver-heladera").addEventListener("click", () => conTransicion(irACasa));
     for (const b of screenEl.querySelectorAll("[data-comida-tienda]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             const c = productoTienda(b.dataset.comidaTienda);
             if (!c || !tienda.cantidadComida(c.id)) return;
             if (!tienda.puedeUsarHoy(c.id)) {
@@ -2473,10 +2514,10 @@ function wireHeladera() {
                 if (stat in mascota.stats) mascota.stats[stat] = Math.max(0, Math.min(100, mascota.stats[stat] + v));
             }
             guardarTodo();
-        }));
+        });
     }
     for (const b of screenEl.querySelectorAll("[data-comida]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             const ok = manejarTapItem(b.dataset.comida, {
                 item: b.dataset.item
             });
@@ -2484,15 +2525,15 @@ function wireHeladera() {
                 tipo: "comer",
                 item: "te"
             });
-        }));
+        });
     }
 }
 
 function abrirCuaderno(pestana) {
-    conTransicion((() => {
+    conTransicion(() => {
         controller.abrirConsulta(pestana);
         renderVistaActual();
-    }));
+    });
 }
 
 const CLAVE_UBICACION = "baozi_ubicacion";
@@ -2554,7 +2595,7 @@ async function revisarLugares(forzar = false) {
     if (!forzar && ahora < proximaLecturaLugaresMs) return;
     proximaLecturaLugaresMs = ahora + 12e4;
     if (await actualizarEstadoUbicacion() !== "ok") return;
-    navigator.geolocation.getCurrentPosition((pos => {
+    navigator.geolocation.getCurrentPosition(pos => {
         ultimaPosicion = {
             lat: pos.coords.latitude,
             lon: pos.coords.longitude,
@@ -2568,7 +2609,7 @@ async function revisarLugares(forzar = false) {
         });
         const lugar = lugaresReg.lugarEnRango(pos.coords.latitude, pos.coords.longitude, Date.now());
         if (lugar && controller.vista === "cara" && !finalOcupado()) abrirSello(lugar);
-    }), (() => {}), {
+    }, () => {}, {
         enableHighAccuracy: true,
         timeout: 15e3,
         maximumAge: 6e4
@@ -2580,15 +2621,15 @@ function abrirMapa(seleccion = null) {
     formLugar = null;
     sellarIgual = null;
     vistaMapa = null;
-    Corcho.asegurar(LUGARES).then((nuevo => {
+    Corcho.asegurar(LUGARES).then(nuevo => {
         if (nuevo && controller.vista === "mapa" && !formLugar) renderMapaActual();
-    }));
-    actualizarEstadoUbicacion().then((() => {
-        conTransicion((() => {
+    });
+    actualizarEstadoUbicacion().then(() => {
+        conTransicion(() => {
             prepararVista("mapa");
             renderVistaActual();
-        }));
-    }));
+        });
+    });
 }
 
 let visor = null;
@@ -2603,7 +2644,7 @@ function montarVisor(real) {
     if (!caja || !img) return;
     const sellos = [ ...caja.querySelectorAll(".sello-mapa") ];
     if (!vistaMapa) {
-        const l = LUGARES.find((x => x.id === mapaSeleccion));
+        const l = LUGARES.find(x => x.id === mapaSeleccion);
         const p = l ? Corcho.posicion(l.lat, l.lon) : {
             x: real.enc.w / 2,
             y: real.enc.h / 2
@@ -2628,16 +2669,16 @@ function montarVisor(real) {
         }
     });
     vistaMapa = visor.vista();
-    document.getElementById("btn-zoom-mas").addEventListener("click", (() => visor.zoomEn(1.6)));
-    document.getElementById("btn-zoom-menos").addEventListener("click", (() => visor.zoomEn(1 / 1.6)));
+    document.getElementById("btn-zoom-mas").addEventListener("click", () => visor.zoomEn(1.6));
+    document.getElementById("btn-zoom-menos").addEventListener("click", () => visor.zoomEn(1 / 1.6));
 }
 
 function renderMapaActual() {
     const sellados = lugaresReg.desbloqueados;
-    if (!mapaSeleccion || !LUGARES.some((l => l.id === mapaSeleccion))) mapaSeleccion = (LUGARES.find((l => sellados.has(l.id))) || LUGARES[0]).id;
+    if (!mapaSeleccion || !LUGARES.some(l => l.id === mapaSeleccion)) mapaSeleccion = (LUGARES.find(l => sellados.has(l.id)) || LUGARES[0]).id;
     const real = Corcho.listo();
     R.renderMapa(screenEl, {
-        lugares: LUGARES.filter((l => amigos.lugarVisible(l.id, sellados))),
+        lugares: LUGARES.filter(l => amigos.lugarVisible(l.id, sellados)),
         sellados: sellados,
         fechas: lugaresReg.fechas,
         seleccionado: mapaSeleccion,
@@ -2659,31 +2700,31 @@ function renderMapaActual() {
         visor.destruir();
         visor = null;
     }
-    document.getElementById("btn-volver-mapa").addEventListener("click", (() => {
+    document.getElementById("btn-volver-mapa").addEventListener("click", () => {
         formLugar = null;
         sellarIgual = null;
         conTransicion(irACasa);
-    }));
+    });
     for (const b of screenEl.querySelectorAll("[data-lugar]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             Sonido.sonar("tocar");
             mapaSeleccion = siguienteEnLaPila(b.dataset.lugar, sellados);
             formLugar = null;
             sellarIgual = null;
             renderMapaActual();
-        }));
+        });
     }
     wireLugaresDeElla();
     wireSellarIgual();
     const btnFotoPostal = document.getElementById("btn-foto-postal");
     if (btnFotoPostal) {
-        btnFotoPostal.addEventListener("click", (() => {
-            const lugar = LUGARES.find((l => l.id === mapaSeleccion));
+        btnFotoPostal.addEventListener("click", () => {
+            const lugar = LUGARES.find(l => l.id === mapaSeleccion);
             if (!lugar || !lugaresReg.desbloqueados.has(lugar.id)) return;
             Sonido.sonar("tocar");
             const fecha = new Date(lugaresReg.fechas[lugar.id] || Date.now());
             const id = lugar.id;
-            conTransicion((() => abrirLenteEnPantalla({
+            conTransicion(() => abrirLenteEnPantalla({
                 modo: "foto",
                 lugar: id,
                 titulo: lugar.nombre.toUpperCase(),
@@ -2694,14 +2735,14 @@ function renderMapaActual() {
                     abrirMapa(id);
                 },
                 alSalir: () => abrirMapa(id)
-            })));
-        }));
+            }));
+        });
     }
     const btnUbicacion = document.getElementById("btn-ubicacion");
     if (btnUbicacion) {
-        btnUbicacion.addEventListener("click", (() => {
+        btnUbicacion.addEventListener("click", () => {
             btnUbicacion.disabled = true;
-            navigator.geolocation.getCurrentPosition((pos => {
+            navigator.geolocation.getCurrentPosition(pos => {
                 try {
                     localStorage.setItem(CLAVE_UBICACION, "1");
                 } catch (e) {}
@@ -2719,37 +2760,37 @@ function renderMapaActual() {
                 });
                 const lugar = lugaresReg.lugarEnRango(pos.coords.latitude, pos.coords.longitude, Date.now());
                 if (lugar) abrirSello(lugar); else renderMapaActual();
-            }), (err => {
+            }, err => {
                 estadoUbicacion = err && err.code === 1 ? "sin" : "pedir";
                 renderMapaActual();
-            }), {
+            }, {
                 enableHighAccuracy: true,
                 timeout: 15e3,
                 maximumAge: 0
             });
-        }));
+        });
     }
     const btnAqui = document.getElementById("btn-aqui");
     if (btnAqui) {
-        btnAqui.addEventListener("click", (() => {
-            const lugar = LUGARES.find((l => l.id === mapaSeleccion));
+        btnAqui.addEventListener("click", () => {
+            const lugar = LUGARES.find(l => l.id === mapaSeleccion);
             if (lugar && !lugaresReg.desbloqueados.has(lugar.id)) abrirSello(lugar);
-        }));
+        });
     }
 }
 
 function siguienteEnLaPila(id, sellados) {
     if (id !== mapaSeleccion) return id;
-    const actual = LUGARES.find((l => l.id === id));
+    const actual = LUGARES.find(l => l.id === id);
     if (!actual) return id;
     const real = Corcho.listo();
     const s = vistaMapa ? vistaMapa.s : 1;
     const pos = l => real ? Corcho.posicion(l.lat, l.lon) : posicionEnMapa(l.lat, l.lon);
     const juntos = (a, b) => real ? Math.hypot(a.x - b.x, a.y - b.y) * s < 16 : Math.hypot(a.x - b.x, (a.y - b.y) * .5) < .025;
     const p0 = pos(actual);
-    const pila = LUGARES.filter((l => amigos.lugarVisible(l.id, sellados) && juntos(pos(l), p0)));
+    const pila = LUGARES.filter(l => amigos.lugarVisible(l.id, sellados) && juntos(pos(l), p0));
     if (pila.length < 2) return id;
-    return pila[(pila.findIndex((l => l.id === id)) + 1) % pila.length].id;
+    return pila[(pila.findIndex(l => l.id === id) + 1) % pila.length].id;
 }
 
 let formLugar = null;
@@ -2764,7 +2805,7 @@ function mediodiaDe(clave) {
 function wireSellarIgual() {
     const abrir = document.getElementById("btn-sellar-igual");
     if (abrir) {
-        abrir.addEventListener("click", (() => {
+        abrir.addEventListener("click", () => {
             Sonido.sonar("tocar");
             formLugar = null;
             sellarIgual = {
@@ -2772,38 +2813,38 @@ function wireSellarIgual() {
                 dia: claveDelDia()
             };
             renderMapaActual();
-        }));
+        });
     }
     if (!sellarIgual) return;
     for (const b of screenEl.querySelectorAll("[data-dia-sello]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             Sonido.sonar("tocar");
             sellarIgual.dia = b.dataset.diaSello;
             renderMapaActual();
-        }));
+        });
     }
     const input = document.getElementById("input-dia-sello");
     if (input) {
-        input.addEventListener("change", (() => {
+        input.addEventListener("change", () => {
             const v = input.value;
             if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > claveDelDia()) return;
             sellarIgual.dia = v;
             renderMapaActual();
-        }));
+        });
     }
     const cancelar = document.getElementById("btn-igual-cancelar");
     if (cancelar) {
-        cancelar.addEventListener("click", (() => {
+        cancelar.addEventListener("click", () => {
             Sonido.sonar("tocar");
             sellarIgual = null;
             renderMapaActual();
-        }));
+        });
     }
     const sellar = document.getElementById("btn-igual-sellar");
     if (sellar) {
-        sellar.addEventListener("click", (() => {
+        sellar.addEventListener("click", () => {
             const {id: id, dia: dia} = sellarIgual;
-            const lugar = LUGARES.find((l => l.id === id));
+            const lugar = LUGARES.find(l => l.id === id);
             sellarIgual = null;
             if (!lugar || lugaresReg.desbloqueados.has(lugar.id)) {
                 renderMapaActual();
@@ -2812,14 +2853,14 @@ function wireSellarIgual() {
             abrirSello(lugar, {
                 dia: dia
             });
-        }));
+        });
     }
 }
 
 function wireLugaresDeElla() {
     const agregar = document.getElementById("btn-agregar-lugar");
     if (agregar) {
-        agregar.addEventListener("click", (() => {
+        agregar.addEventListener("click", () => {
             Sonido.sonar("tocar");
             sellarIgual = null;
             formLugar = {
@@ -2829,12 +2870,12 @@ function wireLugaresDeElla() {
                 sello: SELLOS_PROPIOS[0]
             };
             renderMapaActual();
-        }));
+        });
     }
     const editar = document.getElementById("btn-editar-lugar");
     if (editar) {
-        editar.addEventListener("click", (() => {
-            const l = lugaresDeElla.find((x => x.id === mapaSeleccion));
+        editar.addEventListener("click", () => {
+            const l = lugaresDeElla.find(x => x.id === mapaSeleccion);
             if (!l) return;
             Sonido.sonar("tocar");
             formLugar = {
@@ -2845,44 +2886,44 @@ function wireLugaresDeElla() {
                 sello: l.sello
             };
             renderMapaActual();
-        }));
+        });
     }
     if (!formLugar) return;
     const f = formLugar;
     const nombre = document.getElementById("lugar-nombre");
     const recuerdo = document.getElementById("lugar-recuerdo");
-    nombre.addEventListener("input", (() => f.nombre = nombre.value));
-    recuerdo.addEventListener("input", (() => f.recuerdo = recuerdo.value));
-    nombre.addEventListener("keydown", (e => {
+    nombre.addEventListener("input", () => f.nombre = nombre.value);
+    recuerdo.addEventListener("input", () => f.recuerdo = recuerdo.value);
+    nombre.addEventListener("keydown", e => {
         if (e.key === "Enter") recuerdo.focus();
-    }));
+    });
     for (const b of screenEl.querySelectorAll("[data-sello]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             f.sello = b.dataset.sello;
             for (const o of screenEl.querySelectorAll("[data-sello]")) {
                 o.classList.toggle("elegido", o === b);
                 o.setAttribute("aria-checked", String(o === b));
             }
             Sonido.sonar("tocar");
-        }));
+        });
     }
-    document.getElementById("btn-lugar-cancelar").addEventListener("click", (() => {
+    document.getElementById("btn-lugar-cancelar").addEventListener("click", () => {
         formLugar = null;
         Sonido.sonar("tocar");
         renderMapaActual();
-    }));
+    });
     const borrar = document.getElementById("btn-lugar-borrar");
     if (borrar) {
-        borrar.addEventListener("click", (() => {
+        borrar.addEventListener("click", () => {
             if (!f.borrar) {
                 f.borrar = true;
                 borrar.textContent = "Tap again";
                 return;
             }
             borrarLugarDeElla(f.id);
-        }));
+        });
     }
-    document.getElementById("btn-lugar-ok").addEventListener("click", (() => {
+    document.getElementById("btn-lugar-ok").addEventListener("click", () => {
         const texto = nombre.value.trim();
         if (!texto) {
             avisoLugar("Give it a name ♥", true);
@@ -2895,7 +2936,7 @@ function wireLugaresDeElla() {
         nombre.blur();
         recuerdo.blur();
         if (f.modo === "editar") guardarLugarEditado(f); else sellarLugarNuevo(f);
-    }));
+    });
 }
 
 function avisoLugar(texto, error = false) {
@@ -2918,7 +2959,7 @@ function sellarLugarNuevo(f) {
     const ok = document.getElementById("btn-lugar-ok");
     if (ok) ok.disabled = true;
     avisoLugar("Finding where we are…");
-    const pedir = intento => navigator.geolocation.getCurrentPosition((pos => {
+    const pedir = intento => navigator.geolocation.getCurrentPosition(pos => {
         if (formLugar !== f) return;
         const precision = pos.coords.accuracy;
         if (Number.isFinite(precision) && precision > PRECISION_LUGAR_PROPIO_M) {
@@ -2961,15 +3002,15 @@ function sellarLugarNuevo(f) {
         ponerLugaresDeElla(lugaresDeElla);
         mapaSeleccion = nuevo.id;
         guardarTodo();
-        abrirSello(LUGARES.find((l => l.id === nuevo.id)));
-    }), (err => {
+        abrirSello(LUGARES.find(l => l.id === nuevo.id));
+    }, err => {
         if (formLugar !== f) return;
         f.buscando = false;
         if (err && err.code === 1) estadoUbicacion = "sin";
         f.aviso = err && err.code === 1 ? "Baozi needs to know where you are: allow location for Baozi in the phone settings." : "Couldn't find where we are. Try again in a moment?";
         f.error = true;
         renderMapaActual();
-    }), {
+    }, {
         enableHighAccuracy: true,
         timeout: 15e3,
         maximumAge: intento === 1 ? 3e4 : 0
@@ -2980,12 +3021,12 @@ function sellarLugarNuevo(f) {
 const PRECISION_LUGAR_PROPIO_M = 100;
 
 function guardarLugarEditado(f) {
-    lugaresDeElla = lugaresDeElla.map((l => l.id === f.id ? lugarDeEllaValido({
+    lugaresDeElla = lugaresDeElla.map(l => l.id === f.id ? lugarDeEllaValido({
         ...l,
         nombre: f.nombre,
         recuerdo: f.recuerdo,
         sello: f.sello
-    }) || l : l));
+    }) || l : l);
     ponerLugaresDeElla(lugaresDeElla);
     formLugar = null;
     guardarTodo();
@@ -2994,7 +3035,7 @@ function guardarLugarEditado(f) {
 }
 
 function borrarLugarDeElla(id) {
-    lugaresDeElla = lugaresDeElla.filter((l => l.id !== id));
+    lugaresDeElla = lugaresDeElla.filter(l => l.id !== id);
     ponerLugaresDeElla(lugaresDeElla);
     lugaresReg.desbloqueados.delete(id);
     delete lugaresReg.fechas[id];
@@ -3019,22 +3060,22 @@ function abrirSello(lugar, {dia: dia = null} = {}) {
     alSellar(lugar.id);
     guardarTodo();
     Musica.tocar("descubrimiento");
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("sello");
         R.renderSello(screenEl, lugarDelSello);
         wireSello(lugarDelSello);
-    }));
+    });
 }
 
 function wireSello(lugar) {
     const huella = document.getElementById("huella-sello");
-    setTimeout((() => {
+    setTimeout(() => {
         if (!huella || !huella.isConnected) return;
         huella.classList.add("cae");
         Sonido.sonar("hallazgo");
         vibrar([ 40, 30, 80 ]);
-    }), 500);
-    setTimeout((() => {
+    }, 500);
+    setTimeout(() => {
         const texto = document.getElementById("frase-sello");
         if (!texto || !texto.isConnected) return;
         escribir(texto, lugar.frase || lugar.dialogo || "", {
@@ -3045,11 +3086,11 @@ function wireSello(lugar) {
                 if (st) st.classList.remove("oculto");
             }
         });
-    }), 1300);
-    document.getElementById("btn-sello-despues").addEventListener("click", (() => terminarSello(lugar)));
-    document.getElementById("btn-sello-foto").addEventListener("click", (() => {
+    }, 1300);
+    document.getElementById("btn-sello-despues").addEventListener("click", () => terminarSello(lugar));
+    document.getElementById("btn-sello-foto").addEventListener("click", () => {
         Musica.detener(.3);
-        conTransicion((() => abrirLenteEnPantalla({
+        conTransicion(() => abrirLenteEnPantalla({
             modo: "foto",
             lugar: lugar.id,
             titulo: lugar.nombre.toUpperCase(),
@@ -3060,22 +3101,22 @@ function wireSello(lugar) {
                 mostrarPostal(lugar);
             },
             alSalir: () => mostrarPostal(lugar)
-        })));
-    }));
+        }));
+    });
 }
 
 function mostrarPostal(lugar) {
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("postal");
         const fotoPostal = Camara.fotoDeLugar(lugar.id);
         R.renderPostal(screenEl, lugar, fotoPostal, lugaresReg.fechas[lugar.id] || Date.now());
         const guardarPostal = document.getElementById("btn-postal-guardar");
-        if (guardarPostal && fotoPostal) guardarPostal.addEventListener("click", (() => Galeria.guardarFotoEnGaleria(fotoPostal, `baozi-${lugar.id}`)));
-        document.getElementById("btn-postal-listo").addEventListener("click", (() => {
+        if (guardarPostal && fotoPostal) guardarPostal.addEventListener("click", () => Galeria.guardarFotoEnGaleria(fotoPostal, `baozi-${lugar.id}`));
+        document.getElementById("btn-postal-listo").addEventListener("click", () => {
             Sonido.sonar("guardado");
             terminarSello(lugar);
-        }));
-    }));
+        });
+    });
 }
 
 function terminarSello(lugar) {
@@ -3096,16 +3137,16 @@ function lanzarCorazon(caja) {
     corazon.alt = "";
     corazon.style.left = `${35 + Math.random() * 30}%`;
     caja.appendChild(corazon);
-    corazon.addEventListener("animationend", (() => corazon.remove()));
+    corazon.addEventListener("animationend", () => corazon.remove());
 }
 
 function abrirPin(opts = {}) {
     prepararVista("director");
     Director.renderPin(screenEl, {
         alOk: () => conTransicion(abrirDirector),
-        alSalir: () => conTransicion((() => {
+        alSalir: () => conTransicion(() => {
             if (!(opts.alSalir && opts.alSalir())) irACasa();
-        }))
+        })
     });
 }
 
@@ -3114,16 +3155,16 @@ function abrirDirector() {
     prepararVista("director");
     Director.renderDirector(screenEl, {
         sonidoHabilitado: Sonido.sonidoHabilitado,
-        cerrar: () => conTransicion((() => {
+        cerrar: () => conTransicion(() => {
             if (!Final.retomarDespuesDelDirector()) irACasa();
-        })),
+        }),
         probarGPS: probarGPSDirector,
-        ensayar: () => conTransicion((() => Final.abrirPedido({
+        ensayar: () => conTransicion(() => Final.abrirPedido({
             ensayo: true
-        }))),
+        })),
         pedirYa: () => {
             if (Final.fase() === "dormido") Final.armar();
-            conTransicion((() => Final.abrirPedido()));
+            conTransicion(() => Final.abrirPedido());
         },
         empezarYa: () => Final.empezarYa(),
         mudanza: {
@@ -3135,7 +3176,7 @@ function abrirDirector() {
                 };
                 guardarTodo();
                 conTransicion(irACasa);
-                setTimeout((() => talVezMudanza()), 900);
+                setTimeout(() => talVezMudanza(), 900);
             },
             deshacer: () => {
                 mudanza = {
@@ -3177,13 +3218,13 @@ function dejarDeVigilar() {
 function vigilarLugarFinal() {
     const debe = !!mascota && Final.armada() && document.visibilityState === "visible" && Sensores.geolocationDisponible();
     if (debe && watchFinal === null) {
-        watchFinal = Sensores.iniciarSeguimientoGPS(((lat, lon, precision) => {
+        watchFinal = Sensores.iniciarSeguimientoGPS((lat, lon, precision) => {
             if (Final.posicionRecibida(lat, lon, precision)) {
                 pedidoPendiente = true;
                 dejarDeVigilar();
                 intentarPedido();
             }
-        }), (() => {}));
+        }, () => {});
     } else if (!debe) {
         dejarDeVigilar();
     }
@@ -3198,7 +3239,7 @@ function intentarPedido() {
     if (!VISTAS_INTERRUMPIBLES.has(controller.vista) || minijuego) return;
     pedidoPendiente = false;
     if (controller.vista === "caminar") detenerSensoresCaminar();
-    conTransicion((() => Final.abrirPedido()));
+    conTransicion(() => Final.abrirPedido());
 }
 
 function probarGPSDirector(el) {
@@ -3208,15 +3249,15 @@ function probarGPSDirector(el) {
         return;
     }
     el.textContent = "Locating…";
-    navigator.geolocation.getCurrentPosition((pos => {
+    navigator.geolocation.getCurrentPosition(pos => {
         const {latitude: latitude, longitude: longitude, accuracy: accuracy} = pos.coords;
         const d = Final.distanciaAlLugar(latitude, longitude);
         const dentro = Final.dentroDelLugar(latitude, longitude, accuracy);
         el.textContent = `${Math.round(d)} m from ${FINAL.lugar.nombre} (±${Math.round(accuracy)} m) — ${dentro ? "INSIDE ✓" : "outside"}`;
         el.className = `director-gps ${dentro ? "ok" : ""}`;
-    }), (err => {
+    }, err => {
         el.textContent = err && err.code === 1 ? "Location permission denied." : "No GPS fix right now.";
-    }), {
+    }, {
         enableHighAccuracy: true,
         timeout: 15e3,
         maximumAge: 0
@@ -3234,7 +3275,7 @@ const CARAS_STICKER = [ [ "feliz", "ojo_base_energia_alta.png", "boca_base_feliz
 
 function catalogoStickers() {
     const suya = Personaje.actual();
-    const quienes = [ suya, ...Personaje.IDS.filter((q => q !== suya)) ];
+    const quienes = [ suya, ...Personaje.IDS.filter(q => q !== suya) ];
     const stickers = [];
     for (const quien of quienes) {
         for (const pose of [ "parado", "sentado" ]) {
@@ -3250,13 +3291,13 @@ function catalogoStickers() {
                         pose: p,
                         quien: quien
                     }),
-                    capas: Personaje.capas(ojo, boca, p, quien).map((c => arte(c.src))),
+                    capas: Personaje.capas(ojo, boca, p, quien).map(c => arte(c.src)),
                     lado: 96
                 });
             }
         }
     }
-    const extras = [ [ "corazon", "final/corazon_rojo.png" ], [ "corazon-rosa", "final/corazon_rosa.png" ], [ "destello", "final/destello.png" ], [ "estrella", "ui/g_estrella@4.png" ], ...Final.dijoQueSi() ? [ [ "anillo", "final/anillo.png" ] ] : [], ...tienda.stickers().map((id => [ `tienda-${id}`, `tienda/sticker_${id}.png` ])) ];
+    const extras = [ [ "corazon", "final/corazon_rojo.png" ], [ "corazon-rosa", "final/corazon_rosa.png" ], [ "destello", "final/destello.png" ], [ "estrella", "ui/g_estrella@4.png" ], ...Final.dijoQueSi() ? [ [ "anillo", "final/anillo.png" ] ] : [], ...tienda.stickers().map(id => [ `tienda-${id}`, `tienda/sticker_${id}.png` ]) ];
     for (const [id, src] of extras) {
         stickers.push({
             id: `extra-${id}`,
@@ -3267,7 +3308,7 @@ function catalogoStickers() {
         });
     }
     for (const id of amigos.stickers()) {
-        const npc = NPCS.find((n => n.id === id));
+        const npc = NPCS.find(n => n.id === id);
         if (!npc) continue;
         const src = arte(`npcs/npc_${id}.png`);
         stickers.push({
@@ -3296,11 +3337,11 @@ function catalogoStickers() {
     });
     return {
         stickers: stickers,
-        grupos: [ ...quienes.map((q => ({
+        grupos: [ ...quienes.map(q => ({
             id: q,
             nombre: Personaje.nombre(q),
             html: `${mini(q)}<span>${Personaje.nombre(q)}</span>`
-        }))), {
+        })), {
             id: "extras",
             nombre: "Extras",
             html: `<img class="sticker-extra" src="${arte("final/corazon_rojo.png")}" alt="" /><span>Extras</span>`
@@ -3342,13 +3383,13 @@ function abrirLenteDesdeMenu() {
         alGuardar: foto => {
             if (mascota) diario.anotarFoto();
             guardarTodo();
-            conTransicion((() => {
+            conTransicion(() => {
                 R.renderFeedback(screenEl, foto && foto.tipo === "video" ? "Video saved to the diary" : "Saved to the diary", {
                     icono: "camara"
                 });
                 prepararVista("feedback");
-                setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_MS + 200);
-            }));
+                setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 200);
+            });
         }
     });
 }
@@ -3356,10 +3397,10 @@ function abrirLenteDesdeMenu() {
 function abrirCategoriaDesdeTab(idCategoria) {
     if (idCategoria === controller.categoria && controller.vista === "menu") return;
     Sonido.sonar("tocar");
-    conTransicion((() => {
+    conTransicion(() => {
         controller.abrirCategoria(idCategoria);
         renderVistaActual();
-    }));
+    });
 }
 
 function renderMenuActual() {
@@ -3381,35 +3422,35 @@ const UMBRAL_SWIPE_PX = 32;
 
 function wireSwipeCarrusel(pista) {
     let xInicio = null;
-    pista.addEventListener("touchstart", (e => {
+    pista.addEventListener("touchstart", e => {
         xInicio = e.touches[0].clientX;
-    }), {
+    }, {
         passive: true
     });
-    pista.addEventListener("touchend", (e => {
+    pista.addEventListener("touchend", e => {
         if (xInicio === null) return;
         const delta = e.changedTouches[0].clientX - xInicio;
         xInicio = null;
         if (delta > UMBRAL_SWIPE_PX) moverCarrusel(-1); else if (delta < -UMBRAL_SWIPE_PX) moverCarrusel(1);
-    }));
+    });
 }
 
 function wireMenu() {
-    document.getElementById("btn-volver-menu").addEventListener("click", (() => {
-        conTransicion((() => {
+    document.getElementById("btn-volver-menu").addEventListener("click", () => {
+        conTransicion(() => {
             controller.cerrarCategoria();
             renderVistaActual();
-        }));
-    }));
+        });
+    });
     const actual = screenEl.querySelector(".item-carrusel.actual");
-    if (actual) actual.addEventListener("click", (() => manejarTapItem(actual.dataset.item)));
+    if (actual) actual.addEventListener("click", () => manejarTapItem(actual.dataset.item));
     for (const vecino of screenEl.querySelectorAll(".item-carrusel.vecino")) {
-        vecino.addEventListener("click", (() => moverCarrusel(Number(vecino.dataset.mover))));
+        vecino.addEventListener("click", () => moverCarrusel(Number(vecino.dataset.mover)));
     }
     const btnPrev = document.getElementById("btn-carrusel-prev");
     const btnNext = document.getElementById("btn-carrusel-next");
-    if (btnPrev) btnPrev.addEventListener("click", (() => moverCarrusel(-1)));
-    if (btnNext) btnNext.addEventListener("click", (() => moverCarrusel(1)));
+    if (btnPrev) btnPrev.addEventListener("click", () => moverCarrusel(-1));
+    if (btnNext) btnNext.addEventListener("click", () => moverCarrusel(1));
     const pista = document.getElementById("pista-carrusel");
     if (pista) wireSwipeCarrusel(pista);
 }
@@ -3435,15 +3476,15 @@ function manejarTapItem(itemId, opts = {}) {
             mostrarAviso(titulo, subtitulo);
         } else {
             Sonido.sonar("tocar");
-            conTransicion((() => {
+            conTransicion(() => {
                 controller.vista = "juegos";
                 renderVistaActual();
-            }));
+            });
         }
     } else if (resultado.tipo === "caminar") {
         conTransicion(iniciarCaminar);
     } else if (resultado.tipo === "lente") {
-        if (Final.fotoPedida()) conTransicion((() => Final.abrirPedido())); else conTransicion(abrirLenteDesdeMenu);
+        if (Final.fotoPedida()) conTransicion(() => Final.abrirPedido()); else conTransicion(abrirLenteDesdeMenu);
     } else if (resultado.tipo === "ajuste") {
         Sonido.alternarSonido();
         if (!Sonido.sonidoHabilitado()) Musica.detener(.1);
@@ -3451,10 +3492,10 @@ function manejarTapItem(itemId, opts = {}) {
         renderMenuActual();
     } else if (resultado.tipo === "consulta") {
         Sonido.sonar("tocar");
-        conTransicion((() => {
+        conTransicion(() => {
             controller.abrirConsulta(resultado.dato);
             renderVistaActual();
-        }));
+        });
     }
 }
 
@@ -3490,17 +3531,17 @@ function mostrarFeedbackAccion(itemId, opts = {}) {
     });
     if (itemId === "feed") {
         const comida = opts.item || COMIDA_REL[Math.floor(Math.random() * COMIDA_REL.length)];
-        conTransicion((() => R.renderFeedAccion(screenEl, comida)));
+        conTransicion(() => R.renderFeedAccion(screenEl, comida));
     } else if (itemId === "water") {
-        conTransicion((() => R.renderBeberAccion(screenEl, opts.item || "comida/bebida_agua.png")));
+        conTransicion(() => R.renderBeberAccion(screenEl, opts.item || "comida/bebida_agua.png"));
     } else if (itemId === "sleep" && !mascota.dormida) {
-        conTransicion((() => R.renderDespertarAccion(screenEl)));
+        conTransicion(() => R.renderDespertarAccion(screenEl));
     } else if (itemId === "clean") {
-        conTransicion((() => R.renderCleanAccion(screenEl)));
+        conTransicion(() => R.renderCleanAccion(screenEl));
     } else if (itemId === "medicine") {
-        conTransicion((() => R.renderMedicineAccion(screenEl)));
+        conTransicion(() => R.renderMedicineAccion(screenEl));
     } else if (itemId === "sleep" && mascota.dormida) {
-        conTransicion((() => R.renderSleepAccion(screenEl)));
+        conTransicion(() => R.renderSleepAccion(screenEl));
     } else {
         mostrarFeedback(etiquetaFeedback(itemId), {
             icono: itemId === "water" ? "gota" : "check"
@@ -3509,21 +3550,21 @@ function mostrarFeedbackAccion(itemId, opts = {}) {
     }
     controller.vista = "feedback";
     actualizarTabbar();
-    setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_ACCION_MS);
+    setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_ACCION_MS);
 }
 
 function mostrarFeedback(titulo, opts = {}) {
     controller.vista = "feedback";
     actualizarTabbar();
-    conTransicion((() => R.renderFeedback(screenEl, titulo, opts)));
-    setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_MS);
+    conTransicion(() => R.renderFeedback(screenEl, titulo, opts));
+    setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS);
 }
 
 function mostrarAviso(titulo, subtitulo) {
     controller.vista = "feedback";
     actualizarTabbar();
-    conTransicion((() => R.renderAviso(screenEl, titulo, subtitulo)));
-    setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_MS + 300);
+    conTransicion(() => R.renderAviso(screenEl, titulo, subtitulo));
+    setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 300);
 }
 
 function renderConsulta() {
@@ -3533,11 +3574,11 @@ function renderConsulta() {
         if (verCartas) R.renderCartas(tmp, cartasQueLlegaron()); else if (verAlbum) R.renderAlbum(tmp, {
             tengo: lugaresReg.desbloqueados,
             nombre: nombreDeLugar
-        }); else if (verMeses) R.renderMeses(tmp, mesesDisponibles().map((m => ({
+        }); else if (verMeses) R.renderMeses(tmp, mesesDisponibles().map(m => ({
             mes: m,
             nombre: nombreDelMes(m),
             anio: m.slice(0, 4)
-        })))); else if (verCalendario) R.renderCalendario(tmp, diario, {
+        }))); else if (verCalendario) R.renderCalendario(tmp, diario, {
             ...cal,
             hoy: claveDelDia(),
             primera: diario.primeraFecha(),
@@ -3570,12 +3611,12 @@ function renderConsulta() {
     } else if (tipo === "traits") R.renderTraits(tmp, mascota); else if (tipo === "npcs") R.renderNpcs(tmp, npcsReg, amigos, {
         progreso: m => progresoDe(m, contextoAmigos())
     }); else if (tipo === "closet") R.renderCloset(tmp, amigos, tienda.accesorios()); else if (tipo === "shop") {
-        if (!estadoTiendaUI.nuevas) estadoTiendaUI.nuevas = new Set(tienda.nuevas().map((c => c.id)));
+        if (!estadoTiendaUI.nuevas) estadoTiendaUI.nuevas = new Set(tienda.nuevas().map(c => c.id));
         tienda.marcarVistas();
         R.renderTienda(tmp, tienda, {
             ...estadoTiendaUI,
             puesto: amigos.puesto,
-            peluche: Personaje.IDS.find((q => q !== Personaje.actual())) || "baozi",
+            peluche: Personaje.IDS.find(q => q !== Personaje.actual()) || "baozi",
             decos: decosDelCuarto()
         });
     } else if (tipo === "ajustes" || tipo === "backup") tmp.innerHTML = R.htmlAjustes(Sonido.sonidoHabilitado(), Donde.activo(), {
@@ -3596,40 +3637,40 @@ function renderConsulta() {
     if (tipo === "diary") wireDiario();
     if (tipo === "diary") {
         const ver = document.getElementById("btn-ver-cartas");
-        if (ver) ver.addEventListener("click", (() => {
+        if (ver) ver.addEventListener("click", () => {
             Sonido.sonar("tocar");
             verCartas = true;
             renderConsulta();
-        }));
+        });
         const volver = document.getElementById("btn-cartas-volver");
-        if (volver) volver.addEventListener("click", (() => {
+        if (volver) volver.addEventListener("click", () => {
             Sonido.sonar("tocar");
             verCartas = false;
             renderConsulta();
-        }));
-        if (verCartas) for (const b of screenEl.querySelectorAll("[data-leer-carta]")) b.addEventListener("click", (() => releerCarta(b.dataset.leerCarta)));
+        });
+        if (verCartas) for (const b of screenEl.querySelectorAll("[data-leer-carta]")) b.addEventListener("click", () => releerCarta(b.dataset.leerCarta));
         const sub = (id, fn) => {
             const b = document.getElementById(id);
-            if (b) b.addEventListener("click", (() => {
+            if (b) b.addEventListener("click", () => {
                 Sonido.sonar("tocar");
                 fn();
                 renderConsulta();
-            }));
+            });
         };
-        sub("btn-ver-album", (() => verAlbum = true));
+        sub("btn-ver-album", () => verAlbum = true);
         const bPasos = document.getElementById("btn-anotar-pasos-diario");
-        if (bPasos) bPasos.addEventListener("click", (() => {
+        if (bPasos) bPasos.addEventListener("click", () => {
             try {
                 localStorage.removeItem(CLAVE_PASOS_LUEGO);
             } catch (e) {}
             abrirPreguntaPasos(diaDeLaTarjetaPasos(), {
                 volverA: "diario"
             });
-        }));
-        sub("btn-album-volver", (() => verAlbum = false));
-        sub("btn-ver-meses", (() => verMeses = true));
-        sub("btn-meses-volver", (() => verMeses = false));
-        for (const b of screenEl.querySelectorAll("[data-abrir-mes]")) b.addEventListener("click", (() => abrirMes(b.dataset.abrirMes, "diario")));
+        });
+        sub("btn-album-volver", () => verAlbum = false);
+        sub("btn-ver-meses", () => verMeses = true);
+        sub("btn-meses-volver", () => verMeses = false);
+        for (const b of screenEl.querySelectorAll("[data-abrir-mes]")) b.addEventListener("click", () => abrirMes(b.dataset.abrirMes, "diario"));
         const abrirCal = () => {
             verCalendario = true;
             const dia = anclaDiario ? centroDeVentana() : claveDelDia();
@@ -3641,18 +3682,18 @@ function renderConsulta() {
         };
         sub("btn-ver-calendario", abrirCal);
         sub("btn-semana-calendario", abrirCal);
-        for (const b of screenEl.querySelectorAll("[data-cal-volver]")) b.addEventListener("click", (() => {
+        for (const b of screenEl.querySelectorAll("[data-cal-volver]")) b.addEventListener("click", () => {
             Sonido.sonar("tocar");
             verCalendario = false;
             renderConsulta();
-        }));
+        });
         if (verCalendario) wireCalendario();
-        for (const b of screenEl.querySelectorAll("[data-mover-paginas]")) b.addEventListener("click", (() => moverPaginas(b.dataset.moverPaginas)));
+        for (const b of screenEl.querySelectorAll("[data-mover-paginas]")) b.addEventListener("click", () => moverPaginas(b.dataset.moverPaginas));
         const estilo = document.getElementById("btn-estilo-cuaderno");
-        if (estilo) estilo.addEventListener("click", (() => {
+        if (estilo) estilo.addEventListener("click", () => {
             Sonido.sonar("tocar");
             abrirEstiloCuaderno();
-        }));
+        });
         if (paginaParaMostrar && !verCalendario) {
             const fig = screenEl.querySelector(`.polaroid[data-dia="${paginaParaMostrar}"]`);
             if (fig) fig.scrollIntoView({
@@ -3661,81 +3702,81 @@ function renderConsulta() {
             });
             if (fig && recienElegida === paginaParaMostrar) {
                 fig.classList.add("recien-elegida");
-                setTimeout((() => fig.classList.remove("recien-elegida")), 1600);
+                setTimeout(() => fig.classList.remove("recien-elegida"), 1600);
             }
             paginaParaMostrar = recienElegida = null;
         }
     }
     if (tipo === "stats") {
         const b = screenEl.querySelector("[data-ver-deseo]");
-        if (b) b.addEventListener("click", (() => abrirDeseo("stats")));
-        for (const o of screenEl.querySelectorAll("[data-oir]")) o.addEventListener("click", (() => oirPalabra(PALABRAS[Number(o.dataset.oir)], o.dataset.idioma)));
+        if (b) b.addEventListener("click", () => abrirDeseo("stats"));
+        for (const o of screenEl.querySelectorAll("[data-oir]")) o.addEventListener("click", () => oirPalabra(PALABRAS[Number(o.dataset.oir)], o.dataset.idioma));
     }
     if (tipo === "closet") {
         for (const b of screenEl.querySelectorAll("[data-accesorio]")) {
-            b.addEventListener("click", (() => {
+            b.addEventListener("click", () => {
                 amigos.poner(amigos.puesto === b.dataset.accesorio ? null : b.dataset.accesorio);
                 Personaje.ponerAccesorio(amigos.puesto);
                 guardarTodo();
                 Sonido.sonar(amigos.puesto ? "guardado" : "tocar");
                 renderConsulta();
-            }));
+            });
         }
     }
     if (tipo === "ajustes" || tipo === "backup") {
         wireBackup();
-        document.getElementById("btn-ver-tutorial").addEventListener("click", (() => conTransicion((() => abrirTutorial((() => {
+        document.getElementById("btn-ver-tutorial").addEventListener("click", () => conTransicion(() => abrirTutorial(() => {
             controller.abrirConsulta("ajustes");
             controller.vista = "consulta";
             renderVistaActual();
-        }))))));
-        document.getElementById("btn-ajuste-lugares").addEventListener("click", (() => {
+        })));
+        document.getElementById("btn-ajuste-lugares").addEventListener("click", () => {
             Donde.ponerActivo(!Donde.activo());
             Sonido.sonar("tocar");
             renderConsulta();
-        }));
-        document.getElementById("btn-ajuste-sonido").addEventListener("click", (() => {
+        });
+        document.getElementById("btn-ajuste-sonido").addEventListener("click", () => {
             Sonido.alternarSonido();
             if (!Sonido.sonidoHabilitado()) Musica.detener(.1);
             sonidoDelClima();
             renderConsulta();
-        }));
+        });
     }
     for (const b of screenEl.querySelectorAll(".cuaderno-pestanas [data-pestana]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             if (b.dataset.pestana === controller.consultaActual) return;
             Sonido.sonar("tocar");
             controller.abrirConsulta(b.dataset.pestana);
             renderConsulta();
-        }));
+        });
     }
-    document.getElementById("btn-volver-consulta").addEventListener("click", (() => {
+    document.getElementById("btn-volver-consulta").addEventListener("click", () => {
         estadoTiendaUI = {};
         verCartas = verAlbum = verMeses = verCalendario = false;
         anclaDiario = null;
         conTransicion(irACasa);
-    }));
+    });
 }
 
 function decosDelCuarto() {
-    const peluche = Personaje.IDS.find((q => q !== Personaje.actual())) || "baozi";
-    const compradas = tienda.decoraciones().map((id => {
+    const peluche = Personaje.IDS.find(q => q !== Personaje.actual()) || "baozi";
+    const compradas = tienda.decoraciones().map(id => {
         const c = productoTienda(id);
         return {
             id: id,
             nombre: c.nombre,
             arte: id === "peluche" ? `tienda/deco_peluche_${peluche}.png` : c.arte
         };
-    }));
-    const regaladas = amigos.delTipo("decoracion").map((r => ({
+    });
+    const regaladas = amigos.delTipo("decoracion").map(r => ({
         id: r.id,
         nombre: r.nombre,
         arte: r.id === "cuadro" ? `amigos/deco_cuadro_${Personaje.actual()}.png` : r.arte
-    })));
-    return [ ...compradas, ...regaladas ].map((d => ({
+    }));
+    return [ ...compradas, ...regaladas ].map(d => ({
         ...d,
         puesta: tienda.estaPuesta(d.id)
-    })));
+    }));
 }
 
 let estadoTiendaUI = {};
@@ -3753,7 +3794,7 @@ function wireTienda() {
         if (scroll2) scroll2.scrollTop = y;
     };
     for (const b of screenEl.querySelectorAll("[data-comprar]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             const c = productoTienda(b.dataset.comprar);
             if (!c) return;
             if (tienda.monedas < c.precio) {
@@ -3771,10 +3812,10 @@ function wireTienda() {
                 falta: null,
                 recien: null
             });
-        }));
+        });
     }
     for (const b of screenEl.querySelectorAll("[data-alternar-deco]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             const puesta = tienda.alternarDeco(b.dataset.alternarDeco);
             guardarTodo();
             Sonido.sonar(puesta ? "guardado" : "tocar");
@@ -3783,10 +3824,10 @@ function wireTienda() {
                 recien: null,
                 falta: null
             });
-        }));
+        });
     }
     for (const b of screenEl.querySelectorAll("[data-poner-cuarto]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             if (!tienda.ponerCuarto(b.dataset.ponerCuarto)) return;
             aplicarCuarto();
             guardarTodo();
@@ -3796,10 +3837,10 @@ function wireTienda() {
                 recien: null,
                 falta: null
             });
-        }));
+        });
     }
     for (const b of screenEl.querySelectorAll("[data-poner-mascota]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             if (!tienda.ponerMascota(b.dataset.ponerMascota || null)) return;
             guardarTodo();
             Sonido.sonar(tienda.mascota ? "guardado" : "tocar");
@@ -3808,15 +3849,15 @@ function wireTienda() {
                 recien: null,
                 falta: null
             });
-        }));
+        });
     }
     const cancelar = screenEl.querySelector("[data-cancelar-compra]");
-    if (cancelar) cancelar.addEventListener("click", (() => repintar({
+    if (cancelar) cancelar.addEventListener("click", () => repintar({
         confirmar: null
-    })));
+    }));
     const confirmar = screenEl.querySelector("[data-confirmar-compra]");
     if (confirmar) {
-        confirmar.addEventListener("click", (() => {
+        confirmar.addEventListener("click", () => {
             const c = productoTienda(confirmar.dataset.confirmarCompra);
             if (!c || tienda.comprar(c.id) !== "ok") {
                 Sonido.sonar("no");
@@ -3844,7 +3885,7 @@ function wireTienda() {
                 recien: c.id,
                 falta: null
             });
-        }));
+        });
     }
 }
 
@@ -3856,7 +3897,7 @@ let paginaParaMostrar = null;
 
 function opcionesPagina() {
     const cat = catalogoStickers();
-    const html = new Map(cat.stickers.map((s => [ s.id, s.html ])));
+    const html = new Map(cat.stickers.map(s => [ s.id, s.html ]));
     return {
         htmlSticker: id => html.get(id) || "",
         cuaderno: estiloCuaderno,
@@ -3882,7 +3923,7 @@ function abrirDecorarDia(clave, estilo = undefined, transicion = true) {
         const cat = catalogoStickers();
         const op = {
             puedeRepetirFinal: false,
-            htmlSticker: id => (cat.stickers.find((s => s.id === id)) || {}).html || "",
+            htmlSticker: id => (cat.stickers.find(s => s.id === id) || {}).html || "",
             cuaderno: estiloCuaderno,
             edicion: true
         };
@@ -3910,10 +3951,10 @@ function abrirDecorarDia(clave, estilo = undefined, transicion = true) {
             alPalabras: e => {
                 diario.ponerEstilo(clave, e);
                 guardarTodo();
-                terminarDecorar(clave, (() => abrirEscribir({
+                terminarDecorar(clave, () => abrirEscribir({
                     clave: clave,
                     alDiario: true
-                })));
+                }));
             }
         });
     };
@@ -3932,7 +3973,7 @@ function abrirEstiloCuaderno() {
     if (viejo) viejo.remove();
     screenEl.insertAdjacentHTML("beforeend", R.htmlEstiloCuaderno(estiloCuaderno));
     const velo = document.getElementById("velo-estilo");
-    velo.addEventListener("click", (e => {
+    velo.addEventListener("click", e => {
         if (e.target === velo || e.target.closest("#btn-estilo-listo")) {
             Sonido.sonar("tocar");
             velo.remove();
@@ -3953,10 +3994,10 @@ function abrirEstiloCuaderno() {
         const scroll2 = screenEl.querySelector(".tira-diario");
         if (scroll2) scroll2.scrollLeft = x;
         abrirEstiloCuaderno();
-    }));
+    });
 }
 
-const nombreDeLugar = id => (LUGARES.find((l => l.id === id)) || {}).nombre || "a special place";
+const nombreDeLugar = id => (LUGARES.find(l => l.id === id) || {}).nombre || "a special place";
 
 const LUGARES_CON_FOTO_ARTE = new Set([ "westlake", "longjing", "lingyin" ]);
 
@@ -3983,11 +4024,11 @@ function abrirElRestaurante() {
         tienda: tienda,
         sellados: lugaresReg.desbloqueados,
         nombreLugar: nombreDeLugar,
-        amigos: NPCS.map((n => ({
+        amigos: NPCS.map(n => ({
             id: n.id,
             nombre: n.nombre,
             conocido: (npcsReg.vecesEncontrado[n.id] || 0) > 0
-        }))),
+        })),
         nombre: Personaje.nombre(),
         guardar: () => guardarTodo(),
         alSalir: () => conTransicion(irACasa),
@@ -3998,7 +4039,7 @@ function abrirElRestaurante() {
                 mascota.resultadoMinijuego(Math.min(felices, 10), Date.now());
                 diario.anotarJuego(paga);
             }
-            if (paga) setTimeout((() => mostrarMonedas(paga)), 400);
+            if (paga) setTimeout(() => mostrarMonedas(paga), 400);
         }
     });
 }
@@ -4025,11 +4066,11 @@ function abrirCocinaDePrueba() {
         },
         sellados: new Set,
         nombreLugar: nombreDeLugar,
-        amigos: NPCS.map((n => ({
+        amigos: NPCS.map(n => ({
             id: n.id,
             nombre: n.nombre,
             conocido: true
-        }))),
+        })),
         nombre: Personaje.nombre(),
         guardar: () => {},
         alSalir: () => {
@@ -4044,10 +4085,10 @@ function abrirCocinaDePrueba() {
 function abrirPalabra() {
     palabras.ver(claveDelDia());
     guardarTodo();
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("palabra");
         renderVistaActual();
-    }));
+    });
 }
 
 function oirPalabra(p, idioma) {
@@ -4066,16 +4107,16 @@ function renderPalabraActual() {
         const b = document.getElementById(id);
         if (b) b.addEventListener("click", fn);
     };
-    en("btn-oir-es", (() => oirPalabra(p, "es")));
-    en("btn-oir-zh", (() => oirPalabra(p, "zh")));
-    en("btn-palabra-fechas", (() => {
+    en("btn-oir-es", () => oirPalabra(p, "es"));
+    en("btn-oir-zh", () => oirPalabra(p, "zh"));
+    en("btn-palabra-fechas", () => {
         Sonido.sonar("tocar");
         abrirFechas();
-    }));
-    en("btn-palabra-listo", (() => {
+    });
+    en("btn-palabra-listo", () => {
         Sonido.sonar("tocar");
         conTransicion(irACasa);
-    }));
+    });
 }
 
 function haceCuanto(clave) {
@@ -4116,7 +4157,7 @@ function suenoDeBaozi() {
             propia: false
         });
     }
-    const opciones = recuerdos.length > 1 ? recuerdos.filter((r => r.clave !== ultimoSueno)) : recuerdos;
+    const opciones = recuerdos.length > 1 ? recuerdos.filter(r => r.clave !== ultimoSueno) : recuerdos;
     const r = opciones.length ? opciones[Math.floor(Math.random() * opciones.length)] : null;
     if (r) ultimoSueno = r.clave;
     const viejo = screenEl.querySelector(".burbuja-sueno");
@@ -4145,16 +4186,16 @@ function suenoDeBaozi() {
     Sonido.sonar("tocar");
     const quitar = () => {
         el.classList.add("se-va");
-        setTimeout((() => el.remove()), 400);
+        setTimeout(() => el.remove(), 400);
     };
     el.addEventListener("click", quitar);
-    setTimeout((() => el.isConnected && quitar()), 6500);
+    setTimeout(() => el.isConnected && quitar(), 6500);
 }
 
 function resumenDe(mes, conExtras = false) {
     return resumenDelMes(mes, {
         entradas: diario ? diario.entradas : [],
-        fotosDelDia: k => Camara.fotosDelDia(k).filter((f => f.tipo !== "final")),
+        fotosDelDia: k => Camara.fotosDelDia(k).filter(f => f.tipo !== "final"),
         nombreLugar: nombreDeLugar,
         arteLugar: arteDeRecuerdo,
         conSticker: tieneSticker,
@@ -4167,9 +4208,9 @@ function extrasDelMes(mes) {
     const dias = new Date(y, m, 0).getDate();
     const claves = Array.from({
         length: dias
-    }, ((_, k) => `${mes}-${String(k + 1).padStart(2, "0")}`));
+    }, (_, k) => `${mes}-${String(k + 1).padStart(2, "0")}`);
     const hoy = claveDelDia();
-    const preguntas = claves.map((k => {
+    const preguntas = claves.map(k => {
         const q = preguntasReg.respondida(k);
         return q && q.pregunta ? {
             texto: q.pregunta.texto,
@@ -4178,7 +4219,7 @@ function extrasDelMes(mes) {
             nota: q.nota,
             d: Number(k.slice(8))
         } : null;
-    })).filter(Boolean);
+    }).filter(Boolean);
     const aUTC = k => Date.UTC(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, Number(k.slice(8, 10)));
     const vistas = new Set(palabras.vistas);
     const idx = [];
@@ -4195,7 +4236,7 @@ function extrasDelMes(mes) {
     });
     for (const [id, t] of Object.entries(lugaresReg ? lugaresReg.fechas : {})) {
         const k = claveDelDia(new Date(t));
-        const l = LUGARES.find((x => x.id === id));
+        const l = LUGARES.find(x => x.id === id);
         if (l && k.startsWith(mes)) puntos.push({
             lat: l.lat,
             lon: l.lon,
@@ -4204,10 +4245,10 @@ function extrasDelMes(mes) {
     }
     const sig = m === 12 ? 1 : m + 1;
     const corto = MESES_CORTOS[sig - 1];
-    const proximo = todasLasFechas().filter((f => f.mes === sig)).sort(((a, b) => a.dia - b.dia)).map((f => `${corto} ${f.dia} · ${f.nombre}`));
+    const proximo = todasLasFechas().filter(f => f.mes === sig).sort((a, b) => a.dia - b.dia).map(f => `${corto} ${f.dia} · ${f.nombre}`);
     return {
         preguntas: preguntas,
-        palabras: idx.map((i => PALABRAS[i])),
+        palabras: idx.map(i => PALABRAS[i]),
         puntos: puntos,
         proximo: proximo
     };
@@ -4247,8 +4288,8 @@ const caraMes = cara => CARAS_MES[cara] || [ `ojo_especial_${cara}.png`, `boca_e
 function mesesDisponibles() {
     if (!diario) return [];
     const actual = mesDe(claveDelDia());
-    const meses = [ ...new Set(diario.entradas.map((e => mesDe(e.fecha)))) ].filter((m => /^\d{4}-\d{2}$/.test(m) && m < actual)).sort().reverse();
-    return meses.filter((m => resumenDe(m)));
+    const meses = [ ...new Set(diario.entradas.map(e => mesDe(e.fecha))) ].filter(m => /^\d{4}-\d{2}$/.test(m) && m < actual).sort().reverse();
+    return meses.filter(m => resumenDe(m));
 }
 
 let mesAbierto = null;
@@ -4268,10 +4309,10 @@ function abrirMes(mes, volver) {
         mes: mes,
         volver: volver
     };
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("mes");
         renderVistaActual();
-    }));
+    });
 }
 
 function renderMesActual() {
@@ -4288,7 +4329,7 @@ function renderMesActual() {
         baozi: (cara, quien) => R.spriteCara(...caraMes(cara), false, "", quien ? {
             quien: quien
         } : {}),
-        capas: (cara, quien) => Personaje.capas(...caraMes(cara), "parado", quien || Personaje.actual()).map((c => arte(c.src))),
+        capas: (cara, quien) => Personaje.capas(...caraMes(cara), "parado", quien || Personaje.actual()).map(c => arte(c.src)),
         sticker: id => arte(srcStickerLugar(id)),
         companero: mudanza.estado === "vive" ? companeroId() : null,
         quien: Personaje.actual(),
@@ -4320,26 +4361,26 @@ function talVezEntregarMes() {
     }
     Musica.tocar("carta");
     vibrar([ 20, 60, 20 ]);
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("sobremes");
         renderVistaActual();
-    }));
+    });
     return true;
 }
 
 function renderSobreMesActual() {
     const mes = mesAnterior(claveDelDia());
     R.renderSobreMes(screenEl, nombreDelMes(mes));
-    document.getElementById("btn-mes-luego").addEventListener("click", (() => {
+    document.getElementById("btn-mes-luego").addEventListener("click", () => {
         entregarMes(mes);
         Musica.detener();
         Sonido.sonar("tocar");
         conTransicion(irACasa);
-    }));
-    document.getElementById("btn-mes-abrir").addEventListener("click", (() => {
+    });
+    document.getElementById("btn-mes-abrir").addEventListener("click", () => {
         Sonido.sonar("tocar");
         abrirMes(mes, "casa");
-    }));
+    });
 }
 
 function ventanaDiario() {
@@ -4347,7 +4388,7 @@ function ventanaDiario() {
     const N = R.VENTANA_DIARIO;
     const maxInicio = Math.max(0, todas.length - N);
     let inicio = 0;
-    const buscar = c => todas.findIndex((e => e.fecha === c));
+    const buscar = c => todas.findIndex(e => e.fecha === c);
     if (paginaParaMostrar && buscar(paginaParaMostrar) >= 0) {
         const i = buscar(paginaParaMostrar);
         const actual = anclaDiario ? Math.max(0, buscar(anclaDiario)) : 0;
@@ -4373,7 +4414,7 @@ function moverPaginas(hacia) {
     Sonido.sonar("tocar");
     const todas = diario.todasRecientes();
     const N = R.VENTANA_DIARIO;
-    const actual = anclaDiario ? Math.max(0, todas.findIndex((e => e.fecha === anclaDiario))) : 0;
+    const actual = anclaDiario ? Math.max(0, todas.findIndex(e => e.fecha === anclaDiario)) : 0;
     const paso = N - 3;
     const inicio = hacia === "nuevas" ? Math.max(0, actual - paso) : Math.min(Math.max(0, todas.length - N), actual + paso);
     anclaDiario = inicio > 0 ? todas[inicio].fecha : null;
@@ -4423,7 +4464,7 @@ function destinoSalto(id) {
 function wireCalendario() {
     const cont = screenEl.querySelector(".calendario-diario");
     if (!cont) return;
-    cont.addEventListener("click", (e => {
+    cont.addEventListener("click", e => {
         const flecha = e.target.closest("[data-cal-mes]");
         if (flecha && !flecha.disabled) {
             Sonido.sonar("tocar");
@@ -4455,14 +4496,14 @@ function wireCalendario() {
             paginaParaMostrar = recienElegida = dia.dataset.calDia;
             renderConsulta();
         }
-    }));
+    });
 }
 
 function wireDiario() {
     if (Final.dijoQueSi()) {
-        Final.videosDelSi().then((vs => {
-            const v = vs.find((x => x.principal)) || vs[0];
-            const otros = vs.filter((x => x !== v));
+        Final.videosDelSi().then(vs => {
+            const v = vs.find(x => x.principal) || vs[0];
+            const otros = vs.filter(x => x !== v);
             const tira = screenEl.querySelector(".tira-diario");
             if (!v || !tira || screenEl.querySelector(".tarjeta-video")) return;
             if (urlVideoDiario) URL.revokeObjectURL(urlVideoDiario);
@@ -4470,30 +4511,30 @@ function wireDiario() {
             const t = document.createElement("div");
             t.className = "tarjeta-video";
             t.innerHTML = `<video src="${url}" controls playsinline preload="metadata"></video>\n          <div class="tarjeta-video-texto"><b>Our video ♥</b><span>${fechaLegible(claveDelDia(new Date(v.empezo)))}</span>\n          <button class="boton chico boton-galeria" type="button">Save to Photos</button></div>`;
-            t.querySelector("button").addEventListener("click", (() => Galeria.guardarVideoEnGaleria(v.blob, "nuestro-video")));
+            t.querySelector("button").addEventListener("click", () => Galeria.guardarVideoEnGaleria(v.blob, "nuestro-video"));
             for (const o of otros) {
                 const b = document.createElement("button");
                 b.className = "boton chico boton-fantasma boton-galeria";
                 b.type = "button";
                 b.textContent = `Save clip ${o.parte}`;
-                b.addEventListener("click", (() => Galeria.guardarVideoEnGaleria(o.blob, `nuestro-video-${o.parte}`)));
+                b.addEventListener("click", () => Galeria.guardarVideoEnGaleria(o.blob, `nuestro-video-${o.parte}`));
                 t.querySelector(".tarjeta-video-texto").appendChild(b);
             }
             tira.parentNode.insertBefore(t, tira);
-        })).catch((() => {}));
+        }).catch(() => {});
     }
     const escribirBtn = document.getElementById("btn-escribir-hoy");
-    if (escribirBtn) escribirBtn.addEventListener("click", (() => conTransicion((() => abrirEscribir({
+    if (escribirBtn) escribirBtn.addEventListener("click", () => conTransicion(() => abrirEscribir({
         clave: null,
         alDiario: false
-    })))));
+    })));
     const preguntaBtn = document.getElementById("btn-pregunta-noche");
-    if (preguntaBtn) preguntaBtn.addEventListener("click", (() => {
+    if (preguntaBtn) preguntaBtn.addEventListener("click", () => {
         Sonido.sonar("tocar");
         abrirPregunta(claveDelDiaLogico(), "diario");
-    }));
+    });
     for (const fig of screenEl.querySelectorAll(".polaroid")) wirePolaroid(fig);
-    const dias = [ ...screenEl.querySelectorAll(".polaroid") ].map((f => f.dataset.dia)).filter((d => Donde.hayMapa(d)));
+    const dias = [ ...screenEl.querySelectorAll(".polaroid") ].map(f => f.dataset.dia).filter(d => Donde.hayMapa(d));
     MapaDia.hacerPendientes(dias, refrescarPolaroid);
 }
 
@@ -4504,24 +4545,24 @@ function confirmarBorrarFoto(clave, src) {
     capa.innerHTML = `\n    <div class="papel hoja-borrar-foto" role="dialog" aria-label="Delete photo">\n      <img src="${src}" alt="" draggable="false" />\n      <div class="hoja-borrar-texto"><b>Delete this photo?</b><small>It can't be undone.</small></div>\n      <div class="fila-botones">\n        <button class="boton boton-fantasma" id="btn-borrar-no" type="button">Keep it</button>\n        <button class="boton boton-peligro" id="btn-borrar-si" type="button">Delete</button>\n      </div>\n    </div>`;
     document.getElementById("app").appendChild(capa);
     const cerrar = () => capa.remove();
-    capa.querySelector("#btn-borrar-no").addEventListener("click", (() => {
+    capa.querySelector("#btn-borrar-no").addEventListener("click", () => {
         Sonido.sonar("tocar");
         cerrar();
-    }));
-    capa.addEventListener("click", (e => {
+    });
+    capa.addEventListener("click", e => {
         if (e.target === capa) cerrar();
-    }));
-    capa.querySelector("#btn-borrar-si").addEventListener("click", (async () => {
+    });
+    capa.querySelector("#btn-borrar-si").addEventListener("click", async () => {
         capa.querySelector("#btn-borrar-si").disabled = true;
         await Camara.borrarFoto(clave);
         Sonido.sonar("mimo");
         cerrar();
         renderVistaActual();
-    }));
+    });
 }
 
 function wirePolaroid(fig) {
-    fig.addEventListener("click", (e => {
+    fig.addEventListener("click", e => {
         if (e.target.closest("[data-decorar]")) {
             Sonido.sonar("tocar");
             abrirDecorarDia(fig.dataset.dia);
@@ -4557,7 +4598,7 @@ function wirePolaroid(fig) {
             return;
         }
         if (e.target.closest("[data-repetir-final]")) {
-            conTransicion((() => Final.repetir()));
+            conTransicion(() => Final.repetir());
             return;
         }
         if (e.target.closest("[data-borrar-foto]")) {
@@ -4569,7 +4610,7 @@ function wirePolaroid(fig) {
             Sonido.sonar("tocar");
             R.siguienteFotoPolaroid(fig);
         }
-    }));
+    });
 }
 
 async function abrirClips(dia, i = 0) {
@@ -4591,14 +4632,14 @@ async function abrirClips(dia, i = 0) {
     const velo = document.getElementById("velo-clips");
     const v = velo.querySelector("video");
     v.src = url;
-    v.play().catch((() => {}));
+    v.play().catch(() => {});
     let borrar = false;
     const cerrarlo = () => {
         v.pause();
         URL.revokeObjectURL(url);
         velo.remove();
     };
-    velo.addEventListener("click", (async ev => {
+    velo.addEventListener("click", async ev => {
         const b = ev.target.closest("button");
         if (ev.target === velo || b && b.id === "btn-clips-cerrar") {
             Sonido.sonar("tocar");
@@ -4628,7 +4669,7 @@ async function abrirClips(dia, i = 0) {
             refrescarPolaroid(dia);
             if (Clips.delDia(dia).length) abrirClips(dia, i);
         }
-    }));
+    });
 }
 
 function refrescarPolaroid(dia) {
@@ -4657,10 +4698,10 @@ let relojesMapaDia = [];
 function abrirMapaDia(dia) {
     if (!MapaDia.mapaDe(dia)) return;
     mapaDiaAbierto = dia;
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("mapadia");
         renderVistaActual();
-    }));
+    });
     MapaDia.hacerPendientes([ dia ], refrescarPolaroid);
 }
 
@@ -4668,10 +4709,10 @@ function volverAlDiario() {
     relojesMapaDia.forEach(clearTimeout);
     relojesMapaDia = [];
     mapaDiaAbierto = null;
-    conTransicion((() => {
+    conTransicion(() => {
         controller.abrirConsulta("diary");
         renderVistaActual();
-    }));
+    });
 }
 
 function renderMapaDiaActual() {
@@ -4708,7 +4749,7 @@ function acomodarMapaDia(mapa, orden) {
     k = Math.max(1, k);
     marco.style.width = `${Math.round(W * k)}px`;
     marco.style.height = `${Math.round(H * k)}px`;
-    const pos = (mapa.pos || []).map((([x, y]) => [ x * k, y * k ]));
+    const pos = (mapa.pos || []).map(([x, y]) => [ x * k, y * k ]);
     const puestas = [];
     for (const chip of marco.querySelectorAll(".chip-hora")) {
         const p = pos[Number(chip.dataset.pin)];
@@ -4719,7 +4760,7 @@ function acomodarMapaDia(mapa, orden) {
         let y = opciones[0];
         for (const yy of opciones) {
             const dentro = yy >= 2 && yy + h <= H * k - 2;
-            const choca = puestas.some((q => x < q.x + q.w + 2 && q.x < x + w + 2 && yy < q.y + q.h + 2 && q.y < yy + h + 2));
+            const choca = puestas.some(q => x < q.x + q.w + 2 && q.x < x + w + 2 && yy < q.y + q.h + 2 && q.y < yy + h + 2);
             if (dentro && !choca) {
                 y = yy;
                 break;
@@ -4749,14 +4790,14 @@ function acomodarMapaDia(mapa, orden) {
     ponerEn(orden[0], orden[1]);
     void pj.offsetWidth;
     pj.classList.remove("sin-transicion");
-    orden.slice(1).forEach(((i, n) => {
-        relojesMapaDia.push(setTimeout((() => {
+    orden.slice(1).forEach((i, n) => {
+        relojesMapaDia.push(setTimeout(() => {
             if (controller.vista !== "mapadia") return;
             const antes = orden[n];
             pj.classList.toggle("al-reves", pos[i] && pos[antes] && pos[i][0] < pos[antes][0]);
             ponerEn(i);
-        }), 700 + n * 1100));
-    }));
+        }, 700 + n * 1100));
+    });
 }
 
 let borradorHoy = null;
@@ -4806,24 +4847,24 @@ function abrirEscribir(como = null) {
         };
     };
     for (const b of screenEl.querySelectorAll("[data-animo]")) {
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             animo = b.dataset.animo;
             for (const o of screenEl.querySelectorAll("[data-animo]")) {
                 o.classList.toggle("elegido", o === b);
                 o.setAttribute("aria-checked", String(o === b));
             }
-            const a = ANIMOS.find((x => x.id === animo));
+            const a = ANIMOS.find(x => x.id === animo);
             personaje.innerHTML = R.spriteCara(a.ojo, a.boca, false, "rebote");
             Sonido.sonar("tocar");
             recordar();
-        }));
+        });
     }
     texto.addEventListener("input", recordar);
     const foto = document.getElementById("btn-foto-hoy");
     if (foto) {
-        foto.addEventListener("click", (() => {
+        foto.addEventListener("click", () => {
             recordar();
-            conTransicion((() => abrirLenteEnPantalla({
+            conTransicion(() => abrirLenteEnPantalla({
                 modo: "foto",
                 alGuardar: () => {
                     diario.anotarFoto();
@@ -4831,14 +4872,14 @@ function abrirEscribir(como = null) {
                     conTransicion(abrirEscribir);
                 },
                 alSalir: () => conTransicion(abrirEscribir)
-            })));
-        }));
+            }));
+        });
     }
-    document.getElementById("btn-cancelar-hoy").addEventListener("click", (() => {
+    document.getElementById("btn-cancelar-hoy").addEventListener("click", () => {
         recordar();
         conTransicion(escribiendo.alDiario ? irAlDiario : irACasa);
-    }));
-    document.getElementById("btn-guardar-hoy").addEventListener("click", (() => {
+    });
+    document.getElementById("btn-guardar-hoy").addEventListener("click", () => {
         if (!animo && !texto.value.trim()) {
             const fila = screenEl.querySelector(".fila-animos");
             fila.classList.remove("sacude");
@@ -4856,11 +4897,11 @@ function abrirEscribir(como = null) {
             Sonido.sonar("guardado");
             paginaParaMostrar = clave;
             controller.vista = "feedback";
-            conTransicion((() => R.renderFeedback(screenEl, "Page updated ♥", {
+            conTransicion(() => R.renderFeedback(screenEl, "Page updated ♥", {
                 especial: "euforico",
                 sub: fechaLegible(clave)
-            })));
-            setTimeout((() => conTransicion(irAlDiario)), DURACION_FEEDBACK_MS + 300);
+            }));
+            setTimeout(() => conTransicion(irAlDiario), DURACION_FEEDBACK_MS + 300);
             return;
         }
         diario.escribirHoy({
@@ -4878,7 +4919,7 @@ function abrirEscribir(como = null) {
         });
         guardarTodo();
         Sonido.sonar("guardado");
-        if (monedasDiario) setTimeout((() => mostrarMonedas(monedasDiario)), 700);
+        if (monedasDiario) setTimeout(() => mostrarMonedas(monedasDiario), 700);
         const frases = {
             genial: "Best kind of day!",
             bien: "A good one.",
@@ -4888,13 +4929,13 @@ function abrirEscribir(como = null) {
         };
         const sub = `${frases[animo] || "Saved."}${racha > 1 ? ` ${racha} days in a row.` : ""}`;
         controller.vista = "feedback";
-        conTransicion((() => R.renderFeedback(screenEl, "Page saved ♥", {
+        conTransicion(() => R.renderFeedback(screenEl, "Page saved ♥", {
             especial: animo === "triste" ? "enamorado" : "euforico",
             sub: sub
-        })));
+        }));
         if (escribiendo.alDiario) paginaParaMostrar = claveHoy;
-        setTimeout((() => conTransicion(escribiendo.alDiario ? irAlDiario : irACasa)), DURACION_FEEDBACK_MS + 900);
-    }));
+        setTimeout(() => conTransicion(escribiendo.alDiario ? irAlDiario : irACasa), DURACION_FEEDBACK_MS + 900);
+    });
 }
 
 let fotosListasPromesa = Promise.resolve();
@@ -4905,8 +4946,8 @@ function wireBackup() {
         mensajeEl.textContent = texto;
         mensajeEl.className = `mensaje-backup ${clase}`;
     };
-    const videos = Final.dijoQueSi() ? Grabacion.videosParaBackup().catch((() => [])) : Promise.resolve([]);
-    document.getElementById("btn-exportar-backup").addEventListener("click", (async () => {
+    const videos = Final.dijoQueSi() ? Grabacion.videosParaBackup().catch(() => []) : Promise.resolve([]);
+    document.getElementById("btn-exportar-backup").addEventListener("click", async () => {
         guardarTodo();
         if (!Camara.fotosCargadas()) {
             mensaje("Getting your photos ready…");
@@ -4923,12 +4964,12 @@ function wireBackup() {
         const r = await Galeria.guardarBlob(blob, storage.nombreDelBackup());
         if (r === "compartido" || r === "descargado") storage.marcarBackup();
         if (r === "compartido" || r === "descargado") mensaje(r === "compartido" ? "Backup ready ♥ Keep it somewhere safe (Files, iCloud…)." : "Backup saved in your downloads ♥", "ok"); else if (r === "error") mensaje("Couldn't save the backup. Try again?", "error");
-    }));
+    });
     const btnFotos = document.getElementById("btn-guardar-fotos");
     if (btnFotos) {
         let listas = null;
         const textoBase = btnFotos.innerHTML;
-        btnFotos.addEventListener("click", (async () => {
+        btnFotos.addEventListener("click", async () => {
             if (listas) {
                 const r = await Galeria.guardarVarios(listas);
                 listas = null;
@@ -4950,14 +4991,14 @@ function wireBackup() {
             btnFotos.classList.remove("boton-fantasma");
             btnFotos.textContent = `Save ${listas.length} ${listas.length === 1 ? "photo" : "photos"} ♥`;
             Sonido.sonar("tocar");
-        }));
+        });
     }
     const inputArchivo = document.getElementById("input-importar-backup");
-    inputArchivo.addEventListener("change", (() => {
+    inputArchivo.addEventListener("change", () => {
         const archivo = inputArchivo.files[0];
         inputArchivo.value = "";
         if (archivo) restaurarDesdeArchivo(archivo, mensaje);
-    }));
+    });
 }
 
 function mensajeErrorBackup(e) {
@@ -5001,9 +5042,10 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
             preguntasReg = PreguntasPareja.desdeObjeto(guardado.extras && guardado.extras.preguntas);
             mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
             restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
+            FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
             mascota.actualizarTiempo(Date.now());
             mensaje(`Backup restored${nFotos ? ` (+${nFotos} ${nFotos === 1 ? "photo" : "photos"})` : ""}. Welcome back, Baozi!`, "ok");
-            setTimeout((() => location.reload()), 1800);
+            setTimeout(() => location.reload(), 1800);
         } catch (e) {
             console.warn("No se pudo restaurar el backup:", e);
             mensaje(mensajeErrorBackup(e), "error");
@@ -5025,10 +5067,10 @@ function manejarPosicionGPS(lat, lon) {
     if (lugar) {
         lugarCercaDetectado = lugar;
         vibrar(40);
-        conTransicion((() => {
+        conTransicion(() => {
             controller.vista = "lugarcerca";
             renderVistaActual();
-        }));
+        });
     }
 }
 
@@ -5045,9 +5087,9 @@ async function tomarWakeLock() {
     try {
         if (!("wakeLock" in navigator) || bloqueoPantalla) return;
         bloqueoPantalla = await navigator.wakeLock.request("screen");
-        bloqueoPantalla.addEventListener("release", (() => {
+        bloqueoPantalla.addEventListener("release", () => {
             bloqueoPantalla = null;
-        }));
+        });
     } catch (e) {
         bloqueoPantalla = null;
     }
@@ -5055,7 +5097,7 @@ async function tomarWakeLock() {
 
 function soltarWakeLock() {
     if (!bloqueoPantalla) return;
-    bloqueoPantalla.release().catch((() => {}));
+    bloqueoPantalla.release().catch(() => {});
     bloqueoPantalla = null;
 }
 
@@ -5083,10 +5125,10 @@ function detenerSensoresCaminar() {
 function activarPedometro() {
     if (detenerMotionCaminar) return;
     detectorPasosGPS = new Sensores.DetectorPasos;
-    detenerMotionCaminar = Sensores.iniciarEscuchaMotion(((x, y, z, ahoraSeg) => {
+    detenerMotionCaminar = Sensores.iniciarEscuchaMotion((x, y, z, ahoraSeg) => {
         if (controller.vista !== "caminar") return;
         if (detectorPasosGPS.procesarLectura(x, y, z, ahoraSeg)) registrarPasoDetectado();
-    }));
+    });
 }
 
 async function habilitarMotion() {
@@ -5106,27 +5148,27 @@ function descubrirLugar(idLugar) {
 
 function wireWhereTo() {
     for (const boton of screenEl.querySelectorAll("[data-lugar]")) {
-        boton.addEventListener("click", (() => {
+        boton.addEventListener("click", () => {
             const idLugar = boton.dataset.lugar;
             if (idLugar === "__not_now") {
-                conTransicion((() => {
+                conTransicion(() => {
                     controller.vista = "caminar";
                     renderVistaActual();
-                }));
+                });
                 return;
             }
             descubrirLugar(idLugar);
-            conTransicion((() => {
+            conTransicion(() => {
                 controller.vista = "descubrimiento";
                 renderVistaActual();
-            }));
-        }));
+            });
+        });
     }
 }
 
 function wireLugarCerca() {
     for (const boton of screenEl.querySelectorAll("[data-eleccion-lugar]")) {
-        boton.addEventListener("click", (() => {
+        boton.addEventListener("click", () => {
             const lugar = lugarCercaDetectado;
             if (boton.dataset.eleccionLugar === "explorar") {
                 descubrirLugar(lugar.id);
@@ -5139,23 +5181,23 @@ function wireLugarCerca() {
                 controller.vista = "caminar";
             }
             conTransicion(renderVistaActual);
-        }));
+        });
     }
 }
 
 function volverADescubrimiento() {
-    conTransicion((() => {
+    conTransicion(() => {
         prepararVista("descubrimiento");
         renderVistaActual();
-    }));
+    });
 }
 
 function wireDescubrimiento() {
     const btnFoto = document.getElementById("btn-tomar-foto-descubrimiento");
     if (btnFoto) {
-        btnFoto.addEventListener("click", (() => {
+        btnFoto.addEventListener("click", () => {
             Musica.detener(.3);
-            conTransicion((() => abrirLenteEnPantalla({
+            conTransicion(() => abrirLenteEnPantalla({
                 modo: "foto",
                 lugar: lugarDescubierto ? lugarDescubierto.id : null,
                 titulo: lugarDescubierto ? lugarDescubierto.nombre.toUpperCase() : `${Personaje.nombre().toUpperCase()} LENS`,
@@ -5166,28 +5208,28 @@ function wireDescubrimiento() {
                     volverADescubrimiento();
                 },
                 alSalir: volverADescubrimiento
-            })));
-        }));
+            }));
+        });
     }
-    document.getElementById("btn-continuar-descubrimiento").addEventListener("click", (() => {
+    document.getElementById("btn-continuar-descubrimiento").addEventListener("click", () => {
         if (mostrarCartaSiCorresponde({
             lugarDescubierto: lugarDescubierto?.id
         })) return;
         Musica.detener();
-        conTransicion((() => {
+        conTransicion(() => {
             controller.vista = "caminar";
             renderVistaActual();
-        }));
-    }));
+        });
+    });
 }
 
 function wireCaminar() {
-    document.getElementById("btn-volver-caminar").addEventListener("click", (() => {
+    document.getElementById("btn-volver-caminar").addEventListener("click", () => {
         detenerSensoresCaminar();
         conTransicion(irACasa);
-    }));
-    document.getElementById("btn-paso").addEventListener("click", (() => registrarPasoDetectado()));
-    document.getElementById("btn-anotar-pasos").addEventListener("click", (() => {
+    });
+    document.getElementById("btn-paso").addEventListener("click", () => registrarPasoDetectado());
+    document.getElementById("btn-anotar-pasos").addEventListener("click", () => {
         detenerSensoresCaminar();
         abrirPreguntaPasos({
             clave: claveDelDia(),
@@ -5195,15 +5237,15 @@ function wireCaminar() {
         }, {
             volverA: "caminar"
         });
-    }));
+    });
     const btnManual = document.getElementById("btn-wheretogo-manual");
     if (btnManual) {
-        btnManual.addEventListener("click", (() => {
-            conTransicion((() => {
+        btnManual.addEventListener("click", () => {
+            conTransicion(() => {
                 controller.vista = "wheretogo";
                 renderVistaActual();
-            }));
-        }));
+            });
+        });
     }
     const btnMotion = document.getElementById("btn-habilitar-motion");
     if (btnMotion) btnMotion.addEventListener("click", habilitarMotion);
@@ -5244,10 +5286,10 @@ function registrarPasoDetectado() {
         diario.anotarNpc(npc.id);
         vibrar(40);
         Sonido.sonar("encuentro");
-        conTransicion((() => {
+        conTransicion(() => {
             controller.vista = "encuentro";
             renderVistaActual();
-        }));
+        });
         return;
     }
     if (seDisparoOrgulloso) {
@@ -5255,15 +5297,15 @@ function registrarPasoDetectado() {
         Sonido.sonar("hito");
         diario.anotarHito(`${mascota.pasosTotales.toLocaleString("en-US")} steps`);
         controller.vista = "feedback";
-        conTransicion((() => R.renderFeedback(screenEl, `${mascota.pasosTotales.toLocaleString("en-US")} steps!`, {
+        conTransicion(() => R.renderFeedback(screenEl, `${mascota.pasosTotales.toLocaleString("en-US")} steps!`, {
             icono: "pie"
-        })));
-        setTimeout((() => {
-            conTransicion((() => {
+        }));
+        setTimeout(() => {
+            conTransicion(() => {
                 controller.vista = "caminar";
                 renderVistaActual();
-            }));
-        }), DURACION_FEEDBACK_MS + 300);
+            });
+        }, DURACION_FEEDBACK_MS + 300);
         return;
     }
     if (mostrarCartaSiCorresponde({
@@ -5305,7 +5347,7 @@ function talVezCartaAtrasada() {
     if (performance.now() - abiertaDesdeMs < 1e4) return false;
     const boda = bodaEsHoy() && !cartasEntregadas.includes("boda");
     if (huboCartaHoy() && !boda) return false;
-    const enamorado = NPCS.some((n => (npcsReg.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO));
+    const enamorado = NPCS.some(n => (npcsReg.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
     const carta = boda ? cartaAtrasada(cartasEntregadas, {
         boda: true
     }) : cartaAtrasada(cartasEntregadas, {
@@ -5320,15 +5362,15 @@ function talVezCartaAtrasada() {
 }
 
 function cartasQueLlegaron() {
-    return [ ...new Set(cartasEntregadas) ].map((id => buscarCarta(id))).filter(Boolean).map((c => ({
+    return [ ...new Set(cartasEntregadas) ].map(id => buscarCarta(id)).filter(Boolean).map(c => ({
         id: c.id,
         titulo: c.titulo,
         fecha: fechaDeCarta(c.id)
-    })));
+    }));
 }
 
 function fechaDeCarta(id) {
-    const e = id && diario && diario.entradas.find((x => (x.cartas || []).includes(id)));
+    const e = id && diario && diario.entradas.find(x => (x.cartas || []).includes(id));
     return e ? fechaLegible(e.fecha) : "";
 }
 
@@ -5338,10 +5380,10 @@ function releerCarta(id) {
     Sonido.sonar("tocar");
     cartaActual = carta;
     cartaReleida = true;
-    conTransicion((() => {
+    conTransicion(() => {
         controller.vista = "carta";
         renderVistaActual();
-    }));
+    });
 }
 
 function entregarCarta(carta) {
@@ -5352,47 +5394,47 @@ function entregarCarta(carta) {
     guardarTodo();
     Musica.tocar("carta");
     vibrar([ 20, 60, 20 ]);
-    conTransicion((() => {
+    conTransicion(() => {
         controller.vista = "carta";
         renderVistaActual();
-    }));
+    });
 }
 
 function renderEncuentro() {
     const {npc: npc, paso: paso} = encuentro;
     if (paso === "anuncio") {
         R.renderEncuentroAnuncio(screenEl, encuentro && encuentro.npc);
-        document.getElementById("btn-continuar-encuentro").addEventListener("click", (() => {
-            conTransicion((() => {
+        document.getElementById("btn-continuar-encuentro").addEventListener("click", () => {
+            conTransicion(() => {
                 encuentro.paso = "eleccion";
                 renderVistaActual();
-            }));
-        }));
+            });
+        });
     } else if (paso === "eleccion") {
         R.renderEncuentroEleccion(screenEl, npc);
         for (const boton of screenEl.querySelectorAll("[data-eleccion]")) {
-            boton.addEventListener("click", (() => manejarEleccionEncuentro(boton.dataset.eleccion)));
+            boton.addEventListener("click", () => manejarEleccionEncuentro(boton.dataset.eleccion));
         }
     } else if (paso === "dialogo") {
         const m = amigos.misionActual(npc.id);
         R.renderEncuentroDialogo(screenEl, npc, amigos.lineaPara(npc.id, npcsReg, progresoDe(m, contextoAmigos())) || npcsReg.lineaPara(npc));
-        document.getElementById("btn-continuar-encuentro").addEventListener("click", (() => seguirEncuentro()));
+        document.getElementById("btn-continuar-encuentro").addEventListener("click", () => seguirEncuentro());
     } else if (paso === "regalo") {
         const entregado = encuentro.entregado;
         R.renderEncuentroRegalo(screenEl, npc, entregado.mision.gracias, entregado.clave);
         Musica.tocar("descubrimiento");
         Sonido.sonar("hallazgo");
         vibrar([ 30, 40, 60 ]);
-        document.getElementById("btn-continuar-encuentro").addEventListener("click", (() => seguirEncuentro()));
+        document.getElementById("btn-continuar-encuentro").addEventListener("click", () => seguirEncuentro());
     } else if (paso === "secreto") {
         const secreto = encuentro.secreto;
-        R.renderEncuentroSecreto(screenEl, npc, secreto.texto, LUGARES.find((l => l.id === secreto.lugar)));
+        R.renderEncuentroSecreto(screenEl, npc, secreto.texto, LUGARES.find(l => l.id === secreto.lugar));
         Sonido.sonar("descubrimiento");
-        document.getElementById("btn-continuar-encuentro").addEventListener("click", (() => seguirEncuentro()));
+        document.getElementById("btn-continuar-encuentro").addEventListener("click", () => seguirEncuentro());
     } else if (paso === "mision") {
         R.renderEncuentroMision(screenEl, npc, encuentro.mision);
         for (const b of screenEl.querySelectorAll("[data-mision]")) {
-            b.addEventListener("click", (() => {
+            b.addEventListener("click", () => {
                 if (b.dataset.mision === "si") {
                     amigos.aceptar(npc.id);
                     Sonido.sonar("guardado");
@@ -5402,7 +5444,7 @@ function renderEncuentro() {
                     guardarTodo();
                 } else Sonido.sonar("tocar");
                 seguirEncuentro();
-            }));
+            });
         }
     } else if (paso === "despedida") {
         R.renderEncuentroDespedida(screenEl, npc);
@@ -5432,10 +5474,10 @@ function seguirEncuentro() {
         siguiente = "mision";
     }
     guardarTodo();
-    conTransicion((() => {
+    conTransicion(() => {
         encuentro.paso = siguiente;
         renderVistaActual();
-    }));
+    });
 }
 
 function manejarEleccionEncuentro(eleccion) {
@@ -5459,7 +5501,7 @@ function terminarEncuentro() {
     if (pendienteEnamorado && mostrarCartaSiCorresponde({
         huboEnamorado: true
     })) return;
-    conTransicion((() => {
+    conTransicion(() => {
         controller.irACara();
         if (pendienteEnamorado) {
             controller.vista = "feedback";
@@ -5467,7 +5509,7 @@ function terminarEncuentro() {
             R.renderFeedback(screenEl, "In love! ♥", {
                 especial: "enamorado"
             });
-            setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_MS + 900);
+            setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 900);
         } else if (pendienteMejorAmigo) {
             controller.vista = "feedback";
             Sonido.sonar("hallazgo");
@@ -5475,7 +5517,7 @@ function terminarEncuentro() {
                 especial: "euforico",
                 sub: `${Personaje.nombre()} and ${encuentroNombre} are inseparable.`
             });
-            setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_MS + 600);
+            setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 600);
         } else {
             renderVistaActual();
             if (desairado) {
@@ -5483,7 +5525,7 @@ function terminarEncuentro() {
                 decir("Maybe next time…", 2800);
             }
         }
-    }));
+    });
 }
 
 let pesca = null;
@@ -5496,7 +5538,7 @@ function iniciarPescaJuego() {
     const h = (new Date).getHours();
     pesca = iniciarPesca(screenEl, {
         arte: arte,
-        capas: Personaje.capas("ojo_base_energia_alta.png", "boca_base_feliz.png", "sentado").map((c => arte(c.src))),
+        capas: Personaje.capas("ojo_base_energia_alta.png", "boca_base_feliz.png", "sentado").map(c => arte(c.src)),
         pies: Personaje.figura("sentado").pies,
         noche: h >= 19 || h < 6,
         sonar: n => Sonido.sonar(n),
@@ -5510,8 +5552,8 @@ function terminarPesca(r = {}) {
     const {puntos: puntos = 0, peces: peces = [], record: record = 0, nuevoRecord: nuevoRecord = false} = r;
     if (pesca) pesca.destruir();
     pesca = null;
-    const buenos = peces.filter((id => (pezPorId(id) || {}).puntos > 0));
-    const nuevos = [ ...new Set(peces) ].filter((id => !pescaReg.libro[id]));
+    const buenos = peces.filter(id => (pezPorId(id) || {}).puntos > 0);
+    const nuevos = [ ...new Set(peces) ].filter(id => !pescaReg.libro[id]);
     for (const id of peces) pescaReg.libro[id] = (pescaReg.libro[id] || 0) + 1;
     if (tienda.tiene("pecera")) {
         for (const id of peces) if (PECES_DE_PECERA.has(id)) pescaReg.pecera = [ ...pescaReg.pecera, id ].slice(-4);
@@ -5524,18 +5566,18 @@ function terminarPesca(r = {}) {
         peces: peces
     });
     guardarTodo();
-    if (monedasPesca) setTimeout((() => mostrarMonedas(monedasPesca)), 600);
+    if (monedasPesca) setTimeout(() => mostrarMonedas(monedasPesca), 600);
     vibrar(buenos.length ? [ 20, 40, 20 ] : 20);
     Sonido.sonar(buenos.length ? "hito" : "mimo");
     controller.vista = "feedback";
     const titulo = nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : buenos.length ? `${buenos.length} fish!` : "No fish today…";
-    const nombres = nuevos.map((id => pezPorId(id).nombre.replace(/…$/, ""))).join(", ");
+    const nombres = nuevos.map(id => pezPorId(id).nombre.replace(/…$/, "")).join(", ");
     const sub = nuevos.length ? `New in your fish book: ${nombres}` : `${puntos} points · best ${record}`;
-    conTransicion((() => R.renderFeedback(screenEl, titulo, {
+    conTransicion(() => R.renderFeedback(screenEl, titulo, {
         especial: buenos.length ? "euforico" : "decepcionado",
         sub: sub
-    })));
-    setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_MS + 1400);
+    }));
+    setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 1400);
 }
 
 function iniciarMinijuego() {
@@ -5553,10 +5595,10 @@ function iniciarMinijuego() {
         alSalir: volverALaTele,
         alElegir: () => {
             if (permisoMotionEstado !== "unknown") return null;
-            return Sensores.pedirPermisoMotion().then((r => {
+            return Sensores.pedirPermisoMotion().then(r => {
                 permisoMotionEstado = r;
                 if (r === "granted" && minijuego) activarVolante();
-            }));
+            });
         },
         alEmpezar: () => {
             if (volanteJuego) volanteJuego.recalibrar();
@@ -5569,12 +5611,12 @@ function iniciarMinijuego() {
 function wireMinijuego() {
     const btnMotion = document.getElementById("btn-habilitar-motion");
     if (btnMotion) {
-        btnMotion.addEventListener("click", (async e => {
+        btnMotion.addEventListener("click", async e => {
             e.stopPropagation();
             permisoMotionEstado = await Sensores.pedirPermisoMotion();
             btnMotion.remove();
             if (permisoMotionEstado === "granted" && minijuego) activarVolante();
-        }));
+        });
     }
 }
 
@@ -5588,12 +5630,12 @@ function anguloPantalla() {
 function activarVolante() {
     if (detenerMotionMinijuego) return;
     volanteJuego = new Volante;
-    detenerMotionMinijuego = Sensores.iniciarEscuchaMotion(((x, y, z) => {
+    detenerMotionMinijuego = Sensores.iniciarEscuchaMotion((x, y, z) => {
         if (!minijuego || !volanteJuego) return;
         const pos = volanteJuego.leer(x, y, z, anguloPantalla());
         if (pos === null) return;
         if (minijuego.usandoDedo && minijuego.usandoDedo()) volanteJuego.centrarEn(minijuego.estado().objetivo); else minijuego.inclinar(pos);
-    }));
+    });
 }
 
 function soltarVolante() {
@@ -5613,10 +5655,10 @@ function volverALaTele() {
     if (juegoTele) juegoTele.destruir();
     juegoTele = null;
     Sonido.sonar("tocar");
-    conTransicion((() => {
+    conTransicion(() => {
         controller.vista = "juegos";
         renderVistaActual();
-    }));
+    });
 }
 
 function terminarMinijuego(r = {}) {
@@ -5636,17 +5678,17 @@ function terminarMinijuego(r = {}) {
         atrapadas: atrapadas
     });
     guardarTodo();
-    if (monedasJuego) setTimeout((() => mostrarMonedas(monedasJuego)), 600);
+    if (monedasJuego) setTimeout(() => mostrarMonedas(monedasJuego), 600);
     vibrar(puntos > 0 ? [ 20, 40, 20, 40, 20 ] : 20);
     Sonido.sonar(puntos > 0 ? "hito" : "mimo");
     controller.vista = "feedback";
     const titulo = nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : puntos ? `${puntos} points!` : "So close!";
     const sub = nuevoRecord && puntos > 0 ? "Best snack catcher in Hangzhou." : `Caught ${atrapadas} · best ${record}`;
-    conTransicion((() => R.renderFeedback(screenEl, titulo, {
+    conTransicion(() => R.renderFeedback(screenEl, titulo, {
         especial: puntos ? "euforico" : "decepcionado",
         sub: sub
-    })));
-    setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_MS + 1200);
+    }));
+    setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 1200);
 }
 
 let juegoTele = null;
@@ -5719,34 +5761,34 @@ function terminarJuegoTele(cual, r) {
         puntos: puntos
     });
     guardarTodo();
-    if (monedas) setTimeout((() => mostrarMonedas(monedas)), 600);
+    if (monedas) setTimeout(() => mostrarMonedas(monedas), 600);
     vibrar(bien ? [ 20, 40, 20 ] : 20);
     Sonido.sonar(bien ? "hito" : "mimo");
     controller.vista = "feedback";
-    conTransicion((() => R.renderFeedback(screenEl, titulo, {
+    conTransicion(() => R.renderFeedback(screenEl, titulo, {
         especial: bien ? "euforico" : "decepcionado",
         sub: sub
-    })));
-    setTimeout((() => conTransicion(irACasa)), DURACION_FEEDBACK_MS + 1400);
+    }));
+    setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 1400);
 }
 
 function programarProximoParpadeo() {
     if (timeoutBlink) clearTimeout(timeoutBlink);
     const esperaMs = (3 + Math.random() * 5) * 1e3;
-    timeoutBlink = setTimeout((() => {
+    timeoutBlink = setTimeout(() => {
         const estado = mascota ? estadoCara(mascota) : null;
         const caraViva = estado && (estado.tipo === "base" || estado.tipo === "aburrido") && !Final.fotoPedida();
         if (controller.vista === "cara" && !especialActiva && caraViva) {
             const spriteEl = screenEl.querySelector(".sprite-cara");
             if (spriteEl) {
                 spriteEl.classList.add("parpadeando");
-                setTimeout((() => {
+                setTimeout(() => {
                     spriteEl.classList.remove("parpadeando");
-                }), 250);
+                }, 250);
             }
         }
         programarProximoParpadeo();
-    }), esperaMs);
+    }, esperaMs);
 }
 
 function revisarEspecialPorEstado(ahora) {
@@ -5823,7 +5865,9 @@ function tick() {
         puesto: amigos.puesto
     });
     talVezLluviaRiega();
-    if (!estaHablando() && !talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezContarNavidad() && !talVezContarAnioNuevo() && !talVezAniversarioDelSi() && !talVezPreguntaDeLaNoche() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
+    Personaje.ponerAccesorioDeFiesta(FiestaCo.accesorioDelDia());
+    Musica.ponerEstacionDeTemporada();
+    if (!estaHablando() && !talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezContarNavidad() && !talVezContarAnioNuevo() && !FiestaCo.tick() && !talVezAniversarioDelSi() && !talVezPreguntaDeLaNoche() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
         talVezVisita();
         talVezPedirDiario();
     }
@@ -5840,23 +5884,23 @@ function tick() {
 
 setInterval(tick, 5e3);
 
-document.addEventListener("visibilitychange", (() => {
+document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && mascota) {
         tick();
-        setTimeout((() => revisarLugares(true)), 1500);
+        setTimeout(() => revisarLugares(true), 1500);
         if (controller.vista === "caminar") tomarWakeLock();
     } else if (document.visibilityState === "hidden" && mascota) {
         dejarDeVigilar();
         guardarTodo();
     }
-}));
+});
 
-window.addEventListener("beforeunload", (() => {
+window.addEventListener("beforeunload", () => {
     if (mascota) guardarTodo();
-}));
+});
 
 for (const boton of tabbarEl.querySelectorAll("button[data-cat]")) {
-    boton.addEventListener("click", (() => abrirCategoriaDesdeTab(boton.dataset.cat)));
+    boton.addEventListener("click", () => abrirCategoriaDesdeTab(boton.dataset.cat));
 }
 
 window.__mochi = {
@@ -5864,17 +5908,18 @@ window.__mochi = {
         return controller.vista;
     },
     final: Final,
+    fiestaCo: FiestaCo,
     config: FINAL,
     lente: () => lenteAbierto,
     conNombre: conNombre,
     fechaLegible: fechaLegible,
     claveDelDia: claveDelDia,
     sellar: id => {
-        const l = LUGARES.find((x => x.id === id));
+        const l = LUGARES.find(x => x.id === id);
         if (l) abrirSello(l);
     },
     visita: id => {
-        const npc = NPCS.find((n => n.id === id));
+        const npc = NPCS.find(n => n.id === id);
         if (!npc) return;
         anunciarVisita(npc);
         if (controller.vista === "cara") renderVistaActual();

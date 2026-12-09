@@ -3,7 +3,9 @@ const forzadas = {
     navidad: null,
     nevada: null,
     fuegos: null,
-    medianoche: null
+    medianoche: null,
+    santa: null,
+    alumbrados: null
 };
 
 export function forzar(que, si) {
@@ -67,6 +69,58 @@ export function estadoFiestas(f = new Date) {
         navidad: esTemporadaNavidad(f),
         nevada: esNevadaNavidena(f),
         fuegos: esNocheDeFuegos(f),
-        medianoche: esMedianocheDeAnioNuevo(f)
+        medianoche: esMedianocheDeAnioNuevo(f),
+        alumbrados: esTemporadaDeAlumbrados(f),
+        santa: esNocheDeSanta(f)
     };
 }
+
+const md = f => (mes(f) + 1) * 100 + dia(f);
+
+export const anioDeTemporada = (f = new Date) => mes(f) === 0 ? f.getFullYear() - 1 : f.getFullYear();
+
+export function diaDeNovena(f = new Date) {
+    const k = md(f);
+    return k >= 1216 && k <= 1224 ? k - 1215 : null;
+}
+
+export function nocheDeNovena(f = new Date) {
+    if (hora(f) >= 17) return diaDeNovena(f);
+    if (hora(f) < 2) return diaDeNovena(new Date(f.getTime() - 3 * 36e5));
+    return null;
+}
+
+export function esTemporadaDeAlumbrados(f = new Date) {
+    if (forzadas.alumbrados !== null) return forzadas.alumbrados;
+    return esTemporadaNavidad(f);
+}
+
+export function esNocheDeSanta(f = new Date) {
+    if (forzadas.santa !== null) return forzadas.santa;
+    const k = md(f);
+    if (k < 1220 || k > 1226) return false;
+    if (k === 1226) return hora(f) < 4;
+    return hora(f) >= 18 || hora(f) < 4 && k > 1220;
+}
+
+export const esDiaDeGorro = (f = new Date) => md(f) === 1224 || md(f) === 1225;
+
+export const regalosAbribles = (f = new Date) => md(f) >= 1225 || md(f) <= 106;
+
+export const esDiaDeInocentes = (f = new Date) => md(f) === 1228;
+
+export const esDiaDeAmarillo = (f = new Date) => md(f) === 1231 || md(f) === 101;
+
+export const esHoraDeMaleta = (f = new Date) => md(f) === 1231 && hora(f) >= 12 || md(f) === 101 && hora(f) < 12;
+
+export const esCincoPaLasDoce = (f = new Date) => md(f) === 1231 && hora(f) === 23 && f.getMinutes() >= 55 && f.getMinutes() <= 58;
+
+export const esDiaDeUvas = (f = new Date) => md(f) === 101;
+
+export const esTemporadaAnioViejo = (f = new Date) => md(f) >= 1226 || md(f) === 101;
+
+export const esHoraDeQuemar = (f = new Date) => md(f) === 1231 && hora(f) === 23 && f.getMinutes() >= 55 || md(f) >= 101 && md(f) <= 106;
+
+export const anioQueSeVa = (f = new Date) => mes(f) === 0 ? f.getFullYear() - 1 : f.getFullYear();
+
+export const anioViejoVencido = (f = new Date) => md(f) >= 107 && md(f) < 1226;

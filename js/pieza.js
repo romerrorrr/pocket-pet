@@ -1,3 +1,5 @@
+import { crearFiestaPieza } from "./fiesta_pieza.js";
+
 import { arte } from "./arte.js";
 
 import { PIEZA } from "./pieza_datos.js";
@@ -51,7 +53,7 @@ function imgOAnterior(lugar, rel) {
 
 function precargarCaras() {
     const especiales = [ "aburrido", "asqueado", "asustado", "curioso", "decepcionado", "enamorado", "euforico", "hambriento", "sorprendido" ];
-    const lista = [ "caras/ojo_base_energia_alta.png", "caras/ojo_base_energia_baja.png", "caras/ojo_base_energia_neutral.png", "caras/boca_base_feliz.png", "caras/boca_base_neutral.png", "caras/boca_base_triste.png", "caras/cuerpo.png", "caras/cuerpo_sentado.png", "caras/cuerpo_dormido.png", "mantou/cuerpo.png", "mantou/cuerpo_sentado.png", "caras/ojo_dormida.png", "caras/boca_dormida.png", "caras/ojo_enferma.png", "caras/boca_enferma.png", ...especiales.flatMap((n => [ `caras/ojo_especial_${n}.png`, `caras/boca_especial_${n}.png` ])), ...[ ...Personaje.CARAS_MANTOU ].map((n => `mantou/cara_${n}.png`)) ];
+    const lista = [ "caras/ojo_base_energia_alta.png", "caras/ojo_base_energia_baja.png", "caras/ojo_base_energia_neutral.png", "caras/boca_base_feliz.png", "caras/boca_base_neutral.png", "caras/boca_base_triste.png", "caras/cuerpo.png", "caras/cuerpo_sentado.png", "caras/cuerpo_dormido.png", "mantou/cuerpo.png", "mantou/cuerpo_sentado.png", "caras/ojo_dormida.png", "caras/boca_dormida.png", "caras/ojo_enferma.png", "caras/boca_enferma.png", ...especiales.flatMap(n => [ `caras/ojo_especial_${n}.png`, `caras/boca_especial_${n}.png` ]), ...[ ...Personaje.CARAS_MANTOU ].map(n => `mantou/cara_${n}.png`) ];
     for (const rel of lista) img(rel);
 }
 
@@ -94,7 +96,7 @@ function ambienteSiesta(momento) {
     const b = AMBIENTES[momento] || AMBIENTES.dia;
     return {
         ...b,
-        amb: b.amb.map((v => Math.round(v * .6))),
+        amb: b.amb.map(v => Math.round(v * .6)),
         haz: b.haz * .45,
         lamparas: 0
     };
@@ -462,10 +464,11 @@ const DECORACIONES = {
     bola_nieve: [ 185, 45 ],
     postal: [ 304, 46 ],
     gato_suerte: [ 299, 69 ],
-    fu: [ 41, 50 ]
+    fu: [ 41, 50 ],
+    anioviejo: [ 142, 117 ]
 };
 
-const DECOS_TIENDA = new Set([ "luces", "farolitos", "poster", "pecera", "bonsai", "peluche", "banderin", "orquidea", "chiva", "saco", "estufa", "bola_nieve", "postal", "gato_suerte", "fu" ]);
+const DECOS_TIENDA = new Set([ "luces", "farolitos", "poster", "pecera", "bonsai", "peluche", "banderin", "orquidea", "chiva", "saco", "estufa", "bola_nieve", "postal", "gato_suerte", "fu", "anioviejo" ]);
 
 const MARCO = [ 158, 64 ];
 
@@ -585,9 +588,10 @@ const FOCOS_LUCES = [];
 
 for (let x = 0; x < 70; x++) if (x % 6 === 3) FOCOS_LUCES.push([ x, Math.round(1 + 5 * Math.sin(Math.PI * (x % 35) / 34)) + 1 ]);
 
-const FOCOS_FAROLITOS = [ 8, 22, 36, 50 ].map((lx => [ lx, Math.round(1 + 3 * Math.sin(Math.PI * lx / 57)) + 7 ]));
+const FOCOS_FAROLITOS = [ 8, 22, 36, 50 ].map(lx => [ lx, Math.round(1 + 3 * Math.sin(Math.PI * lx / 57)) + 7 ]);
 
 export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo: alRayo = () => {}}) {
+    let fiesta = null;
     precargarCaras();
     contenedor.innerHTML = `\n    <div class="pieza" id="pieza">\n      <canvas class="pieza-lienzo"></canvas>\n      <div class="pieza-toques"></div>\n      <div class="globo-baozi oculto" id="linea-mochi" aria-live="polite"></div>\n      <div class="globo-baozi oculto" id="linea-companero" aria-live="polite"></div>\n      <div class="pieza-sonda" aria-hidden="true"></div>\n    </div>`;
     const raiz = contenedor.querySelector("#pieza");
@@ -619,10 +623,10 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         b.id = id === "reloj" ? "reloj" : `obj-${id}`;
         b.setAttribute("aria-label", Personaje.conNombre(ETIQUETAS[id] || id));
         b.dataset.objeto = id;
-        b.addEventListener("click", (() => {
+        b.addEventListener("click", () => {
             golpe(id);
             alTocar(id);
-        }));
+        });
         toques.appendChild(b);
         botones[id] = {
             el: b,
@@ -631,6 +635,47 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     }
     botones.companero.el.hidden = true;
     botones.mascota.el.hidden = true;
+    fiesta = crearFiestaPieza({
+        m: m,
+        px: (x, y, c) => px(x, y, c),
+        resplandor: (x, y, rgb, a, r) => resplandor(x, y, rgb, a, r),
+        vidrio: [ vx0, vy0, vx1, vy1 ]
+    });
+    raiz.__fiesta = fiesta;
+    const botonesFiesta = {};
+    function ubicarBotonesFiesta(e) {
+        const cajasF = fiesta.cajas(e);
+        for (const id of Object.keys(cajasF)) {
+            if (botonesFiesta[id]) continue;
+            const b = document.createElement("button");
+            b.className = "toque-objeto toque-fiesta";
+            b.id = `obj-${id}`;
+            b.dataset.objeto = id;
+            b.setAttribute("aria-label", {
+                pesebre: "Nativity scene",
+                regalos: "Presents",
+                anioviejo: "Año Viejo",
+                santa: "Santa",
+                maleta: "Suitcase"
+            }[id] || id);
+            b.addEventListener("click", () => {
+                if (id === "santa" && !fiesta.atrapar(performance.now())) return;
+                alTocar(id);
+            });
+            toques.appendChild(b);
+            botonesFiesta[id] = b;
+        }
+        for (const [id, b] of Object.entries(botonesFiesta)) {
+            const c = cajasF[id];
+            b.hidden = !c;
+            if (!c) continue;
+            const [x0, y0, x1, y1] = c;
+            b.style.left = `${T.ox + x0 * T.s}px`;
+            b.style.top = `${T.oy + y0 * T.s}px`;
+            b.style.width = `${(x1 - x0 + 1) * T.s}px`;
+            b.style.height = `${(y1 - y0 + 1) * T.s}px`;
+        }
+    }
     let ultimoDibujo = 0;
     let personajeAlta = null;
     const actC = document.createElement("canvas");
@@ -774,7 +819,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                     if (n[2] <= o[0] + .5) cortes.push([ "l", n[2] - l ]);
                     if (n[0] >= o[2] - .5) cortes.push([ "r", r - n[0] ]);
                     if (!cortes.length) continue;
-                    cortes.sort(((a, c) => a[1] - c[1]));
+                    cortes.sort((a, c) => a[1] - c[1]);
                     const lado = cortes[0][0];
                     if (lado === "t") t = n[3]; else if (lado === "b") b = n[1]; else if (lado === "l") l = n[2]; else r = n[0];
                 }
@@ -839,6 +884,21 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         el.style.left = `${Math.round(c)}px`;
         el.style.top = `${Math.round(top)}px`;
         el.style.setProperty("--cola", `${Math.round(Math.max(-w / 2 + 12, Math.min(w / 2 - 12, cx - c)))}px`);
+    }
+    function separarGlobos() {
+        const a = globo.getBoundingClientRect(), b = globoComp.getBoundingClientRect();
+        if (!a.width || !b.width) return;
+        if (b.left >= a.right + 4 || b.right <= a.left - 4 || b.top >= a.bottom + 2 || b.bottom <= a.top - 2) return;
+        const der = b.left + b.width / 2 >= a.left + a.width / 2;
+        const dx = der ? a.right + 6 - b.left : a.left - 6 - b.right;
+        const centro = parseFloat(globoComp.style.left) + dx;
+        if (centro - b.width / 2 >= M.l + 4 && centro + b.width / 2 <= vw - M.r - 4) {
+            const cola = parseFloat(globoComp.style.getPropertyValue("--cola")) || 0;
+            globoComp.style.left = `${Math.round(centro)}px`;
+            globoComp.style.setProperty("--cola", `${Math.round(Math.max(-b.width / 2 + 12, Math.min(b.width / 2 - 12, cola - dx)))}px`);
+        } else {
+            globoComp.style.top = `${Math.round(parseFloat(globoComp.style.top) - (b.bottom - a.top + 4))}px`;
+        }
     }
     function ubicarGlobo() {
         const f = Personaje.figura(actor.pose);
@@ -1107,7 +1167,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (hay.has("pecera")) {
             const [bx, by] = DECORACIONES.pecera;
             const peces = [ "nativo", "nativo", ...(e.pecera || []).slice(-4) ];
-            peces.forEach(((id, i) => {
+            peces.forEach((id, i) => {
                 const t = ahora / (2300 + i * 470) + i * 1.9;
                 const dir = Math.cos(t) > 0 ? 1 : -1;
                 const x = bx + 8 + Math.sin(t) * (4 - i % 2);
@@ -1123,7 +1183,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                     const yb = y - 1 - r / 1300 * (y - by - 3);
                     px(xi + dir * 2 + Math.floor(r / 300) % 2, yb, "rgba(250,254,255,0.95)");
                 }
-            }));
+            });
         }
         if (hay.has("chiva")) {
             const [cx, cy] = DECORACIONES.chiva;
@@ -1232,10 +1292,10 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         alto: 4 + Math.floor(azar(x, 2) * 4),
         piso: true
     });
-    VELAS.forEach(((v, i) => {
+    VELAS.forEach((v, i) => {
         v.orden = i;
         v.chorreo = azar(v.x, 3) < .5 ? azar(v.x, 4) < .5 ? -1 : 2 : 0;
-    }));
+    });
     const FAROLES_VELITAS = [ {
         x: 39,
         y: 145,
@@ -1267,14 +1327,14 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     } ];
     const VELAS_AFUERA = Array.from({
         length: 26
-    }, ((_, i) => {
+    }, (_, i) => {
         const enLaCalle = i < 16;
         return {
             x: vx0 + 2 + Math.floor(azar(i, 5) * (vx1 - vx0 - 3)),
             y: enLaCalle ? vy1 - 1 - Math.floor(azar(i, 6) * 3) : vy0 + 30 + Math.floor(azar(i, 7) * (vy1 - vy0 - 36)),
             f: azar(i, 8) * 10
         };
-    }));
+    });
     function vela(v, ahora, prendida, chispa) {
         const {x: x, y: y, alto: alto} = v;
         const tope = y - alto;
@@ -1349,7 +1409,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             m.fillStyle = `rgb(${c})`;
             m.fillRect(x, y, w, h);
         };
-        estados.forEach(((p, i) => {
+        estados.forEach((p, i) => {
             if (!p) return;
             const x = X0 + 3 + i * 7;
             const verde = p.mustia ? "164,150,84" : noche ? "62,100,60" : "96,150,72";
@@ -1370,7 +1430,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 const c = p.mustia ? "170,150,118" : FLOR_MINI[p.planta] || "250,250,250";
                 if (p.planta === "bambu") px(x + 2, Y0 - 8, 1, 1, verde); else px(x, Y0 - alto - 1, 3, 2, c);
             }
-        }));
+        });
         px(X0, Y0, 30, 6, noche ? "120,72,48" : "176,104,66");
         px(X0, Y0, 30, 1, noche ? "146,92,64" : "206,134,92");
         px(X0, Y0 + 5, 30, 1, noche ? "88,52,36" : "130,74,48");
@@ -1390,15 +1450,15 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             m.fillRect(0, 112, MW, MH - 112);
             m.restore();
         }
-        VELAS.forEach((v => {
+        VELAS.forEach(v => {
             const cuando = v.orden * MS_ENTRE_VELAS;
             vela(v, ahora, t >= cuando, t >= cuando && t < cuando + 220);
-        }));
-        FAROLES_VELITAS.forEach(((f, i) => {
-            const cerca = VELAS.filter((v => v.piso && Math.abs(v.x - f.x) < 14)).map((v => v.orden));
+        });
+        FAROLES_VELITAS.forEach((f, i) => {
+            const cerca = VELAS.filter(v => v.piso && Math.abs(v.x - f.x) < 14).map(v => v.orden);
             const cuando = (cerca.length ? Math.max(...cerca) : VELAS.length) * MS_ENTRE_VELAS + 120;
             farolDePapel(f, ahora, i, t >= cuando);
-        }));
+        });
     }
     function velitasAfuera(ahora) {
         m.save();
@@ -1451,7 +1511,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             const h = mitadArbol(y) - margen;
             if (h < 1) continue;
             const x = ARBOL.cx - h + Math.floor(azar(i, semilla + 1) * (h * 2 + 1));
-            if (lista.some((([x2, y2]) => Math.abs(x2 - x) + Math.abs(y2 - y) < 5))) continue;
+            if (lista.some(([x2, y2]) => Math.abs(x2 - x) + Math.abs(y2 - y) < 5)) continue;
             lista.push([ x, y ]);
         }
         return lista;
@@ -1501,15 +1561,15 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 if (Math.abs(x - cx) <= mitadArbol(y) - 1) p(x, y, "rgb(236,198,92)");
             }
         }
-        BOLITAS_ARBOL.forEach((([x, y], i) => {
+        BOLITAS_ARBOL.forEach(([x, y], i) => {
             a.fillStyle = COLORES_BOLITAS[i % COLORES_BOLITAS.length];
             a.fillRect(x, y, 2, 2);
             p(x, y, "rgb(255,250,236)");
-        }));
+        });
         lienzoArbol = c;
         return c;
     }
-    const LUCES_ARBOL = puntosEnElArbol(30, 31, 1).filter((([x, y]) => !BOLITAS_ARBOL.some((([x2, y2]) => Math.abs(x2 - x) <= 2 && Math.abs(y2 - y) <= 2))));
+    const LUCES_ARBOL = puntosEnElArbol(30, 31, 1).filter(([x, y]) => !BOLITAS_ARBOL.some(([x2, y2]) => Math.abs(x2 - x) <= 2 && Math.abs(y2 - y) <= 2));
     const COLORES_LUCES = [ "255,82,82", "255,214,90", "90,200,120", "110,170,255", "255,140,210" ];
     function regalos() {
         const caja = (x, y, w, h, col, sombra, cinta) => {
@@ -1529,9 +1589,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         caja(33, 137, 9, 7, "rgb(78,118,210)", "rgb(56,88,170)", "rgb(250,250,246)");
         caja(41, 141, 6, 3, "rgb(240,200,90)", "rgb(206,160,60)", "rgb(206,58,62)");
     }
-    function navidadMuebles() {
+    function navidadMuebles(abiertos = false) {
         m.drawImage(arbolDibujado(), ARBOL.x, ARBOL.y);
-        regalos();
+        if (!abiertos) regalos();
     }
     function guirnalda(x0, x1, y, cae, ahora, desfase, conBrillo) {
         const mid = (x0 + x1) / 2;
@@ -1559,13 +1619,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             m.fillRect(cx - 40, cy - 40, 80, 80);
             m.restore();
         }
-        LUCES_ARBOL.forEach((([x, y], i) => {
+        LUCES_ARBOL.forEach(([x, y], i) => {
             const col = COLORES_LUCES[i % COLORES_LUCES.length];
             const prendida = (Math.floor(ahora / 520) + i) % 4 !== 0;
             if (!prendida) return;
             if (deNoche) resplandor(ARBOL.x + x, ARBOL.y + y, col, .26, 4);
             px(ARBOL.x + x, ARBOL.y + y, `rgb(${col})`);
-        }));
+        });
         const sx = ARBOL.x + ARBOL.cx;
         const sy = ARBOL.y + 1;
         const fuerte = Math.floor(ahora / 900) % 3 === 0;
@@ -1630,7 +1690,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             c.estela.length = Math.min(c.estela.length, 4);
             c.y -= c.v * dt;
             c.x += Math.sin(c.y / 3) * .2;
-            c.estela.forEach((([x, y], k) => px(x, y, `rgba(255,220,170,${(.6 - k * .14).toFixed(2)})`)));
+            c.estela.forEach(([x, y], k) => px(x, y, `rgba(255,220,170,${(.6 - k * .14).toFixed(2)})`));
             px(c.x, c.y, "rgb(255,246,220)");
             if (c.y <= c.hasta) {
                 c.listo = true;
@@ -1671,7 +1731,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 };
             }
         }
-        fuegos.cohetes = fuegos.cohetes.filter((c => !c.listo));
+        fuegos.cohetes = fuegos.cohetes.filter(c => !c.listo);
         const d = fuegos.destello;
         if (d && ahora - d.t < 160) {
             resplandor(d.x, d.y, d.col, .5, 6);
@@ -1694,7 +1754,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (k < .5) linea(s.px, s.py, s.x, s.y, `rgba(${s.col},${(a * .55).toFixed(2)})`);
             px(s.x, s.y, k < .12 ? "rgb(255,255,245)" : `rgba(${s.col},${a.toFixed(2)})`);
         }
-        fuegos.chispas = fuegos.chispas.filter((s => s.t < s.vida));
+        fuegos.chispas = fuegos.chispas.filter(s => s.t < s.vida);
         m.restore();
     }
     function destelloDeFuegos(ahora) {
@@ -1715,12 +1775,12 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     }
     const PAPELITOS = Array.from({
         length: 46
-    }, ((_, i) => ({
+    }, (_, i) => ({
         x: SX0 + azar(i, 9) * (SX1 - SX0),
         v: 14 + azar(i, 10) * 16,
         f: azar(i, 11) * 100,
         col: COLORES_FUEGOS[i % (COLORES_FUEGOS.length - 1)]
-    })));
+    }));
     function papelitos(ahora) {
         const alto = MH + 10;
         for (const p of PAPELITOS) {
@@ -1837,7 +1897,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const capas = Personaje.capas(ojo, boca, pose, c.quien);
         compX.clearRect(0, 0, 96, 96);
         for (const capa of capas) {
-            if (capa.tipo === "accesorio") continue;
+            if (capa.tipo === "accesorio" && !Personaje.accesorioDeFiesta()) continue;
             const i = img(capa.src);
             if (listo(i)) compX.drawImage(i, 0, 0);
         }
@@ -1877,6 +1937,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
         const encima = e.globo ? 30 : 0;
         if (texto) ponerGlobo(globoComp, x, T.oy + (PIE - (fig.pies - Math.max(fig.arriba, 8))) * T.s - encima);
+        if (texto && !globo.classList.contains("oculto")) separarGlobos();
         if (!dormido && !e.dormido && comp.pose === "sentado" && ahora > comp.proxCorazon) {
             comp.corazon = ahora;
             comp.proxCorazon = ahora + 25e3 + Math.random() * 25e3;
@@ -1885,13 +1946,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             const t = (ahora - comp.corazon) / 2200;
             const hx = Math.round((bcx + COMP_X) / 2) - 3;
             const hy = Math.round(PIE - 58 - t * 12);
-            CORAZON_NUBE.forEach(((fila, j) => {
+            CORAZON_NUBE.forEach((fila, j) => {
                 for (let i = 0; i < fila.length; i++) {
                     if (fila[i] === "0") continue;
                     m.fillStyle = fila[i] === "2" ? `rgba(255,214,224,${1 - t})` : `rgba(232,64,96,${1 - t})`;
                     m.fillRect(hx + i, hy + j, 1, 1);
                 }
-            }));
+            });
         }
     }
     const LUGARES_MASCOTA = [ 152, 52, 306 ];
@@ -1952,7 +2013,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (mas.destino == null && mas.pose !== "dormida" && ahora > mas.prox) {
             const r = Math.random();
             if (r < .5) {
-                const otros = LUGARES_MASCOTA.filter((l => Math.abs(l - mas.x) > 20));
+                const otros = LUGARES_MASCOTA.filter(l => Math.abs(l - mas.x) > 20);
                 mas.destino = otros[Math.floor(Math.random() * otros.length)];
             } else if (r < .75) {
                 mas.pose = "dormida";
@@ -2044,13 +2105,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             const t = (ahora - mas.corazon) / 1600;
             const hx = x - 3;
             const hy = Math.round(PIE_MASCOTA - 30 - t * 10);
-            CORAZON_NUBE.forEach(((fila, j) => {
+            CORAZON_NUBE.forEach((fila, j) => {
                 for (let i = 0; i < fila.length; i++) {
                     if (fila[i] === "0") continue;
                     m.fillStyle = fila[i] === "2" ? `rgba(255,214,224,${1 - t})` : `rgba(232,64,96,${1 - t})`;
                     m.fillRect(hx + i, hy + j, 1, 1);
                 }
-            }));
+            });
         }
     }
     const fuegoC = document.createElement("canvas");
@@ -2140,13 +2201,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m.fillRect(x - 5, y + 17, 2, 2);
         m.fillStyle = "rgb(252,248,238)";
         m.fillRect(x - 1, y + 14, 1, 1);
-        CORAZON_NUBE.forEach(((fila, j) => {
+        CORAZON_NUBE.forEach((fila, j) => {
             for (let i = 0; i < fila.length; i++) {
                 if (fila[i] === "0") continue;
                 m.fillStyle = fila[i] === "2" ? "rgb(255,214,224)" : "rgb(232,64,96)";
                 m.fillRect(x + 6 + i, y + 3 + j, 1, 1);
             }
-        }));
+        });
     }
     const rayo = {
         prox: 0,
@@ -2154,17 +2215,17 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     };
     const gotas = Array.from({
         length: 48
-    }, ((_, i) => ({
+    }, (_, i) => ({
         x: i * 37 % (vx1 - vx0 + 1),
         y: i * 53 % (vy1 - vy0 + 1),
         v: .9 + i * 7 % 5 * .12
-    })));
+    }));
     const vidrio = Array.from({
         length: 9
-    }, ((_, i) => ({
+    }, (_, i) => ({
         x: vx0 + 4 + i * 23 % (vx1 - vx0 - 8),
         y: vy0 + 20 + i * 17 % (vy1 - vy0 - 24)
-    })));
+    }));
     function climaVentana(clima, ahora) {
         const w = vx1 - vx0 + 1;
         const h = vy1 - vy0 + 1;
@@ -2289,13 +2350,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     }
     const motas = Array.from({
         length: 16
-    }, ((_, i) => ({
+    }, (_, i) => ({
         u: Math.random(),
         v: Math.random(),
         f: i * 1.3,
         vel: .02 + Math.random() * .03,
         rayo: i % 2
-    })));
+    }));
     function rayosDeSol(ahora, rgb, clave) {
         const fuerza = clave === "atardecer" ? .16 : clave === "amanecer" ? .12 : .1;
         const ytop = VY1 - 2;
@@ -2303,7 +2364,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const lean = inclinacionHaz;
         const rayos = [ [ VX0 + 6, VX0 + 30 ], [ VX0 + 37, VX1 - 5 ] ];
         const seg = ahora / 1e3;
-        rayos.forEach((([a, b], i) => {
+        rayos.forEach(([a, b], i) => {
             const resp = .8 + .2 * Math.sin(seg * .45 + i * 2);
             const dx = (ypiso - ytop) * lean;
             const grad = m.createLinearGradient(0, ytop, 0, ypiso);
@@ -2318,7 +2379,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             m.lineTo(a + dx, ypiso);
             m.closePath();
             m.fill();
-        }));
+        });
         for (const p of motas) {
             const [a, b] = rayos[p.rayo];
             const v = (p.v + seg * p.vel) % 1;
@@ -2362,12 +2423,12 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     }
     const polvo = Array.from({
         length: 7
-    }, ((_, i) => ({
+    }, (_, i) => ({
         x: Math.random() * 40 - 20,
         y: Math.random() * 60,
         v: .6 + Math.random() * .8,
         f: i * 1.7
-    })));
+    }));
     function dibujar(ahora) {
         const e = estado();
         cuarto = cuartoValido(e.cuarto);
@@ -2378,7 +2439,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const base = clave === "siesta" ? ambienteSiesta(e.momento) : AMBIENTES[clave] || AMBIENTES.dia;
         const amb = gris && clave !== "noche" && clave !== "dormido" && clave !== "siesta" ? {
             ...base,
-            amb: base.amb.map(((v, i) => Math.round(v * [ .78, .8, .88 ][i]))),
+            amb: base.amb.map((v, i) => Math.round(v * [ .78, .8, .88 ][i])),
             haz: clima === "nieve" ? base.haz * .4 : 0,
             ventana: [ 200, 210, 225 ]
         } : base;
@@ -2439,10 +2500,11 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (fi.velitas && clave !== "dia" && clave !== "siesta") velitasAfuera(ahora);
         if (fi.nevada && !gris) nevadaNavidena(ahora);
         if (fi.fuegos) fuegosArtificiales(ahora, !!fi.medianoche);
+        fiesta.ventana(e, ahora, clave);
         sprite(rutaCuarto("fondo.png"), 0, 0);
         cortinasVivas(ahora);
         if (cuarto === "depto") petalosDelFlorero(ahora);
-        const recuerdos = (e.recuerdos || []).filter((id => RANURAS[id]));
+        const recuerdos = (e.recuerdos || []).filter(id => RANURAS[id]);
         if (recuerdos.length) {
             sprite("pieza/repisa_recuerdos.png", REPISA[0], REPISA[1]);
             for (const id of recuerdos) {
@@ -2461,7 +2523,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
         for (const id of e.decoraciones || []) dibujarDeco(id, e, ahora);
         vidaDecos(e.decoraciones || [], e, ahora, clave);
-        if (fi.navidad) navidadMuebles();
+        if (fi.navidad) navidadMuebles(!!(e.fiestaCo && e.fiestaCo.regalosAbiertos));
+        fiesta.muebles(e, ahora, clave);
         if (e.companero) {
             const f = img(rutaCuarto("fondo.png"));
             if (listo(f)) {
@@ -2495,7 +2558,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const yDia = cy0 + 11 + offsetGolpe("calendario", ahora);
         for (const ch of texto) {
             const d = DIGITOS[ch];
-            if (d) d.forEach(((fila, j) => [ ...fila ].forEach(((b, i) => b === "1" && pixel(x + i, yDia + j, TINTA)))));
+            if (d) d.forEach((fila, j) => [ ...fila ].forEach((b, i) => b === "1" && pixel(x + i, yDia + j, TINTA)));
             x += 4;
         }
         if (e.anillo) {
@@ -2542,7 +2605,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                     b += d[i + 2];
                 }
                 const n = d.length / 4;
-                colorTele = [ r / n, gg / n, b / n ].map((v => Math.round(v / 24) * 24));
+                colorTele = [ r / n, gg / n, b / n ].map(v => Math.round(v / 24) * 24);
             } catch (err) {
                 colorTele = null;
             }
@@ -2641,13 +2704,14 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (decos.includes("luces")) {
                 const [lx0, ly0] = DECORACIONES.luces;
                 dibujarDeco("luces", e, ahora);
-                FOCOS_LUCES.forEach((([x, y], i) => {
+                FOCOS_LUCES.forEach(([x, y], i) => {
                     if (Math.floor(ahora / 700 + i * 1.7) % 5 !== 0) halo(lx0 + x, ly0 + y + 1, "255,220,150", .16);
-                }));
+                });
             }
         }
         if (fi.velitas && clave !== "siesta") velitas(ahora);
         if (fi.navidad) navidadLuces(ahora, clave !== "dia");
+        fiesta.luces(e, ahora, clave);
         if (fi.fuegos) destelloDeFuegos(ahora);
         if (clima === "tormenta") {
             if (!rayo.prox) rayo.prox = ahora + 5e3 + Math.random() * 12e3;
@@ -2797,7 +2861,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
         }
         if (ahora > proximoDestello) {
-            const ids = Object.keys(botones).filter((k => k !== "baozi" && !botones[k].el.hidden));
+            const ids = Object.keys(botones).filter(k => k !== "baozi" && !botones[k].el.hidden);
             const id = ids[Math.floor(Math.random() * ids.length)];
             const c = botones[id].caja;
             destello = {
@@ -2843,6 +2907,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 };
             }
         }
+        ubicarBotonesFiesta(e);
         const texto2 = e.globo || "";
         if (globo.textContent !== texto2) {
             globo.textContent = texto2;

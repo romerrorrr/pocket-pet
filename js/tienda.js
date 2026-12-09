@@ -584,6 +584,16 @@ export const CATALOGO = [ {
     stickers: [ "fuego", "brindis" ],
     texto: "Fireworks and a toast. Cheers!"
 }, {
+    id: "anioviejo",
+    tipo: "decoracion",
+    nombre: "Año Viejo",
+    precio: 1,
+    fecha: "2026-12-26",
+    temporada: [ 1226, 1231 ],
+    semana: 99,
+    arte: "tienda/deco_anioviejo.png",
+    texto: "The Old Year doll. Fill him with what you want to leave behind, write your wishes, and burn him together at midnight on the 31st."
+}, {
     id: "cartagena",
     tipo: "cuarto",
     nombre: "Cartagena house",
@@ -804,11 +814,11 @@ export const CATALOGO = [ {
     texto: "A little goat and a red envelope (红包)."
 } ];
 
-export const ULTIMA_SEMANA = Math.max(...CATALOGO.filter((c => !c.noSeVende && !c.fecha)).map((c => c.semana)));
+export const ULTIMA_SEMANA = Math.max(...CATALOGO.filter(c => !c.noSeVende && !c.fecha).map(c => c.semana));
 
-export const ACCESORIOS_TIENDA = Object.fromEntries(CATALOGO.filter((c => c.tipo === "accesorio")).map((c => [ c.acc || c.id, c.arte ])));
+export const ACCESORIOS_TIENDA = Object.fromEntries(CATALOGO.filter(c => c.tipo === "accesorio").map(c => [ c.acc || c.id, c.arte ]));
 
-export const porId = id => CATALOGO.find((c => c.id === id)) || null;
+export const porId = id => CATALOGO.find(c => c.id === id) || null;
 
 export const TOPES = {
     pasos: 10,
@@ -895,10 +905,10 @@ export class Tienda {
         this.guardadas = new Set;
     }
     cuartos() {
-        return CATALOGO.filter((c => c.tipo === "cuarto" && this.tiene(c.id))).map((c => c.id));
+        return CATALOGO.filter(c => c.tipo === "cuarto" && this.tiene(c.id)).map(c => c.id);
     }
     mascotas() {
-        return CATALOGO.filter((c => c.tipo === "mascota" && this.tiene(c.id))).map((c => c.id));
+        return CATALOGO.filter(c => c.tipo === "mascota" && this.tiene(c.id)).map(c => c.id);
     }
     ponerCuarto(id) {
         if (id !== "depto" && !(porId(id) && porId(id).tipo === "cuarto" && this.tiene(id))) return false;
@@ -916,26 +926,42 @@ export class Tienda {
         if (this.todoDesbloqueado) return 99;
         return Math.max(0, Math.floor((ahora - this.inicio) / SEMANA_MS));
     }
-    llegada(c) {
+    llegada(c, ahora = Date.now()) {
+        if (c.temporada) {
+            const d = new Date(ahora);
+            const k = (d.getMonth() + 1) * 100 + d.getDate();
+            const anio = k < c.temporada[0] ? d.getFullYear() - 1 : d.getFullYear();
+            return new Date(anio, Math.floor(c.temporada[0] / 100) - 1, c.temporada[0] % 100).getTime();
+        }
         return c.fecha ? medianoche(c.fecha) : this.inicio + c.semana * SEMANA_MS;
     }
+    enTemporada(c, ahora = Date.now()) {
+        if (!c.temporada) return true;
+        const d = new Date(ahora);
+        const k = (d.getMonth() + 1) * 100 + d.getDate();
+        return k >= c.temporada[0] && k <= c.temporada[1];
+    }
     disponibles(ahora = Date.now()) {
-        return CATALOGO.filter((c => !c.noSeVende && (this.todoDesbloqueado || this.llegada(c) <= ahora)));
+        return CATALOGO.filter(c => !c.noSeVende && (c.temporada ? this.enTemporada(c, ahora) : this.todoDesbloqueado || this.llegada(c) <= ahora));
+    }
+    consumir(id) {
+        this.compradas.delete(id);
+        this.guardadas.delete(id);
     }
     ultimaEntrega(ahora = Date.now()) {
-        const t = this.disponibles(ahora).map((c => this.llegada(c)));
+        const t = this.disponibles(ahora).map(c => this.llegada(c));
         return t.length ? Math.max(...t) : -1;
     }
     deEstaSemana(ahora = Date.now()) {
         const ultima = this.ultimaEntrega(ahora);
         if (ultima < 0 || ahora - ultima >= SEMANA_MS) return [];
-        return this.disponibles(ahora).filter((c => this.llegada(c) === ultima));
+        return this.disponibles(ahora).filter(c => this.llegada(c) === ultima);
     }
     quedanPorLlegar(ahora = Date.now()) {
-        return !this.todoDesbloqueado && CATALOGO.some((c => !c.noSeVende && this.llegada(c) > ahora));
+        return !this.todoDesbloqueado && CATALOGO.some(c => !c.noSeVende && this.llegada(c) > ahora);
     }
     nuevas(ahora = Date.now()) {
-        return this.disponibles(ahora).filter((c => !this.vistas.has(c.id)));
+        return this.disponibles(ahora).filter(c => !this.vistas.has(c.id));
     }
     marcarVistas(ahora = Date.now()) {
         for (const c of this.disponibles(ahora)) this.vistas.add(c.id);
@@ -1058,7 +1084,7 @@ export class Tienda {
         return PREMIOS.racha;
     }
     decoraciones() {
-        return CATALOGO.filter((c => c.tipo === "decoracion" && this.tiene(c.id))).map((c => c.id));
+        return CATALOGO.filter(c => c.tipo === "decoracion" && this.tiene(c.id)).map(c => c.id);
     }
     estaPuesta(id) {
         return !this.guardadas.has(id);
@@ -1069,10 +1095,10 @@ export class Tienda {
         return !this.guardadas.has(id);
     }
     accesorios() {
-        return CATALOGO.filter((c => c.tipo === "accesorio" && this.tiene(c.id))).map((c => c.acc || c.id));
+        return CATALOGO.filter(c => c.tipo === "accesorio" && this.tiene(c.id)).map(c => c.acc || c.id);
     }
     stickers() {
-        return CATALOGO.filter((c => c.tipo === "sticker" && this.tiene(c.id))).flatMap((c => c.stickers));
+        return CATALOGO.filter(c => c.tipo === "sticker" && this.tiene(c.id)).flatMap(c => c.stickers);
     }
     aObjeto() {
         return {
@@ -1102,14 +1128,14 @@ export class Tienda {
         t.monedas = entero(datos.monedas);
         t.ganadas = entero(datos.ganadas);
         t.inicio = Number.isFinite(datos.inicio) && datos.inicio <= ahora ? datos.inicio : ahora;
-        t.compradas = new Set((datos.compradas || []).filter((id => porId(id) && porId(id).tipo !== "comida")));
+        t.compradas = new Set((datos.compradas || []).filter(id => porId(id) && porId(id).tipo !== "comida"));
         for (const [id, n] of Object.entries(datos.comida || {})) {
             if (porId(id) && porId(id).tipo === "comida" && entero(n) > 0) t.comida[id] = entero(n);
         }
-        t.vistas = new Set((datos.vistas || []).filter((id => porId(id))));
-        t.guardadas = new Set((Array.isArray(datos.guardadas) ? datos.guardadas : []).filter((id => typeof id === "string" && /^[a-z_]{1,24}$/.test(id))));
+        t.vistas = new Set((datos.vistas || []).filter(id => porId(id)));
+        t.guardadas = new Set((Array.isArray(datos.guardadas) ? datos.guardadas : []).filter(id => typeof id === "string" && /^[a-z_]{1,24}$/.test(id)));
         for (const [planta, n] of Object.entries(datos.semillas || {})) {
-            if (CATALOGO.some((c => c.tipo === "semilla" && c.planta === planta)) && entero(n) > 0) t.semillas[planta] = entero(n);
+            if (CATALOGO.some(c => c.tipo === "semilla" && c.planta === planta) && entero(n) > 0) t.semillas[planta] = entero(n);
         }
         if (datos.hoy && typeof datos.hoy.dia === "string" && datos.hoy.por && typeof datos.hoy.por === "object") {
             t.hoy = {

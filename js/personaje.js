@@ -102,8 +102,28 @@ export function caraMantou(estado) {
     return `mantou/cara_${CARAS_MANTOU.has(e) ? e : "neutral"}.png`;
 }
 
+let accesorioFiesta = null;
+
+const ARTE_FIESTA = {
+    gorronoel: "tienda/acc_gorronoel.png",
+    amarillo: "tienda/acc_amarillo.png"
+};
+
+export function ponerAccesorioDeFiesta(a) {
+    accesorioFiesta = ARTE_FIESTA[a] ? a : null;
+}
+
+export const accesorioDeFiesta = () => accesorioFiesta;
+
 export function capas(archivoOjo, archivoBoca, pose = "parado", quien = id) {
     const lista = capasBase(archivoOjo, archivoBoca, pose, quien);
+    if (accesorioFiesta) {
+        lista.push({
+            src: ARTE_FIESTA[accesorioFiesta],
+            tipo: "accesorio"
+        });
+        return lista;
+    }
     if (accesorio && quien === id) {
         const src = quien === "mantou" && ACC_MANTOU[accesorio] || ACCESORIOS_TIENDA[accesorio] || `amigos/acc_${accesorio}.png`;
         lista.push({
