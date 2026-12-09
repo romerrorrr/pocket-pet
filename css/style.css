@@ -6643,3 +6643,174 @@ button.cal-dia:active { transform: translateY(1px); }
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3); cursor: pointer;
 }
 .boton-foto-postal:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.3); }
+
+.fco { position: relative; flex: 1; min-height: 0; overflow: hidden; background: rgb(18, 14, 22); --caja-alto: 112px; --k: 2.2; }
+.fco-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.fco > *:not(.fco-lienzo) { position: absolute; z-index: 2; }
+.fco-salir { top: 8px; left: 8px; z-index: 6 !important; }
+.fco-titulo {
+  top: 13px; left: 50%; transform: translateX(-50%);
+  font-family: var(--fuente-display); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgb(255, 226, 140); white-space: nowrap; padding: 5px 9px; background: rgba(20, 14, 24, 0.72); box-shadow: 0 0 0 2px rgba(20, 14, 24, 0.72);
+}
+.fco .fco-dialogo { left: 14px; right: 14px; bottom: 10px; min-height: 92px; max-height: calc(var(--caja-alto) + 20px); z-index: 4; margin: 0; }
+.fco .fco-dialogo .caja-dialogo-texto { font-size: 17px; min-height: 2.4em; }
+.fco-acciones { gap: 8px; flex-wrap: wrap; margin-top: 6px; margin-right: 22px; }
+.fco-acciones:empty { display: none; }
+canvas.fco-mascota { position: static; display: block; width: calc(var(--k) * 80px); height: calc(var(--k) * 78px); image-rendering: pixelated; flex-shrink: 0; }
+
+.fco-gozos {
+  left: 50%; top: 20%; transform: translateX(-50%); z-index: 5 !important;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 18px; background: rgba(22, 18, 26, 0.84); box-shadow: 0 0 0 3px rgb(236, 210, 150), 4px 5px 0 3px rgba(0, 0, 0, 0.4);
+}
+.fco-gozos span { font-size: 18px; font-weight: 700; color: rgba(255, 240, 210, 0.5); transition: color 0.2s steps(2); }
+.fco-gozos span.canta { color: rgb(255, 222, 120); }
+
+.fco-menu {
+  left: 50%; top: 50px; transform: translateX(-50%); width: min(720px, 86%);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.fco-carta-juego {
+  position: relative; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: left;
+  padding: 11px 13px; border: none; cursor: pointer; font-family: var(--fuente-cuerpo);
+  background: var(--papel); color: var(--tinta); box-shadow: 0 0 0 3px var(--tinta), 4px 5px 0 3px rgba(0, 0, 0, 0.35);
+}
+.fco-carta-juego.de-hoy { background: rgb(255, 236, 180); }
+.fco-carta-juego:active { transform: translateY(2px); }
+.fco-carta-nombre { font-family: var(--fuente-display); font-size: 10px; }
+.fco-carta-regla { font-size: 14px; line-height: 1.25; }
+.fco-carta-hoy { position: absolute; top: -9px; right: 10px; padding: 3px 6px; background: rgb(214, 58, 70); color: white; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px var(--tinta); }
+.fco-nota { left: 50%; bottom: 12px; transform: translateX(-50%); width: min(720px, 92%); text-align: center; font-size: 13px; color: rgba(255, 236, 214, 0.75); }
+.fco-juego { inset: 44px 16px 12px; display: grid; grid-template-columns: calc(var(--k) * 84px) 1fr; gap: 14px; align-items: center; }
+.fco-juego-izq { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.fco-juego-nombre { font-family: var(--fuente-display); font-size: 9px; color: rgb(255, 226, 140); text-align: center; }
+.fco-juego-der { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.fco-pregunta { font-size: 22px; font-weight: 700; text-align: center; min-height: 2.6em; display: grid; place-items: center; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); }
+.fco-opciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.fco-tiempo { width: min(360px, 80%); height: 8px; background: rgba(255, 255, 255, 0.12); box-shadow: 0 0 0 2px var(--tinta); }
+.fco-tiempo span { display: block; height: 100%; width: 100%; background: rgb(255, 206, 110); }
+.fco-vidas { display: flex; gap: 4px; font-size: 18px; }
+.fco-vidas .llena { color: rgb(232, 72, 96); }
+.fco-vidas .vacia { color: rgba(255, 255, 255, 0.18); }
+.fco-cuenta { font-family: var(--fuente-display); font-size: 10px; color: var(--crema); }
+.fco-grito { font-size: 24px; font-weight: 800; color: rgb(255, 236, 170); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.6); min-height: 1.4em; text-align: center; }
+.fco-grito.grita { animation: fco-grita 0.35s steps(3); }
+@keyframes fco-grita { 0% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.fco-pajita {
+  display: grid; place-items: center; padding: calc(var(--k) * 12px) calc(var(--k) * 10px); border: none; cursor: pointer;
+  background: rgba(255, 236, 210, 0.08); box-shadow: 0 0 0 3px var(--tinta), 4px 5px 0 3px rgba(0, 0, 0, 0.3);
+}
+.fco-pajita img { width: calc(var(--k) * 48px); height: calc(var(--k) * 14px); image-rendering: pixelated; transform: rotate(-8deg); }
+.fco-pajita:active { transform: translateY(2px); }
+.fco-pies { width: calc(var(--k) * 120px); height: calc(var(--k) * 46px); image-rendering: pixelated; box-shadow: 0 0 0 3px var(--tinta); }
+.fco-oferta { min-height: calc(var(--k) * 40px); display: grid; place-items: center; cursor: pointer; }
+.fco-oferta img { width: calc(var(--k) * 64px); height: calc(var(--k) * 64px); image-rendering: pixelated; margin: calc(var(--k) * -12px) 0; }
+.fco-oferta.vuela img { animation: fco-ofrece 0.6s steps(4); }
+@keyframes fco-ofrece { 0% { transform: translateX(-120px); } 100% { transform: none; } }
+.fco-resultado { inset: 44px 14px 10px; display: flex; align-items: flex-end; gap: 12px; }
+.fco-resultado .fco-dialogo { position: relative; left: auto; right: auto; bottom: auto; flex: 1; }
+
+.fco-regalo { width: calc(var(--k) * 40px); height: calc(var(--k) * 40px); padding: 0; border: none; background: none; cursor: pointer; }
+.fco-regalo img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.fco-regalo .tarjeta {
+  position: absolute; left: calc(var(--k) * -14px); bottom: calc(var(--k) * -3px); transform: rotate(-6deg);
+  padding: 2px 5px; background: var(--papel); color: var(--tinta); font-size: 11px; font-weight: 700; white-space: nowrap; box-shadow: 0 0 0 2px var(--tinta);
+}
+.fco-regalo.sacude { animation: fco-sacude 0.15s steps(2) 6; }
+.fco-regalo.abierta { pointer-events: none; }
+.fco-regalo.abierta .tarjeta { opacity: 0.6; }
+@keyframes fco-sacude { 0% { transform: rotate(-4deg); } 100% { transform: rotate(4deg); } }
+.fco-carta-navidad {
+  left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 7 !important; width: min(560px, 86%); max-height: 86%; overflow: auto;
+  padding: 22px 24px 16px; background: var(--papel); color: var(--tinta); box-shadow: 0 0 0 3px var(--tinta), 8px 10px 0 3px rgba(0, 0, 0, 0.4);
+  display: flex; flex-direction: column; gap: 10px; animation: fco-aparece-c 0.4s steps(4);
+}
+@keyframes fco-aparece-c { 0% { transform: translate(-50%, -40%); opacity: 0; } 100% { transform: translate(-50%, -50%); opacity: 1; } }
+.fco-carta-texto p { margin: 0 0 8px; font-size: 18px; line-height: 1.35; }
+.fco-carta-firma { align-self: flex-end; font-weight: 700; }
+.fco-carta-navidad .boton { align-self: center; }
+
+.fco-uva { width: calc(var(--k) * 9px); height: calc(var(--k) * 9px); padding: 0; border: none; background: none; cursor: pointer; z-index: 3 !important; }
+.fco-uva.comida { pointer-events: none; }
+.fco-num {
+  transform: translateX(-50%); min-width: 1.6em; text-align: center; font-family: var(--fuente-display); font-size: 13px;
+  color: rgb(255, 226, 140); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+
+.fco-viejo { inset: 46px 14px 52px; display: grid; grid-template-columns: calc(var(--k) * 100px) 1fr; gap: 14px; align-items: center; }
+.fco-viejo-papeles {
+  align-self: stretch; display: flex; flex-direction: column; gap: 8px; min-height: 0;
+  padding: 12px 14px; background: var(--papel); color: var(--tinta); box-shadow: 0 0 0 3px var(--tinta), 6px 7px 0 3px rgba(0, 0, 0, 0.35);
+}
+.fco-pestanas { display: flex; gap: 6px; flex-wrap: wrap; }
+.fco-pestana { border: none; padding: 6px 10px; font-family: var(--fuente-cuerpo); font-weight: 700; font-size: 14px; background: rgba(22, 20, 22, 0.08); color: var(--tinta); cursor: pointer; }
+.fco-pestana.activa { background: var(--tinta); color: var(--papel); }
+.fco-explica { font-size: 14px; line-height: 1.3; }
+.fco-lista {
+  list-style: none; margin: 0; padding: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; overflow: auto; flex: 1; align-content: flex-start;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 14px), transparent); mask-image: linear-gradient(#000 calc(100% - 14px), transparent);
+}
+.fco-papel { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: rgb(255, 252, 240); box-shadow: 0 0 0 2px var(--tinta), 2px 3px 0 1px rgba(0, 0, 0, 0.2); font-size: 14px; transform: rotate(-1deg); }
+.fco-papel:nth-child(2n) { transform: rotate(1.2deg); }
+.fco-papel.deseo { background: rgb(255, 240, 196); }
+.fco-papel.cumplido { background: rgb(206, 236, 196); }
+.fco-borrar, .fco-check { border: none; background: none; font-size: 16px; cursor: pointer; color: var(--tinta); padding: 0 2px; }
+.fco-vacio { font-size: 14px; opacity: 0.55; }
+.fco-escribir { display: flex; gap: 8px; }
+.fco-escribir input, .fco-deseo-rapido {
+  flex: 1; min-width: 0; height: 38px; padding: 6px 10px; border: none; font-family: var(--fuente-cuerpo); font-size: 16px;
+  background: white; color: var(--tinta); box-shadow: 0 0 0 2px var(--tinta);
+}
+.fco-deseo-fila { display: flex; gap: 8px; width: min(460px, 86vw); }
+.fco-viejo-pie { left: 14px; right: 14px; bottom: 10px; display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.fco-viejo-cuando { font-size: 14px; color: rgb(255, 226, 140); padding: 3px 8px; background: rgba(20, 14, 24, 0.7); }
+
+.fco-t-fogata { --caja-alto: 108px; }
+.fco-papelitos {
+  left: 8px; top: 50px; bottom: calc(var(--caja-alto) + 16px); width: min(34%, 290px); z-index: 5 !important;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; overflow-y: auto; overflow-x: hidden; padding: 4px 6px 16px 4px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+}
+.fco-papelito {
+  flex-shrink: 0; max-width: 100%; text-align: left;
+  border: none; cursor: pointer; padding: 5px 8px; font-family: var(--fuente-cuerpo); font-size: 13px; font-weight: 600; line-height: 1.2;
+  background: rgb(255, 252, 240); color: var(--tinta); box-shadow: 0 0 0 2px var(--tinta), 3px 4px 0 1px rgba(0, 0, 0, 0.3);
+  transform: rotate(-1.5deg); transition: transform 0.6s steps(6), opacity 0.6s steps(6);
+}
+.fco-papelito:nth-child(2n) { transform: rotate(1.5deg); }
+.fco-papelito.deseo { background: rgb(255, 240, 196); }
+.fco-papelito.adentro { transform: translate(200px, 50px) scale(0.1) rotate(40deg); opacity: 0; pointer-events: none; }
+.fco-quemando { left: 58%; top: 8px; transform: translateX(-50%); z-index: 6 !important; pointer-events: none; }
+.fco-papel-grande {
+  padding: 10px 16px; max-width: min(340px, 46vw); text-align: center; font-size: 18px; font-weight: 700; line-height: 1.3;
+  background: rgb(255, 250, 236); color: var(--tinta); box-shadow: 0 0 0 3px var(--tinta), 0 0 30px 8px rgba(255, 180, 90, 0.35);
+  animation: fco-aparece-p 0.5s steps(4);
+}
+.fco-papel-grande.deseo { background: rgb(255, 240, 196); }
+.fco-papel-grande.arde { animation: fco-arde 1.9s steps(12) forwards; }
+@keyframes fco-aparece-p { 0% { transform: translateY(30px) scale(0.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes fco-arde {
+  0% { box-shadow: 0 0 0 3px var(--tinta), 0 0 30px 8px rgba(255, 180, 90, 0.4); }
+  30% { background: rgb(255, 214, 140); color: rgb(120, 40, 20); box-shadow: 0 0 0 3px rgb(200, 80, 20), 0 0 40px 16px rgba(255, 140, 40, 0.7); }
+  60% { background: rgb(120, 50, 30); color: rgb(255, 190, 90); transform: translateY(20px) scale(0.85) rotate(-4deg); }
+  100% { background: rgb(30, 20, 18); color: rgba(255, 140, 60, 0); transform: translateY(70px) scale(0.2) rotate(-20deg); opacity: 0; }
+}
+
+@media (max-height: 340px) {
+  .fco { --caja-alto: 100px; }
+  .fco .fco-dialogo { min-height: 80px; padding: 14px 14px 10px; }
+  .fco .fco-dialogo .caja-dialogo-texto { font-size: 15px; }
+  .fco-viejo { inset: 42px 10px 44px; gap: 10px; }
+  .fco-viejo-papeles { padding: 8px 10px; gap: 6px; }
+  .fco-explica { font-size: 12px; }
+  .fco-escribir input { height: 32px; font-size: 15px; }
+  .fco-papel, .fco-papelito { font-size: 12px; }
+  .fco-viejo-pie { bottom: 6px; }
+  .fco-juego { inset: 42px 10px 10px; }
+  .fco-pregunta { font-size: 19px; }
+  .fco-menu { top: 46px; gap: 8px; }
+  .fco-carta-juego { padding: 8px 10px; }
+  .fco-carta-regla { font-size: 12px; }
+  .fco-gozos span { font-size: 15px; }
+}
