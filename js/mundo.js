@@ -40,7 +40,7 @@ export const COOLDOWN_ENCUENTRO_MINUTOS = 20;
 
 export class RegistroNPCs {
     constructor() {
-        this.vecesEncontrado = Object.fromEntries(NPCS.map((n => [ n.id, 0 ])));
+        this.vecesEncontrado = Object.fromEntries(NPCS.map(n => [ n.id, 0 ]));
         this._pasosAcumulados = 0;
         this._ultimoEncuentroMs = 0;
         this.amor = null;
@@ -104,9 +104,9 @@ export class RegistroNPCs {
         };
         obj._pasosAcumulados = datos.pasosAcumulados || 0;
         obj._ultimoEncuentroMs = datos.ultimoEncuentroMs || 0;
-        const llegaron = NPCS.filter((n => (obj.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO));
-        if (datos.amor && llegaron.some((n => n.id === datos.amor))) obj.amor = datos.amor; else if (llegaron.length) {
-            obj.amor = llegaron.reduce(((a, n) => (obj.vecesEncontrado[n.id] || 0) > (obj.vecesEncontrado[a.id] || 0) ? n : a)).id;
+        const llegaron = NPCS.filter(n => (obj.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
+        if (datos.amor && llegaron.some(n => n.id === datos.amor)) obj.amor = datos.amor; else if (llegaron.length) {
+            obj.amor = llegaron.reduce((a, n) => (obj.vecesEncontrado[n.id] || 0) > (obj.vecesEncontrado[a.id] || 0) ? n : a).id;
         }
         return obj;
     }
@@ -653,6 +653,86 @@ const LUGARES_BASE = [ {
     color: "rgb(90,130,170)",
     frase: "Another lake! Quieter than the famous one.",
     dialogo: "West Lake's little sister across the river. Fewer people, wide skies."
+}, {
+    id: "sh_bund",
+    nombre: "The Bund",
+    categoria: "city",
+    rasgo: "explorador",
+    lat: 31.23803,
+    lon: 121.48614,
+    radioMetros: 450,
+    efectos: {
+        felicidad: 16,
+        energia: 8
+    },
+    sello: "estrella",
+    color: "rgb(70,90,150)",
+    frase: "Look at all those lights across the river!!",
+    dialogo: "Old stone buildings on one side, the future glowing on the other. Best at night, holding hands."
+}, {
+    id: "sh_jingan",
+    nombre: "Jing'an Temple",
+    categoria: "temple",
+    rasgo: "sociable",
+    lat: 31.22349,
+    lon: 121.44531,
+    radioMetros: 220,
+    efectos: {
+        felicidad: 15,
+        vinculo: 10
+    },
+    sello: "templo",
+    color: "rgb(214,170,60)",
+    frase: "A golden temple… in the middle of the skyscrapers?!",
+    dialogo: "Golden roofs between the towers. Toss a coin into the bronze pot and make a wish together."
+}, {
+    id: "sh_yuyuan",
+    nombre: "Yu Garden",
+    categoria: "city",
+    rasgo: "gourmet",
+    lat: 31.22917,
+    lon: 121.4875,
+    radioMetros: 260,
+    efectos: {
+        felicidad: 15,
+        hambre: 12
+    },
+    sello: "pabellon",
+    color: "rgb(160,70,60)",
+    frase: "Zigzag bridges! And soup dumplings, I can smell them!",
+    dialogo: "An old Ming garden with rockeries and koi. Outside, xiaolongbao for two."
+}, {
+    id: "sh_perla",
+    nombre: "Oriental Pearl Tower",
+    categoria: "city",
+    rasgo: "explorador",
+    lat: 31.24167,
+    lon: 121.49472,
+    radioMetros: 260,
+    efectos: {
+        felicidad: 14,
+        energia: 10
+    },
+    sello: "pagoda",
+    color: "rgb(200,80,140)",
+    frase: "It's a giant pink candy on a stick!",
+    dialogo: "The pink pearls of Lujiazui. From up there, the whole city looks like a toy."
+}, {
+    id: "sh_wukang",
+    nombre: "Wukang Road",
+    categoria: "city",
+    rasgo: "sociable",
+    lat: 31.2045,
+    lon: 121.4383,
+    radioMetros: 320,
+    efectos: {
+        felicidad: 14,
+        vinculo: 8
+    },
+    sello: "cafe",
+    color: "rgb(150,110,80)",
+    frase: "Plane trees, old villas and coffee. Let's walk slowly.",
+    dialogo: "The old French Concession: the ship-shaped Wukang Mansion, little cafés, yellow leaves in winter."
 } ];
 
 export const CATEGORIAS = {
@@ -669,7 +749,7 @@ export const SELLOS_PROPIOS = [ "corazon", "cafe", "casa", "estrella" ];
 
 export const MAX_LUGARES_DE_ELLA = 40;
 
-export const LUGARES = [ ...LUGARES_BASE, ...(LUGARES_PROPIOS || []).filter((l => l && l.id && Number.isFinite(l.lat) && Number.isFinite(l.lon))).map((l => ({
+export const LUGARES = [ ...LUGARES_BASE, ...(LUGARES_PROPIOS || []).filter(l => l && l.id && Number.isFinite(l.lat) && Number.isFinite(l.lon)).map(l => ({
     rasgo: "sociable",
     radioMetros: 120,
     efectos: {
@@ -683,7 +763,7 @@ export const LUGARES = [ ...LUGARES_BASE, ...(LUGARES_PROPIOS || []).filter((l =
     dialogo: "",
     propio: true,
     ...l
-}))) ];
+})) ];
 
 export function lugarDeEllaValido(l) {
     if (!l || typeof l !== "object" || typeof l.id !== "string" || !/^propio_[a-z0-9_]+$/.test(l.id)) return null;
@@ -703,7 +783,7 @@ export function lugarDeEllaValido(l) {
 
 export function ponerLugaresDeElla(lista) {
     for (let i = LUGARES.length - 1; i >= 0; i--) if (LUGARES[i].deElla) LUGARES.splice(i, 1);
-    const ids = new Set(LUGARES.map((l => l.id)));
+    const ids = new Set(LUGARES.map(l => l.id));
     for (const crudo of Array.isArray(lista) ? lista : []) {
         const l = lugarDeEllaValido(crudo);
         if (!l || ids.has(l.id)) continue;
@@ -788,7 +868,7 @@ export class RegistroLugares {
         this.fechas = {};
     }
     pendientes() {
-        return LUGARES.filter((l => !this.desbloqueados.has(l.id)));
+        return LUGARES.filter(l => !this.desbloqueados.has(l.id));
     }
     lugarEnRango(lat, lon, ahoraMs = null) {
         const ahora = ahoraMs ?? Date.now();
@@ -809,7 +889,7 @@ export class RegistroLugares {
         this.ultimaOfertaMs[idLugar] = ahoraMs ?? Date.now();
     }
     descubrir(petState, idLugar, ahoraMs = null) {
-        const lugar = LUGARES.find((l => l.id === idLugar));
+        const lugar = LUGARES.find(l => l.id === idLugar);
         if (!lugar) return null;
         this.desbloqueados.add(lugar.id);
         this.fechas[lugar.id] = ahoraMs ?? Date.now();
@@ -830,4 +910,40 @@ export class RegistroLugares {
         obj.fechas = datos.fechas || {};
         return obj;
     }
+}
+
+export const CIUDADES = [ {
+    id: "hangzhou",
+    nombre: "Hangzhou",
+    lat: 30.2455,
+    lon: 120.1418
+}, {
+    id: "shanghai",
+    nombre: "Shanghai",
+    lat: 31.2304,
+    lon: 121.4737
+} ];
+
+const RADIO_CIUDAD_M = 7e4;
+
+export function ciudadDe(lat, lon) {
+    let mejor = null;
+    let d0 = Infinity;
+    for (const c of CIUDADES) {
+        const d = distanciaMetros(c.lat, c.lon, lat, lon);
+        if (d < d0) {
+            d0 = d;
+            mejor = c;
+        }
+    }
+    if (mejor && d0 <= RADIO_CIUDAD_M) return mejor;
+    const la = Math.round(lat), lo = Math.round(lon);
+    return {
+        id: `z${la}_${lo}`.replace(/-/g, "m"),
+        nombre: "",
+        lat: la,
+        lon: lo,
+        radio: 15e4,
+        lejos: true
+    };
 }

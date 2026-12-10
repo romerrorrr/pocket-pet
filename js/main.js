@@ -4,7 +4,7 @@ import * as Personaje from "./personaje.js";
 
 import { iniciarJuego, Volante } from "./juego.js";
 
-import { RegistroNPCs, RegistroLugares, LUGARES, NPCS, VECES_PARA_ENAMORADO, SELLOS_PROPIOS, MAX_LUGARES_DE_ELLA, ponerLugaresDeElla, lugarDeEllaValido } from "./mundo.js";
+import { RegistroNPCs, RegistroLugares, LUGARES, NPCS, VECES_PARA_ENAMORADO, SELLOS_PROPIOS, MAX_LUGARES_DE_ELLA, ponerLugaresDeElla, lugarDeEllaValido, CIUDADES, ciudadDe } from "./mundo.js";
 
 import * as storage from "./storage.js";
 
@@ -1084,7 +1084,10 @@ function renderVistaActual() {
         break;
 
       case "wheretogo":
-        R.renderWhereTo(screenEl, lugaresReg.pendientes().filter(l => amigos.lugarVisible(l.id, lugaresReg.desbloqueados)));
+        {
+            const aca = ultimaPosicion ? ciudadDe(ultimaPosicion.lat, ultimaPosicion.lon) : CIUDADES[0];
+            R.renderWhereTo(screenEl, lugaresReg.pendientes().filter(l => amigos.lugarVisible(l.id, lugaresReg.desbloqueados) && ciudadDeLugar(l).id === aca.id));
+        }
         wireWhereTo();
         break;
 
@@ -2616,13 +2619,96 @@ async function revisarLugares(forzar = false) {
     });
 }
 
+let mapaCiudad = null;
+
+const ciudadDeLugar = l => ciudadDe(l.lat, l.lon);
+
+function lugaresDeCiudad(c, sellados = lugaresReg.desbloqueados) {
+    return LUGARES.filter(l => amigos.lugarVisible(l.id, sellados) && ciudadDeLugar(l).id === c.id);
+}
+
+function nombreDeCiudad(c) {
+    if (!c.lejos) return c.nombre;
+    const primero = LUGARES.find(l => ciudadDeLugar(l).id === c.id);
+    return primero ? primero.nombre : "Here";
+}
+
+function ciudadesDelMapa() {
+    const lista = new Map;
+    lista.set(CIUDADES[0].id, CIUDADES[0]);
+    for (const l of LUGARES) {
+        if (!amigos.lugarVisible(l.id, lugaresReg.desbloqueados)) continue;
+        const c = ciudadDeLugar(l);
+        if (!lista.has(c.id)) lista.set(c.id, c);
+    }
+    if (ultimaPosicion) {
+        const c = ciudadDe(ultimaPosicion.lat, ultimaPosicion.lon);
+        if (!lista.has(c.id)) lista.set(c.id, c);
+    }
+    if (mapaCiudad && !lista.has(mapaCiudad.id)) lista.set(mapaCiudad.id, mapaCiudad);
+    return [ ...lista.values() ];
+}
+
+function elegirCiudad(c) {
+    if (mapaCiudad && c && mapaCiudad.id === c.id) return;
+    mapaCiudad = c;
+    Corcho.ponerCiudad(c);
+    vistaMapa = null;
+}
+
+function asegurarCorcho() {
+    const c = mapaCiudad;
+    Corcho.asegurar(LUGARES).then(nuevo => {
+        if (nuevo && controller.vista === "mapa" && !formLugar && mapaCiudad === c) renderMapaActual();
+    });
+}
+
+function posicionEnPapel(c) {
+    if (c.id === "hangzhou") return posicionEnMapa;
+    const ls = LUGARES.filter(l => ciudadDeLugar(l).id === c.id);
+    if (!ls.length) return () => ({
+        x: .5,
+        y: .5
+    });
+    const lats = ls.map(l => l.lat), lons = ls.map(l => l.lon);
+    const la0 = Math.min(...lats), la1 = Math.max(...lats), lo0 = Math.min(...lons), lo1 = Math.max(...lons);
+    const dla = Math.max(la1 - la0, .01), dlo = Math.max(lo1 - lo0, .01);
+    return (lat, lon) => ({
+        x: .12 + .76 * (lon - (lo0 + lo1) / 2 + dlo / 2) / dlo,
+        y: .12 + .76 * ((la0 + la1) / 2 + dla / 2 - lat) / dla
+    });
+}
+
 function abrirMapa(seleccion = null) {
     if (seleccion) mapaSeleccion = seleccion;
+    const lsel = seleccion && LUGARES.find(l => l.id === seleccion);
+    if (lsel) elegirCiudad(ciudadDeLugar(lsel)); else if (!mapaCiudad) elegirCiudad(ultimaPosicion && Date.now() - ultimaPosicion.t < 12 * 36e5 ? ciudadDe(ultimaPosicion.lat, ultimaPosicion.lon) : CIUDADES[0]);
     formLugar = null;
     sellarIgual = null;
     vistaMapa = null;
-    Corcho.asegurar(LUGARES).then(nuevo => {
-        if (nuevo && controller.vista === "mapa" && !formLugar) renderMapaActual();
+    asegurarCorcho();
+    const eligioAlguien = !!lsel;
+    actualizarEstadoUbicacion().then(estado => {
+        if (estado !== "ok" || eligioAlguien || !Sensores.geolocationDisponible()) return;
+        navigator.geolocation.getCurrentPosition(pos => {
+            ultimaPosicion = {
+                lat: pos.coords.latitude,
+                lon: pos.coords.longitude,
+                t: Date.now()
+            };
+            const c = ciudadDe(pos.coords.latitude, pos.coords.longitude);
+            if (controller.vista !== "mapa" || formLugar || sellarIgual) return;
+            if (!mapaCiudad || c.id !== mapaCiudad.id) {
+                elegirCiudad(c);
+                mapaSeleccion = null;
+                asegurarCorcho();
+            }
+            renderMapaActual();
+        }, () => {}, {
+            enableHighAccuracy: false,
+            timeout: 8e3,
+            maximumAge: 10 * 6e4
+        });
     });
     actualizarEstadoUbicacion().then(() => {
         conTransicion(() => {
@@ -2675,16 +2761,32 @@ function montarVisor(real) {
 
 function renderMapaActual() {
     const sellados = lugaresReg.desbloqueados;
-    if (!mapaSeleccion || !LUGARES.some(l => l.id === mapaSeleccion)) mapaSeleccion = (LUGARES.find(l => sellados.has(l.id)) || LUGARES[0]).id;
+    if (!mapaCiudad) elegirCiudad(CIUDADES[0]);
+    const deAca = lugaresDeCiudad(mapaCiudad, sellados);
+    if (!mapaSeleccion || !deAca.some(l => l.id === mapaSeleccion)) mapaSeleccion = (deAca.find(l => sellados.has(l.id)) || deAca[0] || {}).id || null;
     const real = Corcho.listo();
+    if (!real && !Corcho.armando()) asegurarCorcho();
+    const ciudades = ciudadesDelMapa();
     R.renderMapa(screenEl, {
-        lugares: LUGARES.filter(l => amigos.lugarVisible(l.id, sellados)),
+        ciudad: nombreDeCiudad(mapaCiudad),
+        dibujo: mapaCiudad.id === "hangzhou",
+        ciudades: ciudades.map(c => {
+            const ls = lugaresDeCiudad(c, sellados);
+            return {
+                id: c.id,
+                nombre: nombreDeCiudad(c),
+                activa: c.id === mapaCiudad.id,
+                n: ls.filter(l => sellados.has(l.id)).length,
+                total: ls.length
+            };
+        }),
+        lugares: deAca,
         sellados: sellados,
         fechas: lugaresReg.fechas,
         seleccionado: mapaSeleccion,
         ubicacion: estadoUbicacion,
         fotoDe: id => Camara.fotoDeLugar(id),
-        posicion: posicionEnMapa,
+        posicion: posicionEnPapel(mapaCiudad),
         form: formLugar,
         puedeAgregar: lugaresDeElla.length < MAX_LUGARES_DE_ELLA,
         real: real ? {
@@ -2705,6 +2807,19 @@ function renderMapaActual() {
         sellarIgual = null;
         conTransicion(irACasa);
     });
+    for (const b of screenEl.querySelectorAll("[data-ciudad]")) {
+        b.addEventListener("click", () => {
+            const c = ciudades.find(x => x.id === b.dataset.ciudad);
+            if (!c || c.id === mapaCiudad.id) return;
+            Sonido.sonar("tocar");
+            formLugar = null;
+            sellarIgual = null;
+            elegirCiudad(c);
+            mapaSeleccion = null;
+            asegurarCorcho();
+            renderMapaActual();
+        });
+    }
     for (const b of screenEl.querySelectorAll("[data-lugar]")) {
         b.addEventListener("click", () => {
             Sonido.sonar("tocar");
@@ -2785,10 +2900,11 @@ function siguienteEnLaPila(id, sellados) {
     if (!actual) return id;
     const real = Corcho.listo();
     const s = vistaMapa ? vistaMapa.s : 1;
-    const pos = l => real ? Corcho.posicion(l.lat, l.lon) : posicionEnMapa(l.lat, l.lon);
+    const enPapel = posicionEnPapel(mapaCiudad || CIUDADES[0]);
+    const pos = l => real ? Corcho.posicion(l.lat, l.lon) : enPapel(l.lat, l.lon);
     const juntos = (a, b) => real ? Math.hypot(a.x - b.x, a.y - b.y) * s < 16 : Math.hypot(a.x - b.x, (a.y - b.y) * .5) < .025;
     const p0 = pos(actual);
-    const pila = LUGARES.filter(l => amigos.lugarVisible(l.id, sellados) && juntos(pos(l), p0));
+    const pila = lugaresDeCiudad(mapaCiudad || CIUDADES[0], sellados).filter(l => juntos(pos(l), p0));
     if (pila.length < 2) return id;
     return pila[(pila.findIndex(l => l.id === id) + 1) % pila.length].id;
 }
@@ -3001,6 +3117,8 @@ function sellarLugarNuevo(f) {
         lugaresDeElla = [ ...lugaresDeElla, nuevo ];
         ponerLugaresDeElla(lugaresDeElla);
         mapaSeleccion = nuevo.id;
+        elegirCiudad(ciudadDe(nuevo.lat, nuevo.lon));
+        asegurarCorcho();
         guardarTodo();
         abrirSello(LUGARES.find(l => l.id === nuevo.id));
     }, err => {
@@ -4254,13 +4372,27 @@ function extrasDelMes(mes) {
     };
 }
 
-function mapaParaElMes() {
-    const real = Corcho.listo();
+function mapaParaElMes(puntos = []) {
+    const cuenta = {};
+    for (const p of puntos) {
+        const c = ciudadDe(p.lat, p.lon);
+        cuenta[c.id] = (cuenta[c.id] || 0) + 1;
+    }
+    const masVisitada = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0];
+    const otra = masVisitada && masVisitada !== "hangzhou" ? Corcho.listo(masVisitada) : null;
+    if (otra) return {
+        src: otra.png,
+        w: otra.enc.w,
+        h: otra.enc.h,
+        pos: (la, lo) => Corcho.posicion(la, lo, masVisitada),
+        max: 3
+    };
+    const real = Corcho.listo("hangzhou");
     if (real) return {
         src: real.png,
         w: real.enc.w,
         h: real.enc.h,
-        pos: (la, lo) => Corcho.posicion(la, lo),
+        pos: (la, lo) => Corcho.posicion(la, lo, "hangzhou"),
         max: 3
     };
     return {
@@ -4335,7 +4467,7 @@ function renderMesActual() {
         quien: Personaje.actual(),
         nombre: mascota ? mascota.nombre : "",
         personaje: Personaje.nombre(),
-        mapa: mapaParaElMes(),
+        mapa: mapaParaElMes(r.puntos || []),
         guardar: (url, nombre) => Galeria.guardarFotoEnGaleria(url, nombre),
         arte: arte,
         vibrar: ms => vibrar(ms),

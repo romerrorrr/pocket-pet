@@ -407,8 +407,8 @@ function htmlSellarIgual(lugar, dia) {
 }
 
 export function renderMapa(container, opts) {
-    const {lugares: lugares, sellados: sellados, fechas: fechas, seleccionado: seleccionado, ubicacion: ubicacion, fotoDe: fotoDe, posicion: posicion, form: form = null, puedeAgregar: puedeAgregar = true, real: real = null, armando: armando = false, sellarIgual: sellarIgual = null} = opts;
-    const sel = lugares.find(l => l.id === seleccionado) || lugares[0];
+    const {lugares: lugares, sellados: sellados, fechas: fechas, seleccionado: seleccionado, ubicacion: ubicacion, fotoDe: fotoDe, posicion: posicion, form: form = null, puedeAgregar: puedeAgregar = true, real: real = null, armando: armando = false, sellarIgual: sellarIgual = null, ciudad: ciudad = "Hangzhou", ciudades: ciudades = [], dibujo: dibujo = true} = opts;
+    const sel = lugares.find(l => l.id === seleccionado) || lugares[0] || null;
     const marcas = lugares.map(l => {
         const hecho = sellados.has(l.id);
         let donde;
@@ -419,13 +419,15 @@ export function renderMapa(container, opts) {
             const {x: x, y: y} = posicion(l.lat, l.lon);
             donde = `style="left:${(x * 100).toFixed(1)}%;top:${(y * 100).toFixed(1)}%"`;
         }
-        return `<button class="sello-mapa ${hecho ? "hecho" : "falta"} ${l.id === sel.id ? "elegido" : ""}" data-lugar="${l.id}" ${donde} aria-label="${esc(l.nombre)}">\n        ${hecho ? `<img src="${arte("pieza/sello_" + l.sello + ".png")}" alt="" draggable="false" />` : "<span>?</span>"}\n      </button>`;
+        return `<button class="sello-mapa ${hecho ? "hecho" : "falta"} ${sel && l.id === sel.id ? "elegido" : ""}" data-lugar="${l.id}" ${donde} aria-label="${esc(l.nombre)}">\n        ${hecho ? `<img src="${arte("pieza/sello_" + l.sello + ".png")}" alt="" draggable="false" />` : "<span>?</span>"}\n      </button>`;
     }).join("");
-    const papel = real ? `<div class="mapa-papel real" id="mapa-real">\n          <img class="mapa-real-img" id="mapa-real-img" src="${real.png}" alt="Map of Hangzhou" draggable="false" />\n          <div class="mapa-real-sellos">${marcas}</div>\n          <div class="mapa-zoom">\n            <button class="boton-volver" type="button" id="btn-zoom-mas" aria-label="Zoom in">+</button>\n            <button class="boton-volver" type="button" id="btn-zoom-menos" aria-label="Zoom out">−</button>\n          </div>\n          <span class="mapa-credito">© OpenStreetMap</span>\n        </div>` : `<div class="mapa-papel">\n          <img class="mapa-img" src="${arte("pieza/mapa.png")}" alt="Map of Hangzhou" draggable="false" />\n          ${marcas}\n        </div>`;
-    const hecho = sellados.has(sel.id);
+    const papel = real ? `<div class="mapa-papel real" id="mapa-real">\n          <img class="mapa-real-img" id="mapa-real-img" src="${real.png}" alt="Map of ${esc(ciudad)}" draggable="false" />\n          <div class="mapa-real-sellos">${marcas}</div>\n          <div class="mapa-zoom">\n            <button class="boton-volver" type="button" id="btn-zoom-mas" aria-label="Zoom in">+</button>\n            <button class="boton-volver" type="button" id="btn-zoom-menos" aria-label="Zoom out">−</button>\n          </div>\n          <span class="mapa-credito">© OpenStreetMap</span>\n        </div>` : dibujo ? `<div class="mapa-papel">\n          <img class="mapa-img" src="${arte("pieza/mapa.png")}" alt="Map of Hangzhou" draggable="false" />\n          ${marcas}\n        </div>` : `<div class="mapa-papel mapa-papel-vacio">\n          ${marcas}\n          <span class="mapa-papel-nota">${armando ? `Drawing the map of ${esc(ciudad)}…` : `Map of ${esc(ciudad)}`}</span>\n        </div>`;
+    const hecho = !!sel && sellados.has(sel.id);
     let lado;
     if (form) {
         lado = formLugar(form);
+    } else if (!sel) {
+        lado = `\n      <div class="postal postal-vacia">\n        <div class="postal-nombre">${esc(ciudad)}</div>\n        <div class="postal-hueco">${glifo("pin", "x4")}</div>\n        <div class="postal-frase">No stamps here yet. When we're somewhere special together, tap “+ Our place” and Baozi keeps it ♥</div>\n      </div>`;
     } else if (hecho) {
         lado = `\n      <figure class="postal">\n        <div class="postal-foto">${imagenDePostal(sel, fotoDe(sel.id))}${stickerBaozi()}<button class="boton-foto-postal" type="button" id="btn-foto-postal">${glifo("camara")} ${fotoDe(sel.id) ? "Change photo" : "Add a photo"}</button></div>\n        <img class="postal-sello" src="${arte("pieza/sello_" + sel.sello + ".png")}" alt="" draggable="false" />\n        <figcaption>\n          <div class="postal-nombre" ${sel.deElla ? "data-sin-nombre" : ""}>${esc(sel.nombre)}</div>\n          <div class="postal-fecha">Stamped ${esc(fechaDeMs(fechas[sel.id] || Date.now()))}</div>\n          <div class="postal-frase" ${sel.deElla ? "data-sin-nombre" : ""}>“${esc(sel.recuerdo || sel.frase)}”</div>\n          ${sel.deElla ? `<button class="boton-texto editar-lugar" type="button" id="btn-editar-lugar">Edit</button>` : ""}\n        </figcaption>\n      </figure>`;
     } else if (sellarIgual && sellarIgual.id === sel.id) {
@@ -434,7 +436,7 @@ export function renderMapa(container, opts) {
         const accion = ubicacion === "pedir" ? `<button class="boton chico" id="btn-ubicacion">${glifo("pin")} Let Baozi know where we are</button>` : "";
         lado = `\n      <div class="postal postal-vacia">\n        <div class="postal-nombre">${esc(sel.nombre)}</div>\n        <div class="postal-hueco">${glifo("pin", "x4")}</div>\n        <div class="postal-frase">Not stamped yet. Open Baozi when you're there together.</div>\n        ${accion}\n        <button class="boton boton-fantasma chico" type="button" id="btn-sellar-igual">${glifo("corazon")} We were here · stamp it</button>\n      </div>`;
     }
-    container.innerHTML = `\n    <div class="pantalla-mapa">\n      <div class="mapa-cabecera">\n        <button class="boton-volver" id="btn-volver-mapa" aria-label="Back">${glifo("atras")}</button>\n        <div class="titulo-vista">Hangzhou · ${lugares.filter(l => sellados.has(l.id)).length}/${lugares.length}</div>\n        ${armando ? `<span class="mapa-estado">Drawing the real map…</span>` : ""}\n        ${puedeAgregar && !form ? `<button class="boton chico boton-agregar-lugar" type="button" id="btn-agregar-lugar">+ Our place</button>` : ""}\n        <div class="colecciones">${Object.entries(CATEGORIAS).map(([id, nombre]) => {
+    container.innerHTML = `\n    <div class="pantalla-mapa">\n      <div class="mapa-cabecera">\n        <button class="boton-volver" id="btn-volver-mapa" aria-label="Back">${glifo("atras")}</button>\n        ${ciudades.length > 1 ? `<div class="mapa-ciudades">${ciudades.map(c => `<button class="chip-ciudad ${c.activa ? "activa" : ""}" type="button" data-ciudad="${esc(c.id)}">${esc(c.nombre)} <span>${c.n}/${c.total}</span></button>`).join("")}</div>` : `<div class="titulo-vista">${esc(ciudad)} · ${lugares.filter(l => sellados.has(l.id)).length}/${lugares.length}</div>`}\n        ${armando ? `<span class="mapa-estado">Drawing the real map…</span>` : ""}\n        ${puedeAgregar && !form ? `<button class="boton chico boton-agregar-lugar" type="button" id="btn-agregar-lugar">+ Our place</button>` : ""}\n        <div class="colecciones">${Object.entries(CATEGORIAS).map(([id, nombre]) => {
         const de = lugares.filter(l => (l.categoria || "propio") === id);
         if (!de.length) return "";
         const n = de.filter(l => sellados.has(l.id)).length;

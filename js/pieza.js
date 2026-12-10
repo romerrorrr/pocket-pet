@@ -257,6 +257,35 @@ function amigoTenido(im, id, momento) {
 
 const mascaras = new Map;
 
+const emisivos = new Map;
+
+function pantallaDeLampara(l) {
+    if (emisivos.has(cuarto)) return emisivos.get(cuarto);
+    const f = img(rutaCuarto("fondo.png"));
+    if (!listo(f) || !l) return null;
+    const c = document.createElement("canvas");
+    c.width = MW;
+    c.height = MH;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(f, 0, 0);
+    const a = ctx.getImageData(0, 0, MW, MH).data;
+    const m = new Uint8Array(MW * MH);
+    let n = 0;
+    const cy = l[1] - 2;
+    for (let y = Math.max(0, cy - 12); y <= Math.min(MH - 1, l[1] + 2); y++) {
+        for (let x = Math.max(0, l[0] - 13); x <= Math.min(MW - 1, l[0] + 13); x++) {
+            if (((x - l[0]) / 13) ** 2 + ((y - cy) / 12) ** 2 > 1) continue;
+            const k = (y * MW + x) * 4;
+            if (!a[k + 3] || (a[k] + a[k + 1] + a[k + 2]) / 3 < 160) continue;
+            m[y * MW + x] = 1;
+            n++;
+        }
+    }
+    const r = n >= 20 ? m : false;
+    emisivos.set(cuarto, r);
+    return r;
+}
+
 function mascara(clave, amb, lamparas, tele, fuego = 0) {
     clave = `${cuarto}|${clave}|${fuego}`;
     if (mascaras.has(clave)) return mascaras.get(clave);
@@ -271,6 +300,7 @@ function mascara(clave, amb, lamparas, tele, fuego = 0) {
     const im = ctx.createImageData(MW, MH);
     const d = im.data;
     const fuentes = [];
+    const pantallaLampara = lamparas > 0 ? pantallaDeLampara(LUCES.lampara) : false;
     if (lamparas > 0) {
         for (const id of [ "farol", "lampara" ]) if (LUCES[id]) fuentes.push({
             l: LUCES[id],
@@ -328,6 +358,14 @@ function mascara(clave, amb, lamparas, tele, fuego = 0) {
                 for (const id of [ "farol", "lampara" ]) {
                     const l = LUCES[id];
                     if (!l) continue;
+                    if (id === "lampara" && pantallaLampara) {
+                        if (pantallaLampara[y * MW + x]) {
+                            r = 255;
+                            g = 255;
+                            bl = 255;
+                        }
+                        continue;
+                    }
                     const rx = id === "farol" ? 10 : 8;
                     const ry = id === "farol" ? 15 : 7;
                     if (((x - l[0]) / rx) ** 2 + ((y - (id === "farol" ? l[1] - 1 : l[1] - 2)) / ry) ** 2 <= 1) {

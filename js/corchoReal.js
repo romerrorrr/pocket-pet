@@ -4,10 +4,26 @@ import { distanciaMetros } from "./mundo.js";
 
 const ANCHO = 640;
 
-const CENTRO = {
+let ciudad = {
+    id: "hangzhou",
     lat: 30.2455,
     lon: 120.1418
 };
+
+const mapas = {};
+
+const claveDe = id => id === "hangzhou" ? "corcho" : `corcho_${id}`;
+
+export function ponerCiudad(c) {
+    if (c && c.id && Number.isFinite(c.lat) && Number.isFinite(c.lon)) ciudad = {
+        id: c.id,
+        lat: c.lat,
+        lon: c.lon,
+        radio: c.radio
+    };
+}
+
+export const ciudadActual = () => ciudad.id;
 
 const LEJOS_M = 45e3;
 
@@ -25,10 +41,6 @@ const DB_NOMBRE = "mochi_corcho";
 
 const TIENDA = "mapa";
 
-const CLAVE = "corcho";
-
-let mapa = null;
-
 let precargado = null;
 
 let trabajando = null;
@@ -36,7 +48,7 @@ let trabajando = null;
 let ultimoFallo = 0;
 
 function abrirDB() {
-    return new Promise((resolve => {
+    return new Promise(resolve => {
         try {
             if (!("indexedDB" in window)) return resolve(null);
             const p = indexedDB.open(DB_NOMBRE, 1);
@@ -51,30 +63,33 @@ function abrirDB() {
         } catch (e) {
             resolve(null);
         }
-    }));
+    });
 }
 
 export function precargar() {
     if (precargado) return precargado;
-    precargado = abrirDB().then((db => new Promise((resolve => {
+    precargado = abrirDB().then(db => new Promise(resolve => {
         if (!db) return resolve();
         try {
-            const p = db.transaction(TIENDA, "readonly").objectStore(TIENDA).get(CLAVE);
+            const p = db.transaction(TIENDA, "readonly").objectStore(TIENDA).getAll();
             p.onsuccess = () => {
-                const m = p.result;
-                if (m && m.v === VERSION && m.png && m.enc && m.lim) mapa = m;
+                for (const m of p.result || []) {
+                    if (!m || m.v !== VERSION || !m.png || !m.enc || !m.lim) continue;
+                    const id = m.clave === "corcho" ? "hangzhou" : String(m.clave || "").replace(/^corcho_/, "");
+                    if (id) mapas[id] = m;
+                }
                 resolve();
             };
             p.onerror = () => resolve();
         } catch (e) {
             resolve();
         }
-    }))));
+    }));
     return precargado;
 }
 
-async function guardar(m) {
-    mapa = m;
+async function guardar(m, id) {
+    mapas[id] = m;
     const db = await abrirDB();
     if (!db) return;
     try {
@@ -82,13 +97,13 @@ async function guardar(m) {
     } catch (e) {}
 }
 
-const cerca = l => Number.isFinite(l.lat) && Number.isFinite(l.lon) && distanciaMetros(CENTRO.lat, CENTRO.lon, l.lat, l.lon) <= LEJOS_M;
+const cerca = l => Number.isFinite(l.lat) && Number.isFinite(l.lon) && distanciaMetros(ciudad.lat, ciudad.lon, l.lat, l.lon) <= (ciudad.radio || LEJOS_M);
 
 function limitesDe(lugares) {
     const lista = lugares.filter(cerca);
-    if (!lista.length) lista.push(CENTRO);
-    const xs = lista.map((l => mx(l.lon)));
-    const ys = lista.map((l => my(l.lat)));
+    if (!lista.length) lista.push(ciudad);
+    const xs = lista.map(l => mx(l.lon));
+    const ys = lista.map(l => my(l.lat));
     let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const ax = Math.max(x1 - x0, LADO_MINIMO), ay = Math.max(y1 - y0, LADO_MINIMO);
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -105,14 +120,14 @@ function limitesDe(lugares) {
 }
 
 function cubre(m, lugares) {
-    return lugares.filter(cerca).every((l => {
+    return lugares.filter(cerca).every(l => {
         const x = mx(l.lon), y = my(l.lat);
         return x > m.lim.x0 && x < m.lim.x1 && y > m.lim.y0 && y < m.lim.y1;
-    }));
+    });
 }
 
-export function listo() {
-    return mapa;
+export function listo(id = ciudad.id) {
+    return mapas[id] || null;
 }
 
 export function armando() {
@@ -121,23 +136,25 @@ export function armando() {
 
 export async function asegurar(lugares) {
     await precargar();
+    const id = ciudad.id;
+    const mapa = mapas[id];
     if (mapa && cubre(mapa, lugares)) return false;
     if (trabajando) return trabajando;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
     if (Date.now() - ultimoFallo < REINTENTO_MS) return false;
-    trabajando = armar(lugares).then((async m => {
-        await guardar(m);
+    trabajando = armar(lugares, id).then(async m => {
+        await guardar(m, id);
         return true;
-    })).catch((() => {
+    }).catch(() => {
         ultimoFallo = Date.now();
         return false;
-    })).finally((() => {
+    }).finally(() => {
         trabajando = null;
-    }));
+    });
     return trabajando;
 }
 
-async function armar(lugares) {
+async function armar(lugares, id) {
     const lim = limitesDe(lugares);
     const escala = ANCHO / (lim.x1 - lim.x0);
     const enc = {
@@ -161,7 +178,7 @@ async function armar(lugares) {
     lienzo.height = enc.h;
     pintarRotulos(lienzo.getContext("2d"), rotulosDelEncuadre(raster, enc), enc.w, enc.h);
     return {
-        clave: CLAVE,
+        clave: claveDe(id),
         v: VERSION,
         lim: lim,
         enc: enc,
@@ -170,7 +187,8 @@ async function armar(lugares) {
     };
 }
 
-export function posicion(lat, lon) {
+export function posicion(lat, lon, id = ciudad.id) {
+    const mapa = mapas[id];
     if (!mapa) return null;
     const [x, y] = proyectar(mapa.enc, lat, lon);
     const cx = Math.max(6, Math.min(mapa.enc.w - 6, x));
@@ -183,14 +201,15 @@ export function posicion(lat, lon) {
 }
 
 export function pxPorKm(km = 1) {
+    const mapa = mapas[ciudad.id];
     if (!mapa) return 1;
-    const lat = CENTRO.lat;
+    const lat = ciudad.lat;
     const metrosPorUnidad = 40075016 * Math.cos(lat * Math.PI / 180);
     return km * 1e3 * mapa.enc.escala / metrosPorUnidad;
 }
 
 export function _reiniciar() {
-    mapa = null;
+    for (const k of Object.keys(mapas)) delete mapas[k];
     precargado = null;
     ultimoFallo = 0;
 }
