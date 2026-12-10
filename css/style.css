@@ -6814,3 +6814,18 @@ canvas.fco-mascota { position: static; display: block; width: calc(var(--k) * 80
   .fco-carta-regla { font-size: 12px; }
   .fco-gozos span { font-size: 15px; }
 }
+
+.mapa-ciudades { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip-ciudad {
+  border: none; cursor: pointer; padding: 5px 8px; font-family: var(--fuente-display); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--tinta); background: rgba(252, 248, 236, 0.55); box-shadow: 0 0 0 2px var(--tinta);
+}
+.chip-ciudad span { font-family: var(--fuente-cuerpo); font-size: 11px; text-transform: none; opacity: 0.75; }
+.chip-ciudad.activa { background: var(--papel); }
+.chip-ciudad:active { transform: translateY(1px); }
+.mapa-papel-vacio {
+  background-color: rgb(236, 228, 206);
+  background-image: linear-gradient(rgba(120, 100, 70, 0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(120, 100, 70, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.mapa-papel-nota { position: absolute; left: 10px; bottom: 8px; font-family: var(--fuente-display); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(60, 46, 34, 0.7); }
