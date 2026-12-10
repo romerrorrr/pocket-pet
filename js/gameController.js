@@ -1,87 +1,3 @@
-export const MENU_CATEGORIAS = [ {
-    id: "care",
-    nombre: "Care",
-    items: [ {
-        id: "feed",
-        nombre: "Feed",
-        tipo: "accion"
-    }, {
-        id: "water",
-        nombre: "Water",
-        tipo: "accion"
-    }, {
-        id: "clean",
-        nombre: "Clean",
-        tipo: "accion"
-    }, {
-        id: "sleep",
-        nombre: "Sleep",
-        tipo: "accion"
-    }, {
-        id: "medicine",
-        nombre: "Medicine",
-        tipo: "accion"
-    } ]
-}, {
-    id: "fun",
-    nombre: "Play",
-    items: [ {
-        id: "play",
-        nombre: "Play",
-        tipo: "minijuego"
-    }, {
-        id: "walk",
-        nombre: "Walk",
-        tipo: "caminar"
-    }, {
-        id: "lens",
-        nombre: "Lens",
-        tipo: "lente"
-    } ]
-}, {
-    id: "journal",
-    nombre: "Journal",
-    items: [ {
-        id: "stats",
-        nombre: "Stats",
-        tipo: "consulta"
-    }, {
-        id: "traits",
-        nombre: "Traits",
-        tipo: "consulta"
-    }, {
-        id: "npcs",
-        nombre: "Friends",
-        tipo: "consulta"
-    }, {
-        id: "diary",
-        nombre: "Diary",
-        tipo: "consulta"
-    }, {
-        id: "progress",
-        nombre: "Places",
-        tipo: "consulta"
-    }, {
-        id: "sound",
-        nombre: "Sound",
-        tipo: "ajuste"
-    }, {
-        id: "backup",
-        nombre: "Backup",
-        tipo: "consulta"
-    } ]
-} ];
-
-export function buscarCategoria(idCategoria) {
-    return MENU_CATEGORIAS.find((c => c.id === idCategoria)) || null;
-}
-
-export function buscarItem(idCategoria, idItem) {
-    const cat = buscarCategoria(idCategoria);
-    if (!cat) return null;
-    return cat.items.find((i => i.id === idItem)) || null;
-}
-
 export const MOTIVOS_ACCION_FALLIDA = {
     feed: [ "Shhh…", "Baozi is asleep" ],
     water: [ "Shhh…", "Baozi is asleep" ],
@@ -128,33 +44,10 @@ export function ejecutarItemMenu(itemId, mascota, ahoraMs = null) {
             ok: true
         };
 
-      case "walk":
-        return {
-            tipo: "caminar",
-            ok: true
-        };
-
       case "lens":
         return {
             tipo: "lente",
             ok: true
-        };
-
-      case "sound":
-        return {
-            tipo: "ajuste",
-            dato: "sound"
-        };
-
-      case "diary":
-      case "stats":
-      case "traits":
-      case "npcs":
-      case "progress":
-      case "backup":
-        return {
-            tipo: "consulta",
-            dato: itemId
         };
 
       default:
@@ -165,36 +58,14 @@ export function ejecutarItemMenu(itemId, mascota, ahoraMs = null) {
 export class ControladorVistas {
     constructor() {
         this.vista = "nombre";
-        this.categoria = null;
         this.consultaActual = null;
-        this.indiceCarrusel = 0;
     }
     irACara() {
         this.vista = "cara";
-        this.categoria = null;
         this.consultaActual = null;
-    }
-    abrirCategoria(idCategoria) {
-        this.categoria = idCategoria;
-        this.vista = "menu";
-        this.indiceCarrusel = 0;
-    }
-    cerrarCategoria() {
-        this.categoria = null;
-        this.vista = "cara";
     }
     abrirConsulta(idConsulta) {
         this.consultaActual = idConsulta;
         this.vista = "consulta";
     }
-    moverCarrusel(delta) {
-        const cat = buscarCategoria(this.categoria);
-        if (!cat) return;
-        const total = cat.items.length;
-        this.indiceCarrusel = (this.indiceCarrusel + delta + total) % total;
-    }
-}
-
-export function lugaresParaOfrecer(registroLugares) {
-    return registroLugares.pendientes();
 }

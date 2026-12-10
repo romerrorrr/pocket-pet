@@ -1583,9 +1583,9 @@ export const RECETAS = [ {
     nota: "Hangzhou's sweet flower, in a jelly."
 } ];
 
-for (const r of RECETAS) if (!(r.extras || []).length) r.pasos = r.pasos.filter((p => p.t !== "emplatar"));
+for (const r of RECETAS) if (!(r.extras || []).length) r.pasos = r.pasos.filter(p => p.t !== "emplatar");
 
-export const recetaPorId = id => RECETAS.find((r => r.id === id)) || null;
+export const recetaPorId = id => RECETAS.find(r => r.id === id) || null;
 
 const RECETAS_V61 = new Set([ "arroz_con_leche", "chocolate", "mango_biche", "chunjuan", "tangyuan", "congyoubing", "dan_ta", "pandebono", "lulada", "salpicon", "jianbing", "mapo", "ouzi", "zongzi", "siumai", "aborrajados", "pollo_mendigo", "sopa_ternera", "liusha", "tamal" ]);
 
@@ -1692,7 +1692,7 @@ const RESENAS = {
 
 export const UMBRALES_FAMA = [ 0, 20, 60, 140, 280 ];
 
-export const famaDe = puntos => Math.max(1, UMBRALES_FAMA.filter((u => Math.max(0, puntos) >= u)).length);
+export const famaDe = puntos => Math.max(1, UMBRALES_FAMA.filter(u => Math.max(0, puntos) >= u).length);
 
 export function progresoFama(puntos) {
     const e = famaDe(puntos);
@@ -1755,7 +1755,7 @@ export const MEJORAS_COCINA = [ {
     estrella: [ 4 ]
 } ];
 
-export const mejoraPorId = id => MEJORAS_COCINA.find((m => m.id === id)) || null;
+export const mejoraPorId = id => MEJORAS_COCINA.find(m => m.id === id) || null;
 
 export function pagoDe(receta, estrellas, especial = false, propina = 3) {
     const nota = Math.max(1, Math.min(3, estrellas));
@@ -1764,7 +1764,7 @@ export function pagoDe(receta, estrellas, especial = false, propina = 3) {
     return (base + extra) * (especial ? 2 : 1);
 }
 
-export const estrellasDelPlato = pasos => pasos.length ? Math.max(1, Math.min(3, Math.round(pasos.reduce(((s, x) => s + x), 0) / pasos.length * 10) / 10)) : 3;
+export const estrellasDelPlato = pasos => pasos.length ? Math.max(1, Math.min(3, Math.round(pasos.reduce((s, x) => s + x, 0) / pasos.length * 10) / 10)) : 3;
 
 const claveDia = t => {
     const d = new Date(t);
@@ -1802,7 +1802,7 @@ export class Restaurante {
         this.nuevas = {};
     }
     recetasNuevas(ahora = Date.now()) {
-        return Object.entries(this.nuevas).filter((([, t]) => ahora - t < 3 * 864e5)).map((([id]) => id));
+        return Object.entries(this.nuevas).filter(([, t]) => ahora - t < 3 * 864e5).map(([id]) => id);
     }
     anotarPedidos(ids) {
         this.recientes = [ ...ids, ...this.recientes ].slice(0, 12);
@@ -1837,7 +1837,7 @@ export class Restaurante {
         return !!(r && r.compra && r.desbloqueo && r.desbloqueo.fama && !this.compradas.has(id) && this.estrellasFama() >= r.desbloqueo.fama);
     }
     menu(sellados = new Set) {
-        return RECETAS.filter((r => this.desbloqueada(r.id, sellados))).map((r => r.id));
+        return RECETAS.filter(r => this.desbloqueada(r.id, sellados)).map(r => r.id);
     }
     comprarReceta(id, tienda) {
         const r = recetaPorId(id);
@@ -1848,7 +1848,7 @@ export class Restaurante {
         return true;
     }
     comprarDecor(id, tienda) {
-        const d = DECOR.find((x => x.id === id));
+        const d = DECOR.find(x => x.id === id);
         if (!d || this.decor.has(id) || !tienda || tienda.monedas < d.precio) return false;
         tienda.monedas -= d.precio;
         this.decor.add(id);
@@ -1890,10 +1890,6 @@ export class Restaurante {
             esp: 0,
             espServido: false
         };
-    }
-    primeroDeHoy(ahora = Date.now()) {
-        this._alDia(ahora);
-        return this.hoy.turnos === 0;
     }
     cerrarTurno({ganado: ganado = 0, felices: felices = 0, resenas: resenas = [], cuenta: cuenta = false} = {}, ahora = Date.now()) {
         this._alDia(ahora);
@@ -1951,12 +1947,12 @@ export class Restaurante {
         if (!d || typeof d !== "object") return r;
         const ent = x => Number.isFinite(x) && x > 0 ? Math.floor(x) : 0;
         r.turnos = ent(d.turnos);
-        const viejas = (Array.isArray(d.mejoras) ? d.mejoras : []).filter((x => typeof x === "string"));
-        r.reembolso = viejas.reduce(((s, m) => s + ({
+        const viejas = (Array.isArray(d.mejoras) ? d.mejoras : []).filter(x => typeof x === "string");
+        r.reembolso = viejas.reduce((s, m) => s + ({
             vapor2: 120,
             fuego: 150,
             lugar4: 200
-        }[m] || 0)), 0);
+        }[m] || 0), 0);
         r.mejorTurno = ent(d.mejorTurno);
         const h = d.hoy || {};
         if (typeof h.dia === "string") r.hoy = {
@@ -1969,20 +1965,20 @@ export class Restaurante {
             espServido: h.espServido === true
         };
         r.fama = ent(d.fama);
-        r.compradas = new Set((Array.isArray(d.compradas) ? d.compradas : []).filter((id => recetaPorId(id))));
+        r.compradas = new Set((Array.isArray(d.compradas) ? d.compradas : []).filter(id => recetaPorId(id)));
         if (d.libro && typeof d.libro === "object") {
             for (const [id, l] of Object.entries(d.libro)) if (recetaPorId(id) && l) r.libro[id] = {
                 mejor: Math.max(0, Math.min(3, Number.isFinite(l.mejor) ? Math.round(l.mejor * 10) / 10 : 0)),
                 vendidos: ent(l.vendidos)
             };
         }
-        r.decor = new Set((Array.isArray(d.decor) ? d.decor : []).filter((id => DECOR.some((x => x.id === id)))));
+        r.decor = new Set((Array.isArray(d.decor) ? d.decor : []).filter(id => DECOR.some(x => x.id === id)));
         if (viejas.includes("faroles")) r.decor.add("farolitos");
         for (const m of MEJORAS_COCINA) if (d.niveles && Number.isFinite(d.niveles[m.id])) r.niveles[m.id] = Math.max(0, Math.min(m.costos.length, Math.floor(d.niveles[m.id])));
         r.relajado = d.relajado === true;
-        r.guardados = new Set((Array.isArray(d.guardados) ? d.guardados : []).filter((id => r.decor.has(id))));
+        r.guardados = new Set((Array.isArray(d.guardados) ? d.guardados : []).filter(id => r.decor.has(id)));
         r.carta = Number.isInteger(d.carta) && d.carta >= 2 && d.carta <= 5 ? d.carta : 0;
-        r.recientes = (Array.isArray(d.recientes) ? d.recientes : []).filter((id => recetaPorId(id))).slice(0, 12);
+        r.recientes = (Array.isArray(d.recientes) ? d.recientes : []).filter(id => recetaPorId(id)).slice(0, 12);
         if (d.nuevas && typeof d.nuevas === "object") for (const [id, t] of Object.entries(d.nuevas)) if (recetaPorId(id) && Number.isFinite(t)) r.nuevas[id] = t;
         const version = Number.isInteger(d.version) ? d.version : 1;
         if (version < 2) {
@@ -1992,12 +1988,12 @@ export class Restaurante {
             if (r.hoy) r.hoy.contado = false;
         }
         if (version < 3) {
-            r.compradas = new Set([ ...r.compradas ].filter((id => RECETAS_V61.has(id))));
+            r.compradas = new Set([ ...r.compradas ].filter(id => RECETAS_V61.has(id)));
         }
         if (d.ultimo && typeof d.ultimo === "object") r.ultimo = {
             felices: ent(d.ultimo.felices),
             ganado: ent(d.ultimo.ganado),
-            resenas: (Array.isArray(d.ultimo.resenas) ? d.ultimo.resenas : []).filter((x => x && typeof x.texto === "string")).slice(0, 3)
+            resenas: (Array.isArray(d.ultimo.resenas) ? d.ultimo.resenas : []).filter(x => x && typeof x.texto === "string").slice(0, 3)
         };
         return r;
     }
@@ -2008,11 +2004,11 @@ export function elegirPedidos(menu, n, {especial: especial = null, recientes: re
     if (menu.length === 1) return Array(n).fill(menu[0]);
     const veces = especial && menu.includes(especial) ? Math.min(n, vecesEspecial ?? 1) : 0;
     const conEsp = veces > 0;
-    const resto = conEsp ? menu.filter((x => x !== especial)) : [ ...menu ];
+    const resto = conEsp ? menu.filter(x => x !== especial) : [ ...menu ];
     const posEsp = new Set;
     while (posEsp.size < veces) {
         const k = Math.floor(azar() * n);
-        if (![ ...posEsp ].some((q => Math.abs(q - k) <= 1)) || n < 3) posEsp.add(k);
+        if (![ ...posEsp ].some(q => Math.abs(q - k) <= 1) || n < 3) posEsp.add(k);
     }
     const hace = id => recientes.indexOf(id);
     const nueva = new Set(nuevas);
@@ -2029,10 +2025,10 @@ export function elegirPedidos(menu, n, {especial: especial = null, recientes: re
         }
         if (!bolsa.length) bolsa = [ ...resto ];
         const prev = out[i - 1];
-        let cand = bolsa.filter((x => x !== prev));
-        if (!cand.length) cand = resto.filter((x => x !== prev));
+        let cand = bolsa.filter(x => x !== prev);
+        if (!cand.length) cand = resto.filter(x => x !== prev);
         if (!cand.length) cand = bolsa;
-        const total = cand.reduce(((t, x) => t + peso(x)), 0);
+        const total = cand.reduce((t, x) => t + peso(x), 0);
         let r = azar() * total;
         let id = cand[cand.length - 1];
         for (const x of cand) {
@@ -2042,7 +2038,7 @@ export function elegirPedidos(menu, n, {especial: especial = null, recientes: re
                 break;
             }
         }
-        bolsa = bolsa.filter((x => x !== id));
+        bolsa = bolsa.filter(x => x !== id);
         out.push(id);
     }
     return out;
@@ -2050,13 +2046,13 @@ export function elegirPedidos(menu, n, {especial: especial = null, recientes: re
 
 export function armarDia(menu, {fama: fama = 1, especial: especial = null, amigos: amigos = [], azar: azar = Math.random, asientos: asientos = 0, recientes: recientes = [], nuevas: nuevas = [], especialGarantizado: especialGarantizado = true} = {}) {
     const n = clientesPorDia(fama, asientos);
-    const pool = [ ...amigos.map((a => ({
+    const pool = [ ...amigos.map(a => ({
         ...a,
         amigo: true
-    }))), ...CLIENTES.map((c => ({
+    })), ...CLIENTES.map(c => ({
         ...c,
         amigo: false
-    }))) ];
+    })) ];
     const ids = elegirPedidos(menu, n, {
         especial: especial,
         recientes: recientes,
@@ -2074,10 +2070,10 @@ export function armarDia(menu, {fama: fama = 1, especial: especial = null, amigo
         const id = ids[i];
         const r = recetaPorId(id);
         const nExtras = r.extras.length ? Math.min(r.extras.length, Math.floor(azar() * Math.min(3, fama + 1))) : 0;
-        const extras = [ ...r.extras ].sort((() => azar() - .5)).slice(0, nExtras);
+        const extras = [ ...r.extras ].sort(() => azar() - .5).slice(0, nExtras);
         const extra2 = {};
-        if (r.toppings) extra2.toppings = [ ...r.toppings ].sort((() => azar() - .5)).slice(0, 1 + Math.floor(azar() * 2));
-        if (r.frutas) extra2.frutas = [ ...r.frutas ].sort((() => azar() - .5)).slice(0, 2);
+        if (r.toppings) extra2.toppings = [ ...r.toppings ].sort(() => azar() - .5).slice(0, 1 + Math.floor(azar() * 2));
+        if (r.frutas) extra2.frutas = [ ...r.frutas ].sort(() => azar() - .5).slice(0, 2);
         if (r.id === "osmanto") extra2.flores = [ "osmanto" ];
         const algo = extras.length + (extra2.toppings || []).length + (extra2.frutas || []).length;
         const recordar = fama >= 3 && algo > 0 && azar() < .35;
@@ -2093,13 +2089,13 @@ export function armarDia(menu, {fama: fama = 1, especial: especial = null, amigo
     return out;
 }
 
-const esc = s => String(s).replace(/[&<>"']/g, (c => ({
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-}[c])));
+}[c]));
 
 const estrellas = (n, de = 3) => "★".repeat(n) + "☆".repeat(Math.max(0, de - n));
 
@@ -2215,7 +2211,7 @@ export function abrirRestaurante(contenedor, opts) {
     function frente(cliente = "", calle = "") {
         const puesto = id => reg.decor.has(id) && !reg.guardados.has(id);
         const img = (cl, src) => `<img class="rest-deco ${cl}" src="${arte(src)}" alt="" draggable="false" />`;
-        const d = id => puesto(id) ? img(`rest-deco-${id}`, DECOR.find((x => x.id === id)).arte) : "";
+        const d = id => puesto(id) ? img(`rest-deco-${id}`, DECOR.find(x => x.id === id).arte) : "";
         const aves = () => {
             if (!puesto("aves")) return "";
             const fase = `animation-delay:-${Math.floor(Math.random() * 40)}s`;
@@ -2237,41 +2233,41 @@ export function abrirRestaurante(contenedor, opts) {
         const famaHud = `<span class="juego-chip rest-fama con-barra" id="rest-fama-card" title="Fame"><span class="rest-fama-estr">${estrellas(reg.estrellasFama(), 5)}</span><span class="rest-barra-fama"><i style="width:${prog ? Math.round(prog.f * 100) : 100}%"></i></span><small class="rest-fama-txt">${prog ? `${prog.puntos} / ${prog.hasta} to ${"★".repeat(prog.estrella + 1)}` : "The most famous on Hefang!"} · ${reg.relajado ? `<span class="rest-practica">RELAXED</span>` : cuenta ? `<span class="rest-cuenta">Today counts! ♥</span>` : `<span class="rest-practica">PRACTICE DAY</span>`}</small></span>`;
         contenedor.innerHTML = `\n      <div class="pantalla-rest local">\n        ${frente(`<div class="rest-baozi-ventana">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>`)}\n        ${HTML_VOLVER}\n        ${hud(`${nombre.toUpperCase()}'S DUMPLING SHOP · DAY ${reg.turnos + 1}`, famaHud)}\n        ${u ? `<div class="rest-ultima" aria-live="polite"><b>Last time:</b> ${u.felices} happy customer${u.felices === 1 ? "" : "s"} · +${u.ganado}${u.resenas.length ? `<small>“${esc(u.resenas[0].texto)}” — ${esc(u.resenas[0].quien)}</small>` : ""}</div>` : ""}\n        <div class="rest-col izq compacta">\n          ${esp ? `<div class="papel rest-card rest-especial-mini"><div class="rest-sub">TODAY'S SPECIAL</div><div class="rest-especial">${imgPlato(esp)}<span>${esc(recetaPorId(esp).nombre)}<b>pays ×2</b></span></div></div>` : ""}\n          ${!u && reg.turnos === 0 ? `<div class="papel rest-card rest-bienvenida"><div class="rest-sub">WELCOME</div><small>Friends come with a ticket. Cook each dish step by step, at your own pace. Better dishes, happier customers.</small></div>` : ""}\n        </div>\n        <div class="rest-col der compacta">\n          ${mensaje ? `<div class="rest-aviso">${esc(mensaje)}</div>` : ""}\n          <button class="boton rest-abrir" id="btn-rest-abrir" type="button">Open the shop ♥</button>\n          <div class="rest-fila-botones">\n            <button class="boton boton-fantasma" id="btn-rest-libro" type="button">Recipes <small class="rest-cuantas">${menu.length}/${RECETAS.length}</small></button>\n            <button class="boton boton-fantasma" id="btn-rest-mejoras" type="button">Upgrades</button>\n            <button class="boton boton-fantasma" id="btn-rest-decor" type="button">Decorate</button>\n            <button class="rest-relajado ${reg.relajado ? "si" : ""}" id="btn-rest-relajado" type="button" aria-pressed="${reg.relajado}"><span class="rest-sw"><i></i></span>Relaxed</button>\n          </div>\n        </div>\n      </div>`;
         blindarToques(contenedor.querySelector(".pantalla-rest"));
-        cablearVolver(contenedor, (() => vivo && alSalir()));
+        cablearVolver(contenedor, () => vivo && alSalir());
         const pant = contenedor.querySelector(".pantalla-rest");
-        contenedor.querySelector("#btn-rest-mirar").addEventListener("click", (e => {
+        contenedor.querySelector("#btn-rest-mirar").addEventListener("click", e => {
             e.stopPropagation();
             sonar("tocar");
             pant.classList.toggle("mirando");
-        }));
-        pant.addEventListener("click", (e => {
+        });
+        pant.addEventListener("click", e => {
             if (!pant.classList.contains("mirando") || e.target.closest("#btn-rest-mirar")) return;
             e.stopPropagation();
             e.preventDefault();
             pant.classList.remove("mirando");
-        }), true);
-        contenedor.querySelector("#btn-rest-abrir").addEventListener("click", (() => {
+        }, true);
+        contenedor.querySelector("#btn-rest-abrir").addEventListener("click", () => {
             sonar("tocar");
             abrirDia();
-        }));
-        contenedor.querySelector("#btn-rest-libro").addEventListener("click", (() => {
+        });
+        contenedor.querySelector("#btn-rest-libro").addEventListener("click", () => {
             sonar("tocar");
             libro();
-        }));
-        contenedor.querySelector("#btn-rest-decor").addEventListener("click", (() => {
+        });
+        contenedor.querySelector("#btn-rest-decor").addEventListener("click", () => {
             sonar("tocar");
             decorar();
-        }));
-        contenedor.querySelector("#btn-rest-mejoras").addEventListener("click", (() => {
+        });
+        contenedor.querySelector("#btn-rest-mejoras").addEventListener("click", () => {
             sonar("tocar");
             mejoras();
-        }));
-        contenedor.querySelector("#btn-rest-relajado").addEventListener("click", (() => {
+        });
+        contenedor.querySelector("#btn-rest-relajado").addEventListener("click", () => {
             sonar("tocar");
             reg.relajado = !reg.relajado;
             guardar();
             local(reg.relajado ? "Relaxed mode: easy cooking, no fame" : "");
-        }));
+        });
     }
     const ICONOS_MEJORA = {
         cuchillo: '<path d="M3 13 L15 3 L17 5 L6 15 Z" fill="#dfe6ee" stroke="#161416"/><rect x="3" y="13" width="5" height="4" fill="#6e4832" stroke="#161416" transform="rotate(-40 5 15)"/>',
@@ -2292,8 +2288,8 @@ export function abrirRestaurante(contenedor, opts) {
         };
         contenedor.innerHTML = `\n      <div class="pantalla-rest libro">\n        ${HTML_VOLVER}\n        ${hud("KITCHEN UPGRADES")}\n        ${mensaje ? `<div class="rest-aviso rest-aviso-mejoras">${esc(mensaje)}</div>` : ""}\n        <div class="rest-mejoras">${MEJORAS_COCINA.map(item).join("")}</div>\n      </div>`;
         blindarToques(contenedor.querySelector(".pantalla-rest"));
-        cablearVolver(contenedor, (() => local()));
-        for (const b of contenedor.querySelectorAll("[data-mejora]")) b.addEventListener("click", (() => {
+        cablearVolver(contenedor, () => local());
+        for (const b of contenedor.querySelectorAll("[data-mejora]")) b.addEventListener("click", () => {
             const r = reg.comprarMejora(b.dataset.mejora, tienda);
             if (r === "ok") {
                 sonar("hallazgo");
@@ -2301,7 +2297,7 @@ export function abrirRestaurante(contenedor, opts) {
                 guardar();
                 mejoras(`${mejoraPorId(b.dataset.mejora).nombre}: level ${reg.nivel(b.dataset.mejora)}! ♥`);
             } else sonar("no");
-        }));
+        });
     }
     function libro(sel = null, mensaje = "") {
         const menu = reg.menu(sellados);
@@ -2312,47 +2308,47 @@ export function abrirRestaurante(contenedor, opts) {
             mejor: 0,
             vendidos: 0
         };
-        const amigo = r.amigo && amigos.find((a => a.id === r.amigo));
+        const amigo = r.amigo && amigos.find(a => a.id === r.amigo);
         const bloqueo = !tengo ? r.desbloqueo.fama ? reg.sePuedeComprar(sel) ? "Ready to learn!" : `Needs a ${"★".repeat(r.desbloqueo.fama)} shop to learn it` : `Stamp ${esc(nombreLugar(r.desbloqueo.lugar))} to learn it` : "";
-        contenedor.innerHTML = `\n      <div class="pantalla-rest libro">\n        ${HTML_VOLVER}\n        ${hud(`RECIPE BOOK · ${menu.length} OF ${RECETAS.length}`)}\n        <div class="rest-libro">\n          <div class="rest-hoja">\n            ${GRUPOS.map((([g, t]) => `<div class="rest-sub">${t}</div><div class="rest-grilla">${RECETAS.filter((x => x.grupo === g)).map((x => {
+        contenedor.innerHTML = `\n      <div class="pantalla-rest libro">\n        ${HTML_VOLVER}\n        ${hud(`RECIPE BOOK · ${menu.length} OF ${RECETAS.length}`)}\n        <div class="rest-libro">\n          <div class="rest-hoja">\n            ${GRUPOS.map(([g, t]) => `<div class="rest-sub">${t}</div><div class="rest-grilla">${RECETAS.filter(x => x.grupo === g).map(x => {
             const ok = menu.includes(x.id);
             const m = (reg.libro[x.id] || {}).mejor || 0;
             return `<button type="button" class="rest-rec ${ok ? "" : "no"} ${x.id === sel ? "sel" : ""}" data-receta="${x.id}">${imgPlato(x.id)}<span>${esc(x.nombre)}</span><small>${ok ? m ? estrellasNota(m) : "" : x.desbloqueo && x.desbloqueo.fama ? reg.sePuedeComprar(x.id) ? "learn!" : "★".repeat(x.desbloqueo.fama) : "?"}</small></button>`;
-        })).join("")}</div>`)).join("")}\n          </div>\n          <div class="rest-hoja detalle">\n            <div class="rest-receta-cabeza">${imgPlato(sel, tengo ? "" : "no")}<div><b>${esc(r.nombre)}</b><span class="rest-estr">${tengo && l.mejor ? estrellasNota(l.mejor) : ""}</span><small>${tengo ? l.vendidos ? `Best: ${Number(l.mejor).toFixed(1)} · served ${l.vendidos}` : "Not cooked yet" : bloqueo}</small></div></div>\n            <ol class="rest-pasos-lista">${r.pasos.map((p => `<li>${esc(textoPaso(p))}</li>`)).join("")}</ol>\n            <div class="rest-nota">${amigo ? `<i>${esc(amigo.nombre)}: “${esc(r.nota)}”</i>` : esc(r.nota)}</div>\n            ${mensaje ? `<div class="rest-aviso">${esc(mensaje)}</div>` : ""}\n            ${!tengo && r.compra && reg.sePuedeComprar(sel) ? `<button class="boton rest-comprar-receta" type="button" data-comprar-receta="${r.id}" ${tienda.monedas < r.compra ? "disabled" : ""}>${moneda()} ${r.compra} · Learn it</button>` : ""}\n          </div>\n        </div>\n      </div>`;
+        }).join("")}</div>`).join("")}\n          </div>\n          <div class="rest-hoja detalle">\n            <div class="rest-receta-cabeza">${imgPlato(sel, tengo ? "" : "no")}<div><b>${esc(r.nombre)}</b><span class="rest-estr">${tengo && l.mejor ? estrellasNota(l.mejor) : ""}</span><small>${tengo ? l.vendidos ? `Best: ${Number(l.mejor).toFixed(1)} · served ${l.vendidos}` : "Not cooked yet" : bloqueo}</small></div></div>\n            <ol class="rest-pasos-lista">${r.pasos.map(p => `<li>${esc(textoPaso(p))}</li>`).join("")}</ol>\n            <div class="rest-nota">${amigo ? `<i>${esc(amigo.nombre)}: “${esc(r.nota)}”</i>` : esc(r.nota)}</div>\n            ${mensaje ? `<div class="rest-aviso">${esc(mensaje)}</div>` : ""}\n            ${!tengo && r.compra && reg.sePuedeComprar(sel) ? `<button class="boton rest-comprar-receta" type="button" data-comprar-receta="${r.id}" ${tienda.monedas < r.compra ? "disabled" : ""}>${moneda()} ${r.compra} · Learn it</button>` : ""}\n          </div>\n        </div>\n      </div>`;
         blindarToques(contenedor.querySelector(".pantalla-rest"));
-        cablearVolver(contenedor, (() => local()));
-        for (const b of contenedor.querySelectorAll("[data-receta]")) b.addEventListener("click", (() => {
+        cablearVolver(contenedor, () => local());
+        for (const b of contenedor.querySelectorAll("[data-receta]")) b.addEventListener("click", () => {
             sonar("tocar");
             libro(b.dataset.receta);
-        }));
+        });
         const c = contenedor.querySelector("[data-comprar-receta]");
-        if (c) c.addEventListener("click", (() => {
+        if (c) c.addEventListener("click", () => {
             if (reg.comprarReceta(c.dataset.comprarReceta, tienda)) {
                 sonar("hallazgo");
                 guardar();
                 libro(sel, "New recipe! ♥");
             } else sonar("no");
-        }));
+        });
     }
     function decorar(mensaje = "") {
-        contenedor.innerHTML = `\n      <div class="pantalla-rest local decor">\n        ${frente()}\n        ${HTML_VOLVER}\n        ${hud("DECORATE THE SHOP")}\n        <div class="rest-col der">\n          <div class="papel rest-card rest-decor-lista">\n            ${DECOR.map((d => `<div class="rest-mejora"><img src="${arte(d.arte)}" alt="" draggable="false" /><b>${esc(d.nombre)}</b>${reg.decor.has(d.id) ? `<button class="rest-relajado ${reg.guardados.has(d.id) ? "" : "si"}" type="button" data-poner="${d.id}" aria-pressed="${!reg.guardados.has(d.id)}"><span class="rest-sw"><i></i></span>${reg.guardados.has(d.id) ? "Off" : "On"}</button>` : `<button class="boton boton-fantasma" type="button" data-decor="${d.id}" ${tienda.monedas < d.precio ? "disabled" : ""}>${moneda()}${d.precio}</button>`}</div>`)).join("")}\n          </div>\n          ${mensaje ? `<div class="rest-aviso">${esc(mensaje)}</div>` : ""}\n        </div>\n      </div>`;
+        contenedor.innerHTML = `\n      <div class="pantalla-rest local decor">\n        ${frente()}\n        ${HTML_VOLVER}\n        ${hud("DECORATE THE SHOP")}\n        <div class="rest-col der">\n          <div class="papel rest-card rest-decor-lista">\n            ${DECOR.map(d => `<div class="rest-mejora"><img src="${arte(d.arte)}" alt="" draggable="false" /><b>${esc(d.nombre)}</b>${reg.decor.has(d.id) ? `<button class="rest-relajado ${reg.guardados.has(d.id) ? "" : "si"}" type="button" data-poner="${d.id}" aria-pressed="${!reg.guardados.has(d.id)}"><span class="rest-sw"><i></i></span>${reg.guardados.has(d.id) ? "Off" : "On"}</button>` : `<button class="boton boton-fantasma" type="button" data-decor="${d.id}" ${tienda.monedas < d.precio ? "disabled" : ""}>${moneda()}${d.precio}</button>`}</div>`).join("")}\n          </div>\n          ${mensaje ? `<div class="rest-aviso">${esc(mensaje)}</div>` : ""}\n        </div>\n      </div>`;
         blindarToques(contenedor.querySelector(".pantalla-rest"));
-        cablearVolver(contenedor, (() => local()));
-        for (const b of contenedor.querySelectorAll("[data-decor]")) b.addEventListener("click", (() => {
+        cablearVolver(contenedor, () => local());
+        for (const b of contenedor.querySelectorAll("[data-decor]")) b.addEventListener("click", () => {
             if (reg.comprarDecor(b.dataset.decor, tienda)) {
                 sonar("hallazgo");
                 vibrar(25);
                 guardar();
-                decorar(`${DECOR.find((x => x.id === b.dataset.decor)).nombre}: up!`);
+                decorar(`${DECOR.find(x => x.id === b.dataset.decor).nombre}: up!`);
             } else sonar("no");
-        }));
-        for (const b of contenedor.querySelectorAll("[data-poner]")) b.addEventListener("click", (() => {
+        });
+        for (const b of contenedor.querySelectorAll("[data-poner]")) b.addEventListener("click", () => {
             const id = b.dataset.poner;
             if (reg.guardados.has(id)) reg.guardados.delete(id); else reg.guardados.add(id);
             sonar("tocar");
             guardar();
-            decorar(`${DECOR.find((x => x.id === id)).nombre}: ${reg.guardados.has(id) ? "put away" : "back up!"}`);
-        }));
+            decorar(`${DECOR.find(x => x.id === id).nombre}: ${reg.guardados.has(id) ? "put away" : "back up!"}`);
+        });
     }
     function abrirDia() {
         reg._alDia(Date.now());
@@ -2369,8 +2365,8 @@ export function abrirRestaurante(contenedor, opts) {
             nuevas: reg.recetasNuevas(),
             especialGarantizado: !reg.hoy.espServido
         });
-        reg.anotarPedidos(pedidos.map((q => q.receta)));
-        reg.hoy.esp = (reg.hoy.esp || 0) + pedidos.filter((q => q.receta === esp)).length;
+        reg.anotarPedidos(pedidos.map(q => q.receta));
+        reg.hoy.esp = (reg.hoy.esp || 0) + pedidos.filter(q => q.receta === esp).length;
         guardar();
         dia = {
             pedidos: pedidos,
@@ -2391,14 +2387,14 @@ export function abrirRestaurante(contenedor, opts) {
         const r = recetaPorId(p.receta);
         p.notas = [];
         p.k = 0;
-        contenedor.innerHTML = `\n      <div class="pantalla-rest cocina">\n        ${HTML_VOLVER}\n        ${hud(PRUEBA ? `KITCHEN TEST · ${r.nombre.toUpperCase()}` : `DAY ${reg.turnos + 1} · CUSTOMER ${dia.i + 1} OF ${dia.pedidos.length}`)}\n        <div class="rest-pasos" id="rest-pasos">${r.pasos.map(((x, k) => `<span class="rest-paso" data-k="${k}">${nombrePaso(x)}</span>`)).join("")}</div>\n        <div class="rest-ticket">\n          <div class="rest-ticket-quien"><img src="${arte(p.quien.amigo ? `npcs/npc_${p.quien.id}.png` : `restaurante/cliente_${p.quien.id}.png`)}" alt="" draggable="false" /><span>${esc(p.quien.nombre)}<small>“${esc(p.frase)}”</small></span></div>\n          <div class="rest-ticket-plato">${imgPlato(r.id)}<b>${esc(r.nombre)}</b>${p.receta === dia.especial ? `<span class="rest-tag">SPECIAL ×2</span>` : ""}</div>\n          <div class="rest-ticket-extras" id="rest-ticket-extras">${[ ...p.toppings || [], ...p.frutas || [], ...p.extras ].map((x => `<span><img src="${arte(`restaurante/extra_${x}.png`)}" alt="" draggable="false" />${esc(EXTRAS[x].nombre)}</span>`)).join("") || `<span class="sin">plain, please</span>`}</div>\n          ${p.recordar ? `<div class="rest-recordar" id="rest-recordar">Remember this order! ♥</div>` : ""}\n        </div>\n        ${dia.combo ? `<div class="rest-combo">PERFECT ×${dia.combo}</div>` : ""}\n        <div class="rest-tabla" id="rest-tabla"></div>\n        <div class="rest-lado">\n          <div class="papel rest-card"><div class="rest-sub">THIS DISH</div><span class="rest-estr" id="rest-estr-plato">☆☆☆</span><small id="rest-notas-pasos"></small></div>\n          <button class="boton rest-accion oculto" id="rest-accion" type="button"></button>\n          <div class="rest-baozi" id="rest-baozi">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n        </div>\n        <div class="rest-ayuda" id="rest-ayuda"></div>\n      </div>`;
+        contenedor.innerHTML = `\n      <div class="pantalla-rest cocina">\n        ${HTML_VOLVER}\n        ${hud(PRUEBA ? `KITCHEN TEST · ${r.nombre.toUpperCase()}` : `DAY ${reg.turnos + 1} · CUSTOMER ${dia.i + 1} OF ${dia.pedidos.length}`)}\n        <div class="rest-pasos" id="rest-pasos">${r.pasos.map((x, k) => `<span class="rest-paso" data-k="${k}">${nombrePaso(x)}</span>`).join("")}</div>\n        <div class="rest-ticket">\n          <div class="rest-ticket-quien"><img src="${arte(p.quien.amigo ? `npcs/npc_${p.quien.id}.png` : `restaurante/cliente_${p.quien.id}.png`)}" alt="" draggable="false" /><span>${esc(p.quien.nombre)}<small>“${esc(p.frase)}”</small></span></div>\n          <div class="rest-ticket-plato">${imgPlato(r.id)}<b>${esc(r.nombre)}</b>${p.receta === dia.especial ? `<span class="rest-tag">SPECIAL ×2</span>` : ""}</div>\n          <div class="rest-ticket-extras" id="rest-ticket-extras">${[ ...p.toppings || [], ...p.frutas || [], ...p.extras ].map(x => `<span><img src="${arte(`restaurante/extra_${x}.png`)}" alt="" draggable="false" />${esc(EXTRAS[x].nombre)}</span>`).join("") || `<span class="sin">plain, please</span>`}</div>\n          ${p.recordar ? `<div class="rest-recordar" id="rest-recordar">Remember this order! ♥</div>` : ""}\n        </div>\n        ${dia.combo ? `<div class="rest-combo">PERFECT ×${dia.combo}</div>` : ""}\n        <div class="rest-tabla" id="rest-tabla"></div>\n        <div class="rest-lado">\n          <div class="papel rest-card"><div class="rest-sub">THIS DISH</div><span class="rest-estr" id="rest-estr-plato">☆☆☆</span><small id="rest-notas-pasos"></small></div>\n          <button class="boton rest-accion oculto" id="rest-accion" type="button"></button>\n          <div class="rest-baozi" id="rest-baozi">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n        </div>\n        <div class="rest-ayuda" id="rest-ayuda"></div>\n      </div>`;
         const area = contenedor.querySelector(".pantalla-rest");
         blindarToques(area);
         quitarPausa();
         pausa = crearPausa(area, {
             activa: () => false
         });
-        cablearVolver(contenedor, (() => terminarDia()));
+        cablearVolver(contenedor, () => terminarDia());
         sonar("tocar");
         siguientePaso();
     }
@@ -2407,7 +2403,7 @@ export function abrirRestaurante(contenedor, opts) {
         if (!el) return;
         cambiarCara(el, ojo, boca);
         clearTimeout(cara.t);
-        cara.t = setTimeout((() => el.isConnected && cambiarCara(el, "ojo_base_energia_alta.png", "boca_base_feliz.png")), ms);
+        cara.t = setTimeout(() => el.isConnected && cambiarCara(el, "ojo_base_energia_alta.png", "boca_base_feliz.png"), ms);
     }
     function siguientePaso() {
         const p = dia.pedidos[dia.i];
@@ -2425,28 +2421,28 @@ export function abrirRestaurante(contenedor, opts) {
         let def = r.pasos[p.k];
         if (def.t === "emplatar") def = {
             t: "elegir",
-            opciones: r.extras.map((x => ({
+            opciones: r.extras.map(x => ({
                 id: x,
                 ...EXTRAS[x],
                 icono: arte(`restaurante/extra_${x}.png`)
-            }))),
+            })),
             pedido: p.extras
         }; else if (def.t === "elegir") {
             const lista = def.topping ? r.toppings : def.frutas ? r.frutas : def.flores ? [ "osmanto" ] : [];
             const pedido = def.topping ? p.toppings : def.frutas ? p.frutas : def.flores ? p.flores : [];
             def = {
                 t: "elegir",
-                opciones: lista.map((x => ({
+                opciones: lista.map(x => ({
                     id: x,
                     ...EXTRAS[x],
                     icono: arte(`restaurante/extra_${x}.png`)
-                }))),
+                })),
                 pedido: pedido,
                 pincho: !!def.frutas,
                 ayuda: def.frutas ? "Skewer the fruit on the ticket, then tap Ready" : def.flores ? "Sprinkle the osmanthus flowers, then tap Ready" : def.fruta ? "Add the fruit on the ticket, then tap Ready" : "Add the toppings on the ticket, then tap Ready"
             };
         } else if (def.t === "verter" && def.trozos === "pedido") {
-            const frutas = (p.puestos || []).filter((x => (r.toppings || []).includes(x))).map((x => EXTRAS[x].color));
+            const frutas = (p.puestos || []).filter(x => (r.toppings || []).includes(x)).map(x => EXTRAS[x].color);
             def = {
                 ...def,
                 trozos: [ "rgb(250,150,90)", ...frutas ]
@@ -2487,13 +2483,13 @@ export function abrirRestaurante(contenedor, opts) {
                     fn();
                 };
             }
-        }, (e => {
+        }, e => {
             if (!vivo || !dia) return;
             p.notas.push(e);
             p.k += 1;
             if (p.recordar && p.k === 1) {
                 const ex = $("rest-ticket-extras");
-                if (ex) ex.innerHTML = [ ...p.toppings || [], ...p.frutas || [], ...p.extras ].map((() => `<span class="oculta">?</span>`)).join("");
+                if (ex) ex.innerHTML = [ ...p.toppings || [], ...p.frutas || [], ...p.extras ].map(() => `<span class="oculta">?</span>`).join("");
                 const rc = $("rest-recordar");
                 if (rc) rc.textContent = "Do you remember? ♥";
             }
@@ -2501,10 +2497,10 @@ export function abrirRestaurante(contenedor, opts) {
             const pe = $("rest-estr-plato");
             if (pe) pe.innerHTML = estrellasNota(prom);
             const pn = $("rest-notas-pasos");
-            if (pn) pn.textContent = p.notas.map(((x, k) => `${nombrePaso(r.pasos[k])[0]}${nombrePaso(r.pasos[k]).slice(1).toLowerCase()} ${x.toFixed(1)}`)).join(" · ");
+            if (pn) pn.textContent = p.notas.map((x, k) => `${nombrePaso(r.pasos[k])[0]}${nombrePaso(r.pasos[k]).slice(1).toLowerCase()} ${x.toFixed(1)}`).join(" · ");
             if (e >= 2.9) cara("ojo_especial_euforico.png", "boca_especial_euforico.png"); else if (e < 2) cara("ojo_especial_decepcionado.png", "boca_especial_decepcionado.png");
             siguientePaso();
-        }));
+        });
     }
     function presentar(p, r) {
         const tabla = contenedor.querySelector("#rest-tabla");
@@ -2515,15 +2511,15 @@ export function abrirRestaurante(contenedor, opts) {
         if (accion) accion.classList.add("oculto");
         const e = estrellasDelPlato(p.notas);
         const nv = nivelDe(e);
-        const puestos = [ ...new Set([ ...r.lleva || [], ...p.puestos || [] ]) ].filter((x => EXTRAS[x] && !(p.frutas || []).includes(x) && !(p.flores || []).includes(x)));
+        const puestos = [ ...new Set([ ...r.lleva || [], ...p.puestos || [] ]) ].filter(x => EXTRAS[x] && !(p.frutas || []).includes(x) && !(p.flores || []).includes(x));
         const ay = contenedor.querySelector("#rest-ayuda");
         if (ay) ay.textContent = "Order up! (tap to serve)";
         const n = puestos.length;
-        tabla.innerHTML = `\n      <div class="rest-presenta e${nv}">\n        <div class="rest-presenta-luz"></div>\n        <div class="rest-presenta-plato">${imgPlato(r.id, "rest-presenta-img")}${capaAdiciones(puestos.map((x => ({
+        tabla.innerHTML = `\n      <div class="rest-presenta e${nv}">\n        <div class="rest-presenta-luz"></div>\n        <div class="rest-presenta-plato">${imgPlato(r.id, "rest-presenta-img")}${capaAdiciones(puestos.map(x => ({
             id: x,
             ...EXTRAS[x],
             icono: arte(`restaurante/extra_${x}.png`)
-        }))), r.id)}</div>\n        <div class="rest-presenta-nombre">${esc(r.nombre)}</div>\n        <div class="rest-estr grande">${estrellasNota(e)}</div>\n      </div>`;
+        })), r.id)}</div>\n        <div class="rest-presenta-nombre">${esc(r.nombre)}</div>\n        <div class="rest-estr grande">${estrellasNota(e)}</div>\n      </div>`;
         sonar(nv === 3 ? "hallazgo" : "hito");
         cara(nv === 3 ? "ojo_especial_euforico.png" : "ojo_base_energia_alta.png", nv === 3 ? "boca_especial_euforico.png" : "boca_base_feliz.png", 1400);
         let listo = false;
@@ -2533,9 +2529,9 @@ export function abrirRestaurante(contenedor, opts) {
             servir();
         };
         setTimeout(seguir, 1500);
-        setTimeout((() => tabla.addEventListener("pointerdown", seguir, {
+        setTimeout(() => tabla.addEventListener("pointerdown", seguir, {
             once: true
-        })), 300);
+        }), 300);
     }
     function servir() {
         const p = dia.pedidos[dia.i];
@@ -2556,22 +2552,22 @@ export function abrirRestaurante(contenedor, opts) {
             texto: texto,
             estrellas: e
         });
-        if (nv === 3) dia.resenas.sort(((a, b) => b.estrellas - a.estrellas));
+        if (nv === 3) dia.resenas.sort((a, b) => b.estrellas - a.estrellas);
         reg.anotarPlato(r.id, e, dia.cuenta);
         if (esp) reg.hoy.espServido = true;
         guardar();
         paso = null;
         const src = arte(p.quien.amigo ? `npcs/npc_${p.quien.id}_saludo.png` : `restaurante/cliente_${p.quien.id}_saludo.png`);
-        contenedor.innerHTML = `\n      <div class="pantalla-rest local servir">\n        ${frente(`<div class="rest-baozi-ventana entrega">${sprite(nv === 3 ? "ojo_especial_euforico.png" : "ojo_base_energia_alta.png", nv === 3 ? "boca_especial_euforico.png" : "boca_base_feliz.png")}</div>`, `${imgPlato(r.id, "rest-plato-servido")}<div class="rest-sombra-cliente"></div><img class="rest-cliente-servido" src="${src}" alt="" draggable="false" />`)}\n        ${HTML_VOLVER}\n        ${hud(PRUEBA ? `KITCHEN TEST · ${r.nombre.toUpperCase()}` : `DAY ${reg.turnos + 1} · CUSTOMER ${dia.i + 1} OF ${dia.pedidos.length}`)}\n        <div class="papel rest-resena">\n          <div class="rest-estr grande">${estrellasNota(e)}</div>\n          <div class="rest-resena-texto">“${esc(texto)}”<small>— ${esc(p.quien.nombre)}</small></div>\n          <div class="rest-fin-monedas">${moneda()}+${pago}</div>\n          ${esp || nv === 3 ? `<small class="rest-extra-pago">${[ esp ? "special ×2" : "", nv === 3 ? `+${3 + 2 * reg.nivel("propinas")} tip` : "", memoria ? "good memory +2" : "" ].filter(Boolean).join(" · ")}</small>` : ""}\n          ${combo ? `<div class="rest-combo-fin"><span class="rest-baila">${sprite("ojo_especial_euforico.png", "boca_especial_euforico.png")}</span><b>PERFECT ×${dia.combo}!</b><small>Baozi is dancing · +5</small></div>` : ""}\n          ${PRUEBA ? `<small class="rest-probar-notas">${esc(p.notas.map(((x, k) => `${nombrePaso(r.pasos[k])[0]}${nombrePaso(r.pasos[k]).slice(1).toLowerCase()} ${x.toFixed(1)}`)).join(" · "))}</small>` : ""}\n          <button class="boton" id="btn-rest-siguiente" type="button">${PRUEBA ? "Try another recipe" : dia.i + 1 < dia.pedidos.length ? "Next customer" : "Close the shop"}</button>\n        </div>\n      </div>`;
+        contenedor.innerHTML = `\n      <div class="pantalla-rest local servir">\n        ${frente(`<div class="rest-baozi-ventana entrega">${sprite(nv === 3 ? "ojo_especial_euforico.png" : "ojo_base_energia_alta.png", nv === 3 ? "boca_especial_euforico.png" : "boca_base_feliz.png")}</div>`, `${imgPlato(r.id, "rest-plato-servido")}<div class="rest-sombra-cliente"></div><img class="rest-cliente-servido" src="${src}" alt="" draggable="false" />`)}\n        ${HTML_VOLVER}\n        ${hud(PRUEBA ? `KITCHEN TEST · ${r.nombre.toUpperCase()}` : `DAY ${reg.turnos + 1} · CUSTOMER ${dia.i + 1} OF ${dia.pedidos.length}`)}\n        <div class="papel rest-resena">\n          <div class="rest-estr grande">${estrellasNota(e)}</div>\n          <div class="rest-resena-texto">“${esc(texto)}”<small>— ${esc(p.quien.nombre)}</small></div>\n          <div class="rest-fin-monedas">${moneda()}+${pago}</div>\n          ${esp || nv === 3 ? `<small class="rest-extra-pago">${[ esp ? "special ×2" : "", nv === 3 ? `+${3 + 2 * reg.nivel("propinas")} tip` : "", memoria ? "good memory +2" : "" ].filter(Boolean).join(" · ")}</small>` : ""}\n          ${combo ? `<div class="rest-combo-fin"><span class="rest-baila">${sprite("ojo_especial_euforico.png", "boca_especial_euforico.png")}</span><b>PERFECT ×${dia.combo}!</b><small>Baozi is dancing · +5</small></div>` : ""}\n          ${PRUEBA ? `<small class="rest-probar-notas">${esc(p.notas.map((x, k) => `${nombrePaso(r.pasos[k])[0]}${nombrePaso(r.pasos[k]).slice(1).toLowerCase()} ${x.toFixed(1)}`).join(" · "))}</small>` : ""}\n          <button class="boton" id="btn-rest-siguiente" type="button">${PRUEBA ? "Try another recipe" : dia.i + 1 < dia.pedidos.length ? "Next customer" : "Close the shop"}</button>\n        </div>\n      </div>`;
         blindarToques(contenedor.querySelector(".pantalla-rest"));
-        cablearVolver(contenedor, (() => terminarDia(true)));
+        cablearVolver(contenedor, () => terminarDia(true));
         sonar(nv === 3 ? "hallazgo" : nv === 2 ? "hito" : "mimo");
         vibrar(nv === 3 ? [ 20, 40, 20 ] : 20);
-        contenedor.querySelector("#btn-rest-siguiente").addEventListener("click", (() => {
+        contenedor.querySelector("#btn-rest-siguiente").addEventListener("click", () => {
             sonar("tocar");
             dia.i += 1;
             if (dia.i < dia.pedidos.length) cliente(); else terminarDia(true);
-        }));
+        });
     }
     function terminarDia(completo = false) {
         if (PRUEBA) return probador();
@@ -2600,10 +2596,10 @@ export function abrirRestaurante(contenedor, opts) {
         guardar();
         contenedor.innerHTML = `\n      <div class="pantalla-rest local">\n        ${frente()}\n        ${hud("SHOP CLOSED")}\n        <div class="rest-fin">\n          <div class="papel rest-fin-carta">\n            <div class="rest-sub">${record ? "BEST DAY EVER!" : completo ? "WHAT A DAY!" : "CLOSED EARLY"}</div>\n            <div class="rest-fin-titulo">${felices} happy customer${felices === 1 ? "" : "s"}</div>\n            ${resenas[0] ? `<div class="rest-fin-texto">“${esc(resenas[0].texto)}” — ${esc(resenas[0].quien)}</div>` : ""}\n            <div class="rest-fin-texto">Fame ${estrellas(reg.estrellasFama(), 5)} · ${cuenta ? `${famaGanada >= 0 ? "+" : ""}${famaGanada} fame` : reg.relajado ? "relaxed day, no fame" : "practice day, no fame"}</div>\n            ${progresoFama(reg.fama) ? `<div class="rest-barra-fama"><i style="width:${Math.round(progresoFama(reg.fama).f * 100)}%"></i></div>` : ""}\n            ${paga !== ganado ? `<div class="rest-fin-texto"><small>The shop made ${ganado}, you keep ${paga} (one full day per day)</small></div>` : ""}\n            <div class="rest-fin-monedas">${moneda()}+${paga}</div>\n            <button class="boton" id="btn-rest-volver" type="button">Back to the shop</button>\n          </div>\n        </div>\n      </div>`;
         sonar(felices ? "hallazgo" : "mimo");
-        contenedor.querySelector("#btn-rest-volver").addEventListener("click", (() => {
+        contenedor.querySelector("#btn-rest-volver").addEventListener("click", () => {
             sonar("tocar");
             if (reg.carta) cartaCritico(); else local();
-        }));
+        });
     }
     const CARTAS = {
         2: "A little bird told me about the bao on Hefang Street. I came, I ate, I came back. Two stars, and climbing.",
@@ -2615,16 +2611,16 @@ export function abrirRestaurante(contenedor, opts) {
         const e = reg.carta;
         reg.carta = 0;
         guardar();
-        const recetas = RECETAS.filter((r => r.desbloqueo && r.desbloqueo.fama === e)).map((r => r.nombre));
-        const mej = MEJORAS_COCINA.filter((m => m.estrella.includes(e))).map((m => m.nombre));
+        const recetas = RECETAS.filter(r => r.desbloqueo && r.desbloqueo.fama === e).map(r => r.nombre);
+        const mej = MEJORAS_COCINA.filter(m => m.estrella.includes(e)).map(m => m.nombre);
         const nuevo = [ "+1 customer a day", recetas.length ? `new recipes to learn: ${recetas.join(", ")}` : "", mej.length ? `new upgrades: ${mej.join(", ")}` : "" ].filter(Boolean).join(" · ");
         contenedor.insertAdjacentHTML("beforeend", `<div class="rest-carta"><div class="papel rest-carta-hoja">\n        <div class="rest-sub">A LETTER FROM THE HEFANG FOOD CRITIC</div>\n        <div class="rest-carta-sello">${"★".repeat(e)}</div>\n        <p>“${esc(CARTAS[e] || CARTAS[5])}”</p>\n        <small>New: ${esc(nuevo)}</small>\n        <button class="boton" id="btn-rest-carta" type="button">Thank you! ♥</button>\n      </div></div>`);
         sonar("hallazgo");
         vibrar([ 30, 60, 30, 60, 30 ]);
-        contenedor.querySelector("#btn-rest-carta").addEventListener("click", (() => {
+        contenedor.querySelector("#btn-rest-carta").addEventListener("click", () => {
             sonar("tocar");
             local();
-        }));
+        });
     }
     if (PRUEBA) probador(); else local();
     function probador() {
@@ -2633,23 +2629,23 @@ export function abrirRestaurante(contenedor, opts) {
         paso = null;
         dia = null;
         const DIFS = [ [ "Relaxed", -.5 ], [ "Fame ★1", 0 ], [ "★3", .5 ], [ "★5", 1 ] ];
-        contenedor.innerHTML = `\n      <div class="pantalla-rest probador">\n        ${HTML_VOLVER}\n        <div class="rest-probar-cabeza">\n          <div class="juego-chip">KITCHEN TEST · nothing is saved</div>\n          <div class="rest-probar-dif">${DIFS.map((([n, d]) => `<button class="rest-probar-difb ${d === difPrueba ? "si" : ""}" data-dif="${d}" type="button">${n}</button>`)).join("")}</div>\n        </div>\n        <div class="rest-probar-lista">${RECETAS.map((r => {
+        contenedor.innerHTML = `\n      <div class="pantalla-rest probador">\n        ${HTML_VOLVER}\n        <div class="rest-probar-cabeza">\n          <div class="juego-chip">KITCHEN TEST · nothing is saved</div>\n          <div class="rest-probar-dif">${DIFS.map(([n, d]) => `<button class="rest-probar-difb ${d === difPrueba ? "si" : ""}" data-dif="${d}" type="button">${n}</button>`).join("")}</div>\n        </div>\n        <div class="rest-probar-lista">${RECETAS.map(r => {
             const l = reg.libro[r.id];
             return `<button class="rest-probar-receta" data-r="${r.id}" type="button">${imgPlato(r.id)}<span>${esc(r.nombre)}</span>${l && l.vendidos ? `<small>${Number(l.mejor).toFixed(1)}</small>` : ""}</button>`;
-        })).join("")}</div>\n      </div>`;
+        }).join("")}</div>\n      </div>`;
         blindarToques(contenedor.querySelector(".pantalla-rest"));
-        cablearVolver(contenedor, (() => vivo && alSalir()));
-        for (const b of contenedor.querySelectorAll("[data-dif]")) b.addEventListener("click", (() => {
+        cablearVolver(contenedor, () => vivo && alSalir());
+        for (const b of contenedor.querySelectorAll("[data-dif]")) b.addEventListener("click", () => {
             sonar("tocar");
             difPrueba = Number(b.dataset.dif);
             const y = contenedor.querySelector(".rest-probar-lista").scrollTop;
             probador();
             contenedor.querySelector(".rest-probar-lista").scrollTop = y;
-        }));
-        for (const b of contenedor.querySelectorAll("[data-r]")) b.addEventListener("click", (() => {
+        });
+        for (const b of contenedor.querySelectorAll("[data-r]")) b.addEventListener("click", () => {
             sonar("tocar");
             probarReceta(b.dataset.r);
-        }));
+        });
     }
     function probarReceta(id) {
         const pedidos = armarDia([ id ], {

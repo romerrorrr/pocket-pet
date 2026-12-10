@@ -31,7 +31,7 @@ export function fechaValida(f) {
 }
 
 export function fechasDeConfig(lista) {
-    return (lista || []).map(((f, i) => f && f.nombre && f.mes && f.dia ? {
+    return (lista || []).map((f, i) => f && f.nombre && f.mes && f.dia ? {
         id: `config_${i}`,
         nombre: f.nombre,
         mes: f.mes,
@@ -39,7 +39,7 @@ export function fechasDeConfig(lista) {
         anio: f.anio ?? null,
         tipo: f.tipo || "aniversario",
         fija: true
-    } : null)).filter(Boolean);
+    } : null).filter(Boolean);
 }
 
 const soloDia = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -64,7 +64,7 @@ export function vecesCumplidas(f, ahora = new Date) {
 }
 
 export function ordenadas(lista, ahora = new Date) {
-    return [ ...lista ].sort(((a, b) => diasHasta(a, ahora) - diasHasta(b, ahora)));
+    return [ ...lista ].sort((a, b) => diasHasta(a, ahora) - diasHasta(b, ahora));
 }
 
 export function proxima(lista, ahora = new Date) {
@@ -76,11 +76,7 @@ export function proxima(lista, ahora = new Date) {
     } : null;
 }
 
-export function bodaLlego(lista, ahora = new Date) {
-    return lista.some((f => f.tipo === "boda" && f.anio != null && new Date(f.anio, f.mes - 1, f.dia) <= soloDia(ahora)));
-}
-
 export function bodaEsHoy(lista, ahora = new Date) {
     const ref = ahora.getHours() < 4 ? new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - 1) : ahora;
-    return lista.some((f => f.tipo === "boda" && f.anio != null && f.anio === ref.getFullYear() && f.mes === ref.getMonth() + 1 && f.dia === ref.getDate()));
+    return lista.some(f => f.tipo === "boda" && f.anio != null && f.anio === ref.getFullYear() && f.mes === ref.getMonth() + 1 && f.dia === ref.getDate());
 }

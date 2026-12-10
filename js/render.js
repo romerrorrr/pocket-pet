@@ -2,8 +2,6 @@ import { arte } from "./arte.js";
 
 import * as Personaje from "./personaje.js";
 
-import { buscarCategoria } from "./gameController.js";
-
 import { TRAITS, TRAIT_NOMBRES, PESO_HISTORICO, PESO_RECIENTE, FELICIDAD_A_BOCA } from "./petState.js";
 
 import { LUGARES, NPCS, VECES_PARA_ENAMORADO, CATEGORIAS, SELLOS_PROPIOS } from "./mundo.js";
@@ -21,8 +19,6 @@ import { fotosDelDia, fotoDeLugar } from "./camara.js";
 import { delDia as clipsDelDia } from "./clips.js";
 
 import { RESPUESTAS_QUIEN } from "./preguntas.js";
-
-import { RECORTES_MENU } from "./recortes.js";
 
 import { AMIGOS, REGALOS, MAX_CORAZONES } from "./amigos.js";
 
@@ -79,25 +75,8 @@ export function cambiarCara(spriteEl, archivoOjo, archivoBoca) {
     if (boca) boca.src = arte("caras/" + archivoBoca);
 }
 
-export function cambiarBoca(spriteEl, archivoBoca) {
-    if (!spriteEl) return;
-    if (Personaje.esMantou()) {
-        const src = arte(Personaje.caraMantou(Personaje.estadoDeArchivos(spriteEl.dataset.ojo, archivoBoca)));
-        spriteEl.querySelectorAll(".capa-cara").forEach(c => c.src = src);
-        return;
-    }
-    const boca = spriteEl.querySelector(".capa-boca");
-    if (boca) boca.src = arte("caras/" + archivoBoca);
-}
-
 function esLisa(foto) {
     return !!foto && typeof foto.dataUrl === "string" && foto.dataUrl.startsWith("data:image/jpeg");
-}
-
-function caraSegunEstado(estado, parpadeando = false) {
-    const archivoOjo = `ojo_base_energia_${estado.nivelEnergia}.png`;
-    const archivoBoca = `boca_base_${FELICIDAD_A_BOCA[estado.nivelFelicidad] ?? "neutral"}.png`;
-    return spriteCara(archivoOjo, archivoBoca, parpadeando);
 }
 
 function encabezado(titulo, idVolver) {
@@ -164,10 +143,6 @@ export function renderNombre(container) {
     container.innerHTML = `\n    <div class="pantalla-nombre con-cuarto">\n      <div class="nombre-cara rebote">${spriteCara("ojo_especial_euforico.png", "boca_especial_euforico.png")}</div>\n      <div class="nombre-lado">\n        <div class="caja-dialogo">\n          <div class="caja-dialogo-nombre">${Personaje.nombre().toUpperCase()}</div>\n          <div class="caja-dialogo-texto" id="nombre-saludo"></div>\n        </div>\n        <div class="fila-nombre">\n          <input id="input-nombre" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="your name" aria-label="Your name" />\n          <button class="boton" id="btn-confirmar-nombre">${glifo("check")} OK</button>\n        </div>\n      </div>\n    </div>\n  `;
 }
 
-function svgCaraEspecial(tipo) {
-    return `<div class="cara-sin-arte">${esc(tipo.toUpperCase())}</div>`;
-}
-
 export function necesidades(mascota) {
     const s = mascota.stats;
     const lista = [];
@@ -206,43 +181,6 @@ export function necesidades(mascota) {
 
 export function reloj(fecha = new Date) {
     return `${String(fecha.getHours()).padStart(2, "0")}:${String(fecha.getMinutes()).padStart(2, "0")}`;
-}
-
-export function renderCara(container, mascota, estado, opts = {}) {
-    const {especialActiva: especialActiva = null, parpadeando: parpadeando = false, fotoPedida: fotoPedida = false, desdeElSi: desdeElSi = null, saludo: saludo = ""} = opts;
-    let contenidoCara;
-    if (especialActiva && ESPECIALES_CON_ARTE.has(especialActiva)) {
-        contenidoCara = spriteCara(`ojo_especial_${especialActiva}.png`, `boca_especial_${especialActiva}.png`);
-    } else if (especialActiva) {
-        contenidoCara = svgCaraEspecial(especialActiva);
-    } else if (fotoPedida) {
-        contenidoCara = spriteCara("ojo_especial_euforico.png", "boca_especial_euforico.png");
-    } else if (estado.tipo === "enferma") {
-        contenidoCara = spriteCara("ojo_enferma.png", "boca_enferma.png");
-    } else if (estado.tipo === "dormida") {
-        contenidoCara = spriteCara("ojo_dormida.png", "boca_dormida.png");
-    } else if (estado.tipo === "aburrido") {
-        contenidoCara = spriteCara("ojo_especial_aburrido.png", "boca_especial_aburrido.png");
-    } else {
-        contenidoCara = caraSegunEstado(estado, parpadeando);
-    }
-    const lista = mascota.dormida || fotoPedida ? [] : necesidades(mascota);
-    let linea = "";
-    let claseLinea = "";
-    if (fotoPedida) {
-        linea = "Are we at the lake? Tap me for a little surprise :)";
-        claseLinea = "rosa";
-    } else if (mascota.dormida) {
-        linea = "Zzz…";
-        claseLinea = "tenue";
-    } else if (lista.length) {
-        linea = lista[0].texto;
-        claseLinea = mascota.enferma ? "alerta" : "";
-    } else if (saludo) {
-        linea = saludo;
-        claseLinea = "tenue";
-    }
-    container.innerHTML = `\n    <div class="pantalla-cara ${mascota.dormida && !fotoPedida ? "de-noche" : ""}">\n      <div class="barra-estado">\n        <button class="reloj" id="reloj" aria-label="Clock">${reloj()}</button>\n        ${desdeElSi ? `<div class="compromiso"><img src="${arte("final/anillo.png")}" alt="" /> ${esc(desdeElSi)}</div>` : ""}\n        <div class="necesidades">${lista.map(n => glifo(n.glifo, "necesidad")).join("")}</div>\n      </div>\n      <div class="caja-cara">\n        ${contenidoCara}\n      </div>\n      <div class="linea-mochi ${claseLinea}" id="linea-mochi">${esc(linea)}</div>\n    </div>\n  `;
 }
 
 export function archivosCara(mascota, estado, {especialActiva: especialActiva = null, fotoPedida: fotoPedida = false} = {}) {
@@ -461,47 +399,6 @@ export function renderCuaderno(container, pestana, contenido, estilo = null) {
 
 export function htmlAjustes(sonidoOn, lugaresOn = true, {fotos: fotos = 0, conVideo: conVideo = false} = {}) {
     return `\n    <div class="lista-journal">\n      <div class="subtitulo-lista">Sound</div>\n      <div class="fila-botones">\n        <button class="boton ${sonidoOn ? "" : "boton-fantasma"}" id="btn-ajuste-sonido">${glifo("nota")} Sound ${sonidoOn ? "ON" : "OFF"}</button>\n      </div>\n      <div class="subtitulo-lista">Diary map</div>\n      <div class="cuerpo-backup">Baozi remembers the places where you open the app and draws the map of your day. It stays only on this phone.</div>\n      <div class="fila-botones">\n        <button class="boton ${lugaresOn ? "" : "boton-fantasma"}" id="btn-ajuste-lugares">${glifo("pin")} Places ${lugaresOn ? "ON" : "OFF"}</button>\n      </div>\n      <div class="subtitulo-lista">Help</div>\n      <div class="fila-botones">\n        <button class="boton boton-fantasma" id="btn-ver-tutorial">How to play</button>\n      </div>\n      <div class="subtitulo-lista">Backup</div>\n      <div class="cuerpo-backup">\n        Baozi lives only on this phone. If the browser data gets cleared or you change phones,\n        a backup file is the only way to bring Baozi along.\n        <span class="tenue">(${conVideo ? "Your photos and our video go in it too." : "Your photos go in it too."})</span>\n      </div>\n      <div class="fila-botones">\n        <button class="boton" id="btn-exportar-backup">${glifo("check")} Save backup</button>\n        <label class="boton boton-fantasma">\n          Restore\n          <input type="file" id="input-importar-backup" hidden />\n        </label>\n      </div>\n      ${fotos > 0 ? `<div class="fila-botones"><button class="boton boton-fantasma" id="btn-guardar-fotos" type="button">${glifo("camara")} Save all photos (${fotos})</button></div>` : ""}\n      <div id="mensaje-backup" class="mensaje-backup" aria-live="polite"></div>\n    </div>`;
-}
-
-const ICONO_ITEM = {
-    feed: "menu_feed.png",
-    water: "menu_water.png",
-    clean: "menu_clean.png",
-    sleep: "menu_sleep.png",
-    medicine: "menu_medicine.png",
-    play: "menu_play.png",
-    walk: "menu_walk.png",
-    lens: "menu_lens.png",
-    stats: "menu_stats.png",
-    traits: "menu_traits.png",
-    npcs: "menu_npcs.png",
-    diary: "menu_diary.png",
-    progress: "menu_progress.png",
-    sound: "menu_sound.png",
-    backup: "menu_backup.png"
-};
-
-function iconoItemMenu(item, clase) {
-    const archivo = ICONO_ITEM[item.id];
-    const recorte = archivo && RECORTES_MENU[archivo];
-    if (!recorte) return `<span class="${clase} marcador">${esc(item.nombre.charAt(0).toUpperCase())}</span>`;
-    const [x, y, w, h] = recorte;
-    const objetivo = clase === "icono-actual" ? 84 : 40;
-    const k = Math.max(1, Math.min(6, Math.round(objetivo / Math.max(w, h))));
-    return `<span class="${clase} icono-pixel" style="width:${w * k}px;height:${h * k}px;background-image:url('${arte("menu/" + archivo)}');background-size:${64 * k}px ${64 * k}px;background-position:${-x * k}px ${-y * k}px" aria-hidden="true"></span>`;
-}
-
-export function renderMenu(container, idCategoria, indice = 0, opts = {}) {
-    const {brilla: brilla = null, estadoItem: estadoItem = {}} = opts;
-    const categoria = buscarCategoria(idCategoria);
-    if (!categoria) return;
-    const total = categoria.items.length;
-    const actual = categoria.items[indice];
-    const anterior = categoria.items[(indice - 1 + total) % total];
-    const siguiente = categoria.items[(indice + 1) % total];
-    const puntos = categoria.items.map((_, i) => `<span class="punto-pagina ${i === indice ? "activo" : ""}"></span>`).join("");
-    const extra = estadoItem[actual.id];
-    container.innerHTML = `\n    ${encabezado(categoria.nombre, "btn-volver-menu")}\n    <div class="carrusel-menu">\n      <button class="flecha-carrusel" id="btn-carrusel-prev" aria-label="Previous">${glifo("izq")}</button>\n      <div class="pista-carrusel" id="pista-carrusel">\n        ${total > 1 ? `<button class="item-carrusel vecino" data-mover="-1" aria-label="${esc(anterior.nombre)}">${iconoItemMenu(anterior, "icono-vecino")}</button>` : ""}\n        <button class="item-carrusel actual ${brilla === actual.id ? "brilla" : ""}" data-item="${actual.id}">\n          <span class="pedestal">${iconoItemMenu(actual, "icono-actual")}</span>\n          <span class="nombre-item-actual">${esc(actual.nombre)}</span>\n          ${extra ? `<span class="estado-item">${esc(extra)}</span>` : ""}\n        </button>\n        ${total > 1 ? `<button class="item-carrusel vecino" data-mover="1" aria-label="${esc(siguiente.nombre)}">${iconoItemMenu(siguiente, "icono-vecino")}</button>` : ""}\n      </div>\n      <button class="flecha-carrusel" id="btn-carrusel-next" aria-label="Next">${glifo("der")}</button>\n    </div>\n    ${total > 1 ? `<div class="paginacion-menu">${puntos}</div>` : ""}\n  `;
 }
 
 function figuraPrimerPlano(ojo, boca, {clase: clase = "", extra: extra = "", pose: pose = "parado", capas2: capas2 = null} = {}) {
@@ -928,32 +825,6 @@ export function renderProgress(container, mascota, lugaresReg) {
     container.innerHTML = `\n    ${encabezado("Places", "btn-volver-consulta")}\n    <div class="lista-journal">\n      <div class="fila-stat"><span class="etiqueta">${glifo("pie", "tenue")} Steps</span><span class="numero">${mascota.pasosTotales.toLocaleString("en-US")}</span></div>\n      <div class="subtitulo-lista">Places</div>\n      ${filas}\n    </div>\n  `;
 }
 
-export function renderCaminar(container, mascota, pasosSesion, opts = {}) {
-    const {mostrarBannerMotion: mostrarBannerMotion = false, hayLugaresPendientes: hayLugaresPendientes = false, estadoSensores: estadoSensores = "", podometroActivo: podometroActivo = false, estado: estado = null} = opts;
-    const bannerMotion = mostrarBannerMotion ? `<button class="banner-sensor" id="btn-habilitar-motion">${glifo("pie")} Tap to count steps automatically</button>` : "";
-    const cara = estado && estado.tipo === "base" ? caraSegunEstado(estado) : spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png");
-    container.innerHTML = `\n    <div class="pantalla-caminar">\n      <div class="escena-caminar en-marcha">\n        <div class="nube lenta" aria-hidden="true"><span class="n1"></span><span class="n2"></span><span class="n3"></span></div>\n        <div class="nube media" aria-hidden="true"><span class="n1"></span><span class="n2"></span><span class="n3"></span></div>\n        <div class="bosque" aria-hidden="true">\n          ${[ 0, 1, 2, 3, 4, 5 ].map(i => `<div class="arbol ${i % 2 ? "der" : ""}" style="animation-delay:-${(i / 6 * 5.5).toFixed(2)}s"><span class="copa"></span><span class="tronco"></span></div>`).join("")}\n        </div>\n        \x3c!-- Baozi camina con ella: su carita rebota a cada paso. --\x3e\n        <div class="mochi-caminando" id="mochi-caminando" aria-hidden="true">${cara}</div>\n        <div class="pies-personaje" id="pies-personaje" aria-hidden="true"></div>\n        <div class="hud-caminar">\n          <button class="boton-volver sobre-escena" id="btn-volver-caminar" aria-label="Back">${glifo("atras")}</button>\n          <div class="chip-pasos">${glifo("pie")} <b class="contador-pasos" id="contador-pasos">${pasosSesion.toLocaleString("en-US")}</b></div>\n          <div class="chip-pasos tenue">TOTAL <b id="total-pasos">${mascota.pasosTotales.toLocaleString("en-US")}</b></div>\n        </div>\n      </div>\n      <div class="barra-caminar">\n        ${bannerMotion}\n        <div class="estado-sensores" id="estado-sensores">${esc(estadoSensores)}</div>\n        <div class="acciones-caminar">\n          ${hayLugaresPendientes ? `<button class="boton boton-fantasma" id="btn-wheretogo-manual">${glifo("pin")} Where to?</button>` : ""}\n          <button class="boton boton-fantasma" id="btn-anotar-pasos">${glifo("pie")} From Health</button>\n          <button class="boton ${podometroActivo ? "boton-fantasma chico" : ""}" id="btn-paso">${podometroActivo ? "+1" : `${glifo("pie")} Step`}</button>\n        </div>\n      </div>\n    </div>\n  `;
-}
-
-function fotoLugarHtml(lugar) {
-    const src = arteDeLugar(lugar.id);
-    return `\n    <img class="relleno-foto" src="${src}" alt="" aria-hidden="true" draggable="false" />\n    <img class="foto-lugar" src="${src}" alt="" draggable="false" />`;
-}
-
-export function renderLugarCerca(container, lugar) {
-    container.innerHTML = `\n    <div class="pantalla-lugar">\n      ${fotoLugarHtml(lugar)}\n      <div class="franja-lugar">\n        <div class="etiqueta-lugar">You're near</div>\n        <div class="titulo-lugar">${esc(lugar.nombre)}</div>\n        <div class="fila-botones">\n          <button class="boton boton-fantasma" data-eleccion-lugar="not_now">Not now</button>\n          <button class="boton" data-eleccion-lugar="explorar">${glifo("pin")} Explore</button>\n        </div>\n      </div>\n    </div>\n  `;
-}
-
-export function renderWhereTo(container, pendientes) {
-    const opciones = pendientes.map(l => `<button class="boton boton-fantasma" data-lugar="${l.id}">${glifo("pin")} ${esc(l.nombre)}</button>`).join("");
-    container.innerHTML = `\n    <div class="tarjeta-narrativa destinos con-cuarto">\n      <div class="titulo">Where to?</div>\n      <div class="opciones-narrativa">\n        ${opciones}\n        <button class="boton-texto" data-lugar="__not_now">Not now</button>\n      </div>\n    </div>\n  `;
-}
-
-export function renderDescubrimiento(container, lugar, opts = {}) {
-    const {fotoGuardada: fotoGuardada = false} = opts;
-    container.innerHTML = `\n    <div class="pantalla-lugar acercando">\n      ${fotoLugarHtml(lugar)}\n      <div class="franja-lugar">\n        <div class="etiqueta-lugar">New place discovered</div>\n        <div class="titulo-lugar">${esc(lugar.nombre)}</div>\n        <div class="texto-lugar">${esc(lugar.dialogo)}</div>\n        <div class="fila-botones">\n          ${fotoGuardada ? `<span class="chip-guardado">${glifo("check")} Photo saved</span>` : `<button id="btn-tomar-foto-descubrimiento" class="boton boton-fantasma" type="button">${glifo("camara")} Take a photo</button>`}\n          <button id="btn-continuar-descubrimiento" class="boton">Continue</button>\n        </div>\n      </div>\n    </div>\n  `;
-}
-
 function escenaEncuentro(contenidoNpc, franja, opts = {}) {
     const {clase: clase = ""} = opts;
     return `\n    <div class="pantalla-encuentro ${clase}">\n      <div class="escenario-npc">${contenidoNpc}</div>\n      <div class="franja-lugar">${franja}</div>\n    </div>\n  `;
@@ -1022,14 +893,6 @@ export function renderEncuentroDespedida(container, npc = null) {
     container.innerHTML = escenaEncuentro(npc ? spriteNpc(npc) : `<div class="silueta-npc" aria-hidden="true">·</div>`, `<div class="titulo-lugar">See you around!</div>`, {
         clase: "yendose"
     });
-}
-
-export function renderMinijuegoBase(container, mascota, estado, opts = {}) {
-    const {mostrarBannerMotion: mostrarBannerMotion = false, sacudidaActiva: sacudidaActiva = false} = opts;
-    const bannerMotion = mostrarBannerMotion ? `<button class="banner-sensor" id="btn-habilitar-motion">Tap to shake your phone and catch</button>` : "";
-    const archivoOjo = `ojo_base_energia_${estado.nivelEnergia || "alta"}.png`;
-    const archivoBoca = `boca_base_${FELICIDAD_A_BOCA[estado.nivelFelicidad] ?? "neutral"}.png`;
-    container.innerHTML = `\n    <div class="pantalla-minijuego" id="area-minijuego">\n      <div class="caja-cara-minijuego" id="caja-cara-minijuego" data-boca-cerrada="${archivoBoca}">\n        ${spriteCara(archivoOjo, archivoBoca)}\n        <div class="aro-atrape"></div>\n      </div>\n      ${bannerMotion}\n      <div class="hud-minijuego">\n        <span class="chip-pasos" id="minijuego-atrapadas">CAUGHT 0</span>\n        <span class="chip-pasos" id="minijuego-tiempo">5.0</span>\n      </div>\n      <div class="pista-minijuego">${sacudidaActiva ? "Shake or tap to catch!" : "Tap the food to catch it!"}</div>\n    </div>\n  `;
 }
 
 function fotoArteDelDia(entrada) {

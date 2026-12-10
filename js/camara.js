@@ -4,7 +4,7 @@ export const ALTO_FOTO = 132;
 
 export const PALETA_LENTE = [ [ 22, 20, 22 ], [ 62, 56, 58 ], [ 110, 100, 100 ], [ 172, 160, 156 ], [ 226, 214, 204 ], [ 244, 238, 226 ] ];
 
-const BAYER4 = [ 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 ].map((v => v / 16 - .5 + 1 / 32));
+const BAYER4 = [ 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 ].map(v => v / 16 - .5 + 1 / 32);
 
 export function recorte43(w, h) {
     const objetivo = 4 / 3;
@@ -190,7 +190,7 @@ function abrirDB() {
         dbPromesa = Promise.resolve(null);
         return dbPromesa;
     }
-    dbPromesa = new Promise((resolve => {
+    dbPromesa = new Promise(resolve => {
         try {
             const peticion = indexedDB.open(DB_NOMBRE, DB_VERSION);
             peticion.onupgradeneeded = () => {
@@ -206,7 +206,7 @@ function abrirDB() {
         } catch (e) {
             resolve(null);
         }
-    }));
+    });
     return dbPromesa;
 }
 
@@ -230,21 +230,21 @@ export async function precargarFotos() {
         precargadas = true;
         return;
     }
-    await new Promise((resolve => {
+    await new Promise(resolve => {
         try {
             const tx = db.transaction(TIENDA, "readonly");
             const peticion = tx.objectStore(TIENDA).getAll();
             peticion.onsuccess = () => {
-                const leidas = (peticion.result || []).filter((f => f && f.dataUrl)).map(normalizar);
-                const yaEstan = new Set(leidas.map((f => f.clave)));
-                fotos = [ ...leidas, ...fotos.filter((f => !yaEstan.has(f.clave))) ].sort(((a, b) => a.t - b.t));
+                const leidas = (peticion.result || []).filter(f => f && f.dataUrl).map(normalizar);
+                const yaEstan = new Set(leidas.map(f => f.clave));
+                fotos = [ ...leidas, ...fotos.filter(f => !yaEstan.has(f.clave)) ].sort((a, b) => a.t - b.t);
                 resolve();
             };
             peticion.onerror = () => resolve();
         } catch (e) {
             resolve();
         }
-    }));
+    });
     precargadas = true;
 }
 
@@ -257,12 +257,7 @@ export function todasLasFotos() {
 }
 
 export function fotosDelDia(dia) {
-    return fotos.filter((f => f.dia === dia)).reverse();
-}
-
-export function fotoRealDelDia(dia) {
-    const lista = fotosDelDia(dia);
-    return lista.length ? lista[0].dataUrl : null;
+    return fotos.filter(f => f.dia === dia).reverse();
 }
 
 export function fotoDeLugar(idLugar) {
@@ -287,9 +282,9 @@ export async function guardarFoto({dataUrl: dataUrl, dia: dia, lugar: lugar = nu
         stickers: Array.isArray(stickers) ? stickers.slice(0, 8) : []
     };
     fotos.push(foto);
-    const db = await Promise.race([ abrirDB(), new Promise((r => setTimeout((() => r(null)), 1500))) ]);
+    const db = await Promise.race([ abrirDB(), new Promise(r => setTimeout(() => r(null), 1500)) ]);
     if (db) {
-        await new Promise((resolve => {
+        await new Promise(resolve => {
             setTimeout(resolve, 1500);
             try {
                 const tx = db.transaction(TIENDA, "readwrite");
@@ -300,18 +295,18 @@ export async function guardarFoto({dataUrl: dataUrl, dia: dia, lugar: lugar = nu
             } catch (e) {
                 resolve();
             }
-        }));
+        });
     }
     return foto;
 }
 
 export async function borrarFoto(clave) {
     const antes = fotos.length;
-    fotos = fotos.filter((f => f.clave !== clave));
+    fotos = fotos.filter(f => f.clave !== clave);
     if (fotos.length === antes) return false;
-    const db = await Promise.race([ abrirDB(), new Promise((r => setTimeout((() => r(null)), 1500))) ]);
+    const db = await Promise.race([ abrirDB(), new Promise(r => setTimeout(() => r(null), 1500)) ]);
     if (db) {
-        await new Promise((resolve => {
+        await new Promise(resolve => {
             setTimeout(resolve, 1500);
             try {
                 const tx = db.transaction(TIENDA, "readwrite");
@@ -322,22 +317,22 @@ export async function borrarFoto(clave) {
             } catch (e) {
                 resolve();
             }
-        }));
+        });
     }
     return true;
 }
 
 export async function importarFotos(lista) {
-    const yaEstan = new Set(fotos.map((f => f.clave)));
-    const nuevas = (Array.isArray(lista) ? lista : []).filter((f => f && typeof f.clave === "string" && typeof f.dataUrl === "string" && f.dataUrl.startsWith("data:image/") && !yaEstan.has(f.clave))).map((f => ({
+    const yaEstan = new Set(fotos.map(f => f.clave));
+    const nuevas = (Array.isArray(lista) ? lista : []).filter(f => f && typeof f.clave === "string" && typeof f.dataUrl === "string" && f.dataUrl.startsWith("data:image/") && !yaEstan.has(f.clave)).map(f => ({
         ...normalizar(f),
         stickers: Array.isArray(f.stickers) ? f.stickers.slice(0, 8) : []
-    })));
+    }));
     if (!nuevas.length) return 0;
-    fotos = [ ...fotos, ...nuevas ].sort(((a, b) => a.t - b.t));
+    fotos = [ ...fotos, ...nuevas ].sort((a, b) => a.t - b.t);
     const db = await abrirDB();
     if (db) {
-        await new Promise((resolve => {
+        await new Promise(resolve => {
             try {
                 const tx = db.transaction(TIENDA, "readwrite");
                 const tienda = tx.objectStore(TIENDA);
@@ -348,13 +343,13 @@ export async function importarFotos(lista) {
             } catch (e) {
                 resolve();
             }
-        }));
+        });
     }
     return nuevas.length;
 }
 
 export function abrirCaptura({frontal: frontal = false, galeria: galeria = false} = {}) {
-    return new Promise((resolve => {
+    return new Promise(resolve => {
         const input = document.createElement("input");
         input.type = "file";
         input.accept = "image/*";
@@ -369,19 +364,19 @@ export function abrirCaptura({frontal: frontal = false, galeria: galeria = false
             resolve(archivo);
             input.remove();
         };
-        input.addEventListener("change", (() => {
+        input.addEventListener("change", () => {
             terminar(input.files && input.files[0] ? input.files[0] : null);
-        }));
-        window.addEventListener("focus", (() => setTimeout((() => terminar(input.files && input.files[0] ? input.files[0] : null)), 4e3)), {
+        });
+        window.addEventListener("focus", () => setTimeout(() => terminar(input.files && input.files[0] ? input.files[0] : null), 4e3), {
             once: true
         });
         document.body.appendChild(input);
         input.click();
-    }));
+    });
 }
 
 export function cargarImagen(file) {
-    return new Promise(((resolve, reject) => {
+    return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
         const img = new Image;
         img.onload = () => {
@@ -393,5 +388,5 @@ export function cargarImagen(file) {
             reject(e);
         };
         img.src = url;
-    }));
+    });
 }

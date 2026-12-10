@@ -90,7 +90,7 @@ import { limpiarCuaderno } from "./estiloDiario.js";
 
 import { Palabras, PALABRAS, decirEnVoz, hayVoz } from "./palabras.js";
 
-import { PreguntasPareja, preguntaPorId, RESPUESTAS_QUIEN, MAX_NOTA } from "./preguntas.js";
+import { PreguntasPareja, RESPUESTAS_QUIEN, MAX_NOTA } from "./preguntas.js";
 
 import { tieneSticker, srcStickerLugar, cuantosTiene } from "./album.js";
 
@@ -108,13 +108,9 @@ const COMIDA_REL = [ "comida/comida_manzana.png", "comida/comida_naranja.png", "
 
 const screenEl = document.getElementById("screen");
 
-const tabbarEl = document.getElementById("tabbar");
-
 const marcoEl = document.querySelector(".marco-manito");
 
-const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "descubrimiento", "lugarcerca", "encuentro", "carta", "final", "lente", "caminar", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "ritmo", "tejo", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles", "pregunta", "fiesta" ]);
-
-const VISTAS_CON_TABBAR = new Set([]);
+const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "encuentro", "carta", "final", "lente", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "ritmo", "tejo", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles", "pregunta", "fiesta" ]);
 
 const veloEl = document.getElementById("velo-transicion");
 
@@ -366,8 +362,6 @@ const controller = new ControladorVistas;
 
 let guardadoAuto;
 
-let pasosSesion = 0;
-
 let encuentro = null;
 
 let minijuego = null;
@@ -420,21 +414,9 @@ function marcarVista() {
 
 let permisoMotionEstado = Sensores.motionRequierePermiso() ? "unknown" : Sensores.motionDisponible() ? "granted" : "unnecessary";
 
-let watchIdGPS = null;
-
-let detenerMotionCaminar = null;
-
-let detectorPasosGPS = null;
-
 let volanteJuego = null;
 
 let detenerMotionMinijuego = null;
-
-let lugarCercaDetectado = null;
-
-let lugarDescubierto = null;
-
-let fotoDelDescubrimiento = false;
 
 function diaEspecialHoy(ahora = new Date) {
     try {
@@ -533,9 +515,7 @@ function wirePreguntaPasos() {
     const nota = document.getElementById("pasos-nota");
     const salir = () => {
         preguntaPasos = null;
-        if (p.volverA === "caminar") {
-            conTransicion(volverACaminar);
-        } else if (p.volverA === "diario") abrirCuaderno("diary"); else conTransicion(irACasa);
+        if (p.volverA === "diario") abrirCuaderno("diary"); else conTransicion(irACasa);
     };
     input.addEventListener("input", () => {
         const limpio = input.value.replace(/[^0-9]/g, "").slice(0, 6);
@@ -568,13 +548,6 @@ function wirePreguntaPasos() {
         input.blur();
         guardarPasosAnotados(p, n);
     });
-}
-
-function volverACaminar() {
-    controller.vista = "caminar";
-    if (permisoMotionEstado === "granted") activarPedometro();
-    renderVistaActual();
-    iniciarSensoresCaminar();
 }
 
 function guardarPasosAnotados(p, n) {
@@ -615,9 +588,7 @@ function guardarPasosAnotados(p, n) {
         if (mostrarCartaSiCorresponde({
             pasosTotales: mascota.pasosTotales
         })) return;
-        if (p.volverA === "caminar") {
-            conTransicion(volverACaminar);
-        } else if (p.volverA === "diario") abrirCuaderno("diary"); else conTransicion(irACasa);
+        if (p.volverA === "diario") abrirCuaderno("diary"); else conTransicion(irACasa);
     }, DURACION_FEEDBACK_MS + 300);
 }
 
@@ -929,18 +900,10 @@ function confirmarNombre() {
     });
 }
 
-function actualizarTabbar() {
-    tabbarEl.classList.toggle("oculto", !VISTAS_CON_TABBAR.has(controller.vista));
-    for (const boton of tabbarEl.querySelectorAll("button")) {
-        boton.classList.toggle("activo", boton.dataset.cat === controller.categoria);
-    }
-}
-
 function prepararVista(nombre) {
     if (lenteAbierto && nombre !== "lente") cerrarLente();
     if (nombre !== "fiesta") FiestaCo.cerrar();
     controller.vista = nombre;
-    actualizarTabbar();
     actualizarMarco();
     screenEl.classList.toggle("sin-margen", VISTAS_SIN_MARGEN.has(nombre));
 }
@@ -948,7 +911,6 @@ function prepararVista(nombre) {
 function irACasa() {
     if (lenteAbierto) cerrarLente();
     FiestaCo.cerrar();
-    detenerSensoresCaminar();
     if (minijuego) {
         const m = minijuego;
         minijuego = null;
@@ -985,7 +947,6 @@ function musicaDeFondo() {
 function renderVistaActual() {
     musicaDeFondo();
     sonidoDelClima();
-    actualizarTabbar();
     actualizarMarco();
     screenEl.classList.toggle("sin-margen", VISTAS_SIN_MARGEN.has(controller.vista));
     switch (controller.vista) {
@@ -1065,42 +1026,8 @@ function renderVistaActual() {
         renderFechasActual();
         break;
 
-      case "menu":
-        renderMenuActual();
-        break;
-
       case "consulta":
         renderConsulta();
-        break;
-
-      case "caminar":
-        R.renderCaminar(screenEl, mascota, pasosSesion, {
-            mostrarBannerMotion: permisoMotionEstado === "unknown",
-            hayLugaresPendientes: lugaresReg.pendientes().length > 0,
-            podometroActivo: !!detenerMotionCaminar,
-            estado: estadoCara(mascota)
-        });
-        wireCaminar();
-        break;
-
-      case "wheretogo":
-        {
-            const aca = ultimaPosicion ? ciudadDe(ultimaPosicion.lat, ultimaPosicion.lon) : CIUDADES[0];
-            R.renderWhereTo(screenEl, lugaresReg.pendientes().filter(l => amigos.lugarVisible(l.id, lugaresReg.desbloqueados) && ciudadDeLugar(l).id === aca.id));
-        }
-        wireWhereTo();
-        break;
-
-      case "lugarcerca":
-        R.renderLugarCerca(screenEl, lugarCercaDetectado);
-        wireLugarCerca();
-        break;
-
-      case "descubrimiento":
-        R.renderDescubrimiento(screenEl, lugarDescubierto, {
-            fotoGuardada: fotoDelDescubrimiento
-        });
-        wireDescubrimiento();
         break;
 
       case "encuentro":
@@ -3324,7 +3251,7 @@ let watchFinal = null;
 
 let pedidoPendiente = false;
 
-const VISTAS_INTERRUMPIBLES = new Set([ "cara", "menu", "consulta", "caminar", "heladera", "mapa", "mapadia", "jardin" ]);
+const VISTAS_INTERRUMPIBLES = new Set([ "cara", "consulta", "heladera", "mapa", "mapadia", "jardin" ]);
 
 function dejarDeVigilar() {
     if (watchFinal !== null) {
@@ -3356,7 +3283,6 @@ function intentarPedido() {
     }
     if (!VISTAS_INTERRUMPIBLES.has(controller.vista) || minijuego) return;
     pedidoPendiente = false;
-    if (controller.vista === "caminar") detenerSensoresCaminar();
     conTransicion(() => Final.abrirPedido());
 }
 
@@ -3512,67 +3438,6 @@ function abrirLenteDesdeMenu() {
     });
 }
 
-function abrirCategoriaDesdeTab(idCategoria) {
-    if (idCategoria === controller.categoria && controller.vista === "menu") return;
-    Sonido.sonar("tocar");
-    conTransicion(() => {
-        controller.abrirCategoria(idCategoria);
-        renderVistaActual();
-    });
-}
-
-function renderMenuActual() {
-    R.renderMenu(screenEl, controller.categoria, controller.indiceCarrusel, {
-        estadoItem: {
-            sound: Sonido.sonidoHabilitado() ? "ON" : "OFF"
-        }
-    });
-    wireMenu();
-}
-
-function moverCarrusel(delta) {
-    controller.moverCarrusel(delta);
-    Sonido.sonar("tocar");
-    renderMenuActual();
-}
-
-const UMBRAL_SWIPE_PX = 32;
-
-function wireSwipeCarrusel(pista) {
-    let xInicio = null;
-    pista.addEventListener("touchstart", e => {
-        xInicio = e.touches[0].clientX;
-    }, {
-        passive: true
-    });
-    pista.addEventListener("touchend", e => {
-        if (xInicio === null) return;
-        const delta = e.changedTouches[0].clientX - xInicio;
-        xInicio = null;
-        if (delta > UMBRAL_SWIPE_PX) moverCarrusel(-1); else if (delta < -UMBRAL_SWIPE_PX) moverCarrusel(1);
-    });
-}
-
-function wireMenu() {
-    document.getElementById("btn-volver-menu").addEventListener("click", () => {
-        conTransicion(() => {
-            controller.cerrarCategoria();
-            renderVistaActual();
-        });
-    });
-    const actual = screenEl.querySelector(".item-carrusel.actual");
-    if (actual) actual.addEventListener("click", () => manejarTapItem(actual.dataset.item));
-    for (const vecino of screenEl.querySelectorAll(".item-carrusel.vecino")) {
-        vecino.addEventListener("click", () => moverCarrusel(Number(vecino.dataset.mover)));
-    }
-    const btnPrev = document.getElementById("btn-carrusel-prev");
-    const btnNext = document.getElementById("btn-carrusel-next");
-    if (btnPrev) btnPrev.addEventListener("click", () => moverCarrusel(-1));
-    if (btnNext) btnNext.addEventListener("click", () => moverCarrusel(1));
-    const pista = document.getElementById("pista-carrusel");
-    if (pista) wireSwipeCarrusel(pista);
-}
-
 function manejarTapItem(itemId, opts = {}) {
     const resultado = ejecutarItemMenu(itemId, mascota, Date.now());
     if (!resultado) return false;
@@ -3599,21 +3464,8 @@ function manejarTapItem(itemId, opts = {}) {
                 renderVistaActual();
             });
         }
-    } else if (resultado.tipo === "caminar") {
-        conTransicion(iniciarCaminar);
     } else if (resultado.tipo === "lente") {
         if (Final.fotoPedida()) conTransicion(() => Final.abrirPedido()); else conTransicion(abrirLenteDesdeMenu);
-    } else if (resultado.tipo === "ajuste") {
-        Sonido.alternarSonido();
-        if (!Sonido.sonidoHabilitado()) Musica.detener(.1);
-        sonidoDelClima();
-        renderMenuActual();
-    } else if (resultado.tipo === "consulta") {
-        Sonido.sonar("tocar");
-        conTransicion(() => {
-            controller.abrirConsulta(resultado.dato);
-            renderVistaActual();
-        });
     }
 }
 
@@ -3667,20 +3519,17 @@ function mostrarFeedbackAccion(itemId, opts = {}) {
         return;
     }
     controller.vista = "feedback";
-    actualizarTabbar();
     setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_ACCION_MS);
 }
 
 function mostrarFeedback(titulo, opts = {}) {
     controller.vista = "feedback";
-    actualizarTabbar();
     conTransicion(() => R.renderFeedback(screenEl, titulo, opts));
     setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS);
 }
 
 function mostrarAviso(titulo, subtitulo) {
     controller.vista = "feedback";
-    actualizarTabbar();
     conTransicion(() => R.renderAviso(screenEl, titulo, subtitulo));
     setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 300);
 }
@@ -4029,7 +3878,6 @@ function abrirDecorarDia(clave, estilo = undefined, transicion = true) {
     const empezar = () => {
         if (decorando && decorando.ui) decorando.ui.destruir();
         controller.vista = "decorar";
-        actualizarTabbar();
         actualizarMarco();
         screenEl.classList.add("sin-margen");
         const inicial = estilo !== undefined ? estilo : entrada.estilo || null;
@@ -4952,7 +4800,6 @@ function abrirEscribir(como = null) {
         alDiario: !!como.alDiario
     };
     controller.vista = "escribir";
-    actualizarTabbar();
     actualizarMarco();
     screenEl.classList.add("sin-margen");
     const claveHoy = claveDelDiaLogico();
@@ -5185,269 +5032,6 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
     }
 }
 
-function iniciarCaminar() {
-    pasosSesion = 0;
-    controller.vista = "caminar";
-    if (permisoMotionEstado === "granted") activarPedometro();
-    renderVistaActual();
-    iniciarSensoresCaminar();
-}
-
-function manejarPosicionGPS(lat, lon) {
-    if (!mascota || controller.vista !== "caminar") return;
-    const lugar = lugaresReg.lugarEnRango(lat, lon, Date.now());
-    if (lugar) {
-        lugarCercaDetectado = lugar;
-        vibrar(40);
-        conTransicion(() => {
-            controller.vista = "lugarcerca";
-            renderVistaActual();
-        });
-    }
-}
-
-function manejarErrorGPS(error) {
-    if (error && error.code === error.PERMISSION_DENIED) {
-        const estadoEl = document.getElementById("estado-sensores");
-        if (estadoEl) estadoEl.textContent = "No location — use “Where to?” to explore.";
-    }
-}
-
-let bloqueoPantalla = null;
-
-async function tomarWakeLock() {
-    try {
-        if (!("wakeLock" in navigator) || bloqueoPantalla) return;
-        bloqueoPantalla = await navigator.wakeLock.request("screen");
-        bloqueoPantalla.addEventListener("release", () => {
-            bloqueoPantalla = null;
-        });
-    } catch (e) {
-        bloqueoPantalla = null;
-    }
-}
-
-function soltarWakeLock() {
-    if (!bloqueoPantalla) return;
-    bloqueoPantalla.release().catch(() => {});
-    bloqueoPantalla = null;
-}
-
-function iniciarSensoresCaminar() {
-    tomarWakeLock();
-    if (Sensores.geolocationDisponible() && watchIdGPS === null) {
-        watchIdGPS = Sensores.iniciarSeguimientoGPS(manejarPosicionGPS, manejarErrorGPS);
-    }
-    if (permisoMotionEstado === "granted") activarPedometro();
-}
-
-function detenerSensoresCaminar() {
-    soltarWakeLock();
-    if (watchIdGPS !== null) {
-        Sensores.detenerSeguimientoGPS(watchIdGPS);
-        watchIdGPS = null;
-    }
-    if (detenerMotionCaminar) {
-        detenerMotionCaminar();
-        detenerMotionCaminar = null;
-    }
-    detectorPasosGPS = null;
-}
-
-function activarPedometro() {
-    if (detenerMotionCaminar) return;
-    detectorPasosGPS = new Sensores.DetectorPasos;
-    detenerMotionCaminar = Sensores.iniciarEscuchaMotion((x, y, z, ahoraSeg) => {
-        if (controller.vista !== "caminar") return;
-        if (detectorPasosGPS.procesarLectura(x, y, z, ahoraSeg)) registrarPasoDetectado();
-    });
-}
-
-async function habilitarMotion() {
-    permisoMotionEstado = await Sensores.pedirPermisoMotion();
-    if (permisoMotionEstado === "granted" && controller.vista === "caminar") activarPedometro();
-    renderVistaActual();
-}
-
-function descubrirLugar(idLugar) {
-    lugarDescubierto = lugaresReg.descubrir(mascota, idLugar, Date.now());
-    fotoDelDescubrimiento = false;
-    diario.anotarLugar(idLugar);
-    alSellar(idLugar);
-    Musica.tocar("descubrimiento");
-    guardarTodo();
-}
-
-function wireWhereTo() {
-    for (const boton of screenEl.querySelectorAll("[data-lugar]")) {
-        boton.addEventListener("click", () => {
-            const idLugar = boton.dataset.lugar;
-            if (idLugar === "__not_now") {
-                conTransicion(() => {
-                    controller.vista = "caminar";
-                    renderVistaActual();
-                });
-                return;
-            }
-            descubrirLugar(idLugar);
-            conTransicion(() => {
-                controller.vista = "descubrimiento";
-                renderVistaActual();
-            });
-        });
-    }
-}
-
-function wireLugarCerca() {
-    for (const boton of screenEl.querySelectorAll("[data-eleccion-lugar]")) {
-        boton.addEventListener("click", () => {
-            const lugar = lugarCercaDetectado;
-            if (boton.dataset.eleccionLugar === "explorar") {
-                descubrirLugar(lugar.id);
-                lugarCercaDetectado = null;
-                controller.vista = "descubrimiento";
-            } else {
-                lugaresReg.marcarOfrecido(lugar.id, Date.now());
-                guardarTodo();
-                lugarCercaDetectado = null;
-                controller.vista = "caminar";
-            }
-            conTransicion(renderVistaActual);
-        });
-    }
-}
-
-function volverADescubrimiento() {
-    conTransicion(() => {
-        prepararVista("descubrimiento");
-        renderVistaActual();
-    });
-}
-
-function wireDescubrimiento() {
-    const btnFoto = document.getElementById("btn-tomar-foto-descubrimiento");
-    if (btnFoto) {
-        btnFoto.addEventListener("click", () => {
-            Musica.detener(.3);
-            conTransicion(() => abrirLenteEnPantalla({
-                modo: "foto",
-                lugar: lugarDescubierto ? lugarDescubierto.id : null,
-                titulo: lugarDescubierto ? lugarDescubierto.nombre.toUpperCase() : `${Personaje.nombre().toUpperCase()} LENS`,
-                alGuardar: () => {
-                    fotoDelDescubrimiento = true;
-                    if (mascota) diario.anotarFoto();
-                    guardarTodo();
-                    volverADescubrimiento();
-                },
-                alSalir: volverADescubrimiento
-            }));
-        });
-    }
-    document.getElementById("btn-continuar-descubrimiento").addEventListener("click", () => {
-        if (mostrarCartaSiCorresponde({
-            lugarDescubierto: lugarDescubierto?.id
-        })) return;
-        Musica.detener();
-        conTransicion(() => {
-            controller.vista = "caminar";
-            renderVistaActual();
-        });
-    });
-}
-
-function wireCaminar() {
-    document.getElementById("btn-volver-caminar").addEventListener("click", () => {
-        detenerSensoresCaminar();
-        conTransicion(irACasa);
-    });
-    document.getElementById("btn-paso").addEventListener("click", () => registrarPasoDetectado());
-    document.getElementById("btn-anotar-pasos").addEventListener("click", () => {
-        detenerSensoresCaminar();
-        abrirPreguntaPasos({
-            clave: claveDelDia(),
-            cuando: "today"
-        }, {
-            volverA: "caminar"
-        });
-    });
-    const btnManual = document.getElementById("btn-wheretogo-manual");
-    if (btnManual) {
-        btnManual.addEventListener("click", () => {
-            conTransicion(() => {
-                controller.vista = "wheretogo";
-                renderVistaActual();
-            });
-        });
-    }
-    const btnMotion = document.getElementById("btn-habilitar-motion");
-    if (btnMotion) btnMotion.addEventListener("click", habilitarMotion);
-}
-
-function animarPaso() {
-    for (const id of [ "pies-personaje", "mochi-caminando" ]) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        el.classList.remove("paso");
-        void el.offsetWidth;
-        el.classList.add("paso");
-    }
-}
-
-function actualizarContadorPasos() {
-    const el = document.getElementById("contador-pasos");
-    const total = document.getElementById("total-pasos");
-    if (el) el.textContent = pasosSesion.toLocaleString("en-US");
-    if (total) total.textContent = mascota.pasosTotales.toLocaleString("en-US");
-    if (!el) renderVistaActual();
-}
-
-function registrarPasoDetectado() {
-    pasosSesion += 1;
-    const ahora = Date.now();
-    const seDisparoOrgulloso = mascota.registrarPasos(1, ahora);
-    diario.sumarPasos(1);
-    if (pasosSesion % 50 === 0) eventoAmigos(estadoParaAmigos());
-    const npc = npcsReg.talVezEncontrarAlguien(1, ahora);
-    guardarTodo();
-    if (npc) {
-        encuentro = {
-            npc: npc,
-            paso: "anuncio",
-            pendienteEnamorado: false
-        };
-        diario.anotarNpc(npc.id);
-        vibrar(40);
-        Sonido.sonar("encuentro");
-        conTransicion(() => {
-            controller.vista = "encuentro";
-            renderVistaActual();
-        });
-        return;
-    }
-    if (seDisparoOrgulloso) {
-        vibrar([ 30, 60, 30 ]);
-        Sonido.sonar("hito");
-        diario.anotarHito(`${mascota.pasosTotales.toLocaleString("en-US")} steps`);
-        controller.vista = "feedback";
-        conTransicion(() => R.renderFeedback(screenEl, `${mascota.pasosTotales.toLocaleString("en-US")} steps!`, {
-            icono: "pie"
-        }));
-        setTimeout(() => {
-            conTransicion(() => {
-                controller.vista = "caminar";
-                renderVistaActual();
-            });
-        }, DURACION_FEEDBACK_MS + 300);
-        return;
-    }
-    if (mostrarCartaSiCorresponde({
-        pasosTotales: mascota.pasosTotales
-    })) return;
-    controller.vista = "caminar";
-    actualizarContadorPasos();
-    animarPaso();
-}
-
 function huboCartaHoy() {
     const e = diario && diario.entradaDe(claveDelDia());
     return !!e && e.cartas.length > 0;
@@ -5664,7 +5248,6 @@ let pesca = null;
 
 function iniciarPescaJuego() {
     controller.vista = "pesca";
-    actualizarTabbar();
     actualizarMarco();
     screenEl.classList.add("sin-margen");
     const h = (new Date).getHours();
@@ -5714,7 +5297,6 @@ function terminarPesca(r = {}) {
 
 function iniciarMinijuego() {
     controller.vista = "minijuego";
-    actualizarTabbar();
     actualizarMarco();
     screenEl.classList.add("sin-margen");
     minijuego = iniciarJuego(screenEl, {
@@ -5827,7 +5409,6 @@ let juegoTele = null;
 
 function iniciarJuegoTele(cual) {
     controller.vista = cual;
-    actualizarTabbar();
     actualizarMarco();
     screenEl.classList.add("sin-margen");
     Musica.detener(.3);
@@ -6020,7 +5601,6 @@ document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && mascota) {
         tick();
         setTimeout(() => revisarLugares(true), 1500);
-        if (controller.vista === "caminar") tomarWakeLock();
     } else if (document.visibilityState === "hidden" && mascota) {
         dejarDeVigilar();
         guardarTodo();
@@ -6030,10 +5610,6 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("beforeunload", () => {
     if (mascota) guardarTodo();
 });
-
-for (const boton of tabbarEl.querySelectorAll("button[data-cat]")) {
-    boton.addEventListener("click", () => abrirCategoriaDesdeTab(boton.dataset.cat));
-}
 
 window.__mochi = {
     get vista() {
@@ -6111,7 +5687,6 @@ window.__mochi = {
         dia: diaParaPreguntarPasos()
     }),
     musica: () => Musica.escenaSonando(),
-    caminar: () => conTransicion(iniciarCaminar),
     clima: t => {
         Clima.forzar(t);
         if (t && Clima.esMalo(t)) {

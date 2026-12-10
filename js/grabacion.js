@@ -20,7 +20,7 @@ let actual = null;
 
 function abrirDB() {
     if (db) return Promise.resolve(db);
-    return new Promise((resolve => {
+    return new Promise(resolve => {
         try {
             const pedido = indexedDB.open(DB_NOMBRE, DB_VERSION);
             pedido.onupgradeneeded = () => {
@@ -41,11 +41,11 @@ function abrirDB() {
         } catch (e) {
             resolve(null);
         }
-    }));
+    });
 }
 
 function tx(tienda, modo, fn) {
-    return abrirDB().then((d => new Promise((resolve => {
+    return abrirDB().then(d => new Promise(resolve => {
         if (!d) return resolve(null);
         try {
             const t = d.transaction(tienda, modo);
@@ -56,7 +56,7 @@ function tx(tienda, modo, fn) {
         } catch (e) {
             resolve(null);
         }
-    }))));
+    }));
 }
 
 export function sePuedeGrabar() {
@@ -96,18 +96,18 @@ const RESTRICCIONES = {
 
 export const TOPE_PERMISOS_MS = 8e3;
 
-const esperar = ms => new Promise((r => setTimeout(r, ms)));
+const esperar = ms => new Promise(r => setTimeout(r, ms));
 
 function pedirMedios(restricciones, ms = TOPE_PERMISOS_MS) {
-    return new Promise(((resolve, reject) => {
+    return new Promise((resolve, reject) => {
         let listo = false;
-        const tm = setTimeout((() => {
+        const tm = setTimeout(() => {
             listo = true;
             reject(Object.assign(new Error("timeout"), {
                 name: "TimeoutError"
             }));
-        }), ms);
-        navigator.mediaDevices.getUserMedia(restricciones).then((s => {
+        }, ms);
+        navigator.mediaDevices.getUserMedia(restricciones).then(s => {
             if (restricciones.video) camaraOk = true;
             if (listo) {
                 for (const t of s.getTracks()) t.stop();
@@ -116,13 +116,13 @@ function pedirMedios(restricciones, ms = TOPE_PERMISOS_MS) {
             listo = true;
             clearTimeout(tm);
             resolve(s);
-        }), (e => {
+        }, e => {
             if (listo) return;
             listo = true;
             clearTimeout(tm);
             reject(e);
-        }));
-    }));
+        });
+    });
 }
 
 let camaraOk = false;
@@ -140,8 +140,8 @@ function microAbierto() {
 }
 
 function actualizarCaptura() {
-    const grabandoAudio = !!actual && actual.stream.getAudioTracks().some((t => t.readyState === "live"));
-    capturaDeAudio(probandoMic || grabandoAudio || !!microVivo && microVivo.getAudioTracks().some((t => t.readyState === "live")));
+    const grabandoAudio = !!actual && actual.stream.getAudioTracks().some(t => t.readyState === "live");
+    capturaDeAudio(probandoMic || grabandoAudio || !!microVivo && microVivo.getAudioTracks().some(t => t.readyState === "live"));
 }
 
 const CLAVE_PRUEBA = "baozi_prueba_mic";
@@ -171,7 +171,7 @@ function medidor(stream, ctx) {
     let fuente;
     let an;
     try {
-        if (ctx.state !== "running") ctx.resume().catch((() => {}));
+        if (ctx.state !== "running") ctx.resume().catch(() => {});
         fuente = ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
         an = ctx.createAnalyser();
         an.fftSize = 1024;
@@ -185,7 +185,7 @@ function medidor(stream, ctx) {
         pico: 0,
         medido: false
     };
-    const iv = setInterval((() => {
+    const iv = setInterval(() => {
         if (ctx.state !== "running") return;
         an.getByteTimeDomainData(buf);
         let max = 0;
@@ -196,7 +196,7 @@ function medidor(stream, ctx) {
         m.nivel = max / 128;
         m.medido = true;
         if (m.nivel > m.pico) m.pico = m.nivel;
-    }), 80);
+    }, 80);
     m.parar = () => {
         clearInterval(iv);
         try {
@@ -211,7 +211,7 @@ export function contextoParaMedir() {
     if (!C) return null;
     try {
         const c = new C;
-        c.resume().catch((() => {}));
+        c.resume().catch(() => {});
         return c;
     } catch (e) {
         return null;
@@ -246,16 +246,16 @@ export async function probarMicrofono({ctx: ctx = null, alNivel: alNivel = null,
     }
     const pista = s.getAudioTracks()[0];
     const m = medidor(s, ctx);
-    await new Promise((listo => {
+    await new Promise(listo => {
         const t0 = Date.now();
-        const iv = setInterval((() => {
+        const iv = setInterval(() => {
             if (m && alNivel) alNivel(m.nivel);
             if (Date.now() - t0 >= ms) {
                 clearInterval(iv);
                 listo();
             }
-        }), 80);
-    }));
+        }, 80);
+    });
     const viva = !!pista && pista.readyState === "live";
     const muda = !!pista && pista.muted;
     const medido = !!(m && m.medido);
@@ -323,19 +323,19 @@ export function abrirMicrofono() {
     try {
         intento = navigator.mediaDevices.getUserMedia({
             audio: RESTRICCIONES.audio
-        }).then((s => {
+        }).then(s => {
             if (gen !== generacionMic || microAbierto()) for (const t of s.getTracks()) t.stop(); else microVivo = s;
-        }), (() => {}));
+        }, () => {});
     } catch (e) {
         intento = Promise.resolve();
     }
-    const fin = intento.then((() => {
+    const fin = intento.then(() => {
         actualizarCaptura();
         return microAbierto();
-    }));
-    abriendoMic = Promise.race([ fin, esperar(TOPE_PERMISOS_MS).then((() => microAbierto())) ]).finally((() => {
+    });
+    abriendoMic = Promise.race([ fin, esperar(TOPE_PERMISOS_MS).then(() => microAbierto()) ]).finally(() => {
         abriendoMic = null;
-    }));
+    });
     return abriendoMic;
 }
 
@@ -378,8 +378,8 @@ export async function pedirPermisos({dejarMicAbierto: dejarMicAbierto = false} =
 export function asegurarPermisos({tope: tope = TOPE_PERMISOS_MS} = {}) {
     const pedido = pedirPermisos({
         dejarMicAbierto: true
-    }).then((r => r.camara && r.microfono)).catch((() => false));
-    return Promise.race([ pedido, esperar(tope).then((() => false)) ]);
+    }).then(r => r.camara && r.microfono).catch(() => false);
+    return Promise.race([ pedido, esperar(tope).then(() => false) ]);
 }
 
 export const grabando = () => !!actual;
@@ -388,9 +388,9 @@ let arrancando = null;
 
 export function empezar(opts = {}) {
     if (arrancando) return arrancando;
-    arrancando = empezarDeVerdad(opts).finally((() => {
+    arrancando = empezarDeVerdad(opts).finally(() => {
         arrancando = null;
-    }));
+    });
     return arrancando;
 }
 
@@ -464,7 +464,7 @@ async function empezarDeVerdad({ensayo: ensayo = false, ctxMedidor: ctxMedidor =
         medidor: null
     };
     if (ensayo) await borrarEnsayos(id);
-    await tx(VIDEOS, "readwrite", (s => s.put({
+    await tx(VIDEOS, "readwrite", s => s.put({
         id: id,
         mime: g.mime,
         empezo: g.empezo,
@@ -472,7 +472,7 @@ async function empezarDeVerdad({ensayo: ensayo = false, ctxMedidor: ctxMedidor =
         ensayo: ensayo,
         pedazos: 0,
         conAudio: conAudio
-    })));
+    }));
     if (cancelado()) {
         for (const p of stream.getTracks()) p.stop();
         cerrarMicrofono();
@@ -483,13 +483,13 @@ async function empezarDeVerdad({ensayo: ensayo = false, ctxMedidor: ctxMedidor =
     rec.ondataavailable = ev => {
         if (!ev.data || !ev.data.size) return;
         const n = g.n++;
-        tx(PEDAZOS, "readwrite", (s => s.put({
+        tx(PEDAZOS, "readwrite", s => s.put({
             clave: [ id, n ],
             id: id,
             n: n,
             blob: ev.data
-        })));
-        tx(VIDEOS, "readwrite", (s => s.put(metaDe(g, Date.now()))));
+        }));
+        tx(VIDEOS, "readwrite", s => s.put(metaDe(g, Date.now())));
     };
     const detenerEsta = () => {
         if (actual === g) detener();
@@ -543,15 +543,15 @@ export function detener() {
     actual = null;
     clearTimeout(g.timerTope);
     puntoRec(false);
-    return new Promise((resolve => {
+    return new Promise(resolve => {
         const fin = () => {
             for (const p of g.stream.getTracks()) p.stop();
             cerrarMicrofono();
             if (g.medidor) {
                 g.medidor.parar();
-                tx(VIDEOS, "readwrite", (s => s.put(metaDe(g, Date.now()))));
+                tx(VIDEOS, "readwrite", s => s.put(metaDe(g, Date.now())));
             }
-            setTimeout((() => resolve(g.id)), 400);
+            setTimeout(() => resolve(g.id), 400);
         };
         try {
             if (g.rec.state !== "inactive") {
@@ -563,34 +563,34 @@ export function detener() {
         } catch (e) {
             fin();
         }
-    }));
+    });
 }
 
 async function listarVideos() {
-    const todos = await tx(VIDEOS, "readonly", (s => s.getAll()));
-    return (todos || []).sort(((a, b) => a.empezo - b.empezo));
+    const todos = await tx(VIDEOS, "readonly", s => s.getAll());
+    return (todos || []).sort((a, b) => a.empezo - b.empezo);
 }
 
 async function borrarEnsayos(salvo) {
     const vs = await listarVideos();
     for (const v of vs) {
         if (!v.ensayo || v.id === salvo) continue;
-        await tx(PEDAZOS, "readwrite", (s => {
+        await tx(PEDAZOS, "readwrite", s => {
             for (let n = 0; n <= v.pedazos; n++) s.delete([ v.id, n ]);
-        }));
-        await tx(VIDEOS, "readwrite", (s => s.delete(v.id)));
+        });
+        await tx(VIDEOS, "readwrite", s => s.delete(v.id));
     }
 }
 
 async function armarVideo(v) {
     if (!v) return null;
-    const pedazos = await tx(PEDAZOS, "readonly", (s => s.index("id").getAll(v.id)));
+    const pedazos = await tx(PEDAZOS, "readonly", s => s.index("id").getAll(v.id));
     if (!pedazos || !pedazos.length) return null;
-    pedazos.sort(((a, b) => a.n - b.n));
+    pedazos.sort((a, b) => a.n - b.n);
     const tipo = (v.mime || "video/mp4").split(";")[0];
     return {
         id: v.id,
-        blob: new Blob(pedazos.map((p => p.blob)), {
+        blob: new Blob(pedazos.map(p => p.blob), {
             type: tipo
         }),
         mime: tipo,
@@ -602,7 +602,7 @@ async function armarVideo(v) {
 }
 
 export async function ultimoVideo({ensayo: ensayo = false} = {}) {
-    const vs = (await listarVideos()).filter((v => !!v.ensayo === !!ensayo && v.pedazos > 0));
+    const vs = (await listarVideos()).filter(v => !!v.ensayo === !!ensayo && v.pedazos > 0);
     return armarVideo(vs[vs.length - 1]);
 }
 
@@ -614,14 +614,14 @@ export async function videosPorId(ids) {
     const todos = await listarVideos();
     const lista = [];
     for (const id of quiero) {
-        const v = await armarVideo(todos.find((x => x.id === id && x.pedazos > 0)));
+        const v = await armarVideo(todos.find(x => x.id === id && x.pedazos > 0));
         if (v) lista.push(v);
     }
     return lista;
 }
 
 export async function videosDesde(desde) {
-    const vs = (await listarVideos()).filter((v => !v.ensayo && v.pedazos > 0 && v.empezo >= desde));
+    const vs = (await listarVideos()).filter(v => !v.ensayo && v.pedazos > 0 && v.empezo >= desde);
     const lista = [];
     for (const v of vs) {
         const armado = await armarVideo(v);
@@ -632,42 +632,38 @@ export async function videosDesde(desde) {
 
 export async function videosParaBackup() {
     const lista = [];
-    for (const v of (await listarVideos()).filter((x => !x.ensayo && x.pedazos > 0))) {
-        const pedazos = await tx(PEDAZOS, "readonly", (s => s.index("id").getAll(v.id)));
+    for (const v of (await listarVideos()).filter(x => !x.ensayo && x.pedazos > 0)) {
+        const pedazos = await tx(PEDAZOS, "readonly", s => s.index("id").getAll(v.id));
         if (pedazos && pedazos.length) lista.push({
             meta: v,
-            pedazos: pedazos.sort(((a, b) => a.n - b.n)).map((p => ({
+            pedazos: pedazos.sort((a, b) => a.n - b.n).map(p => ({
                 n: p.n,
                 blob: p.blob
-            })))
+            }))
         });
     }
     return lista;
 }
 
 export async function importarVideos(lista) {
-    const yaEstan = new Set((await listarVideos()).map((v => v.id)));
+    const yaEstan = new Set((await listarVideos()).map(v => v.id));
     let n = 0;
     for (const {meta: meta, pedazos: pedazos} of Array.isArray(lista) ? lista : []) {
         if (!meta || meta.id == null || yaEstan.has(meta.id) || !pedazos.length) continue;
-        const ok = await tx(PEDAZOS, "readwrite", (s => {
+        const ok = await tx(PEDAZOS, "readwrite", s => {
             for (const p of pedazos) s.put({
                 clave: [ meta.id, p.n ],
                 id: meta.id,
                 n: p.n,
                 blob: p.blob
             });
-        }));
+        });
         if (!ok) continue;
-        await tx(VIDEOS, "readwrite", (s => s.put({
+        await tx(VIDEOS, "readwrite", s => s.put({
             ...meta,
             ensayo: false
-        })));
+        }));
         n++;
     }
     return n;
-}
-
-export async function hayVideo({ensayo: ensayo = false} = {}) {
-    return (await listarVideos()).some((v => !!v.ensayo === !!ensayo && v.pedazos > 0));
 }

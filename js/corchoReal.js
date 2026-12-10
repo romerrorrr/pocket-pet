@@ -23,8 +23,6 @@ export function ponerCiudad(c) {
     };
 }
 
-export const ciudadActual = () => ciudad.id;
-
 const LEJOS_M = 45e3;
 
 const MARGEN = .06;

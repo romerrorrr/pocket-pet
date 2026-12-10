@@ -70,8 +70,6 @@ export function ponerAccesorio(a) {
     accesorio = typeof a === "string" && /^[a-z]+$/.test(a) ? a : null;
 }
 
-export const accesorioPuesto = () => accesorio;
-
 export function restaurar(desdeGuardado) {
     if (IDS.includes(desdeGuardado)) elegir(desdeGuardado);
 }

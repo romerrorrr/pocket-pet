@@ -1,16 +1,16 @@
 const ANCHO_GALERIA = 1056;
 
 function cargar(src) {
-    return new Promise(((resolve, reject) => {
+    return new Promise((resolve, reject) => {
         const i = new Image;
         i.onload = () => resolve(i);
         i.onerror = reject;
         i.src = src;
-    }));
+    });
 }
 
 function aBlob(canvas, tipo = "image/png") {
-    return new Promise((resolve => canvas.toBlob((b => resolve(b)), tipo)));
+    return new Promise(resolve => canvas.toBlob(b => resolve(b), tipo));
 }
 
 export async function fotoParaGaleria(fuente, ancho = ANCHO_GALERIA) {
@@ -36,8 +36,6 @@ function nombreConFecha(base, ext) {
 let compartiendo = false;
 
 const CANCELADO = new Set([ "AbortError", "InvalidStateError", "NotAllowedError" ]);
-
-export const compartiendoAhora = () => compartiendo;
 
 async function compartir(datos) {
     compartiendo = true;
@@ -75,7 +73,7 @@ export async function guardarBlob(blob, nombre) {
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout((() => URL.revokeObjectURL(url)), 6e4);
+        setTimeout(() => URL.revokeObjectURL(url), 6e4);
         return "descargado";
     } catch (e) {
         return "error";
@@ -138,14 +136,10 @@ export async function guardarVarios(archivos) {
             document.body.appendChild(link);
             link.click();
             link.remove();
-            setTimeout((() => URL.revokeObjectURL(url)), 6e4);
+            setTimeout(() => URL.revokeObjectURL(url), 6e4);
         }
         return "descargado";
     } catch (e) {
         return "error";
     }
-}
-
-export function htmlBotonGuardar(id = "", clase = "", texto = "Save to Photos") {
-    return `<button class="boton boton-fantasma boton-galeria ${clase}" ${id ? `id="${id}"` : ""} type="button">${texto}</button>`;
 }

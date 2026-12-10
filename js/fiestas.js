@@ -59,10 +59,6 @@ export function nochesParaNavidad(f = new Date) {
     return 25 - dia(f);
 }
 
-export function anioQueEmpieza(f = new Date) {
-    return mes(f) === 11 ? f.getFullYear() + 1 : f.getFullYear();
-}
-
 export function estadoFiestas(f = new Date) {
     return {
         velitas: esNocheDeVelitas(f),
@@ -116,8 +112,6 @@ export const esHoraDeMaleta = (f = new Date) => md(f) === 1231 && hora(f) >= 12 
 export const esCincoPaLasDoce = (f = new Date) => md(f) === 1231 && hora(f) === 23 && f.getMinutes() >= 55 && f.getMinutes() <= 58;
 
 export const esDiaDeUvas = (f = new Date) => md(f) === 101;
-
-export const esTemporadaAnioViejo = (f = new Date) => md(f) >= 1226 || md(f) === 101;
 
 export const esHoraDeQuemar = (f = new Date) => md(f) === 1231 && hora(f) === 23 && f.getMinutes() >= 55 || md(f) >= 101 && md(f) <= 106;
 

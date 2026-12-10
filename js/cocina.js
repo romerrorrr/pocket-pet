@@ -6,13 +6,13 @@ import { GESTOS } from "./gestos.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 
-const esc = s => String(s).replace(/[&<>"']/g, (c => ({
+const esc = s => String(s).replace(/[&<>"']/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-}[c])));
+}[c]));
 
 export const RELLENOS = {
     carne: {
@@ -420,9 +420,7 @@ export function notaDe(err, tol, fuera = tol) {
     return Math.max(1, 2.5 - 1.5 * Math.min(1, (e - tol) / Math.max(1e-9, fuera)));
 }
 
-export const promedio = xs => xs.length ? xs.reduce(((a, b) => a + b), 0) / xs.length : 3;
-
-export const estrellasDeAciertos = (buenos, total) => total <= 0 ? 3 : 1 + 2 * Math.pow(Math.max(0, Math.min(1, buenos / total)), 1.6);
+export const promedio = xs => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 3;
 
 export const estrellasDeEstirar = (r, min, max) => notaDe(r - (min + max) / 2, (max - min) / 2, 10);
 
@@ -474,7 +472,7 @@ const MASA_DE = {
     congyoubing: "rgb(246,236,210)"
 };
 
-const oscurecer = (col, k) => `rgb(${col.match(/\d+/g).map((v => Math.round(v * k))).join(",")})`;
+const oscurecer = (col, k) => `rgb(${col.match(/\d+/g).map(v => Math.round(v * k)).join(",")})`;
 
 let idClip = 0;
 
@@ -1192,7 +1190,7 @@ export function capaAdiciones(lista, receta) {
     let lado = 0;
     const px = 3;
     const punto = (x, y, color, borde = true) => (borde ? `<rect x="${(x + .8).toFixed(1)}" y="${(y + .8).toFixed(1)}" width="${px}" height="${px}" fill="rgba(22,20,22,0.45)"/>` : "") + `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${px}" height="${px}" fill="${color}"/>`;
-    lista.forEach(((o, k) => {
+    lista.forEach((o, k) => {
         const modo = MODO_ADICION[o.id] || "encima";
         const r = azarDe(o.id + receta);
         if (modo === "salsa") {
@@ -1230,7 +1228,7 @@ export function capaAdiciones(lista, receta) {
             encima++;
             imgs += `<img class="ad-encima" src="${esc(o.icono || "")}" alt="" draggable="false" style="left:${cx.toFixed(1)}%;top:${cy.toFixed(1)}%" />`;
         }
-    }));
+    });
     return `<div class="cocina-sobre"><svg viewBox="0 0 100 100" preserveAspectRatio="none" shape-rendering="crispEdges">${svg}</svg>${imgs}</div>`;
 }
 
@@ -2030,7 +2028,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         e = Math.max(1, Math.min(3, Math.round(e * 10) / 10));
         sonar(e >= 2.9 ? "hallazgo" : e >= 2.3 ? "hito" : "mimo");
         vibrar(e >= 2.9 ? [ 15, 30, 15 ] : 20);
-        setTimeout((() => alTerminar(e)), 450);
+        setTimeout(() => alTerminar(e), 450);
     };
     const s = svg(area);
     const pix = pixelar(s, {
@@ -2105,11 +2103,11 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const TOL = ancho(.13);
         const notasA = [];
         let k = 1;
-        bucle((t => {
+        bucle(t => {
             k = 1 + .95 * (1 - t % P / P);
             anillo.setAttribute("rx", 46 * k);
             anillo.setAttribute("ry", 38 * k);
-        }));
+        });
         const tocar = e => {
             e.preventDefault();
             if (!vivo) return;
@@ -2120,10 +2118,10 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             sonar(ok ? "tocar" : "no");
             masa.setAttribute("rx", ok ? 52 : 44);
             masa.setAttribute("ry", ok ? 32 : 40);
-            setTimeout((() => {
+            setTimeout(() => {
                 masa.setAttribute("rx", 46);
                 masa.setAttribute("ry", 38);
-            }), 140);
+            }, 140);
             zona.setAttribute("stroke", ok ? "rgb(120,190,110)" : "rgb(222,110,100)");
             cuenta.textContent = `${n} / ${TOTAL}`;
             if (n >= TOTAL) fin(promedio(notasA));
@@ -2193,15 +2191,15 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         palote.setAttribute("transform", "translate(150 104)");
         ayuda("Drag the pin · stop inside the green circle");
         let prev = null;
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
                 s.setPointerCapture(e.pointerId);
             } catch (err) {}
             prev = aSvg(e);
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !prev) return;
             const p = aSvg(e);
             const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]);
@@ -2210,7 +2208,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             masa.setAttribute("fill", r > MAX ? "rgb(250,232,220)" : MASA_R);
             palote.setAttribute("transform", `translate(${Math.max(60, Math.min(240, p[0]))} ${Math.max(40, Math.min(170, p[1]))}) rotate(${(p[1] - 104) * .2})`);
             prev = p;
-        }));
+        });
         const soltar = () => {
             if (!vivo || !prev) return;
             prev = null;
@@ -2409,7 +2407,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             const vertedor = crearVertedor(s, paso.liquido, 236, 44);
             ayuda("Hold to pour · let go in the green ring");
             let tPrevV = 0;
-            bucle((t => {
+            bucle(t => {
                 const dt = Math.min(50, t - tPrevV) / (1e3 / 60);
                 tPrevV = t;
                 if (apretado) f = Math.min(1, f + .0085 * dt);
@@ -2419,7 +2417,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     apretado = false;
                     fin(1);
                 }
-            }));
+            });
         } else if (esVerter && paso.en === "olla") {
             const L = LIQUIDOS[paso.liquido] || LIQUIDOS.agua;
             const Y_ARR = 70;
@@ -2522,7 +2520,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             const vertedor = crearVertedor(s, paso.liquido, 240, 34);
             ayuda("Hold to pour · let go on the green line");
             let tPrevV = 0;
-            bucle((t => {
+            bucle(t => {
                 const dt = Math.min(50, t - tPrevV) / (1e3 / 60);
                 tPrevV = t;
                 if (apretado) f = Math.min(1, f + .0085 * dt);
@@ -2533,7 +2531,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     apretado = false;
                     fin(1);
                 }
-            }));
+            });
         } else if (esVerter) {
             const L = LIQUIDOS[paso.liquido] || LIQUIDOS.agua;
             const taza = paso.liquido === "cafe" || paso.liquido === "chocolate";
@@ -2704,7 +2702,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             const vertedor = crearVertedor(s, paso.liquido, 244, taza ? 40 : 36);
             ayuda(paso.colar ? "Hold to strain it into the cup · let go on the green line" : `Hold to pour · let go on the green line`);
             let tPrevV = 0;
-            bucle((t => {
+            bucle(t => {
                 const dt = Math.min(50, t - tPrevV) / (1e3 / 60);
                 tPrevV = t;
                 if (apretado) f = Math.min(1, f + .0085 * dt);
@@ -2715,7 +2713,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     apretado = false;
                     fin(1);
                 }
-            }));
+            });
         } else {
             const R = RELLENOS[paso.relleno] || RELLENOS.carne;
             if (paso.base === "loto") {
@@ -2889,7 +2887,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             });
             ayuda(`Hold to fill · let go in the green ring`);
             let tPrevR = 0;
-            bucle((t => {
+            bucle(t => {
                 const dt = Math.min(50, t - tPrevR) / (1e3 / 60);
                 tPrevR = t;
                 if (apretado) f = Math.min(1, f + .009 * dt);
@@ -2900,14 +2898,14 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     apretado = false;
                     fin(1);
                 }
-            }));
+            });
         }
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             apretado = true;
             sonar("tocar");
-        }));
+        });
         const soltar = () => {
             if (!vivo || !apretado) return;
             apretado = false;
@@ -2999,14 +2997,14 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const notasP = [];
         const VEL = .11 * rapido(.35);
         let tPrev = 0;
-        bucle((t => {
+        bucle(t => {
             const dt = t - tPrev;
             tPrev = t;
             ang += VEL * dt;
             if (ang > objetivo() + 60) ang = objetivo() - 70;
             marca.setAttribute("transform", `translate(150 104) rotate(${ang + 90})`);
-        }));
-        s.addEventListener("pointerdown", (e => {
+        });
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             const ok = Math.abs(ang - objetivo()) <= ANCHO / 2 + 3;
@@ -3053,7 +3051,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             }
             ang = objetivo() - 70;
             dibujarZona();
-        }));
+        });
     } else if (paso.t === "cocinar") {
         const C = COCCIONES[paso.como] || COCCIONES.vapor;
         const MEDIO_C = ancho(.085, .4) + .0125 * (MJ.ollas || 0);
@@ -3330,7 +3328,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let desde = 0;
         let suma = 0;
         ayuda(`Tap the button when the needle is in the green`);
-        bucle((t => {
+        bucle(t => {
             x = Math.min(1.02, (t - desde) / MS);
             aguja.setAttribute("x", M.x - 2 + M.w * Math.min(1, x));
             humo.setAttribute("opacity", Math.min(1, x * 1.4));
@@ -3340,7 +3338,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 boton(null);
                 fin(1);
             }
-        }));
+        });
         const sacar = () => {
             if (!vivo) return;
             const e = estrellasDeCoccion(x, A, B);
@@ -3349,7 +3347,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 suma = e;
                 desde = performance.now() - t0;
                 comida.setAttribute("opacity", .3);
-                setTimeout((() => comida.setAttribute("opacity", 1)), 160);
+                setTimeout(() => comida.setAttribute("opacity", 1), 160);
                 if (cc) cc.voltear();
                 sonar("tocar");
                 boton("Take it out!", sacar);
@@ -3367,11 +3365,11 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const X1 = 240;
         const lineas = Array.from({
             length: N
-        }, ((_, i) => X0 + (X1 - X0) * (i + 1) / (N + 1)));
+        }, (_, i) => X0 + (X1 - X0) * (i + 1) / (N + 1));
         const trozos = el(s, "g", {});
         const pintar = cortes => {
             trozos.innerHTML = "";
-            const bordes = [ X0, ...cortes.slice().sort(((a, b) => a - b)), X1 ];
+            const bordes = [ X0, ...cortes.slice().sort((a, b) => a - b), X1 ];
             const defs = el(trozos, "defs", {});
             for (let i = 0; i < bordes.length - 1; i++) {
                 const id = `corte${++idClip}`;
@@ -3396,7 +3394,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const notasC = [];
         const cortesX = [];
         pintar([]);
-        const guias = lineas.map((x => el(s, "line", {
+        const guias = lineas.map(x => el(s, "line", {
             x1: x,
             y1: 52,
             x2: x,
@@ -3404,7 +3402,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             stroke: "rgb(80,150,80)",
             "stroke-width": 3,
             "stroke-dasharray": "6 5"
-        })));
+        }));
         const cuchillo = el(s, "g", {
             opacity: 0
         });
@@ -3434,7 +3432,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         ayuda(`Swipe down along each dotted line`);
         let ini = null;
         let buenos = 0;
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -3443,12 +3441,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             ini = aSvg(e);
             cuchillo.setAttribute("opacity", 1);
             cuchillo.setAttribute("transform", `translate(${ini[0]} ${ini[1]})`);
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !ini) return;
             const p = aSvg(e);
             cuchillo.setAttribute("transform", `translate(${p[0]} ${p[1]})`);
-        }));
+        });
         const soltar = e => {
             if (!vivo || !ini) return;
             const p = aSvg(e);
@@ -3459,12 +3457,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             const xm = (a[0] + p[0]) / 2;
             let mejor = -1;
             let dmin = 1e9;
-            lineas.forEach(((x, i) => {
+            lineas.forEach((x, i) => {
                 if (!hechos.includes(i) && Math.abs(x - xm) < dmin) {
                     dmin = Math.abs(x - xm);
                     mejor = i;
                 }
-            }));
+            });
             if (mejor < 0) return;
             const torcido = Math.abs(p[0] - a[0]) > TORCIDO;
             const ok = dmin <= TOL_C && !torcido;
@@ -3482,10 +3480,10 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             if (hechos.length >= N) fin(promedio(notasC));
         };
         s.addEventListener("pointerup", soltar);
-        s.addEventListener("pointercancel", (() => {
+        s.addEventListener("pointercancel", () => {
             ini = null;
             cuchillo.setAttribute("opacity", 0);
-        }));
+        });
     } else if (paso.t === "revolver") {
         const color = paso.color || "rgb(214,150,90)";
         const CX = 150;
@@ -3737,25 +3735,25 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let tBien = 0;
         let tPrev = 0;
         let empezo = false;
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
                 s.setPointerCapture(e.pointerId);
             } catch (err) {}
             dedo = aSvg(e);
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !dedo) return;
             dedo = aSvg(e);
-        }));
+        });
         const soltar = () => {
             dedo = null;
         };
         s.addEventListener("pointerup", soltar);
         s.addEventListener("pointercancel", soltar);
         let ang = 0;
-        bucle((t => {
+        bucle(t => {
             const dt = Math.min(.05, (t - tPrev) / 1e3);
             tPrev = t;
             const gx = CX + R * Math.cos(ang);
@@ -3785,7 +3783,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 const r = tBien / Math.max(.1, tTotal);
                 fin(1 + 2 * Math.max(0, Math.min(1, (r - .45) / .5)));
             } else if (tTotal > 14) fin(1);
-        }));
+        });
     } else if (paso.t === "saltear") {
         const N = mas(paso.n || 4, 2);
         const ATRAPA = ancho(40, .3) + 8 * (MJ.wok || 0);
@@ -3817,7 +3815,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const COLS = 35;
         const capasFuego = Array.from({
             length: COLS
-        }, (() => [ el(llama, "rect", {
+        }, () => [ el(llama, "rect", {
             width: PX,
             fill: "rgb(214,64,40)"
         }), el(llama, "rect", {
@@ -3833,20 +3831,20 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             width: PX / 2,
             height: PX,
             fill: "rgb(214,64,40)"
-        }) ]));
+        }) ]);
         const azul = Array.from({
             length: COLS
-        }, (() => el(llama, "rect", {
+        }, () => el(llama, "rect", {
             width: PX,
             height: PX,
             fill: "rgb(110,150,240)"
-        })));
+        }));
         const chispas = el(s, "g", {
             "data-sin-px": ""
         });
         const ruidoFuego = Array.from({
             length: COLS
-        }, (() => Math.random()));
+        }, () => Math.random());
         const wok = el(s, "g", {});
         el(wok, "path", {
             d: "M-62 -10 Q0 40 62 -10 Z",
@@ -3893,14 +3891,14 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         };
         cuenta.textContent = `TOSS 0 / ${N}`;
         ayuda("Swipe up on the big flame · slide to catch it");
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
                 s.setPointerCapture(e.pointerId);
             } catch (err) {}
             ini = aSvg(e);
-        }));
+        });
         const lanzar = () => {
             const conLlama = flama(performance.now() - t0);
             const T = conLlama ? 1.6 : 1.2;
@@ -3915,7 +3913,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             };
             sonar(conLlama ? "hito" : "tocar");
         };
-        s.addEventListener("pointermove", (e => {
+        s.addEventListener("pointermove", e => {
             if (!vivo || !ini) return;
             const p = aSvg(e);
             if (!vuelo && !ini.lanzo && ini[1] - p[1] > 24) {
@@ -3923,11 +3921,11 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 lanzar();
             }
             if (vuelo) wokX = Math.max(70, Math.min(230, p[0]));
-        }));
-        s.addEventListener("pointerup", (() => {
+        });
+        s.addEventListener("pointerup", () => {
             ini = null;
-        }));
-        bucle((t => {
+        });
+        bucle(t => {
             const alto = flama(t);
             s.dataset.llama = alto ? "1" : "0";
             if (Math.floor(t / 70) !== s._paso) {
@@ -3997,7 +3995,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     notasW.push(!atrapo ? 1 : !vuelo.conLlama ? 1.8 : notaDe(x - wokX, ATRAPA, 1));
                     brillo.textContent = !atrapo ? "Oops! It fell" : vuelo.conLlama ? "Wok hei! ✨" : "Wait for the flame";
                     brillo.setAttribute("opacity", 1);
-                    setTimeout((() => brillo.setAttribute("opacity", 0)), 700);
+                    setTimeout(() => brillo.setAttribute("opacity", 0), 700);
                     sonar(ok ? "hallazgo" : "no");
                     vibrar(ok ? 15 : 30);
                     vuelo = null;
@@ -4009,7 +4007,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 comida.setAttribute("transform", `translate(${wokX} ${WOK_Y - 6})`);
                 abrir(0);
             }
-        }));
+        });
     } else if (paso.t === "lamian") {
         const N = paso.n || 4;
         const A = 170 - ancho(20);
@@ -4124,25 +4122,25 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             }), masa.firstChild);
             manos[0].setAttribute("cx", 150 - largo / 2 - 8);
             manos[1].setAttribute("cx", 150 + largo / 2 + 8);
-            manos.forEach((m => m.setAttribute("cy", 105)));
+            manos.forEach(m => m.setAttribute("cy", 105));
             cuenta.textContent = `${hilos} STRAND${hilos === 1 ? "" : "S"} · PULL ${k} / ${N}`;
         };
         pintar();
         ayuda("Drag sideways to pull · let go between the green lines");
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
                 s.setPointerCapture(e.pointerId);
             } catch (err) {}
             ini = aSvg(e);
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !ini) return;
             const p = aSvg(e);
             largo = Math.max(70, Math.min(260, 70 + Math.abs(p[0] - ini[0]) * 1.4));
             pintar();
-        }));
+        });
         const soltar = () => {
             if (!vivo || !ini) return;
             ini = null;
@@ -4159,13 +4157,13 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             vibrar(ok ? 12 : 30);
             if (roto) pintar(true);
             k++;
-            setTimeout((() => {
+            setTimeout(() => {
                 if (!vivo && k < N) return;
                 hilos = ok || !roto ? hilos * 2 : hilos;
                 largo = 70;
                 pintar();
                 if (k >= N) fin(promedio(notasL));
-            }), roto ? 400 : 120);
+            }, roto ? 400 : 120);
         };
         s.addEventListener("pointerup", soltar);
         s.addEventListener("pointercancel", soltar);
@@ -4309,7 +4307,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const T = 7e3 * (1 - .25 * D);
         let frotando = false;
         let prev = null;
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -4317,8 +4315,8 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             } catch (err) {}
             frotando = true;
             prev = aSvg(e);
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !frotando) return;
             const p = aSvg(e);
             const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]);
@@ -4337,27 +4335,27 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     stroke: "rgba(120,170,220,0.9)",
                     "stroke-width": 1
                 });
-                setTimeout((() => b.remove()), 600);
+                setTimeout(() => b.remove(), 600);
             }
             prev = p;
-            if (manchas.every((m => m.sucio <= .05))) {
+            if (manchas.every(m => m.sucio <= .05)) {
                 const r = (performance.now() - t0) / T;
                 fin(notaDe(Math.max(0, r - .3), .35, .6));
             }
-        }));
+        });
         const soltar = () => {
             frotando = false;
         };
         s.addEventListener("pointerup", soltar);
         s.addEventListener("pointercancel", soltar);
-        bucle((t => {
+        bucle(t => {
             const f = Math.max(0, 1 - t / T);
             tiempo.setAttribute("width", 238 * f);
             if (t >= T) {
-                const limpias = manchas.filter((m => m.sucio <= .05)).length / manchas.length;
+                const limpias = manchas.filter(m => m.sucio <= .05).length / manchas.length;
                 fin(limpias >= .8 ? 2 : 1);
             }
-        }));
+        });
     } else if (paso.t === "espolvorear") {
         const polvo = paso.color || "rgb(255,255,255)";
         const ZONAS = 5;
@@ -4421,7 +4419,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         ayuda("Hold and move to sprinkle evenly · then Ready");
         let apretado = false;
         let x = 150;
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -4429,11 +4427,11 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             } catch (err) {}
             apretado = true;
             x = aSvg(e)[0];
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo) return;
             x = Math.max(40, Math.min(260, aSvg(e)[0]));
-        }));
+        });
         const soltar = () => {
             apretado = false;
         };
@@ -4441,7 +4439,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         s.addEventListener("pointercancel", soltar);
         let tPrevE = 0;
         let granos = 0;
-        bucle((t => {
+        bucle(t => {
             const dt = Math.min(50, t - tPrevE) / (1e3 / 60);
             tPrevE = t;
             salero.setAttribute("transform", `translate(${x} ${apretado ? 54 : 46}) rotate(${apretado ? 180 : 160})`);
@@ -4477,11 +4475,11 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     barras[z].setAttribute("fill", cant[z] > ALTO ? "rgb(222,110,100)" : polvo === "rgb(255,255,255)" ? "rgb(200,200,210)" : polvo);
                 }
             }
-        }));
-        boton("Ready ✓", (() => {
+        });
+        boton("Ready ✓", () => {
             const centro = (BAJO + Math.min(1, ALTO)) / 2;
-            fin(promedio(cant.map((c => notaDe(c - centro, (Math.min(1, ALTO) - BAJO) / 2, .3)))));
-        }));
+            fin(promedio(cant.map(c => notaDe(c - centro, (Math.min(1, ALTO) - BAJO) / 2, .3))));
+        });
     } else if (paso.t === "dibujar") {
         const forma = paso.forma || "corazon";
         const fondoColor = paso.fondo || "rgb(214,170,104)";
@@ -4567,7 +4565,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             pts.push([ x, y ]);
         }
         el(s, "polyline", {
-            points: pts.map((p => p.join(","))).join(" "),
+            points: pts.map(p => p.join(",")).join(" "),
             fill: "none",
             stroke: "rgba(22,20,22,0.35)",
             "stroke-width": 4,
@@ -4600,7 +4598,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let dentro = 0;
         let dibujando = false;
         ayuda(forma === "media_luna" ? "Run the fork along the edge, from the green dot, in one go" : forma === "lazo" ? "Wrap the string: follow the line from the green dot" : "Start at the green dot and trace the shape in one go");
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -4608,21 +4606,21 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             } catch (err) {}
             dibujando = true;
             dibujados = [ aSvg(e) ];
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !dibujando) return;
             const p = aSvg(e);
             dibujados.push(p);
-            trazo.setAttribute("points", dibujados.map((q => q.map((v => v.toFixed(1))).join(","))).join(" "));
+            trazo.setAttribute("points", dibujados.map(q => q.map(v => v.toFixed(1)).join(",")).join(" "));
             let dmin = 1e9;
-            pts.forEach(((q, i) => {
+            pts.forEach((q, i) => {
                 const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
                 if (d < 12) tocados.add(i);
                 dmin = Math.min(dmin, d);
-            }));
+            });
             if (dmin < 14) dentro++; else fuera++;
             inicio.setAttribute("opacity", .3);
-        }));
+        });
         const soltar = () => {
             if (!vivo || !dibujando) return;
             dibujando = false;
@@ -4806,15 +4804,15 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         };
         pintar();
         ayuda(molde ? "Tap to press the mold · stop in the green band, then Ready" : "Tap to smash · stop in the green band, then Ready");
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             grosor = Math.max(.12, grosor - (.055 + Math.random() * .02));
             sonar("tocar");
             vibrar(15);
             pintar();
-        }));
-        boton("Ready ✓", (() => {
+        });
+        boton("Ready ✓", () => {
             if (!vivo) return;
             const e = notaDe(grosor - (A + B) / 2, (B - A) / 2, .2);
             notas.push(e);
@@ -4824,7 +4822,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 grosor = 1;
                 pintar();
             }
-        }));
+        });
     } else if (paso.t === "agitar") {
         const color = paso.color || "rgb(214,170,120)";
         const molinillo = ctx.receta === "chocolate";
@@ -4983,7 +4981,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             mezcla = Math.min(1, mezcla + n);
             sonar("tocar");
         };
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -4991,8 +4989,8 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             } catch (err) {}
             arrastrando = true;
             ultX = aSvg(e)[0];
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !arrastrando) return;
             const px = aSvg(e)[0];
             const d = px - ultX;
@@ -5003,7 +5001,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 ultX = px;
             }
             x = Math.max(80, Math.min(220, 150 + (px - 150) * .8));
-        }));
+        });
         const soltar = () => {
             arrastrando = false;
         };
@@ -5017,7 +5015,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         };
         window.addEventListener("devicemotion", movio);
         const quitarMov = () => window.removeEventListener("devicemotion", movio);
-        bucle((t => {
+        bucle(t => {
             const temblor = arrastrando ? Math.sin(t / 30) * 2 : 0;
             if (molinillo) {
                 vaso.setAttribute("transform", `translate(${(150 + (x - 150) * .25 + temblor).toFixed(1)} 150) scale(${(.7 + .3 * Math.abs(Math.cos(t / 60))).toFixed(2)} 1)`);
@@ -5034,7 +5032,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 const k = 1 - .25 * D;
                 fin(notaDe(Math.max(0, seg - 2.6 * k), 1.6 * k, 4 * k));
             }
-        }));
+        });
         const destruirViejo = () => quitarMov();
         ctx._alDestruir = destruirViejo;
     } else if (paso.t === "enrollar") {
@@ -5144,7 +5142,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         };
         pintar();
         ayuda("Drag the roll up, straight along the green lane");
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -5155,8 +5153,8 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 dedo = p;
                 desvio = 0;
             }
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !dedo) return;
             const p = aSvg(e);
             y = Math.max(Y0 + 6, Math.min(y, p[1] + 10));
@@ -5164,7 +5162,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             dedo = p;
             pintar();
             if (y <= Y0 + 8) terminarUno();
-        }));
+        });
         const terminarUno = () => {
             dedo = null;
             const ok = desvio < 40;
@@ -5179,9 +5177,9 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             y = Y1;
             pintar();
         };
-        s.addEventListener("pointerup", (() => {
+        s.addEventListener("pointerup", () => {
             dedo = null;
-        }));
+        });
     } else if (paso.t === "rallar") {
         const I = INGREDIENTES[paso.que] || INGREDIENTES.queso;
         const N = mas(paso.n || 6, 3);
@@ -5377,7 +5375,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         };
         pintarBloque(GY0 + 30);
         ayuda("Drag the block down the grater · stop before the red part!");
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -5389,7 +5387,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             fondo = yBloque;
             toco = yBloque >= ROJA;
             pintarBloque(yBloque);
-        }));
+        });
         const pasada = () => {
             const ok = !toco;
             if (ok) buenos++;
@@ -5416,7 +5414,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         };
         let yBloque = GY0 + 30;
         let fondo = yBloque;
-        s.addEventListener("pointermove", (e => {
+        s.addEventListener("pointermove", e => {
             if (!vivo || !dedo) return;
             const p = aSvg(e);
             const y = Math.max(GY0 + 16, Math.min(GY1 + 20, p[1]));
@@ -5439,8 +5437,8 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             yBloque = y;
             pintarBloque(y);
             dedo = p;
-        }));
-        s.addEventListener("pointerup", (() => {
+        });
+        s.addEventListener("pointerup", () => {
             if (!vivo || !dedo) return;
             dedo = null;
             if (fondo - bajaDesde >= 40) pasada();
@@ -5448,10 +5446,10 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             toco = false;
             yBloque = GY0 + 30;
             pintarBloque(yBloque);
-        }));
-        s.addEventListener("pointercancel", (() => {
+        });
+        s.addEventListener("pointercancel", () => {
             dedo = null;
-        }));
+        });
     } else if (paso.t === "pelar") {
         const I = INGREDIENTES[paso.que] || INGREDIENTES.mango;
         const CX = 150;
@@ -5615,7 +5613,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             cascaraBorde.setAttribute("d", d);
         };
         pintar();
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -5632,8 +5630,8 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 }
                 dentro = true;
             }
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || prevAng === null) return;
             const p = aSvg(e);
             const d = Math.hypot(p[0] - CX, p[1] - CY);
@@ -5669,10 +5667,10 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 pintar();
                 if (girado >= Math.PI * 2 - .01) fin(Math.max(1, 3 - .45 * roturas));
             }
-        }));
-        s.addEventListener("pointerup", (() => {
+        });
+        s.addEventListener("pointerup", () => {
             prevAng = null;
-        }));
+        });
     } else if (paso.t === "manga") {
         const N = mas(paso.n || 4, 2);
         const color = paso.color || "rgb(255,214,110)";
@@ -5688,7 +5686,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         });
         const puntos = Array.from({
             length: N
-        }, ((_, i) => {
+        }, (_, i) => {
             const fila = i % 2;
             const x = 150 + (i - (N - 1) / 2) * Math.min(52, 200 / N);
             return {
@@ -5697,7 +5695,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 r: 0,
                 hecho: false
             };
-        }));
+        });
         const ESC = paso.punto ? .5 : 1;
         const OBJ = 14 * ESC;
         const TOL = (ancho(3.5) + .5) * ESC;
@@ -5766,13 +5764,13 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let buenos = 0;
         let hechos = 0;
         const notasM = [];
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             const p = aSvg(e);
-            actual = puntos.find((q => !q.hecho && Math.hypot(q.x - p[0], q.y - p[1]) < 24)) || null;
+            actual = puntos.find(q => !q.hecho && Math.hypot(q.x - p[0], q.y - p[1]) < 24) || null;
             if (actual) manga.setAttribute("transform", `translate(${actual.x} ${actual.y})`);
-        }));
+        });
         const soltar = () => {
             if (!vivo || !actual) return;
             const q = actual;
@@ -5789,7 +5787,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         s.addEventListener("pointerup", soltar);
         s.addEventListener("pointercancel", soltar);
         let tPrevM = 0;
-        bucle((t => {
+        bucle(t => {
             const dt = Math.min(50, t - tPrevM) / (1e3 / 60);
             tPrevM = t;
             if (actual) {
@@ -5797,7 +5795,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 actual.el.setAttribute("r", actual.r.toFixed(1));
                 if (actual.r >= 26 * ESC) soltar();
             }
-        }));
+        });
     } else if (paso.t === "apilar" && paso.que === "perlas") {
         const N = paso.n || 3;
         const VX0 = 112;
@@ -5901,7 +5899,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let tPrev = 0;
         cuenta.textContent = `PEARLS 0 / ${N}`;
         ayuda("Tap to drop the pearls right in the middle of the cup");
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo || caida) return;
             e.preventDefault();
             caida = {
@@ -5909,8 +5907,8 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 y: 34
             };
             enCuchara.innerHTML = "";
-        }));
-        bucle((t => {
+        });
+        bucle(t => {
             const dt = Math.min(.05, (t - tPrev) / 1e3);
             tPrev = t;
             if (!caida) {
@@ -5944,7 +5942,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     if (k >= N) fin(suma / N); else llenarCuchara();
                 }
             }
-        }));
+        });
     } else if (paso.t === "apilar") {
         const oblea = paso.que === "oblea";
         const N = oblea ? paso.n || 1 : mas(paso.n || 3, 1);
@@ -6047,15 +6045,15 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let tPrev = 0;
         cuenta.textContent = `STACK 0 / ${N}`;
         ayuda(oblea ? "Tap to drop the top wafer right on the bottom one" : "Tap to drop the steamer right on top of the one below");
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo || cayendo) return;
             e.preventDefault();
             cayendo = {
                 x: x,
                 y: 40
             };
-        }));
-        bucle((t => {
+        });
+        bucle(t => {
             const dt = Math.min(.05, (t - tPrev) / 1e3);
             tPrev = t;
             mov.innerHTML = "";
@@ -6086,7 +6084,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     if (k >= N) fin(suma / N);
                 }
             }
-        }));
+        });
     } else if (paso.t === "bolitas") {
         const N = mas(paso.n || 3, 1);
         const color = paso.color || MASA_R;
@@ -6148,7 +6146,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         };
         forma();
         ayuda("Rub little circles on the dough · then Ready when it's round");
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -6157,8 +6155,8 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             dedo = true;
             const p = aSvg(e);
             prevAng = Math.atan2(p[1] - 104, p[0] - 130);
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !dedo) return;
             const p = aSvg(e);
             const a = Math.atan2(p[1] - 104, p[0] - 130);
@@ -6170,11 +6168,11 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 redondo = Math.min(1.25, redondo + Math.abs(da) * .035 * rapido(.3));
                 forma();
             }
-        }));
-        s.addEventListener("pointerup", (() => {
+        });
+        s.addEventListener("pointerup", () => {
             dedo = false;
-        }));
-        boton("Ready ✓", (() => {
+        });
+        boton("Ready ✓", () => {
             if (!vivo) return;
             const ok = redondo >= A && redondo <= B;
             if (ok) buenos++;
@@ -6196,7 +6194,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             }
             redondo = 0;
             forma();
-        }));
+        });
     } else if (paso.t === "untar") {
         const sobre = paso.sobre || "arepa";
         const color = paso.color || "rgb(255,226,120)";
@@ -6434,7 +6432,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             });
             for (const c of celdas) if (!c.ok && Math.abs(c.x - x) <= R_UNTAR * .8 && Math.abs(c.y - y) <= R_UNTAR * .8) c.ok = true;
         };
-        s.addEventListener("pointerdown", (e => {
+        s.addEventListener("pointerdown", e => {
             if (!vivo) return;
             e.preventDefault();
             try {
@@ -6442,8 +6440,8 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             } catch (err) {}
             prev = aSvg(e);
             cuchillo.setAttribute("opacity", 1);
-        }));
-        s.addEventListener("pointermove", (e => {
+        });
+        s.addEventListener("pointermove", e => {
             if (!vivo || !prev) return;
             const p = aSvg(e);
             const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]);
@@ -6451,13 +6449,13 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             for (let i = 1; i <= pasos; i++) untarEn(prev[0] + (p[0] - prev[0]) * i / pasos, prev[1] + (p[1] - prev[1]) * i / pasos);
             cuchillo.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(Math.atan2(p[1] - prev[1], p[0] - prev[0]) * 180 / Math.PI).toFixed(0)})`);
             prev = p;
-            const cubierto = celdas.filter((c => c.ok)).length / celdas.length;
+            const cubierto = celdas.filter(c => c.ok).length / celdas.length;
             barra.setAttribute("width", (238 * cubierto).toFixed(1));
             if (cubierto >= .95) {
                 const mancha = fuera / Math.max(1, total);
                 fin(notaDe(mancha, .06, .2));
             }
-        }));
+        });
         const soltar = () => {
             prev = null;
             cuchillo.setAttribute("opacity", 0);
@@ -6570,11 +6568,11 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const rr = azarDe("romper");
         const lugares = Array.from({
             length: N
-        }, ((_, i) => {
+        }, (_, i) => {
             const a = i / N * Math.PI * 2 + rr() * .8;
             const d = .35 + rr() * .4;
             return [ CX + (RX - R) * d * Math.cos(a), CY + (RY - R) * d * Math.sin(a) ];
-        }));
+        });
         let k = 0;
         let buenos = 0;
         const notasK = [];
@@ -6587,8 +6585,8 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         };
         ponerMeta();
         ayuda("Tap the green marks to crack the clay open");
-        bucle((t => meta.setAttribute("r", (R * (.92 + .08 * Math.sin(t / 160))).toFixed(1))));
-        s.addEventListener("pointerdown", (e => {
+        bucle(t => meta.setAttribute("r", (R * (.92 + .08 * Math.sin(t / 160))).toFixed(1)));
+        s.addEventListener("pointerdown", e => {
             if (!vivo || k >= N) return;
             e.preventDefault();
             const [x, y] = aSvg(e);
@@ -6600,7 +6598,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             vibrar(ok ? 18 : 30);
             mazo.setAttribute("opacity", 1);
             mazo.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(-20)`);
-            setTimeout((() => mazo.setAttribute("opacity", 0)), 160);
+            setTimeout(() => mazo.setAttribute("opacity", 0), 160);
             for (let j = 0; j < 4; j++) {
                 const a = j / 4 * Math.PI * 2 + rr();
                 let px = x;
@@ -6632,7 +6630,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 return;
             }
             ponerMeta();
-        }));
+        });
     } else if (paso.t === "elegir") {
         const opciones = paso.opciones || [];
         const pedido = paso.pedido || [];
@@ -6640,23 +6638,23 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         s.remove();
         const caja = document.createElement("div");
         caja.className = "cocina-elegir";
-        caja.innerHTML = `\n      <div class="cocina-elegir-plato"><img src="${esc(ctx.plato || "")}" alt="" draggable="false" /><div class="cocina-elegir-puestos" data-puestos></div></div>\n      <div class="cocina-elegir-opciones">${opciones.map((o => `<button type="button" class="cocina-opcion" data-op="${esc(o.id)}" style="--c:${esc(o.color || "#fff")}">${o.icono ? `<img src="${esc(o.icono)}" alt="" draggable="false" />` : "<i></i>"}${esc(o.nombre)}</button>`)).join("")}</div>`;
+        caja.innerHTML = `\n      <div class="cocina-elegir-plato"><img src="${esc(ctx.plato || "")}" alt="" draggable="false" /><div class="cocina-elegir-puestos" data-puestos></div></div>\n      <div class="cocina-elegir-opciones">${opciones.map(o => `<button type="button" class="cocina-opcion" data-op="${esc(o.id)}" style="--c:${esc(o.color || "#fff")}">${o.icono ? `<img src="${esc(o.icono)}" alt="" draggable="false" />` : "<i></i>"}${esc(o.nombre)}</button>`).join("")}</div>`;
         area.appendChild(caja);
         const puestos = caja.querySelector("[data-puestos]");
         if (paso.pincho) caja.querySelector(".cocina-elegir-plato").classList.add("con-pincho");
         const pintar = () => {
             const ids = [ ...elegido ];
             if (paso.pincho) {
-                puestos.innerHTML = `<i class="cocina-palito"></i>` + ids.map(((id, k) => {
-                    const o = opciones.find((x => x.id === id)) || {};
+                puestos.innerHTML = `<i class="cocina-palito"></i>` + ids.map((id, k) => {
+                    const o = opciones.find(x => x.id === id) || {};
                     return `<img src="${esc(o.icono || "")}" alt="" draggable="false" style="left:50%;top:${(74 - k * 21).toFixed(1)}%" />`;
-                })).join("");
+                }).join("");
                 return;
             }
-            puestos.innerHTML = capaAdiciones(ids.map((id => opciones.find((x => x.id === id)))).filter(Boolean), ctx.receta);
+            puestos.innerHTML = capaAdiciones(ids.map(id => opciones.find(x => x.id === id)).filter(Boolean), ctx.receta);
         };
         for (const b of caja.querySelectorAll("[data-op]")) {
-            b.addEventListener("click", (() => {
+            b.addEventListener("click", () => {
                 if (!vivo) return;
                 if (performance.now() - t0 < 350) return;
                 const id = b.dataset.op;
@@ -6664,13 +6662,13 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 b.classList.toggle("elegida", elegido.has(id));
                 sonar("tocar");
                 pintar();
-            }));
+            });
         }
         ayuda(paso.ayuda || (pedido.length ? "Add what the ticket says, then Ready" : "Plain order: nothing extra. Tap Ready"));
-        boton("Ready ✓", (() => {
+        boton("Ready ✓", () => {
             if (ctx.alElegir) ctx.alElegir([ ...elegido ]);
             fin(estrellasDeEleccion([ ...elegido ], pedido));
-        }));
+        });
     } else if (GESTOS[paso.t]) {
         const g = {};
         area.__g = g;

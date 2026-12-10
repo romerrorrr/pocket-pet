@@ -32,8 +32,6 @@ export const NPCS = [ {
 
 export const VECES_PARA_ENAMORADO = 5;
 
-export const PASOS_POR_TIRADA = 80;
-
 export const PROBABILIDAD_ENCUENTRO = .35;
 
 export const COOLDOWN_ENCUENTRO_MINUTOS = 20;
@@ -41,21 +39,8 @@ export const COOLDOWN_ENCUENTRO_MINUTOS = 20;
 export class RegistroNPCs {
     constructor() {
         this.vecesEncontrado = Object.fromEntries(NPCS.map(n => [ n.id, 0 ]));
-        this._pasosAcumulados = 0;
         this._ultimoEncuentroMs = 0;
         this.amor = null;
-    }
-    talVezEncontrarAlguien(pasosNuevos, ahoraMs = null) {
-        const ahora = ahoraMs ?? Date.now();
-        if (pasosNuevos <= 0) return null;
-        this._pasosAcumulados += pasosNuevos;
-        if (this._pasosAcumulados < PASOS_POR_TIRADA) return null;
-        this._pasosAcumulados -= PASOS_POR_TIRADA;
-        const minutosDesdeUltimo = (ahora - this._ultimoEncuentroMs) / 6e4;
-        if (minutosDesdeUltimo < COOLDOWN_ENCUENTRO_MINUTOS) return null;
-        if (Math.random() > PROBABILIDAD_ENCUENTRO) return null;
-        this._ultimoEncuentroMs = ahora;
-        return NPCS[Math.floor(Math.random() * NPCS.length)];
     }
     talVezVisitar(ahoraMs = null, probabilidad = PROBABILIDAD_ENCUENTRO) {
         const ahora = ahoraMs ?? Date.now();
@@ -91,7 +76,6 @@ export class RegistroNPCs {
     aObjeto() {
         return {
             vecesEncontrado: this.vecesEncontrado,
-            pasosAcumulados: this._pasosAcumulados,
             ultimoEncuentroMs: this._ultimoEncuentroMs,
             amor: this.amor
         };
@@ -102,7 +86,6 @@ export class RegistroNPCs {
             ...obj.vecesEncontrado,
             ...datos.vecesEncontrado || {}
         };
-        obj._pasosAcumulados = datos.pasosAcumulados || 0;
         obj._ultimoEncuentroMs = datos.ultimoEncuentroMs || 0;
         const llegaron = NPCS.filter(n => (obj.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
         if (datos.amor && llegaron.some(n => n.id === datos.amor)) obj.amor = datos.amor; else if (llegaron.length) {
@@ -884,9 +867,6 @@ export class RegistroLugares {
             }
         }
         return mejor;
-    }
-    marcarOfrecido(idLugar, ahoraMs = null) {
-        this.ultimaOfertaMs[idLugar] = ahoraMs ?? Date.now();
     }
     descubrir(petState, idLugar, ahoraMs = null) {
         const lugar = LUGARES.find(l => l.id === idLugar);

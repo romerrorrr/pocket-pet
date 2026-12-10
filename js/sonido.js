@@ -35,14 +35,6 @@ export function capturaDeAudio(si) {
     aplicarModo();
 }
 
-export function tipoDeSesion() {
-    try {
-        return navigator.audioSession ? navigator.audioSession.type : "sin-api";
-    } catch (e) {
-        return "sin-api";
-    }
-}
-
 modoDeAudio("ambient");
 
 export function contexto() {

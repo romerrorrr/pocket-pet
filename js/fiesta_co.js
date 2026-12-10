@@ -6,8 +6,6 @@ import * as Musica from "./musica.js";
 
 import * as Personaje from "./personaje.js";
 
-import { spriteCara } from "./render.js";
-
 import { escribir } from "./dialogo.js";
 
 import { arte } from "./arte.js";
@@ -539,8 +537,6 @@ function fondoAguinaldo(raiz) {
         E.pintarMascotasDOM(raiz);
     });
 }
-
-const COLS = E.COLS;
 
 function terminarJuego(id, gano, linea) {
     const hoy = claveDia();

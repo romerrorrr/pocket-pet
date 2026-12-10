@@ -99,7 +99,7 @@ export class Diario {
         return this._entradaCreando(claveDelDia(fecha));
     }
     _entradaCreando(clave) {
-        let entrada = this.entradas.find((e => e.fecha === clave));
+        let entrada = this.entradas.find(e => e.fecha === clave);
         if (!entrada) {
             entrada = entradaVacia(clave);
             this.entradas.push(entrada);
@@ -110,7 +110,7 @@ export class Diario {
     _recortar(nueva = null) {
         let sobran = this.entradas.length - MAX_ENTRADAS;
         if (sobran <= 0) return;
-        const porFecha = [ ...this.entradas ].sort(((a, b) => a.fecha < b.fecha ? -1 : 1));
+        const porFecha = [ ...this.entradas ].sort((a, b) => a.fecha < b.fecha ? -1 : 1);
         const fuera = new Set;
         for (const e of porFecha) {
             if (sobran <= 0) break;
@@ -126,13 +126,10 @@ export class Diario {
                 sobran -= 1;
             }
         }
-        this.entradas = this.entradas.filter((e => !fuera.has(e)));
-    }
-    sumarPasos(cantidad, fecha = new Date) {
-        this.hoy(fecha).pasos += cantidad;
+        this.entradas = this.entradas.filter(e => !fuera.has(e));
     }
     entradaDe(clave) {
-        return this.entradas.find((e => e.fecha === clave)) || null;
+        return this.entradas.find(e => e.fecha === clave) || null;
     }
     anotarPasosDelDia(clave, cantidad) {
         const e = this.entradaDe(clave) || (clave === claveDelDia() ? this.hoy() : null);
@@ -200,7 +197,7 @@ export class Diario {
         return limpio;
     }
     entrada(clave) {
-        return this.entradas.find((e => e.fecha === clave)) || null;
+        return this.entradas.find(e => e.fecha === clave) || null;
     }
     hoyEscrito(fecha = new Date) {
         return escrita(this.entrada(claveDelDiaLogico(fecha)));
@@ -219,7 +216,7 @@ export class Diario {
         const hoy = claveDelDiaLogico(fecha);
         return Array.from({
             length: 7
-        }, ((_, i) => {
+        }, (_, i) => {
             const clave = sumarDias(hoy, i - 6);
             const e = this.entrada(clave);
             return {
@@ -227,7 +224,7 @@ export class Diario {
                 animo: e ? e.animo : null,
                 escrita: escrita(e)
             };
-        }));
+        });
     }
     recuerdo(fecha = new Date) {
         const anio = new Date(fecha.getFullYear() - 1, fecha.getMonth(), fecha.getDate());
@@ -245,7 +242,7 @@ export class Diario {
         return this.todasRecientes().slice(0, limite);
     }
     todasRecientes() {
-        return [ ...this.entradas ].sort(((a, b) => a.fecha < b.fecha ? 1 : -1));
+        return [ ...this.entradas ].sort((a, b) => a.fecha < b.fecha ? 1 : -1);
     }
     primeraFecha() {
         let p = null;
@@ -259,7 +256,7 @@ export class Diario {
     }
     static desdeObjeto(datos) {
         if (!datos || !Array.isArray(datos.entradas)) return new Diario;
-        const entradas = datos.entradas.map((e => {
+        const entradas = datos.entradas.map(e => {
             const n = {
                 ...entradaVacia(e.fecha),
                 ...e
@@ -267,17 +264,17 @@ export class Diario {
             const estilo = limpiarEstilo(e.estilo);
             if (estilo) n.estilo = estilo; else delete n.estilo;
             return n;
-        }));
+        });
         return new Diario(entradas);
     }
 }
 
 function nombreLugar(id) {
-    return LUGARES.find((l => l.id === id))?.nombre || (String(id).startsWith("propio_") ? "a special place" : id);
+    return LUGARES.find(l => l.id === id)?.nombre || (String(id).startsWith("propio_") ? "a special place" : id);
 }
 
 function nombreNpc(id) {
-    return NPCS.find((n => n.id === id))?.nombre || id;
+    return NPCS.find(n => n.id === id)?.nombre || id;
 }
 
 function unirEnIngles(lista) {

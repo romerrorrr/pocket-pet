@@ -14,7 +14,7 @@ let cargados = false;
 
 function abrirDB() {
     if (db) return Promise.resolve(db);
-    return new Promise((resolve => {
+    return new Promise(resolve => {
         try {
             const pedido = indexedDB.open(DB_NOMBRE, DB_VERSION);
             pedido.onupgradeneeded = () => {
@@ -32,11 +32,11 @@ function abrirDB() {
         } catch (e) {
             resolve(null);
         }
-    }));
+    });
 }
 
 function pedir(modo, fn) {
-    return abrirDB().then((d => new Promise((resolve => {
+    return abrirDB().then(d => new Promise(resolve => {
         if (!d) return resolve(null);
         try {
             const t = d.transaction(CLIPS, modo);
@@ -47,7 +47,7 @@ function pedir(modo, fn) {
         } catch (e) {
             resolve(null);
         }
-    }))));
+    }));
 }
 
 const sinVideo = ({id: id, dia: dia, t: t, dur: dur, mime: mime}) => ({
@@ -76,16 +76,14 @@ export function tipoParaGrabar() {
 }
 
 export async function precargar() {
-    const todos = await pedir("readonly", (s => s.getAll()));
-    lista = Array.isArray(todos) ? todos.map(sinVideo).sort(((a, b) => a.t - b.t)) : [];
+    const todos = await pedir("readonly", s => s.getAll());
+    lista = Array.isArray(todos) ? todos.map(sinVideo).sort((a, b) => a.t - b.t) : [];
     cargados = true;
     return lista.length;
 }
 
-export const listos = () => cargados;
-
 export function delDia(dia) {
-    return lista.filter((c => c.dia === dia));
+    return lista.filter(c => c.dia === dia);
 }
 
 export async function guardar({blob: blob, dia: dia, dur: dur = 0, mime: mime = "", filtro: filtro = "", stickers: stickers = []}) {
@@ -101,19 +99,19 @@ export async function guardar({blob: blob, dia: dia, dur: dur = 0, mime: mime = 
         stickers: [ ...stickers ],
         blob: blob
     };
-    const ok = await pedir("readwrite", (s => s.put(reg)));
+    const ok = await pedir("readwrite", s => s.put(reg));
     if (!ok) return null;
     lista.push(sinVideo(reg));
     return id;
 }
 
 export async function video(id) {
-    const r = await pedir("readonly", (s => s.get(id)));
+    const r = await pedir("readonly", s => s.get(id));
     return r && r.blob ? r.blob : null;
 }
 
 export async function borrar(id) {
-    const ok = await pedir("readwrite", (s => s.delete(id)));
-    if (ok) lista = lista.filter((c => c.id !== id));
+    const ok = await pedir("readwrite", s => s.delete(id));
+    if (ok) lista = lista.filter(c => c.id !== id);
     return !!ok;
 }

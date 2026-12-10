@@ -167,14 +167,6 @@ export async function pedirAlmacenamientoPersistente() {
     }
 }
 
-export function hayGuardado() {
-    try {
-        return localStorage.getItem(CLAVE_GUARDADO) !== null;
-    } catch (e) {
-        return false;
-    }
-}
-
 export class GuardadoAutomatico {
     constructor(ahoraMs = null) {
         this.ultimoGuardado = ahoraMs ?? Date.now();
@@ -215,9 +207,9 @@ export function armarBackup({fotos: fotos = [], videos: videos = []} = {}) {
     if (!crudo) return null;
     const partes = [];
     let offset = 0;
-    const videosCabecera = videos.map((({meta: meta, pedazos: pedazos}) => ({
+    const videosCabecera = videos.map(({meta: meta, pedazos: pedazos}) => ({
         meta: meta,
-        pedazos: pedazos.map((({n: n, blob: blob}) => {
+        pedazos: pedazos.map(({n: n, blob: blob}) => {
             const p = {
                 n: n,
                 offset: offset,
@@ -227,8 +219,8 @@ export function armarBackup({fotos: fotos = [], videos: videos = []} = {}) {
             offset += blob.size;
             partes.push(blob);
             return p;
-        }))
-    })));
+        })
+    }));
     const cabecera = (new TextEncoder).encode(JSON.stringify({
         formato: "baozi-backup",
         v: 2,
@@ -262,12 +254,12 @@ export function ultimoBackup() {
 }
 
 function leerTexto(blob) {
-    return new Promise(((resolve, reject) => {
+    return new Promise((resolve, reject) => {
         const lector = new FileReader;
         lector.onload = () => resolve(lector.result);
         lector.onerror = () => reject(lector.error);
         lector.readAsText(blob);
-    }));
+    });
 }
 
 function validarProgreso(datos) {
@@ -303,13 +295,13 @@ export async function leerBackup(archivo) {
     if (!cab || cab.formato !== "baozi-backup") throw new Error("that file isn't a Baozi backup.");
     if (cab.v > 2) throw new Error("that backup is from a newer Baozi.");
     const base = LARGO_PREFIJO + largo;
-    const videos = (Array.isArray(cab.videos) ? cab.videos : []).filter((v => v && v.meta && Array.isArray(v.pedazos))).map((v => ({
+    const videos = (Array.isArray(cab.videos) ? cab.videos : []).filter(v => v && v.meta && Array.isArray(v.pedazos)).map(v => ({
         meta: v.meta,
-        pedazos: v.pedazos.filter((p => p && p.offset >= 0 && p.largo >= 0 && base + p.offset + p.largo <= archivo.size)).map((p => ({
+        pedazos: v.pedazos.filter(p => p && p.offset >= 0 && p.largo >= 0 && base + p.offset + p.largo <= archivo.size).map(p => ({
             n: p.n,
             blob: archivo.slice(base + p.offset, base + p.offset + p.largo, p.tipo || "")
-        })))
-    })));
+        }))
+    }));
     const otras = {};
     if (cab.otras && typeof cab.otras === "object") {
         for (const [k, v] of Object.entries(cab.otras)) if (/^(baozi|mochi)_/.test(k) && !CLAVES_QUE_NO_VIAJAN.has(k) && typeof v === "string") otras[k] = v;
