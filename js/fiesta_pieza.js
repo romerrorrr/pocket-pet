@@ -21,9 +21,7 @@ export const PESEBRE = [ 94, 135, 138, 150 ];
 
 export const REGALOS = [ 31, 130, 79, 146 ];
 
-export const ANIO_VIEJO = [ 140, 115, 165, 150 ];
-
-export function crearFiestaPieza({m: m, px: px, resplandor: resplandor, vidrio: vidrio}) {
+export function crearFiestaPieza({m: m, px: px, resplandor: resplandor, vidrio: vidrio, anioViejo: anioViejo = [ 142, 117 ]}) {
     const [vx0, vy0, vx1, vy1] = vidrio;
     const rect = (x, y, w, h, c) => {
         m.fillStyle = c;
@@ -243,7 +241,7 @@ export function crearFiestaPieza({m: m, px: px, resplandor: resplandor, vidrio: 
         abierta(60, 136, 9, 8, "rgb(206,58,62)", "rgb(160,40,46)", "rgb(240,200,90)");
     }
     function cartelAnio(anio) {
-        const [ax, ay] = [ 145, 141 ];
+        const [ax, ay] = [ anioViejo[0] + 3, anioViejo[1] + 24 ];
         const s = String(anio);
         rect(ax - 1, ay - 1, 18, 7, TINTA);
         rect(ax, ay, 16, 5, "rgb(246,238,222)");
@@ -291,7 +289,7 @@ export function crearFiestaPieza({m: m, px: px, resplandor: resplandor, vidrio: 
             const c = {};
             if (fc.pesebre) c.pesebre = PESEBRE;
             if (fc.regalosParaAbrir) c.regalos = REGALOS;
-            if (fc.anioViejo) c.anioviejo = ANIO_VIEJO;
+            if (fc.anioViejo) c.anioviejo = [ anioViejo[0] - 2, anioViejo[1] - 2, anioViejo[0] + 23, anioViejo[1] + 33 ];
             if (fc.maleta) c.maleta = [ 79, 131, 94, 150 ];
             if (santa.pos) c.santa = [ Math.round(santa.pos[0]) - 2, Math.round(santa.pos[1]) - 10, Math.round(santa.pos[0]) + 70, Math.round(santa.pos[1]) + 18 ];
             return c;

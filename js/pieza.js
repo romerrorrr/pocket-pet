@@ -122,7 +122,18 @@ export const CUARTOS = {
             chimenea: [ 196, 102, 78, [ 255, 158, 88 ] ]
         },
         fuego: [ 172, 220 ],
-        jardinera: [ 99, 73 ]
+        jardinera: [ 99, 73 ],
+        lados: {
+            baozi: 153,
+            mantou: 238
+        },
+        cojin: true,
+        decos: {
+            peluche: [ 184, 128 ],
+            saco: [ 203, 126 ],
+            anioviejo: [ 276, 117 ]
+        },
+        mascotas: [ 116, 52, 306 ]
     },
     finca: {
         luces: {
@@ -506,6 +517,8 @@ const DECORACIONES = {
     anioviejo: [ 142, 117 ]
 };
 
+const decoPos = id => (CUARTOS[cuarto].decos || {})[id] || DECORACIONES[id];
+
 const DECOS_TIENDA = new Set([ "luces", "farolitos", "poster", "pecera", "bonsai", "peluche", "banderin", "orquidea", "chiva", "saco", "estufa", "bola_nieve", "postal", "gato_suerte", "fu", "anioviejo" ]);
 
 const MARCO = [ 158, 64 ];
@@ -648,10 +661,14 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     };
     const [vx0, vy0, vx1, vy1] = PIEZA.vidrio;
     cajas.ventana = [ vx0, vy0, vx1, vy1 ];
-    const [bcx, bcy] = PIEZA.baozi;
+    const [bcx0, bcy] = PIEZA.baozi;
+    const lados = CUARTOS[cuarto].lados;
+    const otro = Personaje.actual() === "baozi" ? "mantou" : "baozi";
+    const bcx = lados ? lados[Personaje.actual()] : bcx0;
+    const COMP_X = lados ? lados[otro] : bcx + 58;
+    const LADO_COMP = COMP_X > bcx ? 1 : -1;
     cajas.baozi = [ bcx - 26, bcy - 38, bcx + 24, bcy + 22 ];
     const PIE = bcy + 21;
-    const COMP_X = bcx + 58;
     cajas.companero = [ COMP_X - 22, bcy - 38, COMP_X + 22, bcy + 22 ];
     cajas.mascota = [ 40, 126, 60, 147 ];
     const botones = {};
@@ -677,7 +694,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m: m,
         px: (x, y, c) => px(x, y, c),
         resplandor: (x, y, rgb, a, r) => resplandor(x, y, rgb, a, r),
-        vidrio: [ vx0, vy0, vx1, vy1 ]
+        vidrio: [ vx0, vy0, vx1, vy1 ],
+        anioViejo: decoPos("anioviejo")
     });
     raiz.__fiesta = fiesta;
     const botonesFiesta = {};
@@ -1168,7 +1186,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (listo(i)) m.drawImage(i, Math.round(x), Math.round(y));
     }
     function dibujarDeco(id, e, ahora) {
-        const d = DECORACIONES[id];
+        const d = decoPos(id);
         if (!d) return;
         const a = ANIM_DECO[id];
         const i = a ? img(srcAnim(id, e)) : null;
@@ -1203,7 +1221,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     function vidaDecos(decos, e, ahora, clave) {
         const hay = new Set(decos);
         if (hay.has("pecera")) {
-            const [bx, by] = DECORACIONES.pecera;
+            const [bx, by] = decoPos("pecera");
             const peces = [ "nativo", "nativo", ...(e.pecera || []).slice(-4) ];
             peces.forEach((id, i) => {
                 const t = ahora / (2300 + i * 470) + i * 1.9;
@@ -1224,7 +1242,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             });
         }
         if (hay.has("chiva")) {
-            const [cx, cy] = DECORACIONES.chiva;
+            const [cx, cy] = decoPos("chiva");
             const r = ahora % 9e3;
             if (r < 2300) {
                 for (let k = 0; k < 4; k++) {
@@ -1238,22 +1256,22 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
         }
         if (hay.has("estufa")) {
-            const [ex, ey] = DECORACIONES.estufa;
+            const [ex, ey] = decoPos("estufa");
             voluta(ex + 2, ey + 6, ahora, 2800, 0, 7, "255,255,255", .8);
             voluta(ex + 2, ey + 6, ahora, 2800, 1400, 6, "255,255,255", .65);
         }
         if (hay.has("saco")) {
-            const [sx, sy] = DECORACIONES.saco;
+            const [sx, sy] = decoPos("saco");
             voluta(sx + 7, sy - 1, ahora, 3400, 0, 8, "236,214,180", .8);
             voluta(sx + 11, sy - 1, ahora, 3400, 1700, 7, "236,214,180", .7);
         }
         if (hay.has("te")) {
-            const [tx, ty] = DECORACIONES.te;
+            const [tx, ty] = decoPos("te");
             voluta(tx + 4, ty - 1, ahora, 2600, 0, 7, "255,255,255", .85);
             voluta(tx + 12, ty + 5, ahora, 2600, 1300, 5, "255,255,255", .75);
         }
         if (hay.has("cuadro")) {
-            const [qx, qy] = DECORACIONES.cuadro;
+            const [qx, qy] = decoPos("cuadro");
             for (let k = 0; k < 2; k++) {
                 const t = (ahora + k * 2900) % 5800 / 5800;
                 const x = qx + (k ? 17 : 3) + Math.floor(t * 9) % 2;
@@ -1263,7 +1281,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (hay.has("luces") && clave === "dia") {
             const k = Math.floor(ahora / 1300);
             if (ahora % 1300 < 260) {
-                const [lx, ly] = DECORACIONES.luces;
+                const [lx, ly] = decoPos("luces");
                 const [x, y] = FOCOS_LUCES[k * 7 % FOCOS_LUCES.length];
                 px(lx + x, ly + y + 1, "rgba(255,252,226,0.95)");
             }
@@ -1918,8 +1936,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 comp.pose = "sentado";
                 comp.prox = ahora + 3e4 + Math.random() * 4e4;
             } else {
-                x = COMP_X + Math.round(16 * Math.sin(Math.PI * t));
-                volteado = t < .5;
+                x = COMP_X + LADO_COMP * Math.round(16 * Math.sin(Math.PI * t));
+                volteado = LADO_COMP > 0 ? t < .5 : t >= .5;
             }
         }
         const pose = dormido ? "dormido" : comp.pose;
@@ -1993,7 +2011,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             });
         }
     }
-    const LUGARES_MASCOTA = [ 152, 52, 306 ];
+    const LUGARES_MASCOTA = CUARTOS[cuarto].mascotas || [ 152, 52, 306 ];
     const PIE_MASCOTA = 147;
     const VEL_MASCOTA = {
         gato: 20,
@@ -2563,7 +2581,10 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         vidaDecos(e.decoraciones || [], e, ahora, clave);
         if (fi.navidad) navidadMuebles(!!(e.fiestaCo && e.fiestaCo.regalosAbiertos));
         fiesta.muebles(e, ahora, clave);
-        if (e.companero) {
+        if (CUARTOS[cuarto].cojin) {
+            sprite(rutaCuarto("cojin.png"), bcx - 26, 123);
+            if (e.companero) sprite(rutaCuarto("cojin.png"), COMP_X - 26, 123);
+        } else if (e.companero) {
             const f = img(rutaCuarto("fondo.png"));
             if (listo(f)) {
                 const dx = COMP_X - bcx;
@@ -2575,7 +2596,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 fila(135, bcx - 25, bcx + 25);
             }
         }
-        if (e.companero && e.companero.valija) sprite("tienda/valija.png", COMP_X + 28, 114);
+        if (e.companero && e.companero.valija) sprite("tienda/valija.png", LADO_COMP > 0 ? COMP_X + 28 : COMP_X - 46, 114);
         if (e.fotoAnillo) {
             const f = fotoChica(e.fotoAnillo);
             sprite("tienda/deco_marco.png", MARCO[0], MARCO[1]);
@@ -2728,19 +2749,19 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 m.restore();
             };
             if (decos.includes("farolitos")) {
-                const [fx, fy] = DECORACIONES.farolitos;
+                const [fx, fy] = decoPos("farolitos");
                 dibujarDeco("farolitos", e, ahora);
                 for (const [lx, ly] of FOCOS_FAROLITOS) halo(fx + lx, fy + ly, "255,130,90", .22);
             }
             if (decos.includes("estufa")) {
-                const [ex, ey] = DECORACIONES.estufa;
+                const [ex, ey] = decoPos("estufa");
                 const tit = Math.floor(ahora / 180) % 3;
                 resplandor(ex + 11, ey + 19, "255,150,70", .2 + tit * .03, 13);
                 charco(ex + 11, ey + 30, "255,150,70", .2, 13);
                 sprite(`tienda/deco_estufa_fuego_${tit}.png`, ex, ey);
             }
             if (decos.includes("luces")) {
-                const [lx0, ly0] = DECORACIONES.luces;
+                const [lx0, ly0] = decoPos("luces");
                 dibujarDeco("luces", e, ahora);
                 FOCOS_LUCES.forEach(([x, y], i) => {
                     if (Math.floor(ahora / 700 + i * 1.7) % 5 !== 0) halo(lx0 + x, ly0 + y + 1, "255,220,150", .16);
