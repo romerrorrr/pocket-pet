@@ -3630,10 +3630,14 @@ function renderConsulta() {
     } else if (tipo === "traits") R.renderTraits(tmp, mascota); else if (tipo === "npcs") R.renderNpcs(tmp, npcsReg, amigos, {
         progreso: m => progresoDe(m, contextoAmigos())
     }); else if (tipo === "closet") R.renderCloset(tmp, amigos, tienda.accesorios()); else if (tipo === "shop") {
-        if (!estadoTiendaUI.nuevas) estadoTiendaUI.nuevas = new Set(tienda.nuevas().map(c => c.id));
+        if (!estadoTiendaUI.nuevas) {
+            estadoTiendaUI.nuevas = new Set(tienda.nuevas().map(c => c.id));
+            if (estadoTiendaUI.nuevas.size) catTienda = "nuevo";
+        }
         tienda.marcarVistas();
         R.renderTienda(tmp, tienda, {
             ...estadoTiendaUI,
+            cat: catTienda,
             puesto: amigos.puesto,
             peluche: Personaje.IDS.find(q => q !== Personaje.actual()) || "baozi",
             decos: decosDelCuarto()
@@ -3800,6 +3804,8 @@ function decosDelCuarto() {
 
 let estadoTiendaUI = {};
 
+let catTienda = null;
+
 function wireTienda() {
     const repintar = cambios => {
         estadoTiendaUI = {
@@ -3812,6 +3818,23 @@ function wireTienda() {
         const scroll2 = screenEl.querySelector(".cuaderno-contenido");
         if (scroll2) scroll2.scrollTop = y;
     };
+    for (const b of screenEl.querySelectorAll("[data-cat-tienda]")) {
+        b.addEventListener("click", () => {
+            if (catTienda === b.dataset.catTienda && b.classList.contains("activa")) return;
+            catTienda = b.dataset.catTienda;
+            Sonido.sonar("tocar");
+            estadoTiendaUI = {
+                ...estadoTiendaUI,
+                confirmar: null,
+                recien: null,
+                falta: null
+            };
+            renderConsulta();
+            const tabs = screenEl.querySelector(".tabs-tienda");
+            const scroll = screenEl.querySelector(".cuaderno-contenido");
+            if (tabs && scroll) scroll.scrollTop = Math.max(0, tabs.offsetTop - 12);
+        });
+    }
     for (const b of screenEl.querySelectorAll("[data-comprar]")) {
         b.addEventListener("click", () => {
             const c = productoTienda(b.dataset.comprar);

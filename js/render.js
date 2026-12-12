@@ -771,9 +771,9 @@ function tarjetaTienda(c, tienda, {nuevas: nuevas, confirmar: confirmar, recien:
 
 const NOMBRE_DEPTO = "Apartment";
 
-function elegirCasa(tienda) {
-    const cuartos = tienda.cuartos();
-    const mascotas = tienda.mascotas();
+function elegirCasa(tienda, parte = null) {
+    const cuartos = parte === "mascota" ? [] : tienda.cuartos();
+    const mascotas = parte === "cuarto" ? [] : tienda.mascotas();
     let html = "";
     if (cuartos.length) {
         const opciones = [ {
@@ -800,6 +800,35 @@ function elegirDecos(decos) {
     return `<div class="subtitulo-lista">Your decorations</div><div class="fila-elegir fila-decos" role="group" aria-label="Your decorations">${decos.map(d => `<button class="chip-elegir chip-deco ${d.puesta ? "puesto" : ""}" data-alternar-deco="${esc(d.id)}" aria-pressed="${d.puesta}"><img src="${arte(d.arte)}" alt="" draggable="false" />${esc(d.nombre)}${d.puesta ? " ✓" : ""}</button>`).join("")}</div><div class="ayuda-decos">Tap one to put it away or bring it back.</div>`;
 }
 
+export const CATEGORIAS_TIENDA = [ {
+    id: "nuevo",
+    nombre: "New"
+}, {
+    id: "comida",
+    nombre: "Food",
+    tipos: [ "comida" ]
+}, {
+    id: "ropa",
+    nombre: "Clothes",
+    tipos: [ "accesorio" ]
+}, {
+    id: "casa",
+    nombre: "Home",
+    tipos: [ "cuarto", "decoracion" ]
+}, {
+    id: "mascotas",
+    nombre: "Pets",
+    tipos: [ "mascota" ]
+}, {
+    id: "stickers",
+    nombre: "Stickers",
+    tipos: [ "sticker" ]
+}, {
+    id: "jardin",
+    nombre: "Garden & fishing",
+    tipos: [ "semilla", "cana" ]
+} ];
+
 export function renderTienda(container, tienda, opts = {}) {
     const o = {
         nuevas: new Set,
@@ -813,10 +842,25 @@ export function renderTienda(container, tienda, opts = {}) {
     const ahora = opts.ahora || Date.now();
     const todas = tienda.disponibles(ahora);
     const semana = tienda.deEstaSemana(ahora).filter(c => todas.includes(c));
-    const hayNuevasSemana = semana.length > 0 && semana.length < todas.length;
-    const resto = hayNuevasSemana ? todas.filter(c => !semana.includes(c)) : todas;
     const faltan = tienda.quedanPorLlegar(ahora);
-    container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-cabeza">\n        <div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>\n        <div class="tienda-ayuda">Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n      </div>\n      ${elegirCasa(tienda)}\n      ${elegirDecos(o.decos)}\n      ${hayNuevasSemana ? `<div class="subtitulo-lista">New this week</div><div class="grilla-tienda">${semana.map(c => tarjetaTienda(c, tienda, o)).join("")}</div>` : ""}\n      <div class="subtitulo-lista">${hayNuevasSemana ? "Everything else" : "Everything"}</div>\n      <div class="grilla-tienda">${resto.map(c => tarjetaTienda(c, tienda, o)).join("")}</div>\n      ${faltan ? `<div class="vacio-suave">New things arrive every week ♥</div>` : ""}\n    </div>`;
+    const items = cat => cat.id === "nuevo" ? semana : todas.filter(c => cat.tipos.includes(c.tipo));
+    const cats = CATEGORIAS_TIENDA.filter(cat => items(cat).length || cat.id === "casa" && tienda.cuartos().length || cat.id === "mascotas" && tienda.mascotas().length);
+    let cat = cats.find(c => c.id === o.cat) || cats.find(c => c.id === (semana.length ? "nuevo" : "comida")) || cats[0];
+    const tieneYa = c => c.tipo !== "comida" && c.tipo !== "semilla" && tienda.tiene(c.id) && c.id !== o.recien;
+    const lista = items(cat);
+    const porComprar = cat.id === "nuevo" ? lista : lista.filter(c => !tieneYa(c));
+    const mias = cat.id === "nuevo" ? [] : lista.filter(tieneYa);
+    const grilla = l => `<div class="grilla-tienda">${l.map(c => tarjetaTienda(c, tienda, o)).join("")}</div>`;
+    const pestanas = `<div class="tabs-tienda" role="tablist" aria-label="Shop sections">${cats.map(c => {
+        const hayNuevo = items(c).some(x => o.nuevas.has(x.id));
+        return `<button class="tab-tienda ${c === cat ? "activa" : ""}" role="tab" aria-selected="${c === cat}" data-cat-tienda="${c.id}">${esc(c.nombre)}${hayNuevo && c.id !== "nuevo" ? `<span class="punto-tienda" aria-label="new"></span>` : ""}</button>`;
+    }).join("")}</div>`;
+    let arriba = "";
+    if (cat.id === "casa") arriba = elegirCasa(tienda, "cuarto") + elegirDecos(o.decos);
+    if (cat.id === "mascotas") arriba = elegirCasa(tienda, "mascota");
+    const titulo = cat.id === "nuevo" ? "New this week" : arriba ? "To buy" : "";
+    const cuerpo = `${arriba}\n      ${porComprar.length ? `${titulo ? `<div class="subtitulo-lista">${titulo}</div>` : ""}${grilla(porComprar)}` : `<div class="vacio-suave">${lista.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`}\n      ${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}`;
+    container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-cabeza">\n        <div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>\n        <div class="tienda-ayuda">Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n      </div>\n      ${pestanas}\n      ${cuerpo}\n      ${faltan ? `<div class="vacio-suave">New things arrive every week ♥</div>` : ""}\n    </div>`;
 }
 
 export function renderProgress(container, mascota, lugaresReg) {

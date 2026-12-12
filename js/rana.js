@@ -25,9 +25,9 @@ export const HUECOS = [ [ -37.63, 59.48, 4.6, 15, "hueco" ], [ -21.71, 59.48, 4.
 
 const RANA = {
     x: 0,
-    y: 57.5,
+    y0: 38,
+    y1: 61,
     rx: 12,
-    ry: 3.5,
     img: {
         x: -14,
         y: 36
@@ -36,9 +36,11 @@ const RANA = {
 
 const BOCA = {
     x: 0,
-    y: 57,
+    y: 48,
     pantallaY: 48
 };
+
+const enLaRana = (x, y) => Math.abs(x - RANA.x) <= RANA.rx && y >= RANA.y0 && y <= RANA.y1;
 
 const MOLINILLO = {
     x: 0,
@@ -49,6 +51,7 @@ export const DIFICULTADES_RANA = {
     easy: {
         pw: .17,
         ruido: .05,
+        lejos: 2,
         boca: 4.6,
         guia: "todo",
         abreCierra: false
@@ -56,6 +59,7 @@ export const DIFICULTADES_RANA = {
     normal: {
         pw: .12,
         ruido: .08,
+        lejos: .9,
         boca: 3.6,
         guia: "zona",
         abreCierra: false
@@ -63,6 +67,7 @@ export const DIFICULTADES_RANA = {
     hard: {
         pw: .09,
         ruido: .1,
+        lejos: .5,
         boca: 3,
         guia: "nada",
         abreCierra: true
@@ -106,8 +111,8 @@ const enLaMesa = (x, y) => y >= SUP.y0 - .5 && y <= SUP.y1 + .5 && Math.abs(x) <
 export function resolver(x, y, {boca: boca = 3.6, bocaAbierta: bocaAbierta = true, azar: azar = Math.random} = {}) {
     const camino = [ [ x, y ] ];
     let rebote = false;
-    if (Math.abs(x - RANA.x) <= RANA.rx && Math.abs(y - RANA.y) <= RANA.ry) {
-        if (bocaAbierta && Math.hypot((x - BOCA.x) / boca, (y - BOCA.y) / (boca * .6)) <= 1) {
+    if (enLaRana(x, y)) {
+        if (bocaAbierta && Math.hypot((x - BOCA.x) / boca, (y - BOCA.y) / (boca * .75)) <= 1) {
             return {
                 tipo: "rana",
                 puntos: PUNTOS_RANA,
@@ -118,7 +123,7 @@ export function resolver(x, y, {boca: boca = 3.6, bocaAbierta: bocaAbierta = tru
         }
         rebote = true;
         x = x + (x >= 0 ? 1 : -1) * (5 + azar() * 9);
-        y = RANA.y + RANA.ry + 3 + azar() * 7;
+        y = RANA.y1 + 3 + azar() * 7;
         camino.push([ x, y ]);
     }
     if (!enLaMesa(x, y)) return {
@@ -284,7 +289,9 @@ export function iniciarRana(contenedor, opts) {
     const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / .75;
     function lanzar(fuerza, punteria, {exacto: exacto = false} = {}) {
         if (st.estado !== "apuntando") return;
-        const desvio = exacto ? 0 : D.ruido;
+        const apunta = caida(fuerza, punteria, D.pw);
+        const lejos = Math.max(0, Math.min(1.2, (71 - apunta.y) / 23));
+        const desvio = exacto ? 0 : D.ruido * (1 + (D.lejos || 0) * lejos);
         const f = fuerza + gauss() * desvio * D.pw;
         const p = punteria + gauss() * desvio;
         const hasta = caida(f, p, D.pw);
@@ -444,9 +451,8 @@ export function iniciarRana(contenedor, opts) {
         if (st.vuelo) {
             const v = st.vuelo;
             const k = Math.min(1, (t - v.t0) / v.dur);
-            const enRana = Math.abs(v.hasta.x - RANA.x) <= RANA.rx && Math.abs(v.hasta.y - RANA.y) <= RANA.ry;
             const x1 = cx + v.hasta.x;
-            const y1 = enRana ? BOCA.pantallaY + (v.hasta.y - BOCA.y) : v.hasta.y;
+            const y1 = v.hasta.y;
             const x = cx + MANO.x + (x1 - cx - MANO.x) * k;
             const y = MANO.y + (y1 - MANO.y) * k - Math.sin(Math.PI * k) * ARCO;
             dibujarFicha(g, x, y, 3.4 - 1.2 * k, .2 + .5 * Math.abs(Math.cos(k * 12)));
