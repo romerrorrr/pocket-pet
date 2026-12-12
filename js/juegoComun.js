@@ -5,7 +5,7 @@ export const NOMBRES_DIFICULTAD = {
 };
 
 export function leerRecordDe(clave, dif = null) {
-    if (!dif) return Math.max(...Object.keys(NOMBRES_DIFICULTAD).map((d => leerRecordDe(clave, d))));
+    if (!dif) return Math.max(...Object.keys(NOMBRES_DIFICULTAD).map(d => leerRecordDe(clave, d)));
     try {
         return Number(localStorage.getItem(`${clave}_${dif}`)) || 0;
     } catch (e) {
@@ -39,45 +39,45 @@ export const HTML_VOLVER = `<button class="boton-volver juego-volver" type="butt
 export function cablearVolver(contenedor, fn) {
     const b = contenedor.querySelector("[data-juego-volver]");
     if (!b) return;
-    b.addEventListener("pointerdown", (e => e.stopPropagation()));
-    b.addEventListener("click", (e => {
+    b.addEventListener("pointerdown", e => e.stopPropagation());
+    b.addEventListener("click", e => {
         e.stopPropagation();
         fn();
-    }));
+    });
 }
 
 export function blindarToques(area) {
     if (!area) return;
     const esControl = e => !!(e.target && e.target.closest && e.target.closest("button, a, input, label, select, textarea"));
-    area.addEventListener("touchend", (e => {
+    area.addEventListener("touchend", e => {
         if (!esControl(e) && e.cancelable) e.preventDefault();
-    }), {
+    }, {
         passive: false
     });
-    area.addEventListener("dblclick", (e => {
+    area.addEventListener("dblclick", e => {
         if (!esControl(e)) e.preventDefault();
-    }));
+    });
 }
 
 export function htmlDificultad(titulo, clave, actual, unidad = "") {
-    return `\n    <div class="juego-dificultad" data-cartel-dificultad>\n      <div class="juego-dificultad-titulo">${titulo}</div>\n      <div class="juego-dificultad-botones">\n        ${Object.entries(NOMBRES_DIFICULTAD).map((([id, n]) => `<button class="boton ${id === actual ? "" : "boton-fantasma"}" data-elegir-dificultad="${id}">${n}<small>best ${leerRecordDe(clave, id)}${unidad}</small></button>`)).join("")}\n      </div>\n    </div>`;
+    return `\n    <div class="juego-dificultad" data-cartel-dificultad>\n      <div class="juego-dificultad-titulo">${titulo}</div>\n      <div class="juego-dificultad-botones">\n        ${Object.entries(NOMBRES_DIFICULTAD).map(([id, n]) => `<button class="boton ${id === actual ? "" : "boton-fantasma"}" data-elegir-dificultad="${id}">${n}<small>best ${leerRecordDe(clave, id)}${unidad}</small></button>`).join("")}\n      </div>\n    </div>`;
 }
 
 export function cablearDificultad(contenedor, clave, alElegir) {
     for (const b of contenedor.querySelectorAll("[data-elegir-dificultad]")) {
-        b.addEventListener("pointerdown", (e => e.stopPropagation()));
-        b.addEventListener("click", (e => {
+        b.addEventListener("pointerdown", e => e.stopPropagation());
+        b.addEventListener("click", e => {
             e.stopPropagation();
             const dif = b.dataset.elegirDificultad;
             guardarDificultadDe(clave, dif);
             const cartel = contenedor.querySelector("[data-cartel-dificultad]");
             if (cartel) cartel.remove();
             alElegir(dif);
-        }));
+        });
     }
 }
 
-export function lienzoPixel(area, alto, clase = "juego-lienzo") {
+export function lienzoPixel(area, alto, clase = "juego-lienzo", minW = 300) {
     const lienzo = document.createElement("canvas");
     lienzo.className = clase;
     area.appendChild(lienzo);
@@ -94,7 +94,7 @@ export function lienzoPixel(area, alto, clase = "juego-lienzo") {
         const w = caja.width || 844;
         const h = caja.height || 390;
         r.escala = h / alto;
-        r.W = Math.max(300, Math.round(w / r.escala));
+        r.W = Math.max(minW, Math.round(w / r.escala));
         if (lienzo.width !== r.W || lienzo.height !== alto) {
             lienzo.width = r.W;
             lienzo.height = alto;
@@ -127,7 +127,7 @@ export function flotante(capa, texto, xPct, yPct, clase = "") {
     f.style.left = `${xPct}%`;
     f.style.top = `${yPct}%`;
     capa.appendChild(f);
-    setTimeout((() => f.remove()), 700);
+    setTimeout(() => f.remove(), 700);
 }
 
 export function crearPausa(area, {activa: activa = () => true, alPausar: alPausar = () => {}, alSeguir: alSeguir = () => {}} = {}) {
@@ -147,13 +147,13 @@ export function crearPausa(area, {activa: activa = () => true, alPausar: alPausa
             const b = await navigator.wakeLock.request("screen");
             pidiendo = false;
             if (!vivo) {
-                b.release().catch((() => {}));
+                b.release().catch(() => {});
                 return;
             }
             bloqueo = b;
-            b.addEventListener("release", (() => {
+            b.addEventListener("release", () => {
                 if (bloqueo === b) bloqueo = null;
-            }));
+            });
         } catch (e) {
             pidiendo = false;
             bloqueo = null;
@@ -166,12 +166,12 @@ export function crearPausa(area, {activa: activa = () => true, alPausar: alPausa
         cartel.className = "juego-pausa";
         cartel.setAttribute("data-juego-pausa", "");
         cartel.innerHTML = `<div class="juego-pausa-titulo">PAUSED</div><div class="juego-pausa-texto">Tap to continue</div>`;
-        cartel.addEventListener("pointerdown", (e => {
+        cartel.addEventListener("pointerdown", e => {
             e.preventDefault();
             e.stopPropagation();
             if (document.hidden || enVertical()) return;
             seguir();
-        }));
+        });
         area.appendChild(cartel);
         try {
             alPausar();
@@ -213,7 +213,7 @@ export function crearPausa(area, {activa: activa = () => true, alPausar: alPausa
             }
             if (cartel) cartel.remove();
             cartel = null;
-            if (bloqueo) bloqueo.release().catch((() => {}));
+            if (bloqueo) bloqueo.release().catch(() => {});
             bloqueo = null;
         }
     };

@@ -594,6 +594,33 @@ export const CATALOGO = [ {
     arte: "tienda/deco_anioviejo.png",
     texto: "The Old Year doll. Fill him with what you want to leave behind, write your wishes, and burn him together at midnight on the 31st."
 }, {
+    id: "cana_fibra",
+    tipo: "cana",
+    nombre: "Fiberglass rod",
+    precio: 250,
+    fecha: "2026-12-12",
+    semana: 99,
+    arte: "tienda/cana_fibra.png",
+    texto: "Stronger line and a faster reel. Rare fish bite a little more."
+}, {
+    id: "cana_carbono",
+    tipo: "cana",
+    nombre: "Carbon rod",
+    precio: 600,
+    fecha: "2026-12-12",
+    semana: 99,
+    arte: "tienda/cana_carbono.png",
+    texto: "Light and tough: big fish won't snap the line so easily."
+}, {
+    id: "cana_oro",
+    tipo: "cana",
+    nombre: "Golden rod",
+    precio: 1200,
+    fecha: "2026-12-12",
+    semana: 99,
+    arte: "tienda/cana_oro.png",
+    texto: "The legend's rod. The strongest line, and legendary fish come closer."
+}, {
     id: "cartagena",
     tipo: "cuarto",
     nombre: "Cartagena house",
@@ -850,7 +877,7 @@ const DIF_JUEGO = {
 export function valorJuego(juego, r = {}) {
     const p = Math.max(0, Number(r.puntos) || 0);
     let v;
-    if (juego === "snack") v = p / 8; else if (juego === "pesca") v = p * 2 / 3; else if (juego === "torre") v = p / 2; else if (juego === "tejo") v = p / 2; else if (juego === "faroles") v = p / 2; else if (juego === "ritmo") {
+    if (juego === "snack") v = p / 8; else if (juego === "pesca") v = p * 2 / 3; else if (juego === "torre") v = p / 2; else if (juego === "tejo") v = p / 2; else if (juego === "rana") v = p / 10; else if (juego === "faroles") v = p / 2; else if (juego === "ritmo") {
         const total = Number(r.total) || 0;
         const acierto = total ? Math.min(1, ((Number(r.perfectos) || 0) + .6 * (Number(r.buenos) || 0)) / total) : 0;
         v = Math.max(0, 18 * acierto - 3);

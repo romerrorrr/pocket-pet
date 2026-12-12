@@ -387,6 +387,36 @@ const VOCES = {
             corte: 600
         });
     },
+    ficha: t => {
+        nota(1568, t, .05, {
+            forma: "triangle",
+            vol: .1
+        });
+        nota(2093, t + .03, .09, {
+            forma: "triangle",
+            vol: .07
+        });
+    },
+    rana: t => {
+        nota(180, t, .09, {
+            forma: "sawtooth",
+            vol: .14,
+            desliz: 120
+        });
+        nota(200, t + .12, .12, {
+            forma: "sawtooth",
+            vol: .14,
+            desliz: 130
+        });
+        nota(1319, t + .26, .1, {
+            forma: "triangle",
+            vol: .12
+        });
+        nota(1760, t + .34, .22, {
+            forma: "triangle",
+            vol: .12
+        });
+    },
     mecha: t => {
         ruido(t, .6, {
             vol: .5,

@@ -50,7 +50,7 @@ import { Tienda, porId as productoTienda } from "./tienda.js";
 
 import { leerRecord } from "./juego.js";
 
-import { iniciarPesca, leerRecordPesca, PECES, pezPorId } from "./pesca.js";
+import { iniciarPesca, leerRecordPesca, PECES, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -61,6 +61,8 @@ import { iniciarFaroles, leerRecordFaroles } from "./faroles.js";
 import { iniciarRitmo } from "./ritmo.js";
 
 import { iniciarTejo, leerRecordTejo } from "./tejo.js";
+
+import { iniciarRana, leerRecordRana } from "./rana.js";
 
 import * as Galeria from "./galeria.js";
 
@@ -110,7 +112,7 @@ const screenEl = document.getElementById("screen");
 
 const marcoEl = document.querySelector(".marco-manito");
 
-const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "encuentro", "carta", "final", "lente", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "ritmo", "tejo", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles", "pregunta", "fiesta" ]);
+const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "encuentro", "carta", "final", "lente", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "ritmo", "tejo", "rana", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles", "pregunta", "fiesta" ]);
 
 const veloEl = document.getElementById("velo-transicion");
 
@@ -285,7 +287,8 @@ function cargarMudanza(datos) {
 
 let pescaReg = {
     libro: {},
-    pecera: []
+    pecera: [],
+    grande: {}
 };
 
 const PECES_DE_PECERA = new Set([ "dorado", "koi", "koi_dorado" ]);
@@ -293,9 +296,11 @@ const PECES_DE_PECERA = new Set([ "dorado", "koi", "koi_dorado" ]);
 function cargarPesca(datos) {
     pescaReg = {
         libro: {},
-        pecera: []
+        pecera: [],
+        grande: {}
     };
     if (!datos || typeof datos !== "object") return;
+    for (const [id, cm] of Object.entries(datos.grande || {})) if (pezPorId(id) && Number.isFinite(cm) && cm > 0) pescaReg.grande[id] = Math.round(cm);
     for (const [id, n] of Object.entries(datos.libro || {})) if (pezPorId(id) && Number.isFinite(n) && n > 0) pescaReg.libro[id] = Math.floor(n);
     pescaReg.pecera = (datos.pecera || []).filter(id => PECES_DE_PECERA.has(id)).slice(-4);
 }
@@ -1048,22 +1053,68 @@ function renderVistaActual() {
             recordPesca: leerRecordPesca(),
             recordTorre: leerRecordTorre(),
             recordTejo: leerRecordTejo(),
+            recordRana: leerRecordRana(),
             recordFaroles: leerRecordFaroles(),
             cancionesRitmo: Musica.estacionesParaJugar().length,
             libro: PECES.map(p => ({
                 id: p.id,
                 nombre: p.nombre,
+                lugar: p.lugar,
+                rareza: p.rareza,
+                pista: pistaDe(p),
+                grande: pescaReg.grande[p.id] || 0,
                 n: pescaReg.libro[p.id] || 0
             })),
-            primeras: Object.fromEntries([ "snack", "pesca", "torre", "ritmo", "tejo", "faroles" ].map(j => [ j, tienda.primeraDelDia(j) ]))
+            primeras: Object.fromEntries([ "snack", "pesca", "torre", "ritmo", "tejo", "rana", "faroles" ].map(j => [ j, tienda.primeraDelDia(j) ]))
         });
         document.getElementById("btn-juego-snack").addEventListener("click", () => conTransicion(iniciarMinijuego));
         document.getElementById("btn-juego-pesca").addEventListener("click", () => conTransicion(iniciarPescaJuego));
         document.getElementById("btn-juego-torre").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("torre")));
         document.getElementById("btn-juego-ritmo").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("ritmo")));
         document.getElementById("btn-juego-tejo").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("tejo")));
+        document.getElementById("btn-juego-rana").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("rana")));
         document.getElementById("btn-juego-faroles").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("faroles")));
         document.getElementById("btn-volver-juegos").addEventListener("click", () => conTransicion(irACasa));
+        {
+            const hoja = document.getElementById("libro-hoja");
+            document.getElementById("btn-libro-peces").addEventListener("click", () => {
+                Sonido.sonar("tocar");
+                hoja.classList.remove("oculto");
+            });
+            const cerrarLibro = () => hoja.classList.add("oculto");
+            const detalle = document.getElementById("libro-detalle");
+            const datosLibro = PECES.map(p => ({
+                id: p.id,
+                nombre: p.nombre,
+                lugar: p.lugar,
+                rareza: p.rareza,
+                pista: pistaDe(p),
+                grande: pescaReg.grande[p.id] || 0,
+                n: pescaReg.libro[p.id] || 0
+            }));
+            for (const b of hoja.querySelectorAll("[data-libro-lugar]")) {
+                b.addEventListener("click", () => {
+                    Sonido.sonar("tocar");
+                    detalle.classList.add("oculto");
+                    for (const o of hoja.querySelectorAll("[data-libro-lugar]")) o.classList.toggle("puesto", o === b);
+                    for (const pg of hoja.querySelectorAll("[data-libro-pagina]")) pg.classList.toggle("oculto", pg.dataset.libroPagina !== b.dataset.libroLugar);
+                });
+            }
+            for (const b of hoja.querySelectorAll("[data-pez]")) {
+                b.addEventListener("click", () => {
+                    const p = datosLibro.find(x => x.id === b.dataset.pez);
+                    if (!p) return;
+                    Sonido.sonar("tocar");
+                    detalle.innerHTML = R.htmlDetallePez(p);
+                    detalle.classList.remove("oculto");
+                    document.getElementById("btn-libro-detalle-volver").addEventListener("click", () => detalle.classList.add("oculto"));
+                });
+            }
+            document.getElementById("btn-libro-cerrar").addEventListener("click", cerrarLibro);
+            hoja.addEventListener("click", e => {
+                if (e.target === hoja) cerrarLibro();
+            });
+        }
         break;
 
       case "deseo":
@@ -1143,6 +1194,7 @@ function renderVistaActual() {
       case "torre":
       case "ritmo":
       case "tejo":
+      case "rana":
       case "faroles":
       case "lente":
       case "final":
@@ -5250,12 +5302,13 @@ function iniciarPescaJuego() {
     controller.vista = "pesca";
     actualizarMarco();
     screenEl.classList.add("sin-margen");
-    const h = (new Date).getHours();
+    const ahora = new Date;
     pesca = iniciarPesca(screenEl, {
         arte: arte,
-        capas: Personaje.capas("ojo_base_energia_alta.png", "boca_base_feliz.png", "sentado").map(c => arte(c.src)),
-        pies: Personaje.figura("sentado").pies,
-        noche: h >= 19 || h < 6,
+        momento: momentoDePesca(ahora),
+        lluvia: Clima.llueve(Clima.tipo()),
+        estacion: estacionDe(ahora),
+        cana: ORDEN_CANAS.filter(id => id === "bambu" || tienda.tiene(id)).pop(),
         sonar: n => Sonido.sonar(n),
         vibrar: vibrar,
         alTerminar: terminarPesca,
@@ -5264,12 +5317,13 @@ function iniciarPescaJuego() {
 }
 
 function terminarPesca(r = {}) {
-    const {puntos: puntos = 0, peces: peces = [], record: record = 0, nuevoRecord: nuevoRecord = false} = r;
+    const {puntos: puntos = 0, peces: peces = [], capturas: capturas = [], record: record = 0, nuevoRecord: nuevoRecord = false} = r;
     if (pesca) pesca.destruir();
     pesca = null;
-    const buenos = peces.filter(id => (pezPorId(id) || {}).puntos > 0);
+    const buenos = peces.filter(id => !esBasura(pezPorId(id)));
     const nuevos = [ ...new Set(peces) ].filter(id => !pescaReg.libro[id]);
     for (const id of peces) pescaReg.libro[id] = (pescaReg.libro[id] || 0) + 1;
+    for (const c of capturas) if (c.cm && c.cm > (pescaReg.grande[c.id] || 0)) pescaReg.grande[c.id] = c.cm;
     if (tienda.tiene("pecera")) {
         for (const id of peces) if (PECES_DE_PECERA.has(id)) pescaReg.pecera = [ ...pescaReg.pecera, id ].slice(-4);
     }
@@ -5278,7 +5332,9 @@ function terminarPesca(r = {}) {
     const monedasPesca = tienda.ganarPorJuego("pesca", r).monedas + (nuevoRecord && puntos > 0 ? tienda.ganar("record") : 0);
     eventoDeseo({
         tipo: "pesca",
-        peces: peces
+        peces: peces,
+        capturas: capturas,
+        lugar: r.lugar
     });
     guardarTodo();
     if (monedasPesca) setTimeout(() => mostrarMonedas(monedasPesca), 600);
@@ -5430,6 +5486,9 @@ function iniciarJuegoTele(cual) {
     }); else if (cual === "faroles") juegoTele = iniciarFaroles(screenEl, {
         ...comunes,
         alTerminar: r => terminarJuegoTele("faroles", r)
+    }); else if (cual === "rana") juegoTele = iniciarRana(screenEl, {
+        ...comunes,
+        alTerminar: r => terminarJuegoTele("rana", r)
     }); else juegoTele = iniciarTejo(screenEl, {
         ...comunes,
         alTerminar: r => terminarJuegoTele("tejo", r)
@@ -5457,6 +5516,11 @@ function terminarJuegoTele(cual, r) {
         bien = (r.faroles || 0) > 0;
         titulo = r.nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : r.faroles ? `${r.faroles} lantern${r.faroles === 1 ? "" : "s"} together!` : "The lake is quiet tonight…";
         sub = `${puntos} points · best ${r.record}`;
+    } else if (cual === "rana") {
+        bien = puntos > 0;
+        const ranas = r.ranas || 0;
+        titulo = r.nuevoRecord && puntos > 0 ? `New record: ${puntos} pts!` : ranas ? `${ranas === 1 ? "One" : ranas} in the frog's mouth!` : puntos ? `${puntos} points!` : "The frog wins this time…";
+        sub = `${r.huecos || 0} in the holes · best ${r.record} pts`;
     } else {
         bien = puntos > 0;
         const mechas = r.mechas || 0;
@@ -5465,7 +5529,7 @@ function terminarJuegoTele(cual, r) {
     }
     monedas = tienda.ganarPorJuego(cual, r).monedas;
     if (r.nuevoRecord && puntos > 0) monedas += tienda.ganar("record");
-    const logros = cual === "torre" ? r.pisos || 0 : cual === "ritmo" ? Math.floor(((r.perfectos || 0) + (r.buenos || 0)) / 4) : cual === "faroles" ? Math.floor((r.faroles || 0) / 3) : (r.mechas || 0) + (r.embocinadas || 0);
+    const logros = cual === "torre" ? r.pisos || 0 : cual === "ritmo" ? Math.floor(((r.perfectos || 0) + (r.buenos || 0)) / 4) : cual === "faroles" ? Math.floor((r.faroles || 0) / 3) : cual === "rana" ? (r.ranas || 0) * 2 + Math.floor((r.huecos || 0) / 3) : (r.mechas || 0) + (r.embocinadas || 0);
     mascota.resultadoMinijuego(logros, Date.now());
     diario.anotarJuego(puntos);
     eventoDeseo({

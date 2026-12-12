@@ -1,4 +1,4 @@
-const esSrc = (item, ...nombres) => typeof item === "string" && nombres.some((n => item.endsWith(n)));
+const esSrc = (item, ...nombres) => typeof item === "string" && nombres.some(n => item.endsWith(n));
 
 const DULCES = [ "comida_manzana.png", "comida_naranja.png", "comida_osmanto.png", "comida_luna.png" ];
 
@@ -37,11 +37,11 @@ export const DESEOS = [ {
     id: "pesca3",
     texto: "Let's go fishing! Catch 3 fish today.",
     meta: 3,
-    cumple: (ev, p) => ev.tipo === "pesca" ? p + (ev.peces || []).filter((x => x !== "sandalia" && x !== "hoja")).length : false
+    cumple: (ev, p) => ev.tipo === "pesca" ? p + (ev.peces || []).filter(x => ![ "sandalia", "hoja", "raiz", "farolillo", "bota", "sombrero" ].includes(x)).length : false
 }, {
     id: "koi",
     texto: "I want to see a koi! Can you catch one?",
-    cumple: ev => ev.tipo === "pesca" && (ev.peces || []).some((x => x === "koi" || x === "koi_dorado"))
+    cumple: ev => ev.tipo === "pesca" && (ev.peces || []).some(x => x === "koi" || x === "koi_dorado")
 }, {
     id: "foto_manana",
     texto: "A photo of us before 11 am!",
@@ -58,7 +58,7 @@ export const DESEOS = [ {
 }, {
     id: "foto_corazon",
     texto: "A photo with a heart sticker ♥",
-    cumple: ev => ev.tipo === "foto" && (ev.stickers || []).some((s => /corazon/.test(s)))
+    cumple: ev => ev.tipo === "foto" && (ev.stickers || []).some(s => /corazon/.test(s))
 }, {
     id: "foto_noche",
     texto: "A photo at night, after 8 pm.",
@@ -180,6 +180,14 @@ export const DESEOS = [ {
     texto: "Beat your tejo record!",
     cumple: ev => ev.tipo === "tejo" && ev.nuevoRecord && (ev.puntos || 0) > 0
 }, {
+    id: "rana_boca",
+    texto: "Toss a disc into the frog's mouth!",
+    cumple: ev => ev.tipo === "rana" && (ev.ranas || 0) >= 1
+}, {
+    id: "rana_record",
+    texto: "Beat your rana record!",
+    cumple: ev => ev.tipo === "rana" && ev.nuevoRecord && (ev.puntos || 0) > 0
+}, {
     id: "pesca_carpa",
     texto: "Catch a carp today!",
     cumple: ev => ev.tipo === "pesca" && (ev.peces || []).includes("carpa")
@@ -199,6 +207,14 @@ export const DESEOS = [ {
     id: "pesca_bagre",
     texto: "Go fishing at night — something only comes out then.",
     cumple: ev => ev.tipo === "pesca" && (ev.peces || []).includes("bagre")
+}, {
+    id: "pesca_rio",
+    texto: "Let's fish in the Colombian river! Catch a bocachico.",
+    cumple: ev => ev.tipo === "pesca" && (ev.peces || []).includes("bocachico")
+}, {
+    id: "pesca_grande",
+    texto: "Catch a fish bigger than 60 cm!",
+    cumple: ev => ev.tipo === "pesca" && (ev.capturas || []).some(c => (c.cm || 0) > 60)
 }, {
     id: "pesca_botella",
     texto: "Fish up a message in a bottle!",
@@ -272,11 +288,11 @@ export const DESEOS = [ {
 }, {
     id: "foto_loto",
     texto: "A photo with the lotus stickers!",
-    cumple: ev => ev.tipo === "foto" && (ev.stickers || []).some((s => /loto/.test(s)))
+    cumple: ev => ev.tipo === "foto" && (ev.stickers || []).some(s => /loto/.test(s))
 }, {
     id: "foto_brillos",
     texto: "A photo with sparkles on it ✨",
-    cumple: ev => ev.tipo === "foto" && (ev.stickers || []).some((s => /brillos/.test(s)))
+    cumple: ev => ev.tipo === "foto" && (ev.stickers || []).some(s => /brillos/.test(s))
 }, {
     id: "foto_atardecer",
     texto: "A photo at sunset, with that golden light.",
@@ -347,24 +363,24 @@ export class Deseos {
         this.celebrar = false;
     }
     catalogo() {
-        const deRom = (this.propios || []).filter((t => typeof t === "string" && t.trim())).map(((t, i) => ({
+        const deRom = (this.propios || []).filter(t => typeof t === "string" && t.trim()).map((t, i) => ({
             id: `rom_${i}`,
             texto: t.trim(),
             real: true,
             deRom: true
-        })));
+        }));
         return [ ...DESEOS, ...deRom ];
     }
     actual() {
-        return this.catalogo().find((d => d.id === this.id)) || null;
+        return this.catalogo().find(d => d.id === this.id) || null;
     }
     elegir(clave, ctx = {}) {
         if (this.dia === clave && this.actual()) return false;
         const recientes = new Set(this.historial.slice(-6));
-        const posibles = this.catalogo().filter((d => !recientes.has(d.id) && (!d.puede || d.puede(ctx))));
+        const posibles = this.catalogo().filter(d => !recientes.has(d.id) && (!d.puede || d.puede(ctx)));
         if (!posibles.length) return false;
         const peso = d => d.deRom ? 3 : d.real ? .6 : 1;
-        const total = posibles.reduce(((s, d) => s + peso(d)), 0);
+        const total = posibles.reduce((s, d) => s + peso(d), 0);
         let r = hash(clave) % 1e4 / 1e4 * total;
         let elegido = posibles[posibles.length - 1];
         for (const d of posibles) {
@@ -379,7 +395,7 @@ export class Deseos {
         this.estado = "nuevo";
         this.progreso = 0;
         this.celebrar = false;
-        this.historial = [ ...this.historial.filter((x => x !== elegido.id)), elegido.id ].slice(-10);
+        this.historial = [ ...this.historial.filter(x => x !== elegido.id), elegido.id ].slice(-10);
         return true;
     }
     pendiente() {
@@ -429,7 +445,7 @@ export class Deseos {
         d.id = typeof datos.id === "string" ? datos.id : null;
         d.estado = [ "nuevo", "escuchado", "cumplido" ].includes(datos.estado) ? datos.estado : null;
         d.progreso = Number.isFinite(datos.progreso) ? Math.max(0, Math.floor(datos.progreso)) : 0;
-        d.historial = Array.isArray(datos.historial) ? datos.historial.filter((x => typeof x === "string")).slice(-10) : [];
+        d.historial = Array.isArray(datos.historial) ? datos.historial.filter(x => typeof x === "string").slice(-10) : [];
         d.cumplidos = Number.isFinite(datos.cumplidos) ? Math.max(0, Math.floor(datos.cumplidos)) : 0;
         d.celebrar = datos.celebrar === true;
         if (!d.actual()) {

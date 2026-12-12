@@ -1,10 +1,14 @@
+import * as E from "./fiesta_escena.js";
+
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
 
-const DURACION_MS = 6e4;
+const DURACION_MS = 8e4;
 
 const CLAVE_RECORD = "baozi_record_pesca_";
 
 const CLAVE_DIFICULTAD = "baozi_dificultad_pesca";
+
+const CLAVE_LUGAR = "baozi_lugar_pesca";
 
 const MW = 360;
 
@@ -14,134 +18,618 @@ export const DIFICULTADES_PESCA = {
     easy: {
         nombre: "EASY",
         ventana: 1200,
-        vel: .6,
-        zona: 1.6,
-        intentos: 3
+        tension: .7,
+        recoge: 1.15
     },
     normal: {
         nombre: "NORMAL",
         ventana: 900,
-        vel: .85,
-        zona: 1.3,
-        intentos: 2
+        tension: 1,
+        recoge: 1
     },
     hard: {
         nombre: "HARD",
-        ventana: 600,
-        vel: 1.15,
-        zona: 1,
-        intentos: 1
+        ventana: 650,
+        tension: 1.3,
+        recoge: .9
     }
 };
+
+export const LUGARES_PESCA = {
+    lago: {
+        nombre: "West Lake",
+        sub: "Hangzhou"
+    },
+    rio: {
+        nombre: "Río Magdalena",
+        sub: "Colombia"
+    }
+};
+
+export const CANAS = {
+    bambu: {
+        nombre: "Bamboo rod",
+        linea: 1,
+        carrete: 1,
+        suerte: 1
+    },
+    cana_fibra: {
+        nombre: "Fiberglass rod",
+        linea: 1.25,
+        carrete: 1.12,
+        suerte: 1.2
+    },
+    cana_carbono: {
+        nombre: "Carbon rod",
+        linea: 1.5,
+        carrete: 1.25,
+        suerte: 1.45
+    },
+    cana_oro: {
+        nombre: "Golden rod",
+        linea: 1.8,
+        carrete: 1.4,
+        suerte: 1.8
+    }
+};
+
+export const ORDEN_CANAS = [ "bambu", "cana_fibra", "cana_carbono", "cana_oro" ];
 
 export const PECES = [ {
     id: "carpa",
     nombre: "Carp",
+    lugar: "lago",
     puntos: 1,
     peso: 45,
-    zona: .34,
-    vel: 1
+    rareza: 1,
+    cm: [ 25, 60 ],
+    fuerza: .35,
+    estilo: "tranquilo"
 }, {
     id: "dorado",
     nombre: "Goldfish",
+    lugar: "lago",
     puntos: 2,
     peso: 25,
-    zona: .26,
-    vel: 1.1
+    rareza: 1,
+    cm: [ 8, 20 ],
+    fuerza: .2,
+    estilo: "nervioso"
 }, {
     id: "koi",
     nombre: "Koi",
+    lugar: "lago",
     puntos: 4,
     peso: 10,
-    zona: .18,
-    vel: 1.2
+    rareza: 2,
+    cm: [ 30, 70 ],
+    fuerza: .45,
+    estilo: "tranquilo"
 }, {
     id: "koi_dorado",
     nombre: "Golden koi",
+    lugar: "lago",
     puntos: 10,
     peso: 3,
-    zona: .11,
-    vel: 1.45
+    rareza: 4,
+    cm: [ 40, 80 ],
+    fuerza: .6,
+    estilo: "tirones"
 }, {
     id: "sandalia",
     nombre: "An old sandal…",
+    lugar: "lago",
     puntos: 0,
     peso: 8,
-    zona: .42,
-    vel: .9
+    rareza: 0,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo"
 }, {
     id: "hoja",
     nombre: "A lotus leaf…",
+    lugar: "lago",
     puntos: 0,
     peso: 9,
-    zona: .42,
-    vel: .9
+    rareza: 0,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo"
 }, {
     id: "camaron",
     nombre: "Longjing shrimp",
+    lugar: "lago",
     puntos: 2,
     peso: 14,
-    zona: .28,
-    vel: 1.1
+    rareza: 1,
+    cm: [ 4, 9 ],
+    fuerza: .15,
+    estilo: "nervioso"
 }, {
     id: "mandarin",
     nombre: "Mandarin fish",
+    lugar: "lago",
     puntos: 3,
     peso: 9,
-    zona: .22,
-    vel: 1.15
+    rareza: 2,
+    cm: [ 20, 45 ],
+    fuerza: .5,
+    estilo: "tirones"
 }, {
     id: "cangrejo",
     nombre: "Hairy crab",
+    lugar: "lago",
     puntos: 3,
     peso: 8,
-    zona: .22,
-    vel: 1.25
+    rareza: 2,
+    cm: [ 6, 12 ],
+    fuerza: .3,
+    estilo: "nervioso"
 }, {
     id: "tortuga",
     nombre: "Turtle",
+    lugar: "lago",
     puntos: 5,
     peso: 5,
-    zona: .16,
-    vel: 1.05
+    rareza: 3,
+    cm: [ 15, 30 ],
+    fuerza: .55,
+    estilo: "pesado"
 }, {
     id: "bagre",
     nombre: "Catfish",
+    lugar: "lago",
     puntos: 3,
     peso: 12,
-    zona: .22,
-    vel: 1.15,
-    solo: "noche"
+    rareza: 2,
+    cm: [ 30, 80 ],
+    fuerza: .55,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "noche" ]
+    }
 }, {
     id: "luna",
     nombre: "Moon fish",
+    lugar: "lago",
     puntos: 8,
     peso: 4,
-    zona: .12,
-    vel: 1.4,
-    solo: "noche"
+    rareza: 4,
+    cm: [ 20, 40 ],
+    fuerza: .5,
+    estilo: "saltarin",
+    cuando: {
+        hora: [ "noche" ]
+    }
 }, {
     id: "raiz",
     nombre: "A lotus root…",
+    lugar: "lago",
     puntos: 0,
     peso: 6,
-    zona: .42,
-    vel: .9
+    rareza: 0,
+    cm: null,
+    fuerza: .1,
+    estilo: "pesado"
 }, {
     id: "botella",
     nombre: "A message in a bottle!",
+    lugar: "lago",
     puntos: 0,
     peso: 2,
-    zona: .36,
-    vel: .95
+    rareza: 3,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo"
+}, {
+    id: "carpa_plata",
+    nombre: "Silver carp",
+    lugar: "lago",
+    puntos: 1,
+    peso: 30,
+    rareza: 1,
+    cm: [ 30, 80 ],
+    fuerza: .45,
+    estilo: "saltarin"
+}, {
+    id: "carpa_hierba",
+    nombre: "Grass carp",
+    lugar: "lago",
+    puntos: 2,
+    peso: 22,
+    rareza: 1,
+    cm: [ 40, 100 ],
+    fuerza: .5,
+    estilo: "pesado"
+}, {
+    id: "brema",
+    nombre: "Wuchang bream",
+    lugar: "lago",
+    puntos: 3,
+    peso: 10,
+    rareza: 2,
+    cm: [ 25, 45 ],
+    fuerza: .4,
+    estilo: "tranquilo"
+}, {
+    id: "cabeza_serpiente",
+    nombre: "Snakehead",
+    lugar: "lago",
+    puntos: 5,
+    peso: 5,
+    rareza: 3,
+    cm: [ 40, 90 ],
+    fuerza: .75,
+    estilo: "tirones"
+}, {
+    id: "anguila",
+    nombre: "Rice-field eel",
+    lugar: "lago",
+    puntos: 3,
+    peso: 8,
+    rareza: 2,
+    cm: [ 30, 60 ],
+    fuerza: .5,
+    estilo: "nervioso",
+    cuando: {
+        hora: [ "noche" ]
+    }
+}, {
+    id: "locha",
+    nombre: "Pond loach",
+    lugar: "lago",
+    puntos: 2,
+    peso: 14,
+    rareza: 1,
+    cm: [ 8, 18 ],
+    fuerza: .2,
+    estilo: "nervioso",
+    cuando: {
+        lluvia: true
+    }
+}, {
+    id: "amarga",
+    nombre: "Rosy bitterling",
+    lugar: "lago",
+    puntos: 2,
+    peso: 14,
+    rareza: 1,
+    cm: [ 4, 8 ],
+    fuerza: .1,
+    estilo: "nervioso",
+    cuando: {
+        hora: [ "amanecer" ]
+    }
+}, {
+    id: "salamandra",
+    nombre: "Giant salamander",
+    lugar: "lago",
+    puntos: 9,
+    peso: 2,
+    rareza: 4,
+    cm: [ 60, 150 ],
+    fuerza: .8,
+    estilo: "pesado",
+    cuando: {
+        lluvia: true
+    }
+}, {
+    id: "esturion",
+    nombre: "Chinese sturgeon",
+    lugar: "lago",
+    puntos: 20,
+    peso: .8,
+    rareza: 5,
+    cm: [ 120, 300 ],
+    fuerza: .95,
+    estilo: "pesado",
+    cuando: {
+        estacion: "invierno"
+    }
+}, {
+    id: "koi_dragon",
+    nombre: "Dragon koi",
+    lugar: "lago",
+    puntos: 25,
+    peso: .6,
+    rareza: 5,
+    cm: [ 80, 120 ],
+    fuerza: .9,
+    estilo: "tirones",
+    cuando: {
+        hora: [ "amanecer" ]
+    }
+}, {
+    id: "almeja",
+    nombre: "A pearl clam!",
+    lugar: "lago",
+    puntos: 4,
+    peso: 4,
+    rareza: 3,
+    cm: [ 8, 15 ],
+    fuerza: .1,
+    estilo: "pesado"
+}, {
+    id: "moneda",
+    nombre: "An old copper coin",
+    lugar: "lago",
+    puntos: 3,
+    peso: 3,
+    rareza: 3,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo"
+}, {
+    id: "farolillo",
+    nombre: "A paper lantern…",
+    lugar: "lago",
+    puntos: 0,
+    peso: 6,
+    rareza: 0,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo",
+    cuando: {
+        estacion: "invierno"
+    }
+}, {
+    id: "bocachico",
+    nombre: "Bocachico",
+    lugar: "rio",
+    puntos: 1,
+    peso: 35,
+    rareza: 1,
+    cm: [ 20, 40 ],
+    fuerza: .35,
+    estilo: "tranquilo"
+}, {
+    id: "cachama",
+    nombre: "Cachama",
+    lugar: "rio",
+    puntos: 2,
+    peso: 25,
+    rareza: 1,
+    cm: [ 25, 60 ],
+    fuerza: .45,
+    estilo: "pesado"
+}, {
+    id: "mojarra",
+    nombre: "Mojarra",
+    lugar: "rio",
+    puntos: 1,
+    peso: 30,
+    rareza: 1,
+    cm: [ 15, 30 ],
+    fuerza: .3,
+    estilo: "nervioso"
+}, {
+    id: "nicuro",
+    nombre: "Nicuro",
+    lugar: "rio",
+    puntos: 2,
+    peso: 18,
+    rareza: 1,
+    cm: [ 20, 35 ],
+    fuerza: .35,
+    estilo: "tranquilo"
+}, {
+    id: "capaz",
+    nombre: "Capaz",
+    lugar: "rio",
+    puntos: 3,
+    peso: 10,
+    rareza: 2,
+    cm: [ 25, 50 ],
+    fuerza: .5,
+    estilo: "pesado"
+}, {
+    id: "bagre_rayado",
+    nombre: "Tiger catfish",
+    lugar: "rio",
+    puntos: 6,
+    peso: 5,
+    rareza: 3,
+    cm: [ 60, 140 ],
+    fuerza: .85,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "noche" ]
+    }
+}, {
+    id: "blanquillo",
+    nombre: "Blanquillo",
+    lugar: "rio",
+    puntos: 3,
+    peso: 9,
+    rareza: 2,
+    cm: [ 40, 80 ],
+    fuerza: .55,
+    estilo: "tranquilo",
+    cuando: {
+        hora: [ "noche" ]
+    }
+}, {
+    id: "dorada",
+    nombre: "Dorada",
+    lugar: "rio",
+    puntos: 4,
+    peso: 8,
+    rareza: 2,
+    cm: [ 25, 50 ],
+    fuerza: .6,
+    estilo: "saltarin"
+}, {
+    id: "cucha",
+    nombre: "Cucha",
+    lugar: "rio",
+    puntos: 2,
+    peso: 12,
+    rareza: 1,
+    cm: [ 15, 35 ],
+    fuerza: .3,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "noche", "atardecer" ]
+    }
+}, {
+    id: "tetra",
+    nombre: "Neon tetra",
+    lugar: "rio",
+    puntos: 1,
+    peso: 14,
+    rareza: 1,
+    cm: [ 2, 4 ],
+    fuerza: .05,
+    estilo: "nervioso",
+    cuando: {
+        hora: [ "amanecer", "dia" ]
+    }
+}, {
+    id: "pirana",
+    nombre: "Piranha",
+    lugar: "rio",
+    puntos: 3,
+    peso: 10,
+    rareza: 2,
+    cm: [ 15, 30 ],
+    fuerza: .55,
+    estilo: "nervioso",
+    cuando: {
+        hora: [ "atardecer", "noche" ]
+    }
+}, {
+    id: "sabalo",
+    nombre: "Sábalo",
+    lugar: "rio",
+    puntos: 9,
+    peso: 2.5,
+    rareza: 4,
+    cm: [ 80, 200 ],
+    fuerza: .9,
+    estilo: "saltarin"
+}, {
+    id: "arawana",
+    nombre: "Arawana",
+    lugar: "rio",
+    puntos: 8,
+    peso: 2.5,
+    rareza: 4,
+    cm: [ 50, 100 ],
+    fuerza: .7,
+    estilo: "saltarin"
+}, {
+    id: "raya",
+    nombre: "River stingray",
+    lugar: "rio",
+    puntos: 8,
+    peso: 2,
+    rareza: 4,
+    cm: [ 30, 80 ],
+    fuerza: .75,
+    estilo: "pesado",
+    cuando: {
+        lluvia: true
+    }
+}, {
+    id: "charapa",
+    nombre: "Charapa turtle",
+    lugar: "rio",
+    puntos: 5,
+    peso: 4,
+    rareza: 3,
+    cm: [ 30, 70 ],
+    fuerza: .5,
+    estilo: "pesado"
+}, {
+    id: "pirarucu",
+    nombre: "Pirarucú",
+    lugar: "rio",
+    puntos: 25,
+    peso: .6,
+    rareza: 5,
+    cm: [ 150, 300 ],
+    fuerza: 1,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "atardecer" ]
+    }
+}, {
+    id: "esmeralda",
+    nombre: "A Colombian emerald!",
+    lugar: "rio",
+    puntos: 10,
+    peso: 1.2,
+    rareza: 4,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo"
+}, {
+    id: "bota",
+    nombre: "A rubber boot…",
+    lugar: "rio",
+    puntos: 0,
+    peso: 8,
+    rareza: 0,
+    cm: null,
+    fuerza: .1,
+    estilo: "pesado"
+}, {
+    id: "sombrero",
+    nombre: "A sombrero vueltiao!",
+    lugar: "rio",
+    puntos: 0,
+    peso: 4,
+    rareza: 0,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo"
 } ];
 
-export const pezPorId = id => PECES.find((p => p.id === id)) || null;
+export const pezPorId = id => PECES.find(p => p.id === id) || null;
+
+export const esBasura = p => !p || p.rareza === 0;
 
 export const NOTAS_BOTELLA = [ "“You're my favorite catch.”", "“Meet me by the lake?”", "“Dumplings later? ♥”", "“The lake says hi.”", "“Found you!”", "“I ♥ fishing with you.”" ];
 
+export function momentoDelDia(f = new Date) {
+    const h = f.getHours();
+    return h >= 5 && h < 8 ? "amanecer" : h >= 8 && h < 17 ? "dia" : h >= 17 && h < 19 ? "atardecer" : "noche";
+}
+
+export function estacionDe(f = new Date) {
+    const m = f.getMonth();
+    return m === 11 || m <= 1 ? "invierno" : m <= 4 ? "primavera" : m <= 7 ? "verano" : "otono";
+}
+
+export function disponible(p, ctx) {
+    if (p.lugar !== ctx.lugar) return false;
+    const c = p.cuando;
+    if (!c) return true;
+    if (c.hora && !c.hora.includes(ctx.momento)) return false;
+    if (c.lluvia && !ctx.lluvia) return false;
+    if (c.estacion && c.estacion !== ctx.estacion) return false;
+    return true;
+}
+
+const PISTAS_HORA = {
+    amanecer: "at dawn",
+    dia: "in the daytime",
+    atardecer: "at sunset",
+    noche: "at night"
+};
+
+export function pistaDe(p) {
+    const partes = [ LUGARES_PESCA[p.lugar].nombre ];
+    const c = p.cuando || {};
+    if (c.hora) partes.push(c.hora.map(h => PISTAS_HORA[h]).join(" or "));
+    if (c.lluvia) partes.push("when it rains");
+    if (c.estacion === "invierno") partes.push("in winter");
+    if (p.id === "koi_dorado") partes.push("more at night");
+    return partes.join(" · ");
+}
+
 export function leerRecordPesca(dif = null) {
-    if (!dif) return Math.max(...Object.keys(DIFICULTADES_PESCA).map((d => leerRecordPesca(d))));
+    if (!dif) return Math.max(...Object.keys(DIFICULTADES_PESCA).map(d => leerRecordPesca(d)));
     try {
         return Number(localStorage.getItem(CLAVE_RECORD + dif)) || 0;
     } catch (e) {
@@ -155,87 +643,139 @@ function guardarRecord(dif, n) {
     } catch (e) {}
 }
 
-function leerDificultad() {
+function leer(clave, valido, porDefecto) {
     try {
-        const d = localStorage.getItem(CLAVE_DIFICULTAD);
-        return DIFICULTADES_PESCA[d] ? d : "normal";
+        const v = localStorage.getItem(clave);
+        return valido(v) ? v : porDefecto;
     } catch (e) {
-        return "normal";
+        return porDefecto;
     }
 }
 
-function elegirPez(noche, azar = Math.random) {
-    const tabla = PECES.filter((p => !p.solo || p.solo === "noche" === !!noche)).map((p => ({
-        p: p,
-        peso: p.id === "koi_dorado" && noche ? p.peso * 2 : p.peso
-    })));
-    let r = azar() * tabla.reduce(((s, x) => s + x.peso), 0);
+export function elegirPez(ctx, azar = Math.random) {
+    const cana = CANAS[ctx.cana] || CANAS.bambu;
+    const tabla = PECES.filter(p => disponible(p, ctx)).map(p => {
+        let peso = p.peso;
+        if (p.id === "koi_dorado" && ctx.momento === "noche") peso *= 2;
+        if (p.rareza >= 3) peso *= cana.suerte;
+        if (p.rareza >= 5) peso *= cana.suerte;
+        return {
+            p: p,
+            peso: peso
+        };
+    });
+    let r = azar() * tabla.reduce((s, x) => s + x.peso, 0);
     for (const x of tabla) {
         r -= x.peso;
         if (r < 0) return x.p;
     }
-    return PECES[0];
+    return tabla.length ? tabla[0].p : PECES[0];
+}
+
+export function tamano(p, azar = Math.random) {
+    if (!p.cm) return null;
+    const [a, b] = p.cm;
+    const t = Math.pow(azar(), 1.7);
+    return Math.round(a + (b - a) * t);
+}
+
+export function pasoPelea(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_PESCA.normal, cana: cana = CANAS.bambu, cm: cm = null, azar: azar = Math.random} = {}) {
+    const grande = pez.cm && cm ? (cm - pez.cm[0]) / Math.max(1, pez.cm[1] - pez.cm[0]) : 0;
+    const F = Math.min(1.1, pez.fuerza * (.85 + .3 * grande));
+    s.t += dt;
+    if (s.t >= s.faseHasta) {
+        const est = pez.estilo;
+        if (s.fase === "tiron") {
+            s.fase = "calma";
+            const base = est === "nervioso" ? .6 : est === "tranquilo" ? 2.2 : est === "pesado" ? 1.6 : 1.2;
+            s.faseHasta = s.t + base * (.7 + azar() * .8) * (1.2 - F * .5);
+        } else {
+            s.fase = "tiron";
+            const base = est === "nervioso" ? .35 : est === "pesado" ? 1.1 : est === "tirones" ? .8 : est === "saltarin" ? .6 : .5;
+            s.faseHasta = s.t + base * (.7 + azar() * .6) * (.5 + F);
+            if (est === "saltarin") s.salta = s.t;
+        }
+    }
+    const tiron = s.fase === "tiron";
+    if (recogiendo) {
+        s.dist -= .32 * cana.carrete * dif.recoge * (tiron ? .2 : 1) * (1 - .3 * F) * dt;
+        s.tension += (tiron ? .8 + 1.5 * F : .06 + .22 * F) * dif.tension / cana.linea * dt;
+    } else {
+        s.tension -= .9 * dt;
+        s.dist += (tiron ? .03 + .07 * F : .015) * dt;
+    }
+    s.tension = Math.max(0, s.tension);
+    if (s.tension >= 1) return "rompio";
+    if (s.dist <= 0) return "atrapado";
+    if (s.dist >= 1.3) return "escapo";
+    return "sigue";
 }
 
 export function iniciarPesca(contenedor, opts) {
-    const {arte: arte, capas: capas = [], pies: pies = 62, noche: noche = false, sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}} = opts;
-    let dif = leerDificultad();
+    const {arte: arte, momento: momento = "dia", lluvia: lluvia = false, estacion: estacion = "invierno", cana: idCana = "bambu", sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}} = opts;
+    const cana = CANAS[idCana] || CANAS.bambu;
+    let dif = leer(CLAVE_DIFICULTAD, v => !!DIFICULTADES_PESCA[v], "normal");
     let D = DIFICULTADES_PESCA[dif];
-    contenedor.innerHTML = `\n    <div class="pantalla-pesca" id="area-pesca">\n      <canvas class="pesca-lienzo" id="pesca-lienzo" width="${MW}" height="${MH}"></canvas>\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip" id="pesca-puntos">0</span>\n        <span class="juego-chip" id="pesca-cuantos">FISH 0</span>\n        <span class="juego-chip" id="pesca-tiempo">60</span>\n      </div>\n      <div class="pista-minijuego" id="pesca-pista">Tap to cast</div>\n      <div class="pesca-barra oculto" id="pesca-barra" aria-hidden="true"><i id="pesca-zona"></i><b id="pesca-marca"></b></div>\n      <div class="pesca-cartel oculto" id="pesca-cartel"></div>\n      <div class="juego-dificultad" id="pesca-dificultad">\n        <div class="juego-dificultad-titulo">LAKE FISHING</div>\n        <div class="juego-dificultad-botones">\n          ${Object.entries(DIFICULTADES_PESCA).map((([id, d]) => `<button class="boton ${id === dif ? "" : "boton-fantasma"}" data-dificultad-pesca="${id}">${d.nombre}<small>best ${leerRecordPesca(id)}</small></button>`)).join("")}\n        </div>\n      </div>\n    </div>`;
+    let lugar = leer(CLAVE_LUGAR, v => !!LUGARES_PESCA[v], "lago");
+    const noche = momento === "noche";
+    const textoMomento = {
+        amanecer: "Dawn",
+        dia: "Day",
+        atardecer: "Sunset",
+        noche: "Night"
+    }[momento] + (lluvia ? " · rain" : "");
+    contenedor.innerHTML = `\n    <div class="pantalla-pesca" id="area-pesca">\n      <canvas class="pesca-lienzo" id="pesca-lienzo" width="${MW}" height="${MH}"></canvas>\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip" id="pesca-puntos">0</span>\n        <span class="juego-chip" id="pesca-cuantos">FISH 0</span>\n        <span class="juego-chip" id="pesca-tiempo">${DURACION_MS / 1e3}</span>\n      </div>\n      <div class="pista-minijuego" id="pesca-pista">Tap to cast</div>\n      <div class="pesca-tension oculto" id="pesca-tension" aria-hidden="true"><span>LINE</span><i id="pesca-tension-fill"></i></div>\n      <div class="pesca-cartel oculto" id="pesca-cartel"></div>\n      <div class="pesca-tarjeta oculto" id="pesca-tarjeta"></div>\n      <div class="juego-dificultad pesca-inicio" id="pesca-dificultad">\n        <div class="juego-dificultad-titulo">FISHING</div>\n        <div class="pesca-lugares" role="group" aria-label="Where">\n          ${Object.entries(LUGARES_PESCA).map(([id, l]) => `<button class="chip-elegir ${id === lugar ? "puesto" : ""}" data-lugar-pesca="${id}" aria-pressed="${id === lugar}">${l.nombre}<small>${l.sub}</small></button>`).join("")}\n        </div>\n        <div class="pesca-datos">${textoMomento} · ${cana.nombre}</div>\n        <div class="juego-dificultad-botones">\n          ${Object.entries(DIFICULTADES_PESCA).map(([id, d]) => `<button class="boton ${id === dif ? "" : "boton-fantasma"}" data-dificultad-pesca="${id}">${d.nombre}<small>best ${leerRecordPesca(id)}</small></button>`).join("")}\n        </div>\n      </div>\n    </div>`;
     const $ = id => contenedor.querySelector(`#${id}`);
     const area = $("area-pesca");
     blindarToques(area);
     const lienzo = $("pesca-lienzo");
     const m = lienzo.getContext("2d");
     m.imageSmoothingEnabled = false;
-    const imgs = {};
-    const img = src => {
-        if (!imgs[src]) {
-            const i = new Image;
-            i.src = src;
-            imgs[src] = i;
-        }
-        return imgs[src];
-    };
-    const listo = i => i && i.complete && i.naturalWidth > 0;
-    const fondo = img(arte(`pesca/fondo_${noche ? "noche" : "dia"}.png`));
-    const capasImg = capas.map((src => img(src)));
-    for (const p of PECES) img(arte(`pesca/pez_${p.id}.png`));
-    const pj = document.createElement("canvas");
-    pj.width = 96;
-    pj.height = 96;
-    const pjx = pj.getContext("2d");
-    let pjListo = false;
-    const armarPersonaje = () => {
-        if (pjListo || !capasImg.every(listo)) return;
-        pjx.clearRect(0, 0, 96, 96);
-        for (const c of capasImg) pjx.drawImage(c, 0, 0);
-        pjListo = true;
-    };
+    const fondoDe = () => E.img(`pesca/fondo_${lugar === "rio" ? "rio_" : ""}${noche ? "noche" : "dia"}.png`);
+    for (const p of PECES) E.img(`pesca/pez_${p.id}.png`);
+    const ctxPesca = () => ({
+        lugar: lugar,
+        momento: momento,
+        lluvia: lluvia,
+        estacion: estacion,
+        cana: idCana
+    });
     const PJ_X = 86;
     const PIE = 124;
     const MANO = [ PJ_X + 12, PIE - 26 ];
     const PUNTA = [ PJ_X + 62, PIE - 66 ];
+    const ORILLA = [ 128, 122 ];
     const st = {
         estado: "eligiendo",
         empezo: 0,
         puntos: 0,
         peces: [],
+        capturas: [],
         corcho: null,
         t: 0,
         picaEn: 0,
         pez: null,
-        zona: [ .4, .6 ],
-        intentos: 0,
+        cm: null,
+        pelea: null,
+        recogiendo: false,
         salto: null,
-        sombras: [ 0, 1, 2 ].map((i => ({
+        leyenda: 0,
+        gotas: Array.from({
+            length: 70
+        }, () => ({
+            x: Math.random() * MW,
+            y: Math.random() * MH,
+            v: 140 + Math.random() * 80
+        })),
+        sombras: [ 0, 1, 2 ].map(i => ({
             x: 170 + i * 60,
             y: 100 + i * 17,
             v: 6 + i * 3,
             dir: i % 2 ? -1 : 1
-        }))),
+        })),
         vivo: true,
-        forzado: null
+        forzado: null,
+        ultimo: 0
     };
     const pista = t => {
         $("pesca-pista").textContent = t;
@@ -245,7 +785,7 @@ export function iniciarPesca(contenedor, opts) {
         c.textContent = t;
         c.classList.remove("oculto");
         clearTimeout(cartel._t);
-        cartel._t = setTimeout((() => c.classList.add("oculto")), ms);
+        cartel._t = setTimeout(() => c.classList.add("oculto"), ms);
     };
     const pausa = crearPausa(area, {
         activa: () => st.vivo && st.estado !== "eligiendo" && st.estado !== "fin"
@@ -255,8 +795,22 @@ export function iniciarPesca(contenedor, opts) {
         st.estado = estado;
         st.t = ahora;
     };
+    for (const b of contenedor.querySelectorAll("[data-lugar-pesca]")) {
+        b.addEventListener("click", e => {
+            e.stopPropagation();
+            lugar = b.dataset.lugarPesca;
+            try {
+                localStorage.setItem(CLAVE_LUGAR, lugar);
+            } catch (err) {}
+            for (const o of contenedor.querySelectorAll("[data-lugar-pesca]")) {
+                o.classList.toggle("puesto", o === b);
+                o.setAttribute("aria-pressed", String(o === b));
+            }
+            sonar("tocar");
+        });
+    }
     for (const b of contenedor.querySelectorAll("[data-dificultad-pesca]")) {
-        b.addEventListener("click", (e => {
+        b.addEventListener("click", e => {
             e.stopPropagation();
             dif = b.dataset.dificultadPesca;
             D = DIFICULTADES_PESCA[dif];
@@ -267,11 +821,30 @@ export function iniciarPesca(contenedor, opts) {
             st.empezo = reloj();
             cambiar("listo");
             sonar("tocar");
-        }));
+        });
     }
-    const tocar = () => {
+    const tension = $("pesca-tension");
+    const relleno = $("pesca-tension-fill");
+    function empezarPelea(ahora) {
+        st.cm = tamano(st.pez);
+        st.pelea = {
+            dist: 1,
+            tension: 0,
+            fase: "calma",
+            faseHasta: .6,
+            t: 0
+        };
+        tension.classList.remove("oculto");
+        cambiar("pelea", ahora);
+        st.ultimo = ahora;
+        pista("Hold to reel in · let go when it pulls!");
+        vibrar(20);
+        sonar("enganche");
+    }
+    const apretar = () => {
         if (pausa.pausado()) return;
         const ahora = reloj();
+        st.recogiendo = true;
         if (st.estado === "listo") {
             const x = 175 + Math.random() * 130;
             const y = 92 + Math.random() * 40;
@@ -289,73 +862,109 @@ export function iniciarPesca(contenedor, opts) {
             pista("Tap to cast");
             sonar("no");
         } else if (st.estado === "pica") {
-            st.intentos = D.intentos;
-            const ancho = Math.min(.6, st.pez.zona * D.zona);
-            const c = .2 + Math.random() * (.6 - ancho) + ancho / 2;
-            st.zona = [ c - ancho / 2, c + ancho / 2 ];
-            const z = $("pesca-zona");
-            z.style.left = `${st.zona[0] * 100}%`;
-            z.style.width = `${ancho * 100}%`;
-            $("pesca-barra").classList.remove("oculto");
-            cambiar("tirando", ahora);
-            pista("Tap when the line is in the green!");
-            vibrar(20);
-            sonar("enganche");
-        } else if (st.estado === "tirando") {
-            const p = marca(ahora);
-            if (p >= st.zona[0] && p <= st.zona[1]) atrapar(ahora); else {
-                st.intentos -= 1;
-                if (st.intentos <= 0) escapar(ahora, "It got away…"); else {
-                    sonar("no");
-                    cartel("Almost! One more try");
-                }
-            }
+            empezarPelea(ahora);
         }
     };
-    area.addEventListener("pointerdown", (e => {
+    const soltar = () => {
+        st.recogiendo = false;
+    };
+    area.addEventListener("pointerdown", e => {
         if (e.target.closest("button")) return;
         e.preventDefault();
-        tocar();
-    }));
-    const marca = ahora => .5 + .5 * Math.sin((ahora - st.t) / 1e3 * Math.PI * 2 * D.vel * st.pez.vel - Math.PI / 2);
+        try {
+            area.setPointerCapture(e.pointerId);
+        } catch (err) {}
+        apretar();
+    });
+    area.addEventListener("pointerup", soltar);
+    area.addEventListener("pointercancel", soltar);
     function atrapar(ahora) {
         const pez = st.pez;
-        st.puntos += pez.puntos;
+        const cm = st.cm;
+        const grande = cm && pez.cm && cm >= pez.cm[0] + .8 * (pez.cm[1] - pez.cm[0]);
+        const puntos = pez.puntos + (grande && pez.puntos > 0 ? 1 : 0);
+        st.puntos += puntos;
         st.peces.push(pez.id);
+        st.capturas.push({
+            id: pez.id,
+            cm: cm
+        });
         $("pesca-puntos").textContent = st.puntos;
-        $("pesca-cuantos").textContent = `FISH ${st.peces.filter((id => pezPorId(id).puntos > 0)).length}`;
-        $("pesca-barra").classList.add("oculto");
+        $("pesca-cuantos").textContent = `FISH ${st.peces.filter(id => !esBasura(pezPorId(id))).length}`;
+        tension.classList.add("oculto");
         st.salto = {
             pez: pez,
             t0: ahora,
-            desde: {
-                ...st.corcho
-            }
+            desde: posCorcho()
         };
         st.corcho = null;
+        st.pelea = null;
         cambiar("atrapado", ahora);
-        if (pez.puntos > 0) {
-            sonar(pez.puntos >= 4 ? "hallazgo" : "hito");
-            vibrar(pez.puntos >= 4 ? [ 20, 40, 20 ] : 25);
-            cartel(`+${pez.puntos} ${pez.nombre}!`, 1300);
-        } else {
-            sonar("mimo");
-            if (pez.id === "botella") cartel(NOTAS_BOTELLA[Math.floor(Math.random() * NOTAS_BOTELLA.length)], 2400); else cartel(pez.nombre, 1300);
-        }
+        tarjeta(pez, cm, grande, puntos);
+        if (pez.rareza >= 5) {
+            st.leyenda = ahora;
+            sonar("hallazgo");
+            setTimeout(() => sonar("hito"), 450);
+            vibrar([ 40, 60, 40, 60, 120 ]);
+        } else if (!esBasura(pez)) {
+            sonar(pez.rareza >= 3 ? "hallazgo" : "hito");
+            vibrar(pez.rareza >= 3 ? [ 20, 40, 20 ] : 25);
+        } else sonar("mimo");
         pista("Tap to cast");
     }
+    function tarjeta(pez, cm, grande, puntos) {
+        const t = $("pesca-tarjeta");
+        const estrellas = pez.rareza ? "★".repeat(pez.rareza) + "☆".repeat(5 - pez.rareza) : "";
+        const nota = pez.id === "botella" ? NOTAS_BOTELLA[Math.floor(Math.random() * NOTAS_BOTELLA.length)] : pez.id === "almeja" ? "There's a pearl inside! ♥" : pez.id === "esmeralda" ? "Green as the Andes ♥" : "";
+        const i = E.img(`pesca/pez_${pez.id}.png`);
+        const k = E.listo(i) ? Math.max(2, Math.min(4, Math.floor(84 / i.naturalWidth))) : 3;
+        const w = E.listo(i) ? i.naturalWidth * k : 66;
+        t.className = `pesca-tarjeta ${pez.rareza >= 5 ? "leyenda" : ""}`;
+        t.innerHTML = `<img src="${arte(`pesca/pez_${pez.id}.png`)}" alt="" draggable="false" style="width:${w}px" />\n          <span class="pesca-tarjeta-nombre">${pez.nombre}</span>\n          ${estrellas ? `<span class="pesca-tarjeta-estrellas r${pez.rareza}">${estrellas}</span>` : ""}\n          <span class="pesca-tarjeta-sub">${[ cm ? `${cm} cm` : "", puntos ? `+${puntos}` : "", grande ? "Big one!" : "", pez.rareza >= 5 ? "LEGENDARY!" : "" ].filter(Boolean).join(" · ")}</span>\n          ${nota ? `<span class="pesca-tarjeta-nota">${nota}</span>` : ""}`;
+        clearTimeout(tarjeta._t);
+        tarjeta._t = setTimeout(() => t.classList.add("oculto"), pez.rareza >= 5 ? 2600 : nota ? 2400 : 1600);
+    }
     function escapar(ahora, texto) {
-        $("pesca-barra").classList.add("oculto");
+        tension.classList.add("oculto");
         st.corcho = null;
         st.pez = null;
+        st.pelea = null;
         cambiar("escapo", ahora);
         cartel(texto);
         sonar("no");
         pista("Tap to cast");
     }
+    function posCorcho() {
+        if (!st.corcho) return null;
+        if (!st.pelea) return {
+            ...st.corcho
+        };
+        const d = Math.max(0, Math.min(1.3, st.pelea.dist));
+        return {
+            x: ORILLA[0] + (st.corcho.x - ORILLA[0]) * Math.min(1, d) + (d > 1 ? (d - 1) * 40 : 0),
+            y: ORILLA[1] + (st.corcho.y - ORILLA[1]) * Math.min(1, d)
+        };
+    }
+    function cara() {
+        if (st.estado === "atrapado") return esBasura(st.salto && st.salto.pez) ? "neutral" : "euforico";
+        if (st.estado === "escapo") return "triste";
+        if (st.estado === "pelea") return st.pelea && st.pelea.fase === "tiron" ? "sorprendido" : "curioso";
+        if (st.estado === "pica") return "sorprendido";
+        return "feliz";
+    }
     function dibujar(ahora) {
+        m.setTransform(1, 0, 0, 1, 0, 0);
         m.clearRect(0, 0, MW, MH);
-        if (listo(fondo)) m.drawImage(fondo, 0, 0);
+        const f = fondoDe();
+        if (E.listo(f)) m.drawImage(f, 0, 0);
+        if (momento === "amanecer" || momento === "atardecer") {
+            m.fillStyle = momento === "amanecer" ? "rgba(255,170,170,0.16)" : "rgba(255,140,60,0.2)";
+            m.fillRect(0, 0, MW, MH);
+        }
+        if (lluvia) {
+            m.fillStyle = "rgba(40,50,70,0.22)";
+            m.fillRect(0, 0, MW, MH);
+        }
         m.fillStyle = noche ? "rgba(10,14,40,0.55)" : "rgba(40,84,112,0.6)";
         for (const s of st.sombras) {
             s.x += s.dir * s.v / 60;
@@ -366,15 +975,28 @@ export function iniciarPesca(contenedor, opts) {
             m.fillRect(x - 4, y - 2, 9, 5);
             m.fillRect(s.dir > 0 ? x - 8 : x + 6, y - 1, 3, 3);
         }
-        armarPersonaje();
-        if (pjListo) m.drawImage(pj, PJ_X - 48, PIE - pies + (Math.floor(ahora / 800) % 2 && st.estado !== "tirando" ? 0 : -1));
-        const tira = st.estado === "tirando" ? Math.sin(ahora / 60) * 1.5 + 3 : 0;
-        const punta = [ PUNTA[0], PUNTA[1] + tira ];
-        m.strokeStyle = "rgb(110,78,52)";
-        m.lineWidth = 1;
-        linea(MANO, punta, "rgb(110,78,52)");
-        linea([ MANO[0] + 1, MANO[1] ], [ punta[0] + 1, punta[1] ], "rgb(88,60,40)");
-        let c = st.corcho;
+        const respira = Math.floor(ahora / 800) % 2 && st.estado !== "pelea" ? 0 : -1;
+        E.mascotaEn(m, {
+            cara: cara(),
+            x: PJ_X,
+            pie: PIE + respira,
+            pose: "sentado",
+            sombra: false
+        });
+        const ten = st.pelea ? Math.min(1, st.pelea.tension) : 0;
+        const tiembla = st.estado === "pelea" ? Math.sin(ahora / 50) * (st.pelea.fase === "tiron" ? 1.5 : .5) : 0;
+        const punta = [ PUNTA[0] - ten * 4, PUNTA[1] + ten * 10 + tiembla ];
+        const colCana = {
+            bambu: [ "rgb(110,78,52)", "rgb(88,60,40)" ],
+            cana_fibra: [ "rgb(226,230,236)", "rgb(60,120,200)" ],
+            cana_carbono: [ "rgb(70,70,80)", "rgb(40,40,48)" ],
+            cana_oro: [ "rgb(255,220,110)", "rgb(200,140,40)" ]
+        }[idCana] || [ "rgb(110,78,52)", "rgb(88,60,40)" ];
+        const medio = [ (MANO[0] + punta[0]) / 2 + ten * 2, (MANO[1] + punta[1]) / 2 + ten * 3 ];
+        linea(MANO, medio, colCana[0]);
+        linea(medio, punta, colCana[0]);
+        linea([ MANO[0] + 1, MANO[1] ], [ medio[0] + 1, medio[1] ], colCana[1]);
+        let c = posCorcho();
         if (st.estado === "tirando_linea") {
             const t = Math.min(1, (ahora - st.t) / 450);
             c = {
@@ -390,17 +1012,39 @@ export function iniciarPesca(contenedor, opts) {
             let cy = c.y;
             if (st.estado === "esperando") cy += Math.floor(ahora / 500) % 2;
             if (st.estado === "pica") cy += 2;
-            if (st.estado === "tirando") cy += 1 + Math.floor(ahora / 90) % 2;
+            if (st.estado === "pelea") cy += 1 + Math.floor(ahora / 90) % 2;
+            const tensa = st.estado === "pelea" ? 1 - Math.min(1, ten * 1.5) : 1;
             const pasos = 24;
             for (let i = 0; i <= pasos; i++) {
                 const t = i / pasos;
                 const x = punta[0] + (c.x - punta[0]) * t;
-                const y = punta[1] + (cy - punta[1]) * t + Math.sin(t * Math.PI) * (st.estado === "tirando" ? 2 : 6);
-                m.fillStyle = noche ? "rgba(200,200,230,0.8)" : "rgba(250,250,250,0.9)";
+                const y = punta[1] + (cy - punta[1]) * t + Math.sin(t * Math.PI) * 6 * tensa;
+                m.fillStyle = ten > .75 ? "rgba(255,140,120,0.95)" : noche ? "rgba(200,200,230,0.8)" : "rgba(250,250,250,0.9)";
                 m.fillRect(Math.round(x), Math.round(y), 1, 1);
             }
             const x = Math.round(c.x);
             const y = Math.round(cy);
+            if (st.estado === "pelea") {
+                const p = st.pelea;
+                const tam = st.pez && st.pez.cm ? Math.min(14, 5 + (st.cm || 20) / 18) : 5;
+                m.fillStyle = noche ? "rgba(6,10,30,0.6)" : "rgba(30,60,80,0.55)";
+                const dx = Math.sin(ahora / 160) * 3;
+                m.fillRect(Math.round(x - tam + dx), y + 3, Math.round(tam * 2), 3);
+                if (p.fase === "tiron") {
+                    m.fillStyle = "rgba(240,250,255,0.85)";
+                    for (let i = 0; i < 6; i++) m.fillRect(x - 6 + (ahora / 40 + i * 37) % 13, y - 1 - i % 3, 1, 1);
+                    m.fillStyle = "rgb(214,70,64)";
+                    m.fillRect(x + 6, y - 12, 2, 5);
+                    m.fillRect(x + 6, y - 6, 2, 1);
+                    m.fillRect(x + 9, y - 12, 2, 5);
+                    m.fillRect(x + 9, y - 6, 2, 1);
+                }
+                if (p.salta !== undefined && p.t - p.salta < .55 && st.pez) {
+                    const k = (p.t - p.salta) / .55;
+                    const i = E.img(`pesca/pez_${st.pez.id}.png`);
+                    if (E.listo(i)) m.drawImage(i, Math.round(x - i.naturalWidth / 2), Math.round(y - 4 - Math.sin(Math.PI * k) * 16 - i.naturalHeight / 2));
+                }
+            }
             m.fillStyle = "rgb(226,58,58)";
             m.fillRect(x - 1, y - 4, 3, 3);
             m.fillStyle = "rgb(250,250,250)";
@@ -422,18 +1066,55 @@ export function iniciarPesca(contenedor, opts) {
         }
         if (st.salto) {
             const t = Math.min(1, (ahora - st.salto.t0) / 700);
-            const d = st.salto.desde;
+            const d = st.salto.desde || {
+                x: ORILLA[0],
+                y: ORILLA[1]
+            };
             const x = d.x + (PJ_X + 30 - d.x) * t;
             const y = d.y + (PIE - 60 - d.y) * t - Math.sin(t * Math.PI) * 30;
-            const p = img(arte(`pesca/pez_${st.salto.pez.id}.png`));
-            if (listo(p)) {
+            const p = E.img(`pesca/pez_${st.salto.pez.id}.png`);
+            if (E.listo(p)) {
                 m.save();
                 m.translate(Math.round(x), Math.round(y));
                 m.scale(-1, 1);
-                m.drawImage(p, -11, -6);
+                m.drawImage(p, -Math.round(p.naturalWidth / 2), -Math.round(p.naturalHeight / 2));
                 m.restore();
             }
             if (ahora - st.salto.t0 > 1300) st.salto = null;
+        }
+        if (st.leyenda && ahora - st.leyenda < 2400) {
+            const k = (ahora - st.leyenda) / 2400;
+            m.save();
+            m.globalAlpha = (1 - k) * .55;
+            m.fillStyle = "rgb(255,226,120)";
+            for (let i = 0; i < 12; i++) {
+                const a = i / 12 * Math.PI * 2 + ahora / 900;
+                m.beginPath();
+                m.moveTo(PJ_X + 10, PIE - 50);
+                m.lineTo(PJ_X + 10 + Math.cos(a) * 220, PIE - 50 + Math.sin(a) * 220);
+                m.lineTo(PJ_X + 10 + Math.cos(a + .12) * 220, PIE - 50 + Math.sin(a + .12) * 220);
+                m.fill();
+            }
+            m.globalAlpha = 1 - k;
+            for (let i = 0; i < 26; i++) {
+                const a = i * 2.39;
+                const r = 20 + k * 90 + i % 5 * 6;
+                m.fillStyle = i % 2 ? "rgb(255,250,210)" : "rgb(255,200,80)";
+                m.fillRect(Math.round(PJ_X + 10 + Math.cos(a) * r), Math.round(PIE - 50 + Math.sin(a) * r * .6), 2, 2);
+            }
+            m.restore();
+        }
+        if (lluvia) {
+            m.fillStyle = noche ? "rgba(170,180,220,0.5)" : "rgba(220,230,240,0.6)";
+            for (const g of st.gotas) {
+                g.y += g.v / 60;
+                g.x -= g.v / 400;
+                if (g.y > MH) {
+                    g.y = -4;
+                    g.x = Math.random() * (MW + 20);
+                }
+                m.fillRect(Math.round(g.x), Math.round(g.y), 1, 3);
+            }
         }
     }
     function linea(a, b, color) {
@@ -459,17 +1140,35 @@ export function iniciarPesca(contenedor, opts) {
                 return;
             }
             if (st.estado === "esperando" && ahora >= st.picaEn) {
-                st.pez = st.forzado ? pezPorId(st.forzado) : elegirPez(noche);
+                st.pez = st.forzado ? pezPorId(st.forzado) : elegirPez(ctxPesca());
                 st.forzado = null;
                 cambiar("pica", ahora);
                 vibrar(40);
                 sonar("encuentro");
             } else if (st.estado === "pica" && ahora - st.t > D.ventana) {
                 escapar(ahora, "Too slow! It got away…");
-            } else if (st.estado === "tirando") {
-                $("pesca-marca").style.left = `${marca(ahora) * 100}%`;
-                if (ahora - st.t > 7e3) escapar(ahora, "It got tired and swam away…");
-            } else if (st.estado === "atrapado" && ahora - st.t > 900 || st.estado === "escapo" && ahora - st.t > 600) {
+            } else if (st.estado === "pelea") {
+                const dt = Math.min(.05, Math.max(0, (ahora - st.ultimo) / 1e3));
+                st.ultimo = ahora;
+                const antes = st.pelea.fase;
+                const r = pasoPelea(st.pelea, dt, st.recogiendo, st.pez, {
+                    dif: D,
+                    cana: cana,
+                    cm: st.cm
+                });
+                if (st.pelea.fase === "tiron" && antes !== "tiron") {
+                    vibrar(25);
+                    sonar("tocar");
+                }
+                const p = Math.min(1, st.pelea.tension);
+                relleno.style.width = `${Math.round(p * 100)}%`;
+                tension.classList.toggle("peligro", p > .75);
+                tension.classList.toggle("jala", st.pelea.fase === "tiron");
+                if (r === "atrapado") atrapar(ahora); else if (r === "rompio") {
+                    vibrar([ 60, 40, 60 ]);
+                    escapar(ahora, "Snap! The line broke…");
+                } else if (r === "escapo") escapar(ahora, "It swam away…");
+            } else if (st.estado === "atrapado" && ahora - st.t > 1100 || st.estado === "escapo" && ahora - st.t > 700) {
                 cambiar("listo", ahora);
             }
         }
@@ -488,15 +1187,17 @@ export function iniciarPesca(contenedor, opts) {
         alTerminar({
             puntos: st.puntos,
             peces: st.peces.slice(),
+            capturas: st.capturas.slice(),
             record: Math.max(record, st.puntos),
             nuevoRecord: nuevoRecord,
-            dificultad: dif
+            dificultad: dif,
+            lugar: lugar
         });
     }
-    cablearVolver(contenedor, (() => {
+    cablearVolver(contenedor, () => {
         if (st.estado === "fin") return;
         if (st.estado === "eligiendo") alSalir(); else terminar();
-    }));
+    });
     const encuadrar = () => {
         const r = area.getBoundingClientRect();
         const s = Math.max(r.width / MW, r.height / MH);
@@ -517,11 +1218,18 @@ export function iniciarPesca(contenedor, opts) {
             st.forzado = id;
             st.picaEn = 0;
         },
+        _ganarPelea: () => {
+            if (st.pelea) st.pelea.dist = 0;
+        },
         _estado: () => ({
             estado: st.estado,
             puntos: st.puntos,
             peces: st.peces.slice(),
-            zona: st.zona.slice()
+            capturas: st.capturas.slice(),
+            lugar: lugar,
+            pelea: st.pelea ? {
+                ...st.pelea
+            } : null
         })
     };
 }

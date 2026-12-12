@@ -1,8 +1,10 @@
+import * as E from "./fiesta_escena.js";
+
 import { leerRecordDe, guardarRecordDe, leerDificultadDe, htmlDificultad, cablearDificultad, lienzoPixel, flotante, HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
 
 const CLAVE = "baozi_record_tejo";
 
-const ALTO = 168;
+const ALTO = 144;
 
 const POR_RONDA = 3;
 
@@ -18,19 +20,30 @@ const PUNTOS = {
 };
 
 const CAJ = {
-    y0: 40,
-    y1: 78,
-    top: 30,
-    bot: 42
+    y0: 38,
+    y1: 68,
+    top: 24,
+    bot: 34
 };
 
 const BOC = {
-    y: 59,
-    rx: 10,
-    ry: 5.5
+    y: 53,
+    rx: 8,
+    ry: 4.4
 };
 
-const MECHA_R = 4.5;
+const MECHA_R = 3.6;
+
+const PJ_X = -76;
+
+const PIE = ALTO - 5;
+
+const MANO = {
+    x: PJ_X + 26,
+    y: PIE - 30
+};
+
+const ARCO = 40;
 
 export const DIFICULTADES_TEJO = {
     easy: {
@@ -68,9 +81,9 @@ export function puntuar(x, y, mechas) {
     const dy = (y - BOC.y) / BOC.ry;
     const d = Math.hypot(dx, dy);
     const reventadas = [];
-    mechas.forEach(((m, i) => {
+    mechas.forEach((m, i) => {
         if (m.viva && Math.hypot(x - m.x, (y - m.y) * 1.4) <= MECHA_R) reventadas.push(i);
-    }));
+    });
     const adentro = d < .82;
     if (adentro && reventadas.length) return {
         tipo: "monona",
@@ -136,16 +149,15 @@ export function caida(fuerza, punteria, pw) {
 }
 
 export function iniciarTejo(contenedor, opts) {
-    const {sprite: sprite, cambiarCara: cambiarCara, sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}} = opts;
+    const {sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}} = opts;
     let dif = leerDificultadDe(CLAVE);
     let D = DIFICULTADES_TEJO[dif];
-    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-tejo" id="area-tejo">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip tejo-chip-tejos" id="tejo-tejos"></span>\n        <span class="juego-chip" id="tejo-puntos">0 pts</span>\n        <span class="juego-chip tejo-viento oculto" id="tejo-viento"></span>\n      </div>\n      <div class="juego-record" id="tejo-record">TEJO</div>\n      <div class="tejo-personaje" id="tejo-personaje">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      <div class="juego-cielo" id="tejo-capa"></div>\n      <div class="pista-minijuego" id="tejo-pista">Drag down to swing, sideways to aim, let go to throw · hit a mecha and BOOM!</div>\n      ${htmlDificultad("TEJO", CLAVE, dif, " pts")}\n    </div>`;
+    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-tejo" id="area-tejo">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip tejo-chip-tejos" id="tejo-tejos"></span>\n        <span class="juego-chip" id="tejo-puntos">0 pts</span>\n        <span class="juego-chip tejo-viento oculto" id="tejo-viento"></span>\n      </div>\n      <div class="juego-record" id="tejo-record">TEJO</div>\n      <div class="juego-cielo" id="tejo-capa"></div>\n      <div class="pista-minijuego" id="tejo-pista">Drag down to swing, sideways to aim, let go to throw · hit a mecha and BOOM!</div>\n      ${htmlDificultad("TEJO", CLAVE, dif, " pts")}\n    </div>`;
     const $ = id => contenedor.querySelector(`#${id}`);
     const area = $("area-tejo");
     blindarToques(area);
-    const L = lienzoPixel(area, ALTO, "juego-lienzo tejo-lienzo");
-    const pjEl = $("tejo-personaje");
-    area.insertBefore(L.lienzo, pjEl);
+    const L = lienzoPixel(area, ALTO, "juego-lienzo tejo-lienzo", 220);
+    area.insertBefore(L.lienzo, area.firstChild);
     const capa = $("tejo-capa");
     const st = {
         estado: "eligiendo",
@@ -168,9 +180,16 @@ export function iniciarTejo(contenedor, opts) {
         activa: () => st.vivo && (st.estado === "apuntando" || st.estado === "volando" || st.estado === "viendo")
     });
     const reloj = () => pausa.ahora();
-    function cara(ojo, boca) {
-        const el = pjEl.querySelector(".sprite-cara");
-        if (el) cambiarCara(el, ojo, boca);
+    const CARA_DE = {
+        "ojo_base_energia_alta.png": "feliz",
+        "ojo_especial_curioso.png": "curioso",
+        "ojo_especial_euforico.png": "euforico",
+        "ojo_especial_decepcionado.png": "triste"
+    };
+    let caraPj = "feliz";
+    let tiroPj = -1e9;
+    function cara(ojo) {
+        caraPj = CARA_DE[ojo] || "feliz";
     }
     function hud() {
         const enRonda = Math.max(0, st.quedan - (RONDAS - st.ronda) * POR_RONDA);
@@ -190,21 +209,21 @@ export function iniciarTejo(contenedor, opts) {
         cara("ojo_base_energia_alta.png", "boca_base_feliz.png");
         hud();
     }
-    cablearDificultad(contenedor, CLAVE, (d => {
+    cablearDificultad(contenedor, CLAVE, d => {
         dif = d;
         D = DIFICULTADES_TEJO[dif];
         $("tejo-record").textContent = `${dif.toUpperCase()} · BEST ${leerRecordTejo(dif)} pts`;
         sonar("tocar");
         nuevoTiro();
-        setTimeout((() => {
+        setTimeout(() => {
             const p = $("tejo-pista");
             if (p) p.classList.add("oculto");
-        }), 7e3);
-    }));
-    cablearVolver(contenedor, (() => {
+        }, 7e3);
+    });
+    cablearVolver(contenedor, () => {
         if (!st.vivo) return;
         if (st.estado === "eligiendo") alSalir(); else terminar();
-    }));
+    });
     const MAX_ARRASTRE = () => area.getBoundingClientRect().height * .55;
     function lectura(a) {
         const r = area.getBoundingClientRect();
@@ -215,7 +234,7 @@ export function iniciarTejo(contenedor, opts) {
             punteria: punteria
         };
     }
-    area.addEventListener("pointerdown", (e => {
+    area.addEventListener("pointerdown", e => {
         if (e.target.closest("button") || st.estado !== "apuntando" || pausa.pausado()) return;
         if (e.target.closest(".juego-hud, .juego-record")) return;
         e.preventDefault();
@@ -230,12 +249,12 @@ export function iniciarTejo(contenedor, opts) {
             area.setPointerCapture(e.pointerId);
         } catch (err) {}
         cara("ojo_especial_curioso.png", "boca_especial_curioso.png");
-    }));
-    area.addEventListener("pointermove", (e => {
+    });
+    area.addEventListener("pointermove", e => {
         if (!st.arrastre || e.pointerId !== st.arrastre.id) return;
         st.arrastre.x = e.clientX;
         st.arrastre.y = e.clientY;
-    }));
+    });
     const soltar = e => {
         if (!st.arrastre || e.pointerId !== st.arrastre.id) return;
         const a = st.arrastre;
@@ -249,9 +268,9 @@ export function iniciarTejo(contenedor, opts) {
         lanzar(fuerza, punteria);
     };
     area.addEventListener("pointerup", soltar);
-    area.addEventListener("pointercancel", (e => {
+    area.addEventListener("pointercancel", e => {
         if (st.arrastre && e.pointerId === st.arrastre.id) st.arrastre = null;
-    }));
+    });
     function gauss() {
         return (Math.random() + Math.random() + Math.random() - 1.5) / .75;
     }
@@ -263,8 +282,8 @@ export function iniciarTejo(contenedor, opts) {
         const hasta = caida(f, p, D.pw);
         const res = puntuar(hasta.x, hasta.y, st.mechas);
         if (res.tipo === "fuera") {
-            if (hasta.y > CAJ.y1) hasta.y = Math.min(ALTO - 30, CAJ.y1 + (hasta.y - CAJ.y1) * 1.6);
-            if (hasta.y < CAJ.y0) hasta.y = Math.max(22, hasta.y);
+            if (hasta.y > CAJ.y1) hasta.y = Math.min(ALTO - 40, CAJ.y1 + (hasta.y - CAJ.y1) * 1.6);
+            if (hasta.y < CAJ.y0) hasta.y = Math.max(20, hasta.y);
         }
         st.quedan -= 1;
         st.vuelo = {
@@ -273,6 +292,7 @@ export function iniciarTejo(contenedor, opts) {
             res: res
         };
         st.estado = "volando";
+        tiroPj = reloj();
         sonar("tocar");
         vibrar(10);
         hud();
@@ -331,9 +351,9 @@ export function iniciarTejo(contenedor, opts) {
         const tirados = TEJOS - st.quedan;
         if (tirados > 0 && tirados % POR_RONDA === 0 && !st.manoDada) {
             st.manoDada = true;
-            const enGreda = st.clavados.filter((c => Number.isFinite(c.d)));
+            const enGreda = st.clavados.filter(c => Number.isFinite(c.d));
             if (enGreda.length) {
-                const mejor = enGreda.reduce(((a, b) => b.d < a.d ? b : a));
+                const mejor = enGreda.reduce((a, b) => b.d < a.d ? b : a);
                 st.puntos += PUNTOS.mano;
                 st.manos = (st.manos || 0) + 1;
                 st.manoMarca = {
@@ -358,8 +378,12 @@ export function iniciarTejo(contenedor, opts) {
         if (st.quedan <= 0) terminar(); else nuevoTiro();
     }
     let fondoC = null;
+    let fondoListo = false;
     function fondo(W) {
-        if (fondoC && fondoC.width === W) return fondoC;
+        const imgF = E.img("juegos/tejo_fondo.png");
+        const ok = E.listo(imgF);
+        if (fondoC && fondoC.width === W && fondoListo === ok) return fondoC;
+        fondoListo = ok;
         fondoC = document.createElement("canvas");
         fondoC.width = W;
         fondoC.height = ALTO;
@@ -369,59 +393,40 @@ export function iniciarTejo(contenedor, opts) {
             g.fillRect(Math.round(x), Math.round(y), w, h);
         };
         const cx = Math.round(W / 2);
-        for (let y = 0; y < 86; y++) {
-            const k = y % 9;
-            px(0, y, W, 1, k === 0 ? "rgb(70,44,28)" : k < 3 ? "rgb(138,94,58)" : "rgb(118,78,48)");
+        if (ok) g.drawImage(imgF, cx - 210, 0); else px(0, 0, W, ALTO, "rgb(118,78,48)");
+        for (let y = CAJ.y0 - 4; y <= CAJ.y1 + 2; y++) {
+            const t = (y - (CAJ.y0 - 4)) / (CAJ.y1 - CAJ.y0 + 6);
+            const m = CAJ.top + 4 + (CAJ.bot - CAJ.top) * t;
+            px(cx - m, y, 2 * m, 1, y > CAJ.y1 ? "rgb(72,46,30)" : "rgb(104,68,42)");
         }
-        for (let x = 0; x < W; x += 37) px(x, 0, 2, 86, "rgb(84,54,34)");
-        for (let x = 0; x < W; x++) px(x, 7 + Math.round(2 * Math.sin(Math.PI * (x % 120) / 119)), 1, 1, "rgb(60,40,30)");
-        px(0, ALTO - 13, W, 3, "rgb(110,72,42)");
-        px(0, ALTO - 13, W, 1, "rgb(150,106,64)");
-        px(14, 20, 34, 24, "rgb(40,52,44)");
-        px(14, 20, 34, 1, "rgb(120,84,50)");
-        px(14, 43, 34, 1, "rgb(120,84,50)");
-        for (let i = 0; i < 4; i++) px(18 + i * 3, 25, 1, 6, "rgba(236,236,230,0.85)");
-        px(17, 28, 12, 1, "rgba(236,236,230,0.85)");
-        for (let i = 0; i < 3; i++) px(33 + i * 3, 25, 1, 6, "rgba(236,236,230,0.85)");
-        px(18, 35, 26, 1, "rgba(236,236,230,0.5)");
-        for (let y = 86; y < ALTO; y++) {
-            const t = (y - 86) / (ALTO - 86);
-            const c = `rgb(${Math.round(156 + 20 * t)},${Math.round(118 + 14 * t)},${Math.round(80 + 10 * t)})`;
-            px(0, y, W, 1, c);
-        }
-        for (let i = 0; i < 160; i++) px(Math.random() * W, 86 + Math.random() * (ALTO - 86), 1, 1, "rgb(132,96,62)");
-        for (let y = CAJ.y1; y < ALTO; y++) {
-            const t = (y - CAJ.y1) / (ALTO - CAJ.y1);
-            const m = CAJ.bot + 8 + t * 70;
-            px(cx - m, y, 2 * m, 1, y < 86 ? "rgb(118,84,54)" : `rgb(${Math.round(142 + 18 * t)},${Math.round(104 + 12 * t)},${Math.round(70 + 8 * t)})`);
-        }
-        for (let y = CAJ.y0 - 5; y <= CAJ.y1 + 5; y++) {
-            const t = (y - (CAJ.y0 - 5)) / (CAJ.y1 - CAJ.y0 + 10);
-            const m = CAJ.top + 5 + (CAJ.bot - CAJ.top) * t;
-            px(cx - m, y, 2 * m, 1, "rgb(96,62,36)");
-        }
-        px(cx - CAJ.top - 5, CAJ.y0 - 5, 2 * (CAJ.top + 5), 1, "rgb(150,106,64)");
+        px(cx - CAJ.top - 4, CAJ.y0 - 4, 2 * (CAJ.top + 4), 1, "rgb(170,118,74)");
+        px(cx - CAJ.bot - 6, CAJ.y1 + 2, 2 * (CAJ.bot + 6), 1, "rgb(170,118,74)");
+        px(cx - CAJ.bot - 6, CAJ.y1 + 3, 2 * (CAJ.bot + 6), 2, "rgb(72,46,30)");
         for (let y = CAJ.y0; y <= CAJ.y1; y++) {
             const t = (y - CAJ.y0) / (CAJ.y1 - CAJ.y0);
             const m = CAJ.top + (CAJ.bot - CAJ.top) * t;
-            const c = `rgb(${Math.round(150 - 26 * t)},${Math.round(134 - 24 * t)},${Math.round(116 - 20 * t)})`;
+            const c = `rgb(${Math.round(148 - 22 * t)},${Math.round(130 - 20 * t)},${Math.round(112 - 18 * t)})`;
             px(cx - m, y, 2 * m, 1, c);
+            px(cx - m, y, 1, 1, "rgb(96,82,70)");
+            px(cx + m - 1, y, 1, 1, "rgb(176,158,138)");
         }
+        let semilla = 7;
+        const azar = () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280;
         for (let i = 0; i < 90; i++) {
-            const y = CAJ.y0 + Math.random() * (CAJ.y1 - CAJ.y0);
+            const y = CAJ.y0 + azar() * (CAJ.y1 - CAJ.y0);
             const t = (y - CAJ.y0) / (CAJ.y1 - CAJ.y0);
-            const m = CAJ.top + (CAJ.bot - CAJ.top) * t;
-            px(cx + (Math.random() * 2 - 1) * m, y, 1, 1, "rgb(108,96,84)");
+            const m = CAJ.top + (CAJ.bot - CAJ.top) * t - 1;
+            px(cx + (azar() * 2 - 1) * m, y, 1, 1, azar() < .5 ? "rgb(110,96,84)" : "rgb(164,148,128)");
         }
-        for (let a = 0; a < 360; a += 4) {
+        for (let a = 0; a < 360; a += 3) {
             const x = cx + BOC.rx * Math.cos(a * Math.PI / 180);
             const y = BOC.y + BOC.ry * Math.sin(a * Math.PI / 180);
-            px(x, y, 1, 1, a > 180 ? "rgb(40,40,46)" : "rgb(70,70,78)");
-            px(x, y + 1, 1, 1, "rgb(30,30,34)");
+            px(x, y, 1, 1, a > 180 ? "rgb(150,150,160)" : "rgb(70,70,78)");
+            px(x, y + 1, 1, 1, "rgb(36,36,42)");
         }
         for (let y = -BOC.ry + 1; y <= BOC.ry - 1; y++) {
             const m = BOC.rx * Math.sqrt(Math.max(0, 1 - (y / BOC.ry) ** 2)) - 1;
-            px(cx - m, BOC.y + y, 2 * m, 1, "rgb(96,84,74)");
+            px(cx - m, BOC.y + y, 2 * m, 1, y < 0 ? "rgb(84,74,66)" : "rgb(104,92,80)");
         }
         return fondoC;
     }
@@ -462,18 +467,20 @@ export function iniciarTejo(contenedor, opts) {
         g.setTransform(1, 0, 0, 1, sac, sac ? 1 : 0);
         g.drawImage(fondo(W), 0, 0);
         const cols = [ "rgb(246,200,40)", "rgb(40,76,168)", "rgb(210,40,48)" ];
+        g.fillStyle = "rgb(60,40,30)";
+        for (let x = 0; x < W; x++) g.fillRect(x, 16 + Math.round(2 * Math.sin(Math.PI * (x % 120) / 119)) - 1, 1, 1);
         for (let x = 4, i = 0; x < W; x += 9, i++) {
-            const y = 8 + Math.round(2 * Math.sin(Math.PI * (x % 120) / 119));
+            const y = 16 + Math.round(2 * Math.sin(Math.PI * (x % 120) / 119));
             const lado = st.viento * 9 + Math.sin(t / 260 + i) * (.6 + Math.abs(st.viento) * 3);
             g.fillStyle = cols[i % 3];
-            for (let k = 0; k < 6; k++) g.fillRect(Math.round(x - 3 + k / 2 + lado * k / 6), y + k, 6 - k, 1);
+            for (let k = 0; k < 5; k++) g.fillRect(Math.round(x - 3 + k / 2 + lado * k / 5), y + k, 6 - k, 1);
         }
         for (const c of st.clavados) dibujarTejo(g, cx + c.x, c.y, 2.5);
         if (st.manoMarca && t - st.manoMarca.t0 < 1400 && Math.floor(t / 180) % 2) {
             g.strokeStyle = "rgb(255,236,120)";
             g.strokeRect(Math.round(cx + st.manoMarca.x) - 4, Math.round(st.manoMarca.y) - 3, 8, 6);
         }
-        st.polvo = st.polvo.filter((p => t - p.t0 < 500));
+        st.polvo = st.polvo.filter(p => t - p.t0 < 500);
         for (const p of st.polvo) {
             const k = (t - p.t0) / 1e3;
             g.fillStyle = `rgba(150,128,104,${1 - k * 2})`;
@@ -513,20 +520,20 @@ export function iniciarTejo(contenedor, opts) {
         }
         if (st.vuelo) {
             const k = Math.min(1, (t - st.vuelo.t0) / 720);
-            const x0 = cx - 40;
-            const y0 = ALTO - 26;
+            const x0 = cx + MANO.x;
+            const y0 = MANO.y;
             const x1 = cx + st.vuelo.hasta.x;
             const y1 = st.vuelo.hasta.y;
             const x = x0 + (x1 - x0) * k;
-            const y = y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * 46;
+            const y = y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * ARCO;
             dibujarTejo(g, x, y, 6 - 3.5 * k, .15 + .6 * Math.abs(Math.cos(k * 14)));
             if (k >= 1) aterrizar();
         }
         if (st.estado === "viendo" && t >= st.siguiente) despuesDeVer();
         if (st.estado === "apuntando") {
-            const bx = W - 18;
-            const by0 = 40;
-            const bh = 96;
+            const bx = W - 16;
+            const by0 = 34;
+            const bh = 80;
             g.fillStyle = "rgba(30,24,20,0.55)";
             g.fillRect(bx - 1, by0 - 1, 8, bh + 2);
             if (D.guia !== "nada") {
@@ -549,7 +556,7 @@ export function iniciarTejo(contenedor, opts) {
                 {
                     const p = caida(fuerza, punteria + (D.guia === "todo" ? st.viento : 0), D.pw);
                     const hasta = D.guia === "todo" ? 12 : D.guia === "zona" ? 7 : 4;
-                    const punto = k => [ cx - 40 + (cx + p.x - (cx - 40)) * k, ALTO - 26 + (p.y - (ALTO - 26)) * k - Math.sin(Math.PI * k) * 46 ];
+                    const punto = k => [ cx + MANO.x + (p.x - MANO.x) * k, MANO.y + (p.y - MANO.y) * k - Math.sin(Math.PI * k) * ARCO ];
                     for (let i = 1; i < hasta; i++) {
                         const [x, y] = punto(i / 12);
                         g.fillStyle = "rgba(30,20,14,0.6)";
@@ -570,19 +577,23 @@ export function iniciarTejo(contenedor, opts) {
                         }
                     }
                 }
-                dibujarTejo(g, cx - 40, ALTO - 26, 6);
-            } else {
-                dibujarTejo(g, cx - 40, ALTO - 26 + Math.floor(t / 400) % 2, 6);
             }
         }
+        {
+            const tira = st.arrastre && st.estado === "apuntando" ? lectura(st.arrastre) : null;
+            const ladeo = tira ? Math.round(Math.max(-1.8, Math.min(1.8, tira.punteria)) * 2) : 0;
+            const agacha = tira ? Math.round(Math.min(1, tira.fuerza) * 3) : 0;
+            const dt = t - tiroPj;
+            const salto = dt >= 0 && dt < 360 ? Math.round(Math.sin(Math.PI * dt / 360) * 6) : 0;
+            E.mascotaEn(g, {
+                cara: caraPj,
+                x: cx + PJ_X + ladeo,
+                pie: PIE + agacha,
+                salto: salto
+            });
+            if (st.estado === "apuntando") dibujarTejo(g, cx + MANO.x + ladeo, MANO.y + agacha * 2 + (tira ? 0 : Math.floor(t / 400) % 2), 4);
+        }
         g.setTransform(1, 0, 0, 1, 0, 0);
-        const s = L.escala;
-        const lado = Math.round(70 * s);
-        pjEl.style.width = `${lado}px`;
-        pjEl.style.height = `${lado}px`;
-        const ladeo = st.arrastre && st.estado === "apuntando" ? Math.round(lectura(st.arrastre).punteria * 6) : 0;
-        pjEl.style.left = `${Math.round((cx - 110 + ladeo) * s)}px`;
-        pjEl.style.top = `${Math.round((ALTO - 66) * s)}px`;
     }
     requestAnimationFrame(cuadro);
     hud();
