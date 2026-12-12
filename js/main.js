@@ -12,6 +12,10 @@ import { ejecutarItemMenu, ControladorVistas, MOTIVOS_ACCION_FALLIDA } from "./g
 
 import * as R from "./render.js";
 
+import * as FotoDia from "./fotoDia.js";
+
+import { abrirLibro, cerrarLibro, libroAbierto, renderEscribirLibro } from "./libro.js";
+
 import * as Sensores from "./sensores.js";
 
 import { vibrar } from "./actuadores.js";
@@ -94,7 +98,7 @@ import { Palabras, PALABRAS, decirEnVoz, hayVoz } from "./palabras.js";
 
 import { PreguntasPareja, RESPUESTAS_QUIEN, MAX_NOTA } from "./preguntas.js";
 
-import { tieneSticker, srcStickerLugar, cuantosTiene } from "./album.js";
+import { tieneSticker, srcStickerLugar, cuantosTiene, TOTAL_ALBUM } from "./album.js";
 
 import { resumenDelMes, abrirLibrito, mesDe, mesAnterior, nombreDelMes } from "./nuestroMes.js";
 
@@ -672,6 +676,9 @@ function arrancar() {
     const fotosListas = Camara.precargarFotos();
     fotosListasPromesa = fotosListas;
     Corcho.precargar();
+    FotoDia.precargar().then(() => {
+        if (controller.vista === "consulta" && controller.consultaActual === "diary") renderVistaActual();
+    });
     MapaDia.precargarMapas().then(() => {
         if (controller.vista === "consulta" && controller.consultaActual === "diary") renderVistaActual();
     });
@@ -950,6 +957,7 @@ function musicaDeFondo() {
 }
 
 function renderVistaActual() {
+    if (libroAbierto() && !(controller.vista === "consulta" && controller.consultaActual === "diary")) cerrarLibro();
     musicaDeFondo();
     sonidoDelClima();
     actualizarMarco();
@@ -3586,10 +3594,95 @@ function mostrarAviso(titulo, subtitulo) {
     setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 300);
 }
 
+let verPalabras = false;
+
+let subDe = null;
+
+function resetSubvistas() {
+    verCartas = verAlbum = verMeses = verCalendario = verPalabras = false;
+    subDe = null;
+}
+
+function datosColecciones() {
+    const pescados = PECES.filter(p => pescaReg.libro[p.id]).length;
+    const cartas = cartasQueLlegaron().length;
+    const meses = mesesDisponibles().length;
+    const sellos = LUGARES.filter(l => lugaresReg.desbloqueados.has(l.id)).length;
+    const img = (src, w, h) => `<img src="${arte(src)}" alt="" draggable="false" style="width:${w}px;height:${h}px">`;
+    return [ {
+        id: "album",
+        nombre: "Sticker album",
+        que: "From the places you visit",
+        arte: img("stickers/sticker_westlake.png", 60, 50),
+        n: cuantosTiene(lugaresReg.desbloqueados),
+        total: TOTAL_ALBUM,
+        fondo: "rgb(232,242,226)",
+        color: "rgb(120,170,110)"
+    }, {
+        id: "peces",
+        nombre: "Fish book",
+        que: "West Lake & Río Magdalena",
+        arte: `<span class="col-peces">${img("pesca/pez_koi_dragon.png", 56, 26)}${img("pesca/pez_mandarin.png", 44, 24)}</span>`,
+        n: pescados,
+        total: PECES.length,
+        fondo: "rgb(222,236,244)",
+        color: "rgb(96,150,196)"
+    }, {
+        id: "sellos",
+        nombre: "Place stamps",
+        que: "One stamp for each place",
+        arte: img("pieza/sello_pagoda.png", 56, 56),
+        n: sellos,
+        total: LUGARES.length,
+        fondo: "rgb(246,230,214)",
+        color: "rgb(206,120,80)"
+    }, {
+        id: "palabras",
+        nombre: "Baozi's words",
+        que: "A new word every day",
+        arte: img("pieza/calendario.png", 34, 50),
+        n: palabras.diccionario().length,
+        total: PALABRAS.length,
+        fondo: "rgb(250,232,236)",
+        color: "rgb(206,96,120)"
+    }, {
+        id: "cartas",
+        nombre: "Letters",
+        que: "The ones you've received",
+        arte: `<i class="glifo g-corazon x4" style="color:rgb(206,84,96)"></i>`,
+        n: cartas,
+        total: 0,
+        cuenta: cartas === 1 ? "1 letter" : `${cartas} letters`,
+        fondo: "rgb(252,236,236)",
+        color: "rgb(206,84,96)"
+    }, {
+        id: "meses",
+        nombre: "Our months",
+        que: "A little book for each month",
+        arte: `<i class="glifo g-estrella x4" style="color:rgb(214,160,60)"></i>`,
+        n: meses,
+        total: 0,
+        cuenta: meses === 1 ? "1 book" : `${meses} books`,
+        fondo: "rgb(250,242,220)",
+        color: "rgb(214,160,60)"
+    } ];
+}
+
 function renderConsulta() {
+    if (controller.consultaActual === "closet") controller.abrirConsulta("stats");
     const tipo = controller.consultaActual;
+    if (subDe && subDe !== tipo) resetSubvistas();
     const tmp = document.createElement("div");
-    if (tipo === "diary") {
+    if (tipo === "colecciones") {
+        if (verCartas) R.renderCartas(tmp, cartasQueLlegaron()); else if (verAlbum) R.renderAlbum(tmp, {
+            tengo: lugaresReg.desbloqueados,
+            nombre: nombreDeLugar
+        }); else if (verMeses) R.renderMeses(tmp, mesesDisponibles().map(m => ({
+            mes: m,
+            nombre: nombreDelMes(m),
+            anio: m.slice(0, 4)
+        }))); else if (verPalabras) R.renderPalabrasLista(tmp, palabras.diccionario(), PALABRAS.length, hayVoz()); else R.renderColecciones(tmp, datosColecciones());
+    } else if (tipo === "diary") {
         if (verCartas) R.renderCartas(tmp, cartasQueLlegaron()); else if (verAlbum) R.renderAlbum(tmp, {
             tengo: lugaresReg.desbloqueados,
             nombre: nombreDeLugar
@@ -3615,7 +3708,7 @@ function renderConsulta() {
     } else if (tipo === "stats") {
         elegirDeseo();
         const d = deseos.actual();
-        R.renderStats(tmp, mascota, {
+        R.renderBaozi(tmp, mascota, {
             deseo: d && !finalEnMarcha() && !enCalma("deseo") ? {
                 texto: d.texto,
                 real: !!d.real,
@@ -3623,10 +3716,8 @@ function renderConsulta() {
                 progreso: deseos.progreso,
                 meta: d.meta || 0
             } : null,
-            palabras: palabras.diccionario(),
-            totalPalabras: PALABRAS.length,
             hayVoz: hayVoz()
-        });
+        }, amigos, tienda.accesorios());
     } else if (tipo === "traits") R.renderTraits(tmp, mascota); else if (tipo === "npcs") R.renderNpcs(tmp, npcsReg, amigos, {
         progreso: m => progresoDe(m, contextoAmigos())
     }); else if (tipo === "closet") R.renderCloset(tmp, amigos, tienda.accesorios()); else if (tipo === "shop") {
@@ -3650,19 +3741,22 @@ function renderConsulta() {
     if (cabecera) cabecera.remove();
     R.renderCuaderno(screenEl, tipo === "backup" ? "ajustes" : tipo, tmp.innerHTML, estiloCuaderno);
     if (tipo !== "shop") estadoTiendaUI = {};
-    if (tipo !== "diary") {
-        verCartas = verAlbum = verMeses = verCalendario = false;
+    if (tipo !== "diary" && tipo !== "colecciones") {
+        resetSubvistas();
         anclaDiario = null;
     }
     if (tipo === "shop") wireTienda();
     const pestanaTienda = screenEl.querySelector('.cuaderno-pestanas [data-pestana="shop"]');
     if (pestanaTienda && tienda.nuevas().length) pestanaTienda.classList.add("con-novedad");
     if (tipo === "diary") wireDiario();
-    if (tipo === "diary") {
+    if (tipo === "colecciones") wireColecciones();
+    if (tipo === "diary" || tipo === "colecciones") {
+        if (tipo === "colecciones") for (const b of screenEl.querySelectorAll("#btn-cartas-volver, #btn-album-volver, #btn-meses-volver")) b.innerHTML = `${R.glifo("atras")} Collections`;
         const ver = document.getElementById("btn-ver-cartas");
         if (ver) ver.addEventListener("click", () => {
             Sonido.sonar("tocar");
             verCartas = true;
+            subDe = tipo;
             renderConsulta();
         });
         const volver = document.getElementById("btn-cartas-volver");
@@ -3677,6 +3771,7 @@ function renderConsulta() {
             if (b) b.addEventListener("click", () => {
                 Sonido.sonar("tocar");
                 fn();
+                subDe = tipo;
                 renderConsulta();
             });
         };
@@ -3735,7 +3830,7 @@ function renderConsulta() {
         if (b) b.addEventListener("click", () => abrirDeseo("stats"));
         for (const o of screenEl.querySelectorAll("[data-oir]")) o.addEventListener("click", () => oirPalabra(PALABRAS[Number(o.dataset.oir)], o.dataset.idioma));
     }
-    if (tipo === "closet") {
+    if (tipo === "stats") {
         for (const b of screenEl.querySelectorAll("[data-accesorio]")) {
             b.addEventListener("click", () => {
                 amigos.poner(amigos.puesto === b.dataset.accesorio ? null : b.dataset.accesorio);
@@ -3775,7 +3870,7 @@ function renderConsulta() {
     }
     document.getElementById("btn-volver-consulta").addEventListener("click", () => {
         estadoTiendaUI = {};
-        verCartas = verAlbum = verMeses = verCalendario = false;
+        resetSubvistas();
         anclaDiario = null;
         conTransicion(irACasa);
     });
@@ -3800,6 +3895,42 @@ function decosDelCuarto() {
         ...d,
         puesta: tienda.estaPuesta(d.id)
     }));
+}
+
+function wireColecciones() {
+    for (const b of screenEl.querySelectorAll("[data-coleccion]")) {
+        b.addEventListener("click", () => {
+            Sonido.sonar("tocar");
+            const que = b.dataset.coleccion;
+            if (que === "peces") {
+                resetSubvistas();
+                conTransicion(() => {
+                    controller.vista = "juegos";
+                    renderVistaActual();
+                    const lb = document.getElementById("btn-libro-peces");
+                    if (lb) lb.click();
+                });
+                return;
+            }
+            if (que === "sellos") {
+                resetSubvistas();
+                conTransicion(() => abrirMapa());
+                return;
+            }
+            if (que === "album") verAlbum = true; else if (que === "cartas") verCartas = true; else if (que === "meses") verMeses = true; else if (que === "palabras") verPalabras = true;
+            subDe = "colecciones";
+            renderConsulta();
+            const c = screenEl.querySelector(".cuaderno-contenido");
+            if (c) c.scrollTop = 0;
+        });
+    }
+    const volver = document.getElementById("btn-col-volver");
+    if (volver) volver.addEventListener("click", () => {
+        Sonido.sonar("tocar");
+        resetSubvistas();
+        renderConsulta();
+    });
+    for (const o of screenEl.querySelectorAll("[data-oir]")) o.addEventListener("click", () => oirPalabra(PALABRAS[Number(o.dataset.oir)], o.dataset.idioma));
 }
 
 let estadoTiendaUI = {};
@@ -4616,6 +4747,20 @@ function confirmarBorrarFoto(clave, src) {
     });
 }
 
+function guardarFotoBaozi(src, dia) {
+    const im = new Image;
+    im.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = im.naturalWidth * 5;
+        c.height = im.naturalHeight * 5;
+        const x = c.getContext("2d");
+        x.imageSmoothingEnabled = false;
+        x.drawImage(im, 0, 0, c.width, c.height);
+        Galeria.guardarFotoEnGaleria(c.toDataURL("image/png"), "baozi-dia-" + dia);
+    };
+    im.src = src;
+}
+
 function wirePolaroid(fig) {
     fig.addEventListener("click", e => {
         if (e.target.closest("[data-decorar]")) {
@@ -4649,7 +4794,7 @@ function wirePolaroid(fig) {
             if (img && img.classList.contains("mapa-polaroid")) {
                 const m = MapaDia.mapaDe(fig.dataset.dia);
                 if (m) Galeria.guardarFotoEnGaleria(m.grande, "baozi-mapa-" + fig.dataset.dia);
-            } else if (img && img.classList.contains("foto-real")) Galeria.guardarFotoEnGaleria(img.src, "baozi-" + fig.dataset.dia);
+            } else if (img && img.classList.contains("foto-real")) Galeria.guardarFotoEnGaleria(img.src, "baozi-" + fig.dataset.dia); else if (img && img.classList.contains("foto-baozi")) guardarFotoBaozi(img.src, fig.dataset.dia);
             return;
         }
         if (e.target.closest("[data-repetir-final]")) {
@@ -4661,9 +4806,48 @@ function wirePolaroid(fig) {
             if (img && img.dataset.clave && img.dataset.tipo !== "final") confirmarBorrarFoto(img.dataset.clave, img.src);
             return;
         }
-        if (Number(fig.dataset.total) > 1) {
+        if (e.target.closest("button, a")) return;
+        Sonido.sonar("hoja");
+        abrirLibroEn(fig.dataset.dia);
+    });
+}
+
+function abrirLibroEn(dia) {
+    if (!diario || !diario.entrada(dia)) return;
+    const op = opcionesPagina();
+    abrirLibro(document.getElementById("app"), dia, {
+        dias: () => [ ...diario.entradas ].map(e => e.fecha).sort(),
+        entrada: k => diario.entrada(k),
+        htmlSticker: op.htmlSticker,
+        nombreLugar: nombreDeLugar,
+        buscarCarta: id => cartasEntregadas.includes(id) ? buscarCarta(id) : null,
+        preguntaDe: preguntaParaPolaroid,
+        lugaresDelDia: d => Donde.pinesDe(d).pines.length,
+        fotoT: d => (FotoDia.de(d) || {}).t || 0,
+        sonar: n => Sonido.sonar(n),
+        alDecorar: d => {
             Sonido.sonar("tocar");
-            R.siguienteFotoPolaroid(fig);
+            abrirDecorarDia(d);
+        },
+        alEscribir: d => {
+            Sonido.sonar("tocar");
+            conTransicion(() => abrirEscribir({
+                clave: d === claveDelDiaLogico() ? null : d,
+                alDiario: true
+            }));
+        },
+        alLeerCarta: id => {
+            cerrarLibro();
+            releerCarta(id);
+        },
+        alVerPregunta: d => {
+            Sonido.sonar("tocar");
+            paginaParaMostrar = d;
+            abrirPregunta(d, "diario");
+        },
+        alCerrar: d => {
+            paginaParaMostrar = d;
+            if (controller.vista === "consulta" && controller.consultaActual === "diary") renderConsulta();
         }
     });
 }
@@ -4886,9 +5070,10 @@ function abrirEscribir(como = null) {
         ...borradorHoy
     } : guardada;
     const fotos = pasado ? Camara.fotosDelDia(clave) : [ ...Camara.fotosDelDia(claveHoy), ...claveHoy !== claveDelDia() ? Camara.fotosDelDia(claveDelDia()) : [] ];
-    R.renderEscribir(screenEl, {
+    renderEscribirLibro(screenEl, {
         entrada: entrada,
         foto: fotos.length ? fotos[fotos.length - 1] : null,
+        fotoBaozi: (FotoDia.de(clave) || {}).dataUrl || null,
         clave: pasado ? clave : null
     });
     let animo = entrada && entrada.animo ? entrada.animo : null;
@@ -4909,6 +5094,8 @@ function abrirEscribir(como = null) {
             }
             const a = ANIMOS.find(x => x.id === animo);
             personaje.innerHTML = R.spriteCara(a.ojo, a.boca, false, "rebote");
+            const grande = screenEl.querySelector(".libro-cara-grande");
+            if (grande && grande !== personaje) grande.innerHTML = R.spriteCara(a.ojo, a.boca);
             Sonido.sonar("tocar");
             recordar();
         });
@@ -5009,6 +5196,7 @@ function wireBackup() {
         }
         const blob = storage.armarBackup({
             fotos: Camara.todasLasFotos(),
+            fotosDia: FotoDia.todas(),
             videos: await videos
         });
         if (!blob) {
@@ -5077,6 +5265,7 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
                 throw new Error("vacio");
             }
             const nFotos = await Camara.importarFotos(datos.fotos);
+            await FotoDia.importar(datos.fotosDia).catch(() => 0);
             await Grabacion.importarVideos(datos.videos);
             ({mascota: mascota, npcs: npcsReg, lugares: lugaresReg, diario: diario, cartasEntregadas: cartasEntregadas} = guardado);
             cargarLugaresDeElla(guardado.extras && guardado.extras.lugaresPropios);
@@ -5623,9 +5812,28 @@ function actualizarFondoPorHora() {
     document.documentElement.style.setProperty("--fondo", `var(--fondo-${momento})`);
 }
 
+let cuartoVistoDesde = 0;
+
+function fotoDelDiaSiToca(ahora) {
+    if (controller.vista !== "cara" || document.hidden || !pieza || !pieza.vivo() || !pieza.fotoDelDia) {
+        cuartoVistoDesde = 0;
+        return;
+    }
+    if (!cuartoVistoDesde) cuartoVistoDesde = ahora;
+    if (ahora - cuartoVistoDesde < 6e3) return;
+    if ([ "pedido", "en_curso" ].includes(Final.fase())) return;
+    const dia = claveDelDiaLogico();
+    if (!FotoDia.toca(dia, ahora)) return;
+    const url = pieza.fotoDelDia();
+    if (url) FotoDia.guardar(dia, url, ahora);
+}
+
 function tick() {
     if (!mascota) return;
     const ahora = Date.now();
+    try {
+        fotoDelDiaSiToca(ahora);
+    } catch (e) {}
     const sinSuenioAuto = [ "pedido", "en_curso" ].includes(Final.fase());
     const {suenio: suenioEnElTiempo} = mascota.actualizarTiempo(ahora, {
         suenioAuto: !sinSuenioAuto && !Fiestas.esVeladaDeAnioNuevo()
@@ -5744,6 +5952,7 @@ window.__mochi = {
     mapaDia: MapaDia,
     tick: () => tick(),
     tienda: () => tienda,
+    fotoDia: () => FotoDia.todas().map(f => [ f.dia, f.dataUrl.length ]),
     jardin: () => jardin,
     decosPuestas: () => estadoPieza().decoraciones,
     estadoPiezaAvisos: () => estadoPieza().avisos || [],

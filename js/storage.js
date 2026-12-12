@@ -197,7 +197,7 @@ function otrasClaves() {
     return otras;
 }
 
-export function armarBackup({fotos: fotos = [], videos: videos = []} = {}) {
+export function armarBackup({fotos: fotos = [], videos: videos = [], fotosDia: fotosDia = []} = {}) {
     let crudo = null;
     try {
         crudo = localStorage.getItem(CLAVE_GUARDADO);
@@ -228,6 +228,7 @@ export function armarBackup({fotos: fotos = [], videos: videos = []} = {}) {
         progreso: JSON.parse(crudo),
         otras: otrasClaves(),
         fotos: fotos,
+        fotosDia: fotosDia,
         videos: videosCabecera
     }));
     return new Blob([ MAGIA, String(cabecera.length).padStart(10, "0"), "\n", cabecera, ...partes ], {
@@ -310,6 +311,7 @@ export async function leerBackup(archivo) {
         progreso: validarProgreso(cab.progreso),
         otras: otras,
         fotos: Array.isArray(cab.fotos) ? cab.fotos : [],
+        fotosDia: Array.isArray(cab.fotosDia) ? cab.fotosDia : [],
         videos: videos
     };
 }

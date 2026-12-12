@@ -734,6 +734,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     }
     let ultimoDibujo = 0;
     let personajeAlta = null;
+    let sinUI = false;
     const actC = document.createElement("canvas");
     actC.width = actC.height = 96;
     const act = actC.getContext("2d");
@@ -2899,8 +2900,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         } : null;
         dibujarMascota(e, ahora);
         if (fi.medianoche) papelitos(ahora);
-        for (const id of e.avisos) aviso(id, ahora);
-        if (e.deseo === "nuevo" && !e.dormido) {
+        if (!sinUI) for (const id of e.avisos) aviso(id, ahora);
+        if (e.deseo === "nuevo" && !e.dormido && !sinUI) {
             let yNube = y0 + fig.arriba - 16;
             if (e.globo && globo.offsetHeight) {
                 const arribaGlobo = (parseFloat(globo.style.top) - globo.offsetHeight - T.oy) / T.s;
@@ -2930,7 +2931,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             };
             proximoDestello = ahora + 2600 + Math.random() * 2400;
         }
-        if (destello && ahora < destello.hasta && !e.dormido) {
+        if (destello && ahora < destello.hasta && !e.dormido && !sinUI) {
             const r = ahora < destello.hasta - 300 ? 2 : 1;
             for (let d = -r; d <= r; d++) {
                 pixel(destello.x + d, destello.y, "rgb(255,244,214)");
@@ -2987,6 +2988,47 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         ultimo = ahora;
         dibujar(ahora);
     }
+    function fotoDelDia() {
+        if (!vivo || !raiz.isConnected || !canvas.width) return null;
+        sinUI = true;
+        try {
+            dibujar(performance.now());
+        } finally {
+            sinUI = false;
+        }
+        const W = 136, H = 102;
+        const vx0 = Math.max(0, Math.ceil(-T.ox / T.s)), vx1 = Math.min(MW, Math.floor((vw - T.ox) / T.s));
+        const vy0 = Math.max(0, Math.ceil(-T.oy / T.s)), vy1 = Math.min(MH, Math.floor((vh - T.oy) / T.s));
+        if (vx1 - vx0 < 60 || vy1 - vy0 < 50) return null;
+        const cx = Math.round(actor.x) + 6;
+        const x0 = Math.max(vx0, Math.min(vx1 - W, cx - Math.round(W / 2)));
+        const y0 = Math.max(vy0, Math.min(vy1 - H, PIE + 12 - H));
+        const c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const x = c.getContext("2d");
+        x.imageSmoothingEnabled = false;
+        x.drawImage(mundo, x0, y0, W, H, 0, 0, W, H);
+        if (personajeAlta) {
+            const p = personajeAlta;
+            const tinte = TINTES[luzDe(estado())] || TINTES.dia;
+            const e = estado();
+            const comp = mantouCompuesto(p.pose, Personaje.caraMantou(Personaje.estadoDeArchivos(e.ojos, e.boca)), tinte);
+            if (comp) {
+                x.save();
+                x.translate(p.x0 + 48 - x0, p.y0 + p.fig.pies - y0);
+                x.scale(p.volteado ? -p.ex : p.ex, p.ey);
+                x.drawImage(comp, -48, -p.fig.pies, 96, 96);
+                x.restore();
+            }
+        }
+        dibujar(performance.now());
+        try {
+            return c.toDataURL("image/png");
+        } catch (err) {
+            return null;
+        }
+    }
     function destruir() {
         vivo = false;
         if (ro) ro.disconnect(); else window.removeEventListener("resize", medir);
@@ -2998,6 +3040,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         golpe: golpe,
         plan: nombre => empezarPlan(nombre, performance.now()),
         refrescar: () => dibujar(performance.now()),
+        fotoDelDia: fotoDelDia,
         vivo: () => vivo && raiz.isConnected,
         destruir: destruir
     };
