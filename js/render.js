@@ -1034,7 +1034,7 @@ function cabezaDiario(diario, cartas = 0, extra = {}) {
     const p = extra.pasos;
     const pasosCorto = p && p.anotados ? Number(p.pasos || 0) >= 1e4 ? `${(Number(p.pasos) / 1e3).toFixed(0)}k` : Number(p.pasos || 0) >= 1e3 ? `${(Number(p.pasos) / 1e3).toFixed(1)}k` : String(p.pasos || 0) : "+";
     const ico = (id, icono, nombre, badge = "", clase = "") => `<button class="icono-diario ${clase}" id="${id}" type="button">${icono}<span>${nombre}</span>${badge ? `<b class="icono-badge">${badge}</b>` : ""}</button>`;
-    const iconos = [ extra.paginas ? ico("btn-ver-calendario", `<i class="icono-calendario" aria-hidden="true"></i>`, "Calendar") : "", p ? ico("btn-anotar-pasos-diario", glifo("pie"), p.cuando === "yesterday" ? "Yesterday" : "Steps", pasosCorto, p.anotados ? "" : "pendiente") : "", extra.preguntaNoche ? ico("btn-pregunta-noche", glifo("corazon"), "Question", extra.preguntaNoche.respondida ? "✓" : "NEW", `tarjeta-pregunta ${extra.preguntaNoche.respondida ? "respondida" : ""}`) : "", ico("btn-estilo-cuaderno", `<span class="muestra-estilo" aria-hidden="true"></span>`, "Style") ].filter(Boolean);
+    const iconos = [ extra.paginas ? ico("btn-ver-calendario", `<i class="icono-calendario" aria-hidden="true"></i>`, "Calendar") : "", p ? ico("btn-anotar-pasos-diario", glifo("pie"), p.cuando === "yesterday" ? "Yesterday" : "Steps", pasosCorto, p.anotados ? "" : "pendiente") : "", extra.video ? ico("btn-ver-video", glifo("corazon"), "Our video", "▶", "icono-video") : "", extra.preguntaNoche ? ico("btn-pregunta-noche", glifo("corazon"), "Question", extra.preguntaNoche.respondida ? "✓" : "NEW", `tarjeta-pregunta ${extra.preguntaNoche.respondida ? "respondida" : ""}`) : "", ico("btn-estilo-cuaderno", `<span class="muestra-estilo" aria-hidden="true"></span>`, "Style") ].filter(Boolean);
     return `\n    <div class="cabeza-diario cabeza-v113">\n      ${tarjetaHoy}\n      <div class="iconos-diario n${iconos.length}">${iconos.join("")}</div>\n      ${tarjetaRecuerdo}\n    </div>`;
 }
 
@@ -1053,7 +1053,8 @@ export function itemsDelDia(dia) {
         dataUrl: fb.dataUrl,
         clave: ""
     } ] : [];
-    return final ? [ final, ...mapa, ...resto, ...baozi ] : [ ...mapa, ...resto, ...baozi ];
+    const base = final ? [ final, ...resto, ...baozi ] : [ ...resto, ...baozi ];
+    return [ ...base.slice(0, 1), ...mapa, ...base.slice(1) ];
 }
 
 function imagenDeItem(item, i = 0) {
@@ -1106,7 +1107,8 @@ export function renderDiario(container, diario, opts = {}) {
         meses: opts.meses || 0,
         album: opts.album || 0,
         paginas: diario ? diario.entradas.length : 0,
-        pasos: opts.pasos || null
+        pasos: opts.pasos || null,
+        video: !!opts.video
     })}\n    ${cuerpo}\n  `;
 }
 

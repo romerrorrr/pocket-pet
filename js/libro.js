@@ -409,7 +409,9 @@ function hojaIzq(e, L, s, o, {escribir: escribir = null} = {}) {
         nota = `<div class="libro-pregunta-animo" style="top:${(M.polY + M.polH + 6) * s}px;left:${M.polX * s}px;width:${M.polW * s}px">How was today?</div>\n      <div class="fila-animos libro-animos" role="radiogroup" aria-label="How was today?" style="top:${(M.polY + M.polH + 14) * s}px;left:${(M.polX - 8) * s}px;width:${(M.polW + 16) * s}px">${ANIMOS.map(x => `<button class="boton-animo ${x.id === escribir.animo ? "elegido" : ""}" type="button" data-animo="${x.id}" role="radio" aria-checked="${x.id === escribir.animo}" aria-label="${x.nombre}">${cara(x.ojo, x.boca, M.pw < 140 ? 10 : 12, s)}<span class="animo-nombre">${x.nombre}</span></button>`).join("")}</div>`;
     } else {
         const dice = resumenDelDia(e, o.lugaresDelDia ? o.lugaresDelDia(e.fecha) : 0);
-        nota = `<div class="libro-dice" style="top:${(M.polY + M.polH + 7) * s}px;left:${(M.polX + 3) * s}px;width:${(M.polW - 3) * s}px">${cara("ojo_especial_enamorado.png", "boca_base_feliz.png", 11, s)}<span data-sin-nombre>“${esc(dice)}”</span></div>`;
+        const alto = Math.max(11 * s + 2, (M.ph - 15 - (M.polY + M.polH + 7)) * s);
+        const lineas = Math.max(1, Math.floor(alto / 16));
+        nota = `<div class="libro-dice" style="top:${(M.polY + M.polH + 7) * s}px;left:${(M.polX + 3) * s}px;width:${(M.polW - 3) * s}px;max-height:${alto}px">${cara("ojo_especial_enamorado.png", "boca_base_feliz.png", 11, s)}<span class="libro-dice-texto" data-sin-nombre style="-webkit-line-clamp:${lineas}">“${esc(dice)}”</span></div>`;
     }
     return `\n    <div class="libro-polaroid ${item ? "" : "sin-foto"}" data-libro-foto style="left:${M.polX * s}px;top:${M.polY * s}px;width:${M.polW * s}px;height:${M.polH * s}px">\n      <div class="libro-foto" style="left:${5 * s}px;top:${5 * s}px;width:${M.fotoW * s}px;height:${M.fotoH * s}px">${item ? htmlFoto(item, M, s) : sinFoto}${contador}</div>\n      <div class="libro-pie" style="top:${(5 + M.fotoH + 4) * s}px">${esc(escribir ? "Today" : pieDeFoto(item))}</div>\n      ${cinta}${stickers}\n    </div>\n    ${nota}\n    ${o.pagina ? `<div class="libro-num" style="left:${7 * s}px;top:${(M.ph - 12) * s}px">${o.pagina}</div>` : ""}`;
 }
@@ -423,6 +425,7 @@ function cosasDelDia(e, o) {
         const c = o.buscarCarta ? o.buscarCarta(id) : null;
         if (c) cosas.push([ "corazon", c.titulo, `data-leer-carta="${esc(c.id)}"`, "Letter" ]);
     }
+    if (o.videoDe && o.videoDe(e.fecha)) cosas.push([ "camara", "Our video ♥", `data-ver-video="1"`, "Our video ♥" ]);
     const p = o.preguntaDe ? o.preguntaDe(e.fecha) : null;
     if (p) cosas.push([ "burbuja", p.respuesta ? `${p.texto} — ${p.respuesta}` : p.texto, `data-ver-pregunta="1"`, "Question" ]);
     for (const h of (e.hitos || []).slice(-2)) cosas.push([ "estrella", h, null, h.replace(/^Bought: /, "") ]);
@@ -588,6 +591,10 @@ export function abrirLibro(raizApp, dia, o) {
         const carta = ev.target.closest("[data-leer-carta]");
         if (carta && o.alLeerCarta) {
             o.alLeerCarta(carta.dataset.leerCarta);
+            return;
+        }
+        if (ev.target.closest("[data-ver-video]") && o.alVerVideo) {
+            o.alVerVideo();
             return;
         }
         if (ev.target.closest("[data-ver-pregunta]") && o.alVerPregunta) {

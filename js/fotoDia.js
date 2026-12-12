@@ -2,8 +2,6 @@ const DB_NOMBRE = "baozi_foto_dia";
 
 const TIENDA = "dias";
 
-const CADA_MS = 90 * 6e4;
-
 let dbPromesa = null;
 
 const fotos = new Map;
@@ -56,11 +54,6 @@ export const de = dia => fotos.get(dia) || null;
 
 export const todas = () => [ ...fotos.values() ];
 
-export function toca(dia, ahora = Date.now()) {
-    const f = fotos.get(dia);
-    return !f || ahora - f.t >= CADA_MS;
-}
-
 async function escribir(f) {
     const db = await Promise.race([ abrirDB(), new Promise(r => setTimeout(() => r(null), 1500)) ]);
     if (!db) return;
@@ -88,20 +81,4 @@ export async function guardar(dia, dataUrl, t = Date.now()) {
     fotos.set(dia, f);
     await escribir(f);
     return f;
-}
-
-export async function importar(lista) {
-    let n = 0;
-    for (const f of Array.isArray(lista) ? lista : []) {
-        if (!valida(f) || fotos.has(f.dia)) continue;
-        const g = {
-            dia: f.dia,
-            dataUrl: f.dataUrl,
-            t: f.t || 0
-        };
-        fotos.set(f.dia, g);
-        await escribir(g);
-        n++;
-    }
-    return n;
 }

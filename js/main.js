@@ -1347,7 +1347,7 @@ function tocarObjeto(id) {
         break;
 
       case "camara":
-        manejarTapItem("lens");
+        if (Final.fotoPedida()) manejarTapItem("lens"); else abrirMenuCamara();
         break;
 
       case "radio":
@@ -1442,6 +1442,58 @@ function tocarReloj() {
         toquesReloj = [];
         conTransicion(abrirPin);
     }
+}
+
+function abrirMenuCamara() {
+    const viejo = document.getElementById("menu-camara");
+    if (viejo) {
+        viejo.remove();
+        return;
+    }
+    Sonido.sonar("tocar");
+    const obj = document.getElementById("obj-camara");
+    const r = obj ? obj.getBoundingClientRect() : {
+        left: innerWidth / 2,
+        right: innerWidth / 2,
+        bottom: innerHeight / 3
+    };
+    const m = document.createElement("div");
+    m.id = "menu-camara";
+    m.className = "menu-camara";
+    m.innerHTML = `<button class="boton chico" type="button" data-cam="lente">${R.glifo("camara")} Camera</button><button class="boton chico" type="button" data-cam="cuarto">✿ Room photo</button>`;
+    document.getElementById("app").appendChild(m);
+    const w = m.offsetWidth;
+    m.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, (r.left + r.right) / 2 - w / 2))}px`;
+    m.style.top = `${Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6)}px`;
+    const cerrar = ev => {
+        if (ev && m.contains(ev.target)) return;
+        m.remove();
+        document.removeEventListener("pointerdown", cerrar, true);
+    };
+    setTimeout(() => document.addEventListener("pointerdown", cerrar, true), 0);
+    m.addEventListener("click", ev => {
+        const b = ev.target.closest("[data-cam]");
+        if (!b) return;
+        cerrar();
+        if (b.dataset.cam === "lente") manejarTapItem("lens"); else fotoDelCuarto();
+    });
+}
+
+function fotoDelCuarto() {
+    const url = pieza && pieza.vivo() && pieza.fotoDelDia ? pieza.fotoDelDia() : null;
+    if (!url) {
+        Sonido.sonar("no");
+        return;
+    }
+    Sonido.sonar("obturador");
+    vibrar(20);
+    const flash = document.createElement("div");
+    flash.className = "flash-camara";
+    document.getElementById("app").appendChild(flash);
+    setTimeout(() => flash.remove(), 700);
+    FotoDia.guardar(claveDelDiaLogico(), url).then(() => {
+        decir("Click! It's in today's page ♥", 3e3);
+    });
 }
 
 function mostrarMonedas(n) {
@@ -3703,6 +3755,7 @@ function renderConsulta() {
             pasos: pasosDeLaTarjeta(),
             ventana: ventanaDiario(),
             preguntaNoche: preguntaParaCabeza(),
+            video: Final.dijoQueSi(),
             ...opcionesPagina()
         });
     } else if (tipo === "stats") {
@@ -4685,30 +4738,55 @@ function wireCalendario() {
     });
 }
 
+let diaVideoSi = null;
+
+function abrirVideoSi() {
+    Final.videosDelSi().then(vs => {
+        const v = vs.find(x => x.principal) || vs[0];
+        if (!v) return;
+        Sonido.sonar("tocar");
+        const otros = vs.filter(x => x !== v);
+        const viejo = document.getElementById("velo-video");
+        if (viejo) viejo.remove();
+        if (urlVideoDiario) URL.revokeObjectURL(urlVideoDiario);
+        const url = urlVideoDiario = URL.createObjectURL(v.blob);
+        const velo = document.createElement("div");
+        velo.id = "velo-video";
+        velo.className = "velo-video";
+        velo.setAttribute("role", "dialog");
+        velo.setAttribute("aria-label", "Our video");
+        velo.innerHTML = `<button class="boton-volver velo-video-cerrar" type="button" aria-label="Close">${R.glifo("cerrar")}</button>\n          <div class="velo-video-caja">\n            <div class="velo-video-titulo">OUR VIDEO ♥<span>${fechaLegible(claveDelDia(new Date(v.empezo)))}</span></div>\n            <video src="${url}" controls playsinline autoplay preload="metadata"></video>\n            <div class="velo-video-botones"><button class="boton chico" type="button" data-guardar-video="principal">Save to Photos</button>${otros.map(o => `<button class="boton chico boton-fantasma" type="button" data-guardar-video="${o.parte}">Save clip ${o.parte}</button>`).join("")}</div>\n          </div>`;
+        document.getElementById("app").appendChild(velo);
+        const cerrar = () => {
+            const vid = velo.querySelector("video");
+            if (vid) vid.pause();
+            velo.remove();
+        };
+        velo.addEventListener("click", ev => {
+            if (ev.target === velo || ev.target.closest(".velo-video-cerrar")) {
+                Sonido.sonar("tocar");
+                cerrar();
+                return;
+            }
+            const b = ev.target.closest("[data-guardar-video]");
+            if (!b) return;
+            if (b.dataset.guardarVideo === "principal") Galeria.guardarVideoEnGaleria(v.blob, "nuestro-video"); else {
+                const o = otros.find(x => String(x.parte) === b.dataset.guardarVideo);
+                if (o) Galeria.guardarVideoEnGaleria(o.blob, `nuestro-video-${o.parte}`);
+            }
+        });
+    }).catch(() => {});
+}
+
 function wireDiario() {
     if (Final.dijoQueSi()) {
         Final.videosDelSi().then(vs => {
             const v = vs.find(x => x.principal) || vs[0];
-            const otros = vs.filter(x => x !== v);
-            const tira = screenEl.querySelector(".tira-diario");
-            if (!v || !tira || screenEl.querySelector(".tarjeta-video")) return;
-            if (urlVideoDiario) URL.revokeObjectURL(urlVideoDiario);
-            const url = urlVideoDiario = URL.createObjectURL(v.blob);
-            const t = document.createElement("div");
-            t.className = "tarjeta-video";
-            t.innerHTML = `<video src="${url}" controls playsinline preload="metadata"></video>\n          <div class="tarjeta-video-texto"><b>Our video ♥</b><span>${fechaLegible(claveDelDia(new Date(v.empezo)))}</span>\n          <button class="boton chico boton-galeria" type="button">Save to Photos</button></div>`;
-            t.querySelector("button").addEventListener("click", () => Galeria.guardarVideoEnGaleria(v.blob, "nuestro-video"));
-            for (const o of otros) {
-                const b = document.createElement("button");
-                b.className = "boton chico boton-fantasma boton-galeria";
-                b.type = "button";
-                b.textContent = `Save clip ${o.parte}`;
-                b.addEventListener("click", () => Galeria.guardarVideoEnGaleria(o.blob, `nuestro-video-${o.parte}`));
-                t.querySelector(".tarjeta-video-texto").appendChild(b);
-            }
-            tira.parentNode.insertBefore(t, tira);
+            diaVideoSi = v && v.empezo ? claveDelDia(new Date(v.empezo)) : null;
         }).catch(() => {});
     }
+    const verVideo = document.getElementById("btn-ver-video");
+    if (verVideo) verVideo.addEventListener("click", () => abrirVideoSi());
     const escribirBtn = document.getElementById("btn-escribir-hoy");
     if (escribirBtn) escribirBtn.addEventListener("click", () => conTransicion(() => abrirEscribir({
         clave: null,
@@ -4824,6 +4902,8 @@ function abrirLibroEn(dia) {
         preguntaDe: preguntaParaPolaroid,
         lugaresDelDia: d => Donde.pinesDe(d).pines.length,
         fotoT: d => (FotoDia.de(d) || {}).t || 0,
+        videoDe: d => !!diaVideoSi && d === diaVideoSi,
+        alVerVideo: () => abrirVideoSi(),
         sonar: n => Sonido.sonar(n),
         alDecorar: d => {
             Sonido.sonar("tocar");
@@ -5196,7 +5276,6 @@ function wireBackup() {
         }
         const blob = storage.armarBackup({
             fotos: Camara.todasLasFotos(),
-            fotosDia: FotoDia.todas(),
             videos: await videos
         });
         if (!blob) {
@@ -5265,7 +5344,6 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
                 throw new Error("vacio");
             }
             const nFotos = await Camara.importarFotos(datos.fotos);
-            await FotoDia.importar(datos.fotosDia).catch(() => 0);
             await Grabacion.importarVideos(datos.videos);
             ({mascota: mascota, npcs: npcsReg, lugares: lugaresReg, diario: diario, cartasEntregadas: cartasEntregadas} = guardado);
             cargarLugaresDeElla(guardado.extras && guardado.extras.lugaresPropios);
@@ -5812,28 +5890,9 @@ function actualizarFondoPorHora() {
     document.documentElement.style.setProperty("--fondo", `var(--fondo-${momento})`);
 }
 
-let cuartoVistoDesde = 0;
-
-function fotoDelDiaSiToca(ahora) {
-    if (controller.vista !== "cara" || document.hidden || !pieza || !pieza.vivo() || !pieza.fotoDelDia) {
-        cuartoVistoDesde = 0;
-        return;
-    }
-    if (!cuartoVistoDesde) cuartoVistoDesde = ahora;
-    if (ahora - cuartoVistoDesde < 6e3) return;
-    if ([ "pedido", "en_curso" ].includes(Final.fase())) return;
-    const dia = claveDelDiaLogico();
-    if (!FotoDia.toca(dia, ahora)) return;
-    const url = pieza.fotoDelDia();
-    if (url) FotoDia.guardar(dia, url, ahora);
-}
-
 function tick() {
     if (!mascota) return;
     const ahora = Date.now();
-    try {
-        fotoDelDiaSiToca(ahora);
-    } catch (e) {}
     const sinSuenioAuto = [ "pedido", "en_curso" ].includes(Final.fase());
     const {suenio: suenioEnElTiempo} = mascota.actualizarTiempo(ahora, {
         suenioAuto: !sinSuenioAuto && !Fiestas.esVeladaDeAnioNuevo()
