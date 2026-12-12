@@ -3906,6 +3906,31 @@ html[data-momento="noche"] .pantalla-encuentro .npc-grande:not(.npc-sombra) { fi
   box-shadow: 0 0 0 2px var(--tinta);
 }
 
+.tabs-tienda { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 0 2px; }
+.tab-tienda {
+  position: relative;
+  min-height: 32px;
+  padding: 6px 11px;
+  border: none;
+  font-family: var(--fuente-display);
+  font-size: 9px;
+  color: var(--tinta);
+  background: rgb(255, 253, 247);
+  box-shadow: 0 0 0 2px var(--tinta);
+  cursor: pointer;
+}
+.tab-tienda.activa { color: #fff; background: var(--rosa-oscuro); }
+.tab-tienda:focus-visible { outline: 2px solid rgb(232, 170, 52); outline-offset: 2px; }
+.punto-tienda {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  background: rgb(226, 80, 63);
+  box-shadow: 0 0 0 2px var(--tinta);
+}
+
 .item-tienda { width: 11%; }
 .cuantos-tienda {
   position: absolute;
