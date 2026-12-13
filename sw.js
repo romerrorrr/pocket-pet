@@ -1,4 +1,4 @@
-const VERSION = "baozi-5456c3a2b1";
+const VERSION = "baozi-3037ad8387";
 
 const HASHES = {
     "./js/fotoDia.js": "1aecb9c250f7",
@@ -975,13 +975,13 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "52babf220674",
+    "./css/style.css": "e88eadae1457",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "bcec71be91dd",
     "./js/actuadores.js": "54ad41d76039",
     "./js/album.js": "a16b7a25c74a",
-    "./js/amigos.js": "52e3732952b6",
+    "./js/amigos.js": "c7fcaf8f7701",
     "./js/arte.js": "66ec628e4576",
     "./js/camara.js": "ddcf1c363563",
     "./js/cartas.js": "c672eff21f84",
@@ -1014,7 +1014,7 @@ const HASHES = {
     "./js/juego.js": "fd9995a074b7",
     "./js/juegoComun.js": "ad522bf7a84a",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "a9b8f8241453",
+    "./js/main.js": "18823112e665",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "7c27f167ff4f",
@@ -1031,7 +1031,7 @@ const HASHES = {
     "./js/pixelar.js": "783661a7613b",
     "./js/pregunta.js": "75865efc6a8d",
     "./js/preguntas.js": "d05d83bc165f",
-    "./js/render.js": "338df6b3a5b1",
+    "./js/render.js": "948d39f9c0de",
     "./js/restaurante.js": "4915b1794d41",
     "./js/ritmo.js": "e548fa67634f",
     "./js/sensores.js": "15eacf4f7fb2",
