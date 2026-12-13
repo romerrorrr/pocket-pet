@@ -626,27 +626,70 @@ function relacionAmigo(npcId, npcsReg) {
     return "";
 }
 
+const COLOR_AMIGO = {
+    usagi: "#dfe4f4",
+    mimi: "#e4f2c6",
+    ruchong: "#f8dce2",
+    chagee: "#f6d6d0"
+};
+
+function estadoMisionHtml(npc, amigos, ctx) {
+    const m = amigos.misionActual(npc.id);
+    const est = amigos.estado(npc.id);
+    const prog = ctx.progreso ? ctx.progreso(npc.id) : "";
+    if (est === "activa" && m) return `<span class="am-mision">${glifo("libro")} <span>${esc(m.resumen)}${prog ? ` <small>${esc(prog)}</small>` : ""}</span></span>`;
+    if (est === "lista") return `<span class="am-mision lista">${glifo("estrella")} <span>Done! ${esc(npc.nombre)} will bring you a gift</span></span>`;
+    if (!m) return `<span class="am-mision lista">${glifo("check")} <span>All missions done ♥</span></span>`;
+    return `<span class="am-mision tenue">${glifo("nota")} <span>New mission next time ${esc(npc.nombre)} visits</span></span>`;
+}
+
+function puntitosMisiones(total, hechas) {
+    return `<span class="am-puntos">${Array.from({
+        length: total
+    }, (_, i) => `<i class="${i < hechas ? "si" : ""}"></i>`).join("")}</span>`;
+}
+
 export function renderNpcs(container, npcsReg, amigos = null, ctx = {}) {
-    const filas = NPCS.map(npc => {
+    const ver = ctx.verAmigo && NPCS.find(n => n.id === ctx.verAmigo && (npcsReg.vecesEncontrado[n.id] || 0) > 0);
+    if (ver && amigos) return renderAmigo(container, ver, npcsReg, amigos, ctx);
+    const tarjetas = NPCS.map(npc => {
         const veces = npcsReg.vecesEncontrado[npc.id] || 0;
         if (veces === 0) {
-            return `\n        <div class="fila-npc">\n          <img class="avatar-npc silueta" src="${arte("npcs/npc_" + npc.id + ".png")}" alt="" draggable="false" />\n          <span class="nombre-npc tenue">Not met yet<small class="pista-amigo">Someone might knock on the window…</small></span>\n        </div>`;
+            return `\n        <div class="am-tarjeta sin-conocer">\n          <span class="am-avatar"><img class="silueta" src="${arte("npcs/npc_" + npc.id + ".png")}" alt="" draggable="false" /></span>\n          <span class="am-datos"><span class="am-nombre tenue">Not met yet</span><small class="tenue">Someone might knock on the window…</small></span>\n        </div>`;
         }
         const llenos = amigos ? amigos.corazones(npc.id, npcsReg) : Math.min(veces, VECES_PARA_ENAMORADO);
         let marcas = "";
         for (let i = 0; i < MAX_CORAZONES; i++) marcas += glifo("corazon", `corazon-vinculo ${i < llenos ? "lleno" : ""}`);
-        let detalle = "";
-        if (amigos && AMIGOS[npc.id]) {
-            const m = amigos.misionActual(npc.id);
-            const est = amigos.estado(npc.id);
-            const hechas = amigos.misiones[npc.id].n;
-            const secretos = AMIGOS[npc.id].secretos.filter(sx => amigos.revelados.has(sx.lugar)).map(sx => (LUGARES.find(l => l.id === sx.lugar) || {}).nombre).filter(Boolean);
-            const linea = est === "activa" && m ? `<span class="mision-activa">${glifo("libro")} ${esc(m.resumen)}${ctx.progreso && ctx.progreso(m) ? ` <small>${esc(ctx.progreso(m))}</small>` : ""}</span>` : est === "lista" ? `<span class="mision-lista">${glifo("estrella")} Done! ${esc(npc.nombre)} will bring you a gift</span>` : hechas >= 3 ? `<span class="mision-lista">${glifo("check")} All missions done</span>` : `<span class="tenue">No mission yet. Say hi when ${esc(npc.nombre)} visits!</span>`;
-            detalle = `\n        <div class="detalle-amigo">\n          ${linea}\n          <span class="tenue">Missions ${hechas}/3${secretos.length ? ` · Secrets: ${esc(secretos.join(", "))}` : ""}</span>\n        </div>`;
-        }
-        return `\n      <div class="fila-npc con-detalle">\n        <img class="avatar-npc" src="${arte("npcs/npc_" + npc.id + ".png")}" alt="" draggable="false" />\n        <div class="columna-amigo">\n          <div class="cabeza-amigo"><span class="nombre-npc">${esc(npc.nombre)}${relacionAmigo(npc.id, npcsReg)}</span><span class="pips">${marcas}</span></div>\n          ${detalle}\n        </div>\n      </div>`;
+        const total = amigos && AMIGOS[npc.id] ? AMIGOS[npc.id].misiones.length : 0;
+        const hechas = amigos ? amigos.misiones[npc.id].n : 0;
+        return `\n      <button class="am-tarjeta" type="button" data-amigo="${npc.id}" style="--color-am:${COLOR_AMIGO[npc.id] || "#eee"}">\n        <span class="am-avatar"><img src="${arte("npcs/npc_" + npc.id + ".png")}" alt="" draggable="false" /></span>\n        <span class="am-datos">\n          <span class="am-cabeza"><span class="am-nombre">${esc(npc.nombre)}</span><span class="pips">${marcas}</span></span>\n          ${relacionAmigo(npc.id, npcsReg)}\n          ${amigos ? estadoMisionHtml(npc, amigos, ctx) : ""}\n          ${total ? `<span class="am-pie">${puntitosMisiones(total, hechas)}<small>${hechas}/${total}</small></span>` : ""}\n        </span>\n      </button>`;
     }).join("");
-    container.innerHTML = `\n    ${encabezado("Friends", "btn-volver-consulta")}\n    <div class="lista-journal">${filas}</div>\n  `;
+    container.innerHTML = `\n    ${encabezado("Friends", "btn-volver-consulta")}\n    <div class="lista-journal am-pagina">\n      <div class="am-grid">${tarjetas}</div>\n    </div>`;
+}
+
+function renderAmigo(container, npc, npcsReg, amigos, ctx) {
+    const a = AMIGOS[npc.id];
+    const hechas = amigos.misiones[npc.id].n;
+    const est = amigos.estado(npc.id);
+    const llenos = amigos.corazones(npc.id, npcsReg);
+    let marcas = "";
+    for (let i = 0; i < MAX_CORAZONES; i++) marcas += glifo("corazon", `corazon-vinculo ${i < llenos ? "lleno" : ""}`);
+    const filas = a.misiones.map((m, i) => {
+        const r = REGALOS[m.regalo] || {};
+        const premio = i < hechas ? `<img class="am-premio" src="${arteDeRegalo(m.regalo)}" alt="" title="${esc(r.nombre || "")}" draggable="false" />` : `<span class="am-premio cerrado">?</span>`;
+        if (i < hechas) return `<li class="am-fila hecha">${glifo("check")}<span class="am-texto">${esc(m.resumen)}<small>${esc(r.nombre || "")}</small></span>${premio}</li>`;
+        if (i === hechas && (est === "activa" || est === "lista")) {
+            const prog = ctx.progreso ? ctx.progreso(npc.id) : "";
+            return `<li class="am-fila ahora">${glifo(est === "lista" ? "estrella" : "libro")}<span class="am-texto">${esc(m.resumen)}<small>${est === "lista" ? "Done! Gift on the way" : prog ? esc(prog) : "In progress"}</small></span>${premio}</li>`;
+        }
+        return `<li class="am-fila futura">${glifo("candado")}<span class="am-texto">???<small>${i === hechas ? `Next time ${esc(npc.nombre)} visits` : "Later"}</small></span>${premio}</li>`;
+    }).join("");
+    const secretos = a.secretos.map(sx => {
+        const l = LUGARES.find(x => x.id === sx.lugar) || {};
+        return amigos.revelados.has(sx.lugar) ? `<span class="am-secreto">${glifo("pin")} ${esc(l.nombre || "")}</span>` : `<span class="am-secreto cerrado">${glifo("candado")} ${sx.corazones} ${glifo("corazon")}</span>`;
+    }).join("");
+    const dice = amigos.lineaPara(npc.id, npcsReg, ctx.progreso ? ctx.progreso(npc.id) : "");
+    container.innerHTML = `\n    ${encabezado(npc.nombre, "btn-volver-consulta")}\n    <div class="lista-journal am-pagina am-detalle" style="--color-am:${COLOR_AMIGO[npc.id] || "#eee"}">\n      <div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-amigos-volver" type="button">${glifo("atras")} Friends</button></div>\n      <div class="am-perfil">\n        <div class="am-lado">\n          <span class="am-avatar grande"><img src="${arte("npcs/npc_" + npc.id + ".png")}" alt="" draggable="false" /></span>\n          <span class="am-nombre">${esc(npc.nombre)}</span>\n          <span class="pips">${marcas}</span>\n          ${relacionAmigo(npc.id, npcsReg)}\n          <span class="am-globo">“${esc(dice)}”</span>\n        </div>\n        <div class="am-lista">\n          <div class="subtitulo-lista">Missions · ${hechas}/${a.misiones.length}</div>\n          <ol class="am-filas">${filas}</ol>\n          <div class="subtitulo-lista">Secret places</div>\n          <div class="am-secretos">${secretos}</div>\n        </div>\n      </div>\n    </div>`;
 }
 
 export function renderBaozi(container, mascota, opts, amigos, accTienda = []) {
@@ -675,7 +718,7 @@ export function renderBaozi(container, mascota, opts, amigos, accTienda = []) {
         const c = CATALOGO.find(x => x.tipo === "accesorio" && (x.acc || x.id) === id);
         return c ? tile(id, c.arte, c.nombre) : "";
     });
-    const otros = [ ...amigos.premios ].filter(k => REGALOS[k] && REGALOS[k].tipo !== "accesorio");
+    const otros = [ ...amigos.premios ].filter(k => REGALOS[k] && [ "sticker", "decoracion", "tienda" ].includes(REGALOS[k].tipo));
     const lista = otros.length ? otros.map(k => `<div class="fila-regalo"><img src="${arteDeRegalo(k)}" alt="" draggable="false" /><span>${esc(REGALOS[k].nombre)}</span><small class="tenue">${REGALOS[k].tipo === "sticker" ? "in your camera" : "in your room"}</small></div>`).join("") : `<div class="vacio-suave">Help your friends with their missions and they'll send you gifts.</div>`;
     const lleva = amigos.puesto ? nombreDe(amigos.puesto) : "";
     container.innerHTML = `\n    ${encabezado(Personaje.nombre(), "btn-volver-consulta")}\n    <div class="lista-journal pestana-baozi">\n      <div class="baozi-arriba">\n        <div class="baozi-figura"><div class="closet-figura">${spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div><div class="baozi-lleva">${lleva ? `Wearing: ${esc(lleva)}` : "Nothing on · tap something below"}</div></div>\n        <div class="baozi-stats">${stats ? stats.innerHTML : ""}</div>\n      </div>\n      <div class="subtitulo-lista">Clothes · tap to wear</div>\n      <div class="ropa-baozi">${[ ...compradas, ...regalos ].join("")}</div>\n      <div class="subtitulo-lista">Gifts for your room</div>\n      ${lista}\n    </div>`;
@@ -710,7 +753,7 @@ export function renderCloset(container, amigos, accTienda = []) {
         const puesto = amigos.puesto === id;
         return `\n      <button class="tarjeta-regalo ${puesto ? "puesto" : ""}" data-accesorio="${id}" aria-pressed="${puesto}">\n        ${vistaAcc(c.arte, id)}\n        <span class="nombre-regalo">${esc(c.nombre)}</span>\n        <small>${puesto ? "Wearing it · tap to take off" : "Tap to wear"}</small>\n      </button>`;
     }).join("");
-    const otros = [ ...amigos.premios ].filter(k => REGALOS[k] && REGALOS[k].tipo !== "accesorio");
+    const otros = [ ...amigos.premios ].filter(k => REGALOS[k] && [ "sticker", "decoracion", "tienda" ].includes(REGALOS[k].tipo));
     const lista = otros.length ? otros.map(k => `<div class="fila-regalo"><img src="${arteDeRegalo(k)}" alt="" draggable="false" /><span>${esc(REGALOS[k].nombre)}</span><small class="tenue">${REGALOS[k].tipo === "sticker" ? "in your camera" : "in your room"}</small></div>`).join("") : `<div class="vacio-suave">Help your friends with their missions and they'll send you gifts.</div>`;
     container.innerHTML = `\n    ${encabezado("Closet", "btn-volver-consulta")}\n    <div class="lista-journal">\n      <div class="closet-figura">${spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      <div class="subtitulo-lista">To wear</div>\n      <div class="grilla-regalos">${tarjetasAcc}</div>\n      <div class="subtitulo-lista">Stickers and things for your room</div>\n      ${lista}\n    </div>\n  `;
 }
@@ -963,7 +1006,11 @@ export function renderEncuentroRegalo(container, npc, texto, clave) {
     const tipo = {
         sticker: "A new sticker for your camera",
         accesorio: "Something to wear (see the Closet)",
-        decoracion: "For your room"
+        decoracion: "For your room",
+        tienda: "For your room",
+        monedas: "For the shop",
+        comida: "For Baozi's snacks",
+        semilla: "For the balcony garden"
     }[r.tipo] || "";
     container.innerHTML = escenaEncuentro(`${spriteNpc(npc, true)}${htmlRegalo(clave)}`, `<div class="titulo-lugar">${esc(npc.nombre)}</div>\n     <div class="texto-lugar globo-dialogo">“${esc(texto)}”</div>\n     <div class="etiqueta-lugar regalo-nombre">${glifo("estrella")} ${esc(r.nombre || "")} · ${esc(tipo)}</div>\n     <button id="btn-continuar-encuentro" class="boton">${glifo("corazon")} Thank you!</button>`, {
         clase: "hablando con-regalo"
@@ -1251,7 +1298,12 @@ export function renderJuegos(container, {recordSnack: recordSnack = 0, recordPes
     const pescados = libro.filter(p => p.n > 0).length;
     const moneda = j => primeras[j] ? `<span class="juego-moneda" title="First game today: coins for your score"><img src="${arte("tienda/moneda.png")}" alt="coins today" draggable="false" /></span>` : "";
     const tarjeta = (id, juego, icono, nombre, best) => `\n        <button class="tarjeta-juego" id="${id}">\n          ${juego ? moneda(juego) : ""}\n          <span class="juego-arte"><img src="${arte(`juegos/${icono}.png`)}" alt="" draggable="false" /></span>\n          <span class="juego-nombre">${nombre}</span>\n          <span class="juego-best">${best}</span>\n        </button>`;
-    container.innerHTML = `\n    <div class="pantalla-juegos con-cuarto">\n      <button class="boton-volver volver-flotante" id="btn-volver-juegos" aria-label="Back">${glifo("atras")}</button>\n      <div class="juegos-titulo">What shall we play?</div>\n      <div class="juegos-grilla">${tarjeta("btn-juego-snack", "snack", "icono_snack", "Snack Rain", `Best ${recordSnack}`)}${tarjeta("btn-juego-pesca", "pesca", "icono_pesca", "Fishing", `Best ${recordPesca}`)}${tarjeta("btn-juego-torre", "torre", "icono_torre", "Steamer Stack", `Best ${recordTorre}`)}${tarjeta("btn-juego-ritmo", "ritmo", "icono_ritmo", "Radio Beats", `${cancionesRitmo} songs`)}${tarjeta("btn-juego-tejo", "tejo", "icono_tejo", "Tejo", `Best ${recordTejo}`)}${tarjeta("btn-juego-rana", "rana", "icono_rana", "Rana", `Best ${recordRana}`)}${tarjeta("btn-juego-faroles", "faroles", "icono_faroles", "Lanterns", `Best ${recordFaroles}`)}${tarjeta("btn-libro-peces", null, "icono_libro", "Fish book", `${pescados} / ${libro.length}`)}\n      </div>\n      <div class="libro-hoja oculto" id="libro-hoja" role="dialog" aria-label="Fish book: ${pescados} of ${libro.length}">\n        <div class="libro-peces">\n          <div class="libro-cabeza"><span class="libro-titulo">Fish book ${pescados}/${libro.length}</span><span class="libro-pestanas">${[ [ "lago", "West Lake" ], [ "rio", "Río Magdalena" ] ].map(([id, n], k) => `<button class="chip-elegir ${k ? "" : "puesto"}" data-libro-lugar="${id}">${n} <small>${libro.filter(p => p.lugar === id && p.n).length}/${libro.filter(p => p.lugar === id).length}</small></button>`).join("")}</span><button class="boton-icono" id="btn-libro-cerrar" aria-label="Close">${glifo("cerrar")}</button></div>\n          ${[ "lago", "rio" ].map((id, k) => `<div class="libro-lista ${k ? "oculto" : ""}" data-libro-pagina="${id}">${libro.filter(p => p.lugar === id).map(p => `<button class="libro-pez ${p.n ? "" : "sin"}" data-pez="${p.id}"><img src="${arte(`pesca/pez_${p.id}.png`)}" alt="" draggable="false" /><span>${p.n ? esc(p.nombre.replace(/…$/, "")) : "???"}</span>${p.rareza ? `<small class="estrellas r${p.rareza}">${"★".repeat(p.rareza)}</small>` : ""}</button>`).join("")}</div>`).join("")}\n          <div class="libro-detalle oculto" id="libro-detalle"></div>\n        </div>\n      </div>\n    </div>`;
+    container.innerHTML = `\n    <div class="pantalla-juegos con-cuarto">\n      <button class="boton-volver volver-flotante" id="btn-volver-juegos" aria-label="Back">${glifo("atras")}</button>\n      <div class="juegos-titulo">What shall we play?</div>\n      <div class="juegos-grilla">${tarjeta("btn-juego-snack", "snack", "icono_snack", "Snack Rain", `Best ${recordSnack}`)}${tarjeta("btn-juego-pesca", "pesca", "icono_pesca", "Fishing", `Best ${recordPesca}`)}${tarjeta("btn-juego-torre", "torre", "icono_torre", "Steamer Stack", `Best ${recordTorre}`)}${tarjeta("btn-juego-ritmo", "ritmo", "icono_ritmo", "Radio Beats", `${cancionesRitmo} songs`)}${tarjeta("btn-juego-tejo", "tejo", "icono_tejo", "Tejo", `Best ${recordTejo}`)}${tarjeta("btn-juego-rana", "rana", "icono_rana", "Rana", `Best ${recordRana}`)}${tarjeta("btn-juego-faroles", "faroles", "icono_faroles", "Lanterns", `Best ${recordFaroles}`)}\n      </div>\n    </div>`;
+}
+
+export function htmlLibroPeces(libro = []) {
+    const pescados = libro.filter(p => p.n > 0).length;
+    return `<div class="libro-hoja en-cuaderno" id="libro-hoja" role="dialog" aria-label="Fish book: ${pescados} of ${libro.length}">\n        <div class="libro-peces">\n          <div class="libro-cabeza"><span class="libro-titulo">Fish book ${pescados}/${libro.length}</span><span class="libro-pestanas">${[ [ "lago", "West Lake" ], [ "rio", "Río Magdalena" ] ].map(([id, n], k) => `<button class="chip-elegir ${k ? "" : "puesto"}" data-libro-lugar="${id}">${n} <small>${libro.filter(p => p.lugar === id && p.n).length}/${libro.filter(p => p.lugar === id).length}</small></button>`).join("")}</span><button class="boton-icono" id="btn-libro-cerrar" aria-label="Close">${glifo("cerrar")}</button></div>\n          ${[ "lago", "rio" ].map((id, k) => `<div class="libro-lista ${k ? "oculto" : ""}" data-libro-pagina="${id}">${libro.filter(p => p.lugar === id).map(p => `<button class="libro-pez ${p.n ? "" : "sin"}" data-pez="${p.id}"><img src="${arte(`pesca/pez_${p.id}.png`)}" alt="" draggable="false" /><span>${p.n ? esc(p.nombre.replace(/…$/, "")) : "???"}</span>${p.rareza ? `<small class="estrellas r${p.rareza}">${"★".repeat(p.rareza)}</small>` : ""}</button>`).join("")}</div>`).join("")}\n          <div class="libro-detalle oculto" id="libro-detalle"></div>\n        </div>\n      </div>`;
 }
 
 export function htmlDetallePez(p) {

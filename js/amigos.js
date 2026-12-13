@@ -1,5 +1,7 @@
 import { LUGARES, NPCS, distanciaLugar } from "./mundo.js";
 
+import { CATALOGO } from "./tienda.js";
+
 export const MAX_CORAZONES = 5;
 
 let accesoriosExtra = () => [];
@@ -251,9 +253,55 @@ export const AMIGOS = {
     }
 };
 
-export const LUGARES_SECRETOS = new Set(Object.values(AMIGOS).flatMap((a => a.secretos.map((s => s.lugar)))));
+const hora = ev => typeof ev.hora === "number" ? ev.hora : (new Date).getHours();
 
-const lugarPorId = id => LUGARES.find((l => l.id === id));
+const MAS_MISIONES = {};
+
+const CHARLA = {
+    usagi: [ "I found a four-leaf clover today. I left it there. It looked happy.", "Did you sleep well? I slept twelve hours. It was great.", "The wind is coming from the lake today. Can you smell it?", "I counted the steps to your window. 214. Hops, actually.", "Some days I just sit and watch the clouds. Today is one of those days.", "Baozi looks soft today. Softer than usual." ],
+    mimi: [ "Earth fact #48: you sleep every night. Fascinating.", "I photographed a pigeon today. It photographed me back. I think.", "The light at this hour is perfect for portraits. Smile!", "My ship's battery is at 3%. I'm not worried. Mostly.", "Why are Earth snacks so good? We only have powder.", "I added your window to my map of favorite places." ],
+    ruchong: [ "I tried painting the lake today. It came out… blue. Very blue.", "Um… I like your room. It has nice colors.", "I'm almost out of red paint. I used it all on sunsets.", "Sometimes I paint the same tree ten times. It's different every time.", "Is it okay if I stay a little? It's quiet here.", "I drew Baozi in my sketchbook. Don't tell him." ],
+    chagee: [ "Darling, have you had tea today? Life is too short for no tea.", "I rehearsed for three hours. My voice is velvet.", "Every room is a stage if you walk in like you mean it.", "The milk tea at the corner is acceptable. Barely.", "A little applause never hurt anybody. Go on, clap for yourself.", "I wore my good robe today. Just because." ]
+};
+
+const RECUERDA = {
+    usagi: [ "No rush… but I'm still dreaming about it: {m}.", "Whenever you're ready: {m}. I'll wait. I'm good at waiting.", "Psst. {m}. Only if you feel like it." ],
+    mimi: [ "Mission log: {m}. Status: pending!", "Don't forget, Earthling: {m}.", "My camera is ready for it: {m}." ],
+    ruchong: [ "Um… sorry to ask again… {m}?", "I still think about it… {m}. Only if it's okay.", "I left a space in my painting for it: {m}." ],
+    chagee: [ "Darling, the show must go on: {m}!", "The audience is waiting, darling: {m}.", "Don't keep a diva waiting: {m}." ]
+};
+
+for (const id of Object.keys(AMIGOS)) {
+    AMIGOS[id].misiones.push(...MAS_MISIONES[id] || []);
+    AMIGOS[id].charla = CHARLA[id];
+    AMIGOS[id].recuerda = RECUERDA[id];
+}
+
+for (const a of Object.values(AMIGOS)) for (const m of a.misiones) {
+    const k = m.regalo;
+    if (REGALOS[k]) continue;
+    const [tipo, id, n] = k.split(":");
+    if (tipo === "monedas") REGALOS[k] = {
+        tipo: "monedas",
+        n: Number(id),
+        nombre: `${id} coins`,
+        arte: "tienda/moneda.png"
+    }; else {
+        const c = CATALOGO.find(x => x.id === id) || {};
+        REGALOS[k] = {
+            tipo: tipo,
+            id: id,
+            n: Number(n) || 1,
+            planta: c.planta,
+            nombre: n ? `${n} × ${c.nombre}` : c.nombre,
+            arte: c.arte
+        };
+    }
+}
+
+export const LUGARES_SECRETOS = new Set(Object.values(AMIGOS).flatMap(a => a.secretos.map(s => s.lugar)));
+
+const lugarPorId = id => LUGARES.find(l => l.id === id);
 
 export function lugarCercano(lat, lon) {
     let mejor = null;
@@ -274,7 +322,7 @@ function misionCumplida(m, ev) {
         return ev.tipo === "estado" && (ev.pasosHoy || 0) >= m.meta;
 
       case "coleccion":
-        return ev.tipo === "estado" && [ ...ev.sellados || [] ].filter((id => (lugarPorId(id) || {}).categoria === m.categoria)).length >= m.meta;
+        return ev.tipo === "estado" && [ ...ev.sellados || [] ].filter(id => (lugarPorId(id) || {}).categoria === m.categoria).length >= m.meta;
 
       case "diario":
         return ev.tipo === "estado" && (ev.racha || 0) >= m.meta;
@@ -305,6 +353,9 @@ function misionCumplida(m, ev) {
       case "juego":
         return ev.tipo === "juego" && (ev.puntos || 0) >= m.meta;
 
+      case "hacer":
+        return ev.tipo === "hacer" && !m.meta && m.cumple(ev.ev || {}, 0) === true;
+
       default:
         return false;
     }
@@ -312,13 +363,14 @@ function misionCumplida(m, ev) {
 
 export class RegistroAmigos {
     constructor() {
-        this.misiones = Object.fromEntries(NPCS.map((n => [ n.id, {
+        this.misiones = Object.fromEntries(NPCS.map(n => [ n.id, {
             n: 0,
             estado: "ninguna"
-        } ])));
+        } ]));
         this.revelados = new Set;
         this.premios = new Set;
         this.puesto = null;
+        this.ultimaLinea = {};
     }
     corazones(npcId, npcsReg) {
         const veces = npcsReg && npcsReg.vecesEncontrado[npcId] || 0;
@@ -337,7 +389,7 @@ export class RegistroAmigos {
         const a = AMIGOS[npcId];
         if (!a) return null;
         const c = this.corazones(npcId, npcsReg);
-        return a.secretos.find((s => c >= s.corazones && !this.revelados.has(s.lugar))) || null;
+        return a.secretos.find(s => c >= s.corazones && !this.revelados.has(s.lugar)) || null;
     }
     revelar(lugarId) {
         this.revelados.add(lugarId);
@@ -348,18 +400,31 @@ export class RegistroAmigos {
     misionParaOfrecer(npcId, npcsReg) {
         const m = this.misionActual(npcId);
         if (!m || this.estado(npcId) !== "ninguna") return null;
-        if (this.corazones(npcId, npcsReg) < this.misiones[npcId].n + 1) return null;
+        if (this.corazones(npcId, npcsReg) < Math.min(MAX_CORAZONES, this.misiones[npcId].n + 1)) return null;
         const secreto = m.lugar && LUGARES_SECRETOS.has(m.lugar) && !this.revelados.has(m.lugar);
         return secreto ? null : m;
     }
     aceptar(npcId) {
-        if (this.misionActual(npcId) && this.estado(npcId) === "ninguna") this.misiones[npcId].estado = "activa";
+        if (this.misionActual(npcId) && this.estado(npcId) === "ninguna") this.misiones[npcId] = {
+            n: this.misiones[npcId].n,
+            estado: "activa",
+            p: 0
+        };
     }
     evento(ev) {
         const listos = [];
         for (const npcId of Object.keys(this.misiones)) {
             if (this.estado(npcId) !== "activa") continue;
             const m = this.misionActual(npcId);
+            if (m && m.tipo === "hacer" && m.meta && ev.tipo === "hacer") {
+                const r = m.cumple(ev.ev || {}, this.misiones[npcId].p || 0);
+                if (typeof r === "number") this.misiones[npcId].p = Math.min(m.meta, r);
+                if (r === true || typeof r === "number" && r >= m.meta) {
+                    this.misiones[npcId].estado = "lista";
+                    listos.push(npcId);
+                }
+                continue;
+            }
             if (m && misionCumplida(m, ev)) {
                 this.misiones[npcId].estado = "lista";
                 listos.push(npcId);
@@ -368,7 +433,7 @@ export class RegistroAmigos {
         return listos;
     }
     regaloPendiente() {
-        return Object.keys(this.misiones).find((id => this.estado(id) === "lista")) || null;
+        return Object.keys(this.misiones).find(id => this.estado(id) === "lista") || null;
     }
     entregar(npcId) {
         if (this.estado(npcId) !== "lista") return null;
@@ -387,31 +452,49 @@ export class RegistroAmigos {
         };
     }
     delTipo(tipo) {
-        return [ ...this.premios ].map((k => REGALOS[k])).filter((r => r && r.tipo === tipo));
+        return [ ...this.premios ].map(k => REGALOS[k]).filter(r => r && r.tipo === tipo);
     }
     accesorios() {
-        return this.delTipo("accesorio").map((r => r.id));
+        return this.delTipo("accesorio").map(r => r.id);
     }
     decoraciones() {
-        return this.delTipo("decoracion").map((r => r.id));
+        return this.delTipo("decoracion").map(r => r.id);
     }
     stickers() {
-        return this.delTipo("sticker").map((r => r.npc));
+        return this.delTipo("sticker").map(r => r.npc);
     }
     poner(accesorio) {
         this.puesto = accesorio && (this.accesorios().includes(accesorio) || accesoriosExtra().includes(accesorio)) ? accesorio : null;
+    }
+    sinRepetir(npcId, opciones) {
+        const ok = opciones.filter(Boolean);
+        const libres = ok.filter(x => x !== this.ultimaLinea[npcId]);
+        const elegida = (libres.length ? libres : ok)[Math.floor(Math.random() * (libres.length || ok.length))] || "";
+        this.ultimaLinea[npcId] = elegida;
+        return elegida;
     }
     lineaPara(npcId, npcsReg, progreso = "") {
         const a = AMIGOS[npcId];
         if (!a) return "";
         if (this.estado(npcId) === "activa") {
             const m = this.misionActual(npcId);
-            return `Remember? ${m.resumen}.${progreso ? ` (${progreso})` : ""} I believe in you!`;
+            const plantilla = this.sinRepetir(npcId, a.recuerda || [ "Remember? {m}. I believe in you!" ]);
+            const i = plantilla.indexOf("{m}");
+            const inicio = i <= 0 || /[.!?]\s*$/.test(plantilla.slice(0, i));
+            const texto = inicio ? m.resumen : m.resumen.charAt(0).toLowerCase() + m.resumen.slice(1);
+            return plantilla.replace("{m}", texto) + (progreso ? ` (${progreso})` : "");
         }
         const veces = npcsReg && npcsReg.vecesEncontrado[npcId] || 0;
-        if (veces >= MAX_CORAZONES) return npcsReg && npcsReg.amor && npcsReg.amor !== npcId ? a.lineaMejorAmigo : a.lineaEnamorado;
-        if (veces >= 2) return a.lineaReencuentro;
-        return a.linea;
+        const especial = veces >= MAX_CORAZONES ? npcsReg && npcsReg.amor && npcsReg.amor !== npcId ? a.lineaMejorAmigo : a.lineaEnamorado : veces >= 2 ? a.lineaReencuentro : a.linea;
+        if (veces < 2 || !a.charla) return especial;
+        return this.sinRepetir(npcId, [ especial, ...a.charla ]);
+    }
+    progresoTexto(npcId, ctx = {}) {
+        const m = this.misionActual(npcId);
+        return progresoDe(m, {
+            ...ctx,
+            p: this.misiones[npcId] ? this.misiones[npcId].p || 0 : 0
+        });
     }
     aObjeto() {
         return {
@@ -427,12 +510,15 @@ export class RegistroAmigos {
         for (const id of Object.keys(r.misiones)) {
             const m = datos.misiones && datos.misiones[id];
             if (m && Number.isInteger(m.n) && [ "ninguna", "activa", "lista" ].includes(m.estado)) r.misiones[id] = {
-                n: Math.max(0, Math.min(3, m.n)),
-                estado: m.estado
+                n: Math.max(0, Math.min(AMIGOS[id] ? AMIGOS[id].misiones.length : 3, m.n)),
+                estado: m.estado,
+                ...Number.isFinite(m.p) && m.p > 0 ? {
+                    p: m.p
+                } : {}
             };
         }
-        r.revelados = new Set((datos.revelados || []).filter((id => LUGARES_SECRETOS.has(id))));
-        r.premios = new Set((datos.premios || []).filter((k => REGALOS[k])));
+        r.revelados = new Set((datos.revelados || []).filter(id => LUGARES_SECRETOS.has(id)));
+        r.premios = new Set((datos.premios || []).filter(k => REGALOS[k]));
         r.puesto = typeof datos.puesto === "string" ? datos.puesto : null;
         if (r.puesto && !r.accesorios().includes(r.puesto) && !accesoriosExtra().includes(r.puesto)) r.puesto = null;
         return r;
@@ -443,10 +529,11 @@ export function progresoDe(m, ctx) {
     if (!m) return "";
     if (m.tipo === "pasos") return `${Math.min(m.meta, ctx.pasosHoy || 0).toLocaleString("en-US")} / ${m.meta.toLocaleString("en-US")} steps today`;
     if (m.tipo === "coleccion") {
-        const n = [ ...ctx.sellados || [] ].filter((id => (lugarPorId(id) || {}).categoria === m.categoria)).length;
+        const n = [ ...ctx.sellados || [] ].filter(id => (lugarPorId(id) || {}).categoria === m.categoria).length;
         return `${Math.min(n, m.meta)} / ${m.meta}`;
     }
     if (m.tipo === "diario") return `${Math.min(ctx.racha || 0, m.meta)} / ${m.meta} days`;
     if (m.tipo === "juego") return `best ${ctx.record || 0}`;
+    if (m.tipo === "hacer" && m.meta) return `${Math.min(m.meta, ctx.p || 0)} / ${m.meta}`;
     return "";
 }

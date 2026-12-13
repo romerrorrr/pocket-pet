@@ -1083,46 +1083,6 @@ function renderVistaActual() {
         document.getElementById("btn-juego-rana").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("rana")));
         document.getElementById("btn-juego-faroles").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("faroles")));
         document.getElementById("btn-volver-juegos").addEventListener("click", () => conTransicion(irACasa));
-        {
-            const hoja = document.getElementById("libro-hoja");
-            document.getElementById("btn-libro-peces").addEventListener("click", () => {
-                Sonido.sonar("tocar");
-                hoja.classList.remove("oculto");
-            });
-            const cerrarLibro = () => hoja.classList.add("oculto");
-            const detalle = document.getElementById("libro-detalle");
-            const datosLibro = PECES.map(p => ({
-                id: p.id,
-                nombre: p.nombre,
-                lugar: p.lugar,
-                rareza: p.rareza,
-                pista: pistaDe(p),
-                grande: pescaReg.grande[p.id] || 0,
-                n: pescaReg.libro[p.id] || 0
-            }));
-            for (const b of hoja.querySelectorAll("[data-libro-lugar]")) {
-                b.addEventListener("click", () => {
-                    Sonido.sonar("tocar");
-                    detalle.classList.add("oculto");
-                    for (const o of hoja.querySelectorAll("[data-libro-lugar]")) o.classList.toggle("puesto", o === b);
-                    for (const pg of hoja.querySelectorAll("[data-libro-pagina]")) pg.classList.toggle("oculto", pg.dataset.libroPagina !== b.dataset.libroLugar);
-                });
-            }
-            for (const b of hoja.querySelectorAll("[data-pez]")) {
-                b.addEventListener("click", () => {
-                    const p = datosLibro.find(x => x.id === b.dataset.pez);
-                    if (!p) return;
-                    Sonido.sonar("tocar");
-                    detalle.innerHTML = R.htmlDetallePez(p);
-                    detalle.classList.remove("oculto");
-                    document.getElementById("btn-libro-detalle-volver").addEventListener("click", () => detalle.classList.add("oculto"));
-                });
-            }
-            document.getElementById("btn-libro-cerrar").addEventListener("click", cerrarLibro);
-            hoja.addEventListener("click", e => {
-                if (e.target === hoja) cerrarLibro();
-            });
-        }
         break;
 
       case "deseo":
@@ -1544,6 +1504,17 @@ function elegirDeseo() {
 }
 
 function eventoDeseo(ev) {
+    if (mascota) {
+        const antes = JSON.stringify(amigos.misiones);
+        eventoAmigos({
+            tipo: "hacer",
+            ev: {
+                hora: (new Date).getHours(),
+                ...ev
+            }
+        });
+        if (JSON.stringify(amigos.misiones) !== antes) guardarTodo();
+    }
     if (!mascota || enCalma("deseo")) return;
     elegirDeseo();
     const antes = deseos.progreso;
@@ -3648,6 +3619,8 @@ function mostrarAviso(titulo, subtitulo) {
 
 let verPalabras = false;
 
+let amigoVisto = null;
+
 let subDe = null;
 
 function resetSubvistas() {
@@ -3772,7 +3745,8 @@ function renderConsulta() {
             hayVoz: hayVoz()
         }, amigos, tienda.accesorios());
     } else if (tipo === "traits") R.renderTraits(tmp, mascota); else if (tipo === "npcs") R.renderNpcs(tmp, npcsReg, amigos, {
-        progreso: m => progresoDe(m, contextoAmigos())
+        progreso: id => amigos.progresoTexto(id, contextoAmigos()),
+        verAmigo: amigoVisto
     }); else if (tipo === "closet") R.renderCloset(tmp, amigos, tienda.accesorios()); else if (tipo === "shop") {
         if (!estadoTiendaUI.nuevas) {
             estadoTiendaUI.nuevas = new Set(tienda.nuevas().map(c => c.id));
@@ -3803,6 +3777,21 @@ function renderConsulta() {
     if (pestanaTienda && tienda.nuevas().length) pestanaTienda.classList.add("con-novedad");
     if (tipo === "diary") wireDiario();
     if (tipo === "colecciones") wireColecciones();
+    if (tipo !== "npcs") amigoVisto = null; else {
+        for (const b of screenEl.querySelectorAll("[data-amigo]")) b.addEventListener("click", () => {
+            Sonido.sonar("hoja");
+            amigoVisto = b.dataset.amigo;
+            renderConsulta();
+            const c = screenEl.querySelector(".cuaderno-contenido");
+            if (c) c.scrollTop = 0;
+        });
+        const v = document.getElementById("btn-amigos-volver");
+        if (v) v.addEventListener("click", () => {
+            Sonido.sonar("tocar");
+            amigoVisto = null;
+            renderConsulta();
+        });
+    }
     if (tipo === "diary" || tipo === "colecciones") {
         if (tipo === "colecciones") for (const b of screenEl.querySelectorAll("#btn-cartas-volver, #btn-album-volver, #btn-meses-volver")) b.innerHTML = `${R.glifo("atras")} Collections`;
         const ver = document.getElementById("btn-ver-cartas");
@@ -3950,19 +3939,56 @@ function decosDelCuarto() {
     }));
 }
 
+function abrirLibroPeces() {
+    const viejo = document.getElementById("libro-hoja");
+    if (viejo) viejo.remove();
+    const datosLibro = PECES.map(p => ({
+        id: p.id,
+        nombre: p.nombre,
+        lugar: p.lugar,
+        rareza: p.rareza,
+        pista: pistaDe(p),
+        grande: pescaReg.grande[p.id] || 0,
+        n: pescaReg.libro[p.id] || 0
+    }));
+    screenEl.insertAdjacentHTML("beforeend", R.htmlLibroPeces(datosLibro));
+    const hoja = document.getElementById("libro-hoja");
+    const cerrarLibro = () => {
+        Sonido.sonar("tocar");
+        hoja.remove();
+    };
+    const detalle = document.getElementById("libro-detalle");
+    for (const b of hoja.querySelectorAll("[data-libro-lugar]")) {
+        b.addEventListener("click", () => {
+            Sonido.sonar("tocar");
+            detalle.classList.add("oculto");
+            for (const o of hoja.querySelectorAll("[data-libro-lugar]")) o.classList.toggle("puesto", o === b);
+            for (const pg of hoja.querySelectorAll("[data-libro-pagina]")) pg.classList.toggle("oculto", pg.dataset.libroPagina !== b.dataset.libroLugar);
+        });
+    }
+    for (const b of hoja.querySelectorAll("[data-pez]")) {
+        b.addEventListener("click", () => {
+            const p = datosLibro.find(x => x.id === b.dataset.pez);
+            if (!p) return;
+            Sonido.sonar("tocar");
+            detalle.innerHTML = R.htmlDetallePez(p);
+            detalle.classList.remove("oculto");
+            document.getElementById("btn-libro-detalle-volver").addEventListener("click", () => detalle.classList.add("oculto"));
+        });
+    }
+    document.getElementById("btn-libro-cerrar").addEventListener("click", cerrarLibro);
+    hoja.addEventListener("click", e => {
+        if (e.target === hoja) cerrarLibro();
+    });
+}
+
 function wireColecciones() {
     for (const b of screenEl.querySelectorAll("[data-coleccion]")) {
         b.addEventListener("click", () => {
             Sonido.sonar("tocar");
             const que = b.dataset.coleccion;
             if (que === "peces") {
-                resetSubvistas();
-                conTransicion(() => {
-                    controller.vista = "juegos";
-                    renderVistaActual();
-                    const lb = document.getElementById("btn-libro-peces");
-                    if (lb) lb.click();
-                });
+                abrirLibroPeces();
                 return;
             }
             if (que === "sellos") {
@@ -5475,7 +5501,7 @@ function renderEncuentro() {
         }
     } else if (paso === "dialogo") {
         const m = amigos.misionActual(npc.id);
-        R.renderEncuentroDialogo(screenEl, npc, amigos.lineaPara(npc.id, npcsReg, progresoDe(m, contextoAmigos())) || npcsReg.lineaPara(npc));
+        R.renderEncuentroDialogo(screenEl, npc, amigos.lineaPara(npc.id, npcsReg, amigos.progresoTexto(npc.id, contextoAmigos())) || npcsReg.lineaPara(npc));
         document.getElementById("btn-continuar-encuentro").addEventListener("click", () => seguirEncuentro());
     } else if (paso === "regalo") {
         const entregado = encuentro.entregado;
@@ -5510,6 +5536,16 @@ function renderEncuentro() {
     }
 }
 
+function darRegaloDeAmigo(r) {
+    if (!r) return;
+    if (r.tipo === "monedas") tienda.ganar("mision", r.n); else if (r.tipo === "comida") tienda.darComida(r.id, r.n); else if (r.tipo === "semilla") tienda.darSemillas(r.planta, r.n); else if (r.tipo === "tienda") {
+        if (tienda.tiene(r.id)) tienda.ganar("mision", 150); else {
+            tienda.compradas.add(r.id);
+            tienda.vistas.add(r.id);
+        }
+    }
+}
+
 function seguirEncuentro() {
     if (!encuentro) return;
     const npc = encuentro.npc;
@@ -5517,6 +5553,7 @@ function seguirEncuentro() {
     if (amigos.estado(npc.id) === "lista") {
         encuentro.entregado = amigos.entregar(npc.id);
         if (encuentro.entregado) ganarMonedas("mision");
+        if (encuentro.entregado) darRegaloDeAmigo(encuentro.entregado.regalo);
         Personaje.ponerAccesorio(amigos.puesto);
         if (pieza) pieza.refrescar();
         diario.anotarHito(`${npc.nombre}: ${encuentro.entregado.regalo.nombre}`);
