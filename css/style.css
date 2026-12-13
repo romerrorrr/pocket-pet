@@ -6551,3 +6551,6 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
   .am-fila { font-size: 12px; grid-template-columns: 14px 1fr 24px; gap: 6px; }
   .am-premio { width: 24px; height: 24px; }
 }
+
+#btn-rest-libro { position: relative; }
+.rest-nueva { position: absolute; top: -8px; right: -8px; padding: 2px 4px; font-family: var(--fuente-display); font-size: 7px; color: #fff; background: rgb(226, 80, 63); box-shadow: 0 0 0 2px var(--tinta); }
