@@ -6473,3 +6473,81 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .velo-video-titulo span { display: block; margin-top: 4px; font-family: var(--fuente-cuerpo); font-size: 13px; color: rgba(255, 255, 255, 0.75); }
 .velo-video-botones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .velo-video-cerrar { position: fixed; top: 12px; right: 12px; }
+
+@media (min-width: 641px) { .baozi-arriba { grid-template-columns: 240px 1fr; } .pestana-baozi .closet-figura { width: 236px; height: 196px; } }
+.pestana-baozi .baozi-lleva { font-size: 13px; }
+@media (max-width: 640px) { .pestana-baozi .closet-figura { width: 170px; height: 140px; } }
+
+.libro-hoja.en-cuaderno { position: fixed; z-index: 70; }
+
+.juegos-grilla { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.juegos-grilla > .tarjeta-juego { grid-column: span 2; }
+.juegos-grilla > .tarjeta-juego:nth-child(5) { grid-column: 2 / span 2; }
+
+.am-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 4px 2px 8px; }
+.am-tarjeta { position: relative; overflow: hidden; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px; border: none; text-align: left; color: var(--tinta); background: rgb(255, 253, 247); box-shadow: 0 0 0 2px var(--tinta), 3px 3px 0 2px rgba(22, 20, 22, 0.15); font: inherit; cursor: pointer; min-width: 0; }
+.am-tarjeta:active { transform: translateY(2px); }
+.am-pagina .tenue { color: rgba(22, 20, 22, 0.5); }
+.am-tarjeta.sin-conocer { cursor: default; align-items: center; background: rgba(255, 253, 247, 0.6); box-shadow: 0 0 0 2px rgba(22, 20, 22, 0.25); }
+.am-tarjeta.sin-conocer:active { transform: none; }
+.am-avatar { width: 72px; height: 72px; display: grid; place-items: center; overflow: hidden; background: var(--color-am, rgb(238, 232, 220)); box-shadow: inset 0 0 0 2px rgba(22, 20, 22, 0.12); }
+.am-avatar img { width: 64px; height: 64px; image-rendering: pixelated; object-fit: contain; object-position: center bottom; margin-top: 8px; }
+.am-avatar img.silueta { filter: brightness(0); opacity: 0.22; }
+.am-datos { display: grid; gap: 5px; min-width: 0; }
+.am-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 6px; }
+.am-nombre { font-family: var(--fuente-display); font-size: 11px; line-height: 1.4; }
+.am-datos .relacion-amigo { margin-left: 0; justify-self: start; }
+.am-tarjeta .pips { gap: 2px; }
+.am-tarjeta .pips .glifo { width: 11px; height: 11px; }
+.am-mision { display: flex; gap: 5px; align-items: flex-start; font-size: 12px; line-height: 1.3; padding: 5px 6px; background: rgba(250, 226, 140, 0.35); box-shadow: inset 0 0 0 1px rgba(22, 20, 22, 0.15); }
+.am-mision .glifo { flex: none; width: 12px; height: 12px; margin-top: 1px; }
+.am-mision small { color: rgba(22, 20, 22, 0.55); white-space: nowrap; }
+.am-mision.lista { background: rgba(255, 214, 226, 0.5); color: var(--rosa-oscuro); }
+.am-mision.tenue { background: transparent; color: rgba(22, 20, 22, 0.55); box-shadow: inset 0 0 0 1px rgba(22, 20, 22, 0.1); }
+.am-pie { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(22, 20, 22, 0.55); }
+.am-puntos { display: flex; gap: 3px; }
+.am-puntos i { width: 9px; height: 9px; box-shadow: inset 0 0 0 2px rgba(22, 20, 22, 0.35); }
+.am-puntos i.si { background: var(--rosa); box-shadow: inset 0 0 0 2px var(--tinta); }
+
+.am-perfil { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; align-items: start; }
+.am-lado { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 10px 8px; background: var(--color-am); box-shadow: 0 0 0 2px var(--tinta); }
+.am-avatar.grande { width: 112px; height: 112px; background: rgba(255, 255, 255, 0.55); }
+.am-avatar.grande img { width: 104px; height: 104px; margin-top: 12px; }
+.am-lado .relacion-amigo { margin-left: 0; }
+.am-globo { position: relative; margin-top: 4px; padding: 7px 8px; font-size: 12px; line-height: 1.35; background: rgb(255, 253, 247); box-shadow: 0 0 0 2px var(--tinta); }
+.am-lista { min-width: 0; }
+.am-filas { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.am-fila { display: grid; grid-template-columns: 16px 1fr 30px; gap: 8px; align-items: center; padding: 3px 6px; font-size: 13px; line-height: 1.3; border-bottom: 2px dashed rgba(22, 20, 22, 0.12); }
+.am-fila .glifo { width: 13px; height: 13px; }
+.am-fila .am-texto { display: grid; min-width: 0; }
+.am-fila small { font-size: 11px; color: rgba(22, 20, 22, 0.55); }
+.am-fila.hecha .am-texto { color: rgba(22, 20, 22, 0.6); }
+.am-fila.hecha .am-texto > :first-child, .am-fila.hecha .am-texto { text-decoration: none; }
+.am-fila.hecha > .glifo { color: rgb(78, 150, 90); }
+.am-fila.ahora { background: rgba(250, 226, 140, 0.4); box-shadow: inset 0 0 0 2px var(--tinta); border-bottom: none; }
+.am-fila.futura { color: rgba(22, 20, 22, 0.55); }
+.am-premio { width: 28px; height: 28px; object-fit: contain; image-rendering: pixelated; }
+.am-premio.cerrado { display: grid; place-items: center; font-family: var(--fuente-display); font-size: 10px; color: rgba(22, 20, 22, 0.55); box-shadow: inset 0 0 0 2px rgba(22, 20, 22, 0.18); }
+.am-secretos { display: flex; flex-wrap: wrap; gap: 6px; }
+.am-secreto { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; font-size: 12px; background: rgb(255, 253, 247); box-shadow: 0 0 0 2px var(--tinta); }
+.am-secreto.cerrado { color: rgba(22, 20, 22, 0.55); box-shadow: 0 0 0 2px rgba(22, 20, 22, 0.2); }
+.am-secreto .glifo { width: 11px; height: 11px; }
+
+@media (max-width: 640px), (max-height: 420px) {
+  .am-grid { gap: 8px; }
+  .am-tarjeta { grid-template-columns: 52px minmax(0, 1fr); gap: 7px; padding: 7px; }
+  .am-datos .relacion-amigo { font-size: 6px; padding: 1px 4px; }
+  .am-pie small { display: none; }
+  .am-avatar { width: 52px; height: 52px; }
+  .am-avatar img { width: 48px; height: 48px; margin-top: 6px; }
+  .am-nombre { font-size: 9px; }
+  .am-mision { font-size: 11px; padding: 4px 5px; }
+  .am-tarjeta .pips .glifo { width: 9px; height: 9px; }
+  .am-puntos i { width: 7px; height: 7px; }
+  .am-perfil { grid-template-columns: 130px minmax(0, 1fr); gap: 10px; }
+  .am-avatar.grande { width: 80px; height: 80px; }
+  .am-avatar.grande img { width: 76px; height: 76px; margin-top: 8px; }
+  .am-globo { font-size: 11px; }
+  .am-fila { font-size: 12px; grid-template-columns: 14px 1fr 24px; gap: 6px; }
+  .am-premio { width: 24px; height: 24px; }
+}
