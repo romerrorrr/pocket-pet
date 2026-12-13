@@ -1581,11 +1581,438 @@ export const RECETAS = [ {
     } ],
     extras: [ "osmanto" ],
     nota: "Hangzhou's sweet flower, in a jelly."
+}, {
+    id: "shengjian",
+    nombre: "Shengjian Bao",
+    grupo: "dimsum",
+    precio: 13,
+    desbloqueo: {
+        fama: 5,
+        desde: "2026-12-13"
+    },
+    compra: 160,
+    pasos: [ {
+        t: "amasar"
+    }, {
+        t: "rellenar",
+        relleno: "carne"
+    }, {
+        t: "plegar",
+        n: 9,
+        relleno: "carne"
+    }, {
+        t: "verter",
+        liquido: "agua",
+        en: "plancha",
+        tapar: true
+    }, {
+        t: "cocinar",
+        como: "tapar"
+    }, {
+        t: "giro"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "sesamo", "cebollin", "vinagre" ],
+    amigo: "usagi",
+    nota: "Bite slowly. The soup inside is very hot. I learned that the hard way."
+}, {
+    id: "arepa_huevo",
+    nombre: "Arepa de huevo",
+    grupo: "colombia",
+    precio: 13,
+    desbloqueo: {
+        fama: 5,
+        desde: "2026-12-13"
+    },
+    compra: 160,
+    pasos: [ {
+        t: "amasar"
+    }, {
+        t: "palmear",
+        n: 8
+    }, {
+        t: "cocinar",
+        como: "freir"
+    }, {
+        t: "deslizar"
+    }, {
+        t: "cocinar",
+        como: "freir",
+        segunda: true,
+        texto: "Fry again to seal the egg inside"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "aji", "hogao", "sal" ],
+    nota: "From the beaches of Cartagena: crispy outside, a whole egg hiding inside."
+}, {
+    id: "mantou",
+    nombre: "Mantou",
+    grupo: "chino",
+    precio: 9,
+    desbloqueo: {
+        fama: 5,
+        desde: "2026-12-20"
+    },
+    compra: 140,
+    pasos: [ {
+        t: "amasar"
+    }, {
+        t: "leudar"
+    }, {
+        t: "porcionar",
+        n: 5
+    }, {
+        t: "cocinar",
+        como: "vapor"
+    }, {
+        t: "cachetes"
+    } ],
+    extras: [],
+    nota: "Plain, soft and round… and with rosy cheeks, just like someone we know."
+}, {
+    id: "limonada_coco",
+    nombre: "Coconut lemonade",
+    grupo: "colombia",
+    precio: 9,
+    desbloqueo: {
+        fama: 5,
+        desde: "2026-12-20"
+    },
+    compra: 140,
+    pasos: [ {
+        t: "rallar",
+        que: "coco",
+        n: 5
+    }, {
+        t: "exprimir",
+        que: "limon",
+        n: 3
+    }, {
+        t: "pulsos",
+        n: 6
+    }, {
+        t: "pitillo"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "hielo", "azucar" ],
+    nota: "Creamy, icy and a little sour. Tastes like the Caribbean."
+}, {
+    id: "cheung_fun",
+    nombre: "Cheung Fun",
+    grupo: "dimsum",
+    precio: 12,
+    desbloqueo: {
+        fama: 5,
+        desde: "2026-12-27"
+    },
+    compra: 170,
+    pasos: [ {
+        t: "lavar",
+        que: "camaron"
+    }, {
+        t: "inclinar"
+    }, {
+        t: "cocinar",
+        como: "vapor",
+        texto: "Steam the sheet until it turns see-through"
+    }, {
+        t: "raspar_rollo"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "soya", "cebollin", "sesamo" ],
+    amigo: "mimi",
+    nota: "Silky rice sheets, rolled up like a little scroll. Very photogenic."
+}, {
+    id: "almojabanas",
+    nombre: "Almojábanas",
+    grupo: "colombia",
+    precio: 10,
+    desbloqueo: {
+        fama: 5,
+        desde: "2026-12-27"
+    },
+    compra: 150,
+    pasos: [ {
+        t: "desmoronar",
+        n: 4
+    }, {
+        t: "balanza",
+        g: 180,
+        nombre: "corn flour",
+        color: "rgb(250,232,170)"
+    }, {
+        t: "amasar"
+    }, {
+        t: "bolitas",
+        n: 3,
+        color: "rgb(250,236,190)"
+    }, {
+        t: "cocinar",
+        como: "horno"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "arequipe", "bocadillo" ],
+    nota: "Cheese bread from Boyacá. Best with hot chocolate on a cold morning."
+}, {
+    id: "huntun",
+    nombre: "Huntun",
+    grupo: "chino",
+    precio: 12,
+    desbloqueo: {
+        fama: 5,
+        desde: "2027-01-03"
+    },
+    compra: 170,
+    pasos: [ {
+        t: "amasar"
+    }, {
+        t: "estirar"
+    }, {
+        t: "rellenar",
+        relleno: "carne"
+    }, {
+        t: "wonton",
+        n: 2
+    }, {
+        t: "cocinar",
+        como: "hervir"
+    }, {
+        t: "verter",
+        liquido: "caldo",
+        en: "tazon",
+        texto: "Pour the hot broth over the wontons"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "chile", "cebollin", "vinagre" ],
+    amigo: "ruchong",
+    nota: "Wontons float like little clouds. I always eat them slowly."
+}, {
+    id: "changua",
+    nombre: "Changua",
+    grupo: "colombia",
+    precio: 11,
+    desbloqueo: {
+        fama: 5,
+        desde: "2027-01-03"
+    },
+    compra: 160,
+    pasos: [ {
+        t: "verter",
+        liquido: "leche",
+        en: "olla"
+    }, {
+        t: "hervor"
+    }, {
+        t: "huevo"
+    }, {
+        t: "cortar",
+        que: "cebollin",
+        n: 3
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "cilantro", "almojabana" ],
+    nota: "Bogotá breakfast: warm milk, a soft egg and scallions. Cozy."
+}, {
+    id: "jian_dui",
+    nombre: "Jian Dui",
+    grupo: "dimsum",
+    precio: 12,
+    desbloqueo: {
+        fama: 5,
+        desde: "2027-01-10"
+    },
+    compra: 180,
+    pasos: [ {
+        t: "amasar"
+    }, {
+        t: "rellenar",
+        relleno: "frijol"
+    }, {
+        t: "bolitas",
+        n: 3,
+        color: "rgb(255,255,253)"
+    }, {
+        t: "rodar",
+        n: 3,
+        texto: "Roll them in sesame seeds"
+    }, {
+        t: "inflar"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "azucar" ],
+    nota: "They puff up like little golden moons. Crunchy, chewy, sweet."
+}, {
+    id: "suanmei",
+    nombre: "Suanmei Tang",
+    grupo: "chino",
+    precio: 8,
+    desbloqueo: {
+        fama: 5,
+        desde: "2027-01-10"
+    },
+    compra: 150,
+    pasos: [ {
+        t: "lavar",
+        que: "ciruela",
+        texto: "Rinse the smoked plums"
+    }, {
+        t: "cocinar",
+        como: "hervir",
+        texto: "Simmer the plums with hawthorn"
+    }, {
+        t: "equilibrar"
+    }, {
+        t: "cocinar",
+        como: "enfriar"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "hielo", "osmanto" ],
+    amigo: "chagee",
+    nota: "Sour plum drink, darling. One sip and summer is back."
+}, {
+    id: "lo_mai_gai",
+    nombre: "Lo Mai Gai",
+    grupo: "dimsum",
+    precio: 14,
+    desbloqueo: {
+        fama: 5,
+        desde: "2027-01-17"
+    },
+    compra: 190,
+    pasos: [ {
+        t: "lavar",
+        que: "arroz"
+    }, {
+        t: "cortar",
+        que: "pollo",
+        n: 4
+    }, {
+        t: "rellenar",
+        relleno: "arroz",
+        base: "hoja"
+    }, {
+        t: "envolver"
+    }, {
+        t: "cocinar",
+        como: "vapor"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "soya", "jengibre" ],
+    nota: "Sticky rice and chicken steamed in a lotus leaf. Open it like a present."
+}, {
+    id: "douhua",
+    nombre: "Douhua",
+    grupo: "chino",
+    precio: 9,
+    desbloqueo: {
+        fama: 5,
+        desde: "2027-01-17"
+    },
+    compra: 160,
+    pasos: [ {
+        t: "licuar",
+        texto: "Blend the soaked soybeans"
+    }, {
+        t: "cocinar",
+        como: "hervir",
+        texto: "Boil the soy milk"
+    }, {
+        t: "cuchara_plana",
+        n: 3
+    }, {
+        t: "verter",
+        liquido: "jarabe",
+        en: "tazon",
+        texto: "Pour the warm ginger syrup"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "jengibre", "mani", "azucar" ],
+    nota: "Tofu so soft it trembles. With ginger syrup, it's a hug in a bowl."
+}, {
+    id: "pianer",
+    nombre: "Pian'er Chuan",
+    grupo: "chino",
+    precio: 14,
+    desbloqueo: {
+        fama: 5,
+        desde: "2027-01-24"
+    },
+    compra: 190,
+    pasos: [ {
+        t: "cortar",
+        que: "cerdo",
+        n: 4
+    }, {
+        t: "saltear"
+    }, {
+        t: "verter",
+        liquido: "caldo",
+        en: "olla"
+    }, {
+        t: "cocinar",
+        como: "hervir"
+    }, {
+        t: "levantar",
+        n: 3
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "chile", "vinagre", "cebollin" ],
+    nota: "Hangzhou's own noodle soup: pork, bamboo shoots and greens. Slurp it!"
+}, {
+    id: "bandeja",
+    nombre: "Bandeja paisa",
+    grupo: "colombia",
+    precio: 22,
+    desbloqueo: {
+        fama: 5,
+        desde: "2027-01-24"
+    },
+    compra: 260,
+    pasos: [ {
+        t: "cortar",
+        que: "platano",
+        n: 3
+    }, {
+        t: "cocinar",
+        como: "freir"
+    }, {
+        t: "chicharron",
+        n: 4
+    }, {
+        t: "huevo"
+    }, {
+        t: "armar_bandeja"
+    }, {
+        t: "emplatar"
+    } ],
+    extras: [ "aji", "hogao" ],
+    nota: "The biggest plate in Antioquia. Nobody leaves hungry."
 } ];
 
 for (const r of RECETAS) if (!(r.extras || []).length) r.pasos = r.pasos.filter(p => p.t !== "emplatar");
 
 export const recetaPorId = id => RECETAS.find(r => r.id === id) || null;
+
+const diaLocal = f => {
+    const [y, m, d] = String(f).split("-").map(Number);
+    return new Date(y, m - 1, d).getTime();
+};
+
+export const llego = (r, ahora = Date.now()) => !!r && (!r.desbloqueo || !r.desbloqueo.desde || ahora >= diaLocal(r.desbloqueo.desde));
+
+export const recetasVisibles = (ahora = Date.now()) => RECETAS.filter(r => llego(r, ahora));
 
 const RECETAS_V61 = new Set([ "arroz_con_leche", "chocolate", "mango_biche", "chunjuan", "tangyuan", "congyoubing", "dan_ta", "pandebono", "lulada", "salpicon", "jianbing", "mapo", "ouzi", "zongzi", "siumai", "aborrajados", "pollo_mendigo", "sopa_ternera", "liusha", "tamal" ]);
 
@@ -1829,12 +2256,13 @@ export class Restaurante {
         const r = recetaPorId(id);
         if (!r) return false;
         if (!r.desbloqueo || this.compradas.has(id)) return true;
+        if (!llego(r)) return false;
         if (r.desbloqueo.lugar) return sellados.has(r.desbloqueo.lugar);
         return false;
     }
     sePuedeComprar(id) {
         const r = recetaPorId(id);
-        return !!(r && r.compra && r.desbloqueo && r.desbloqueo.fama && !this.compradas.has(id) && this.estrellasFama() >= r.desbloqueo.fama);
+        return !!(r && r.compra && r.desbloqueo && r.desbloqueo.fama && llego(r) && !this.compradas.has(id) && this.estrellasFama() >= r.desbloqueo.fama);
     }
     menu(sellados = new Set) {
         return RECETAS.filter(r => this.desbloqueada(r.id, sellados)).map(r => r.id);
@@ -2231,7 +2659,7 @@ export function abrirRestaurante(contenedor, opts) {
         const prog = progresoFama(reg.fama);
         const cuenta = reg.cuentaHoy();
         const famaHud = `<span class="juego-chip rest-fama con-barra" id="rest-fama-card" title="Fame"><span class="rest-fama-estr">${estrellas(reg.estrellasFama(), 5)}</span><span class="rest-barra-fama"><i style="width:${prog ? Math.round(prog.f * 100) : 100}%"></i></span><small class="rest-fama-txt">${prog ? `${prog.puntos} / ${prog.hasta} to ${"★".repeat(prog.estrella + 1)}` : "The most famous on Hefang!"} · ${reg.relajado ? `<span class="rest-practica">RELAXED</span>` : cuenta ? `<span class="rest-cuenta">Today counts! ♥</span>` : `<span class="rest-practica">PRACTICE DAY</span>`}</small></span>`;
-        contenedor.innerHTML = `\n      <div class="pantalla-rest local">\n        ${frente(`<div class="rest-baozi-ventana">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>`)}\n        ${HTML_VOLVER}\n        ${hud(`${nombre.toUpperCase()}'S DUMPLING SHOP · DAY ${reg.turnos + 1}`, famaHud)}\n        ${u ? `<div class="rest-ultima" aria-live="polite"><b>Last time:</b> ${u.felices} happy customer${u.felices === 1 ? "" : "s"} · +${u.ganado}${u.resenas.length ? `<small>“${esc(u.resenas[0].texto)}” — ${esc(u.resenas[0].quien)}</small>` : ""}</div>` : ""}\n        <div class="rest-col izq compacta">\n          ${esp ? `<div class="papel rest-card rest-especial-mini"><div class="rest-sub">TODAY'S SPECIAL</div><div class="rest-especial">${imgPlato(esp)}<span>${esc(recetaPorId(esp).nombre)}<b>pays ×2</b></span></div></div>` : ""}\n          ${!u && reg.turnos === 0 ? `<div class="papel rest-card rest-bienvenida"><div class="rest-sub">WELCOME</div><small>Friends come with a ticket. Cook each dish step by step, at your own pace. Better dishes, happier customers.</small></div>` : ""}\n        </div>\n        <div class="rest-col der compacta">\n          ${mensaje ? `<div class="rest-aviso">${esc(mensaje)}</div>` : ""}\n          <button class="boton rest-abrir" id="btn-rest-abrir" type="button">Open the shop ♥</button>\n          <div class="rest-fila-botones">\n            <button class="boton boton-fantasma" id="btn-rest-libro" type="button">Recipes <small class="rest-cuantas">${menu.length}/${RECETAS.length}</small></button>\n            <button class="boton boton-fantasma" id="btn-rest-mejoras" type="button">Upgrades</button>\n            <button class="boton boton-fantasma" id="btn-rest-decor" type="button">Decorate</button>\n            <button class="rest-relajado ${reg.relajado ? "si" : ""}" id="btn-rest-relajado" type="button" aria-pressed="${reg.relajado}"><span class="rest-sw"><i></i></span>Relaxed</button>\n          </div>\n        </div>\n      </div>`;
+        contenedor.innerHTML = `\n      <div class="pantalla-rest local">\n        ${frente(`<div class="rest-baozi-ventana">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>`)}\n        ${HTML_VOLVER}\n        ${hud(`${nombre.toUpperCase()}'S DUMPLING SHOP · DAY ${reg.turnos + 1}`, famaHud)}\n        ${u ? `<div class="rest-ultima" aria-live="polite"><b>Last time:</b> ${u.felices} happy customer${u.felices === 1 ? "" : "s"} · +${u.ganado}${u.resenas.length ? `<small>“${esc(u.resenas[0].texto)}” — ${esc(u.resenas[0].quien)}</small>` : ""}</div>` : ""}\n        <div class="rest-col izq compacta">\n          ${esp ? `<div class="papel rest-card rest-especial-mini"><div class="rest-sub">TODAY'S SPECIAL</div><div class="rest-especial">${imgPlato(esp)}<span>${esc(recetaPorId(esp).nombre)}<b>pays ×2</b></span></div></div>` : ""}\n          ${!u && reg.turnos === 0 ? `<div class="papel rest-card rest-bienvenida"><div class="rest-sub">WELCOME</div><small>Friends come with a ticket. Cook each dish step by step, at your own pace. Better dishes, happier customers.</small></div>` : ""}\n        </div>\n        <div class="rest-col der compacta">\n          ${mensaje ? `<div class="rest-aviso">${esc(mensaje)}</div>` : ""}\n          <button class="boton rest-abrir" id="btn-rest-abrir" type="button">Open the shop ♥</button>\n          <div class="rest-fila-botones">\n            <button class="boton boton-fantasma" id="btn-rest-libro" type="button">Recipes <small class="rest-cuantas">${menu.length}/${recetasVisibles().length}</small>${recetasVisibles().some(r => reg.sePuedeComprar(r.id)) ? `<span class="rest-nueva">NEW</span>` : ""}</button>\n            <button class="boton boton-fantasma" id="btn-rest-mejoras" type="button">Upgrades</button>\n            <button class="boton boton-fantasma" id="btn-rest-decor" type="button">Decorate</button>\n            <button class="rest-relajado ${reg.relajado ? "si" : ""}" id="btn-rest-relajado" type="button" aria-pressed="${reg.relajado}"><span class="rest-sw"><i></i></span>Relaxed</button>\n          </div>\n        </div>\n      </div>`;
         blindarToques(contenedor.querySelector(".pantalla-rest"));
         cablearVolver(contenedor, () => vivo && alSalir());
         const pant = contenedor.querySelector(".pantalla-rest");
@@ -2310,7 +2738,7 @@ export function abrirRestaurante(contenedor, opts) {
         };
         const amigo = r.amigo && amigos.find(a => a.id === r.amigo);
         const bloqueo = !tengo ? r.desbloqueo.fama ? reg.sePuedeComprar(sel) ? "Ready to learn!" : `Needs a ${"★".repeat(r.desbloqueo.fama)} shop to learn it` : `Stamp ${esc(nombreLugar(r.desbloqueo.lugar))} to learn it` : "";
-        contenedor.innerHTML = `\n      <div class="pantalla-rest libro">\n        ${HTML_VOLVER}\n        ${hud(`RECIPE BOOK · ${menu.length} OF ${RECETAS.length}`)}\n        <div class="rest-libro">\n          <div class="rest-hoja">\n            ${GRUPOS.map(([g, t]) => `<div class="rest-sub">${t}</div><div class="rest-grilla">${RECETAS.filter(x => x.grupo === g).map(x => {
+        contenedor.innerHTML = `\n      <div class="pantalla-rest libro">\n        ${HTML_VOLVER}\n        ${hud(`RECIPE BOOK · ${menu.length} OF ${recetasVisibles().length}`)}\n        <div class="rest-libro">\n          <div class="rest-hoja">\n            ${GRUPOS.map(([g, t]) => `<div class="rest-sub">${t}</div><div class="rest-grilla">${recetasVisibles().filter(x => x.grupo === g).map(x => {
             const ok = menu.includes(x.id);
             const m = (reg.libro[x.id] || {}).mejor || 0;
             return `<button type="button" class="rest-rec ${ok ? "" : "no"} ${x.id === sel ? "sel" : ""}" data-receta="${x.id}">${imgPlato(x.id)}<span>${esc(x.nombre)}</span><small>${ok ? m ? estrellasNota(m) : "" : x.desbloqueo && x.desbloqueo.fama ? reg.sePuedeComprar(x.id) ? "learn!" : "★".repeat(x.desbloqueo.fama) : "?"}</small></button>`;
@@ -2611,7 +3039,7 @@ export function abrirRestaurante(contenedor, opts) {
         const e = reg.carta;
         reg.carta = 0;
         guardar();
-        const recetas = RECETAS.filter(r => r.desbloqueo && r.desbloqueo.fama === e).map(r => r.nombre);
+        const recetas = recetasVisibles().filter(r => r.desbloqueo && r.desbloqueo.fama === e).map(r => r.nombre);
         const mej = MEJORAS_COCINA.filter(m => m.estrella.includes(e)).map(m => m.nombre);
         const nuevo = [ "+1 customer a day", recetas.length ? `new recipes to learn: ${recetas.join(", ")}` : "", mej.length ? `new upgrades: ${mej.join(", ")}` : "" ].filter(Boolean).join(" · ");
         contenedor.insertAdjacentHTML("beforeend", `<div class="rest-carta"><div class="papel rest-carta-hoja">\n        <div class="rest-sub">A LETTER FROM THE HEFANG FOOD CRITIC</div>\n        <div class="rest-carta-sello">${"★".repeat(e)}</div>\n        <p>“${esc(CARTAS[e] || CARTAS[5])}”</p>\n        <small>New: ${esc(nuevo)}</small>\n        <button class="boton" id="btn-rest-carta" type="button">Thank you! ♥</button>\n      </div></div>`);

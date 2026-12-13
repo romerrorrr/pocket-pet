@@ -23,12 +23,12 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const mezcla = (c1, c2, k) => {
     const a = c1.match(/\d+/g).map(Number);
     const b = c2.match(/\d+/g).map(Number);
-    return `rgb(${a.slice(0, 3).map(((v, i) => Math.round(lerp(v, b[i], clamp(k))))).join(",")})`;
+    return `rgb(${a.slice(0, 3).map((v, i) => Math.round(lerp(v, b[i], clamp(k)))).join(",")})`;
 };
 
 function arrastrar(s, H, {abajo: abajo, mover: mover, arriba: arriba}) {
     let activo = false;
-    s.addEventListener("pointerdown", (e => {
+    s.addEventListener("pointerdown", e => {
         if (!H.vivo()) return;
         e.preventDefault();
         try {
@@ -36,11 +36,11 @@ function arrastrar(s, H, {abajo: abajo, mover: mover, arriba: arriba}) {
         } catch (err) {}
         activo = true;
         if (abajo) abajo(H.aSvg(e), e);
-    }));
-    s.addEventListener("pointermove", (e => {
+    });
+    s.addEventListener("pointermove", e => {
         if (!H.vivo() || !activo) return;
         if (mover) mover(H.aSvg(e), e);
-    }));
+    });
     const soltar = e => {
         if (!activo) return;
         activo = false;
@@ -492,7 +492,7 @@ function aguaFria(s, paso, H) {
     });
     const bolas = el(s, "g", {});
     const pos = [ [ 95, 0 ], [ 125, 1 ], [ 155, 2 ], [ 185, 3 ] ];
-    const jiaos = pos.map((([x]) => {
+    const jiaos = pos.map(([x]) => {
         const g = el(bolas, "g", {});
         el(g, "path", {
             d: `M-11 4 Q0 -12 11 4 Z`,
@@ -505,7 +505,7 @@ function aguaFria(s, paso, H) {
             g: g,
             x: x
         };
-    }));
+    });
     const espuma = el(s, "g", {});
     const capa = el(espuma, "rect", {
         x: X0 + 6,
@@ -626,17 +626,17 @@ function aguaFria(s, paso, H) {
         taza.setAttribute("transform", "translate(244 70) rotate(-40)");
         chorro.setAttribute("opacity", 1);
         chorro.setAttribute("height", 52);
-        setTimeout((() => {
+        setTimeout(() => {
             taza.setAttribute("transform", "translate(250 70)");
             chorro.setAttribute("opacity", 0);
             chorro.setAttribute("height", 0);
-        }), 380);
+        }, 380);
         if (n >= N) {
-            jiaos.forEach((j => j.flota = true));
-            setTimeout((() => H.fin(H.promedio(notas))), 500);
+            jiaos.forEach(j => j.flota = true);
+            setTimeout(() => H.fin(H.promedio(notas)), 500);
         }
     };
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(50, t - tUlt);
         tUlt = t;
         if (n < N) {
@@ -651,18 +651,18 @@ function aguaFria(s, paso, H) {
         capa.setAttribute("y", top.toFixed(1));
         capa.setAttribute("height", Math.max(0, AGUA - top + 4).toFixed(1));
         burb.setAttribute("transform", `translate(${(Math.sin(t / 180) * 2).toFixed(1)} ${top.toFixed(1)})`);
-        jiaos.forEach(((j, i) => {
+        jiaos.forEach((j, i) => {
             const y = j.flota ? AGUA - 4 : AGUA + 22 + Math.sin(t / 240 + i * 1.7) * 6 - f * 12;
             j.g.setAttribute("transform", `translate(${j.x} ${y.toFixed(1)})`);
-        }));
-    }));
-    s.addEventListener("pointerdown", (e => {
+        });
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo() || n >= N || enfria > 0) return;
         const nota = H.notaDe(f - MID, (B - A) / 2 + TOL - .06, .4);
         H.sonar(nota >= 2.5 ? "tocar" : "no");
         echar(nota);
-    }));
+    });
 }
 
 function leudar(s, paso, H) {
@@ -750,7 +750,7 @@ function leudar(s, paso, H) {
     Object.assign(H.g, {
         tipo: "leudar",
         k: [ 1, 1 ],
-        cx: bols.map((b => b.cx)),
+        cx: bols.map(b => b.cx),
         y: BASE - 10
     });
     const destapar = (b, nota) => {
@@ -759,12 +759,12 @@ function leudar(s, paso, H) {
         b.tela.setAttribute("opacity", 0);
         b.raya.setAttribute("opacity", 0);
         H.sonar(nota >= 2.5 ? "tocar" : "no");
-        const n = bols.filter((x => x.listo)).length;
+        const n = bols.filter(x => x.listo).length;
         cuenta.textContent = `${n} / 2`;
-        if (n >= 2) setTimeout((() => H.fin(H.promedio(notas))), 350);
+        if (n >= 2) setTimeout(() => H.fin(H.promedio(notas)), 350);
     };
-    H.bucle((t => {
-        bols.forEach(((b, i) => {
+    H.bucle(t => {
+        bols.forEach((b, i) => {
             if (b.listo) return;
             b.k = 1 + t / b.td;
             H.g.k[i] = b.k;
@@ -777,16 +777,16 @@ function leudar(s, paso, H) {
             b.tela.setAttribute("ry", (ry + 3).toFixed(1));
             b.raya.setAttribute("y1", (BASE - ry * .55).toFixed(1));
             b.raya.setAttribute("y2", (BASE - ry * .55).toFixed(1));
-        }));
-    }));
-    s.addEventListener("pointerdown", (e => {
+        });
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const [x] = H.aSvg(e);
         const b = x < 150 ? bols[0] : bols[1];
         if (b.listo) return;
         destapar(b, H.notaDe(b.k - 2, TOL, .45));
-    }));
+    });
 }
 
 function exprimir(s, paso, H) {
@@ -890,7 +890,7 @@ function exprimir(s, paso, H) {
     const mi = mano(H, s, 106, 74, 1.1, true);
     const md = mano(H, s, 194, 74, 1.1, false);
     const gotas = el(s, "g", {});
-    const gs = [ 0, 1, 2 ].map((() => el(gotas, "ellipse", {
+    const gs = [ 0, 1, 2 ].map(() => el(gotas, "ellipse", {
         cx: 150,
         cy: 110,
         rx: 2.5,
@@ -899,7 +899,7 @@ function exprimir(s, paso, H) {
         stroke: TINTA,
         "stroke-width": 1,
         opacity: 0
-    })));
+    }));
     const cuenta = letrero(H, s, `0 / ${N}`);
     H.ayuda(limon ? "Hold to squeeze the lime · let go when the bowl reaches the green band" : "Hold to squeeze the water out · let go at the green band");
     let n = 0;
@@ -915,7 +915,7 @@ function exprimir(s, paso, H) {
         b: B,
         n: 0
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(50, t - tUlt);
         tUlt = t;
         if (aprieta) {
@@ -930,14 +930,14 @@ function exprimir(s, paso, H) {
         cosa.setAttribute("transform", `translate(150 74) scale(${1 - .18 * ap} ${1 + .06 * ap})`);
         mi.setAttribute("transform", `translate(${106 + 12 * ap} 74) scale(1.1 1.1)`);
         md.setAttribute("transform", `translate(${194 - 12 * ap} 74) scale(-1.1 1.1)`);
-        gs.forEach(((gt, i) => {
+        gs.forEach((gt, i) => {
             if (!aprieta) return gt.setAttribute("opacity", 0);
             const y = 104 + (t / 3 + i * 14) % 40 / 40 * (yNivel(v) - 104);
             gt.setAttribute("opacity", 1);
             gt.setAttribute("cy", y.toFixed(1));
             gt.setAttribute("cx", 146 + i * 4);
-        }));
-    }));
+        });
+    });
     arrastrar(s, H, {
         abajo: () => {
             aprieta = true;
@@ -952,9 +952,9 @@ function exprimir(s, paso, H) {
             cuenta.textContent = `${n} / ${N}`;
             H.sonar(nota >= 2.5 ? "tocar" : "no");
             if (n >= N) return H.fin(H.promedio(notas));
-            setTimeout((() => {
+            setTimeout(() => {
                 v = 0;
-            }), 300);
+            }, 300);
         }
     });
 }
@@ -991,14 +991,14 @@ function mortero(s, paso, H) {
         stroke: VERDE_O,
         "stroke-width": 3
     });
-    const puntos = tiempos.map((() => el(s, "circle", {
+    const puntos = tiempos.map(() => el(s, "circle", {
         cx: 400,
         cy: 25,
         r: 7,
         fill: pimienta ? "rgb(170,60,40)" : "rgb(150,50,50)",
         stroke: TINTA,
         "stroke-width": 2
-    })));
+    }));
     const CX = 150;
     el(s, "path", {
         d: `M${CX - 62} 116 Q${CX - 58} 180 ${CX} 182 Q${CX + 58} 180 ${CX + 62} 116 Z`,
@@ -1057,7 +1057,7 @@ function mortero(s, paso, H) {
     const cuenta = letrero(H, s, `0 / ${N}`, 284, 70, "end");
     H.ayuda("Tap when each dot reaches the green circle");
     const notas = [];
-    const hecho = tiempos.map((() => false));
+    const hecho = tiempos.map(() => false);
     let golpes = 0;
     let sueltos = 0;
     Object.assign(H.g, {
@@ -1068,8 +1068,8 @@ function mortero(s, paso, H) {
         golpes++;
         const k = clamp(golpes / N);
         mano_.setAttribute("transform", `translate(${CX + 4} 112)`);
-        setTimeout((() => mano_.setAttribute("transform", `translate(${CX + 10} 100)`)), 110);
-        granos.forEach(((g, i) => g.setAttribute("opacity", i < 12 * (1 - k) ? 1 : 0)));
+        setTimeout(() => mano_.setAttribute("transform", `translate(${CX + 10} 100)`), 110);
+        granos.forEach((g, i) => g.setAttribute("opacity", i < 12 * (1 - k) ? 1 : 0));
         pasta.setAttribute("rx", (52 * k).toFixed(1));
         pasta.setAttribute("ry", (9 * k).toFixed(1));
     };
@@ -1078,9 +1078,9 @@ function mortero(s, paso, H) {
         cuenta.textContent = `${resueltos()} / ${N}`;
         if (resueltos() >= N) H.fin(H.promedio(notas) - .12 * sueltos);
     };
-    H.bucle((t => {
+    H.bucle(t => {
         let prox = null;
-        tiempos.forEach(((ti, i) => {
+        tiempos.forEach((ti, i) => {
             const x = XH + (ti - t) * V;
             puntos[i].setAttribute("cx", hecho[i] ? -40 : clamp(x, -40, 400).toFixed(1));
             if (!hecho[i] && t - ti > 260) {
@@ -1090,17 +1090,17 @@ function mortero(s, paso, H) {
                 cerrar();
             }
             if (!hecho[i] && prox === null) prox = ti;
-        }));
+        });
         H.g.prox = prox === null ? null : H.t0 + prox;
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const t = H.ahora() - H.t0;
         let mej = -1;
-        tiempos.forEach(((ti, i) => {
+        tiempos.forEach((ti, i) => {
             if (!hecho[i] && (mej < 0 || Math.abs(ti - t) < Math.abs(tiempos[mej] - t))) mej = i;
-        }));
+        });
         golpe();
         if (mej < 0 || Math.abs(tiempos[mej] - t) > 260) {
             sueltos++;
@@ -1112,7 +1112,7 @@ function mortero(s, paso, H) {
         notas.push(nota);
         H.sonar(nota >= 2.5 ? "tocar" : "no");
         cerrar();
-    }));
+    });
 }
 
 function abrir(s, paso, H) {
@@ -1342,7 +1342,7 @@ function rodar(s, paso, H) {
     H.ayuda("Hold and drag to tilt the basket · tap Done when the balls are white (green)");
     Object.assign(H.g, {
         tipo: "rodar",
-        c: bolas.map((() => 0)),
+        c: bolas.map(() => 0),
         a: A,
         b: B,
         cx: CX,
@@ -1351,14 +1351,14 @@ function rodar(s, paso, H) {
     let tilt = [ 0, 0 ];
     let dedo = null;
     let tUlt = 0;
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
         if (dedo) tilt = [ clamp((dedo[0] - CX) / 70, -1, 1), clamp((dedo[1] - CY) / 70, -1, 1) ]; else tilt = [ tilt[0] * .9, tilt[1] * .9 ];
         flecha.setAttribute("x2", (CX + tilt[0] * 40).toFixed(1));
         flecha.setAttribute("y2", (CY + tilt[1] * 40).toFixed(1));
         let cmin = 9;
-        bolas.forEach(((b, i) => {
+        bolas.forEach((b, i) => {
             const fr = Math.exp(-dt / 450);
             b.vx = (b.vx + tilt[0] * 6e-4 * dt) * fr;
             b.vy = (b.vy + tilt[1] * 6e-4 * dt) * fr;
@@ -1385,9 +1385,9 @@ function rodar(s, paso, H) {
             b.e.setAttribute("cy", b.y.toFixed(1));
             b.e.setAttribute("r", r.toFixed(1));
             b.e.setAttribute("fill", b.c > B + .2 ? "rgb(236,226,206)" : mezcla("rgb(40,36,40)", "rgb(253,252,248)", b.c / A));
-        }));
+        });
         med.poner(cmin / 1.4);
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
             dedo = p;
@@ -1399,9 +1399,9 @@ function rodar(s, paso, H) {
             dedo = null;
         }
     });
-    H.boton("Done ✓", (() => {
-        H.fin(H.promedio(bolas.map((b => H.notaDe(b.c - MID, (B - A) / 2 + TOL - .12, .4)))));
-    }));
+    H.boton("Done ✓", () => {
+        H.fin(H.promedio(bolas.map(b => H.notaDe(b.c - MID, (B - A) / 2 + TOL - .12, .4))));
+    });
 }
 
 function moler(s, paso, H) {
@@ -1546,14 +1546,14 @@ function moler(s, paso, H) {
             pomo.setAttribute("cy", y.toFixed(1));
             molido.setAttribute("y", yDe(v).toFixed(1));
             molido.setAttribute("height", (168 - yDe(v)).toFixed(1));
-            gr.forEach(((g, i) => g.setAttribute("opacity", i < 7 * (1 - v) ? 1 : 0)));
+            gr.forEach((g, i) => g.setAttribute("opacity", i < 7 * (1 - v) ? 1 : 0));
             if (Math.abs(d) > .05 && Math.random() < .2) H.sonar("tecla");
         }
     });
-    H.boton("Done ✓", (() => {
+    H.boton("Done ✓", () => {
         if (v < .1) return;
         H.fin(H.notaDe(v - MID, (B - A) / 2 + TOL - .06, .3));
-    }));
+    });
 }
 
 function licuar(s, paso, H) {
@@ -1669,7 +1669,7 @@ function licuar(s, paso, H) {
     let eMax = 0;
     let l = 0;
     let rebose = 0;
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
         if (on) {
@@ -1690,17 +1690,17 @@ function licuar(s, paso, H) {
         espuma.setAttribute("y", (80 - 34 * e).toFixed(1));
         espuma.setAttribute("height", (34 * e + 4).toFixed(1));
         liq.setAttribute("fill", mezcla("rgb(250,240,200)", color, l));
-        tz.forEach(((z, i) => {
+        tz.forEach((z, i) => {
             z.setAttribute("opacity", i < 8 * (1 - l) ? 1 : 0);
             if (on) z.setAttribute("transform", `rotate(${((t / 3 + i * 45) % 360).toFixed(0)} 150 118)`);
-        }));
+        });
         aspas.setAttribute("transform", `translate(150 138) rotate(${on ? (t * 1.5 % 180).toFixed(0) : 0})`);
         luz.setAttribute("fill", on ? "rgb(140,220,120)" : "rgb(250,240,220)");
         if (l >= 1) {
             on = false;
             H.fin(H.notaDe(Math.max(0, eMax - LIM * .86), TOL, .35) - .5 * rebose);
         }
-    }));
+    });
     arrastrar(s, H, {
         abajo: () => {
             on = true;
@@ -1750,13 +1750,13 @@ function termometro(s, paso, H) {
         "stroke-width": 5
     });
     const vapor = el(s, "g", {});
-    const vs = [ 0, 1, 2 ].map((i => el(vapor, "path", {
+    const vs = [ 0, 1, 2 ].map(i => el(vapor, "path", {
         d: `M${186 + i * 6} 84 q-6 -10 0 -20 q6 -10 0 -20`,
         fill: "none",
         stroke: "rgb(230,236,240)",
         "stroke-width": 4,
         "stroke-linecap": "round"
-    })));
+    }));
     const TX = 244;
     const Y0 = 34;
     const Y1 = 160;
@@ -1818,23 +1818,23 @@ function termometro(s, paso, H) {
         T: T,
         obj: OBJ
     });
-    H.bucle((t => {
+    H.bucle(t => {
         T = 60 + 40 * Math.exp(-t / TAU);
         H.g.T = T;
         columna.setAttribute("y", yDe(T).toFixed(1));
         columna.setAttribute("height", (Y1 - yDe(T)).toFixed(1));
         grados.textContent = `${Math.round(T)}°C`;
-        vs.forEach(((v, i) => {
+        vs.forEach((v, i) => {
             v.setAttribute("opacity", clamp((T - 70 - i * 8) / 18).toFixed(2));
             v.setAttribute("transform", `translate(0 ${(-((t / 30 + i * 9) % 12)).toFixed(1)})`);
-        }));
+        });
         if (T < 66) H.fin(1);
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         H.fin(H.notaDe(T - OBJ, TOL, 8));
-    }));
+    });
 }
 
 function aceite(s, paso, H) {
@@ -1847,12 +1847,12 @@ function aceite(s, paso, H) {
     const b = .57 + (B - .57) * anchoZ;
     const rollos = paso.forma === "rollo";
     const fuego = el(s, "g", {});
-    const llamas = [ 0, 1, 2, 3, 4 ].map((i => el(fuego, "path", {
+    const llamas = [ 0, 1, 2, 3, 4 ].map(i => el(fuego, "path", {
         d: `M${100 + i * 25} 194 Q${108 + i * 25} 180 ${114 + i * 25} 194 Z`,
         fill: i % 2 ? "rgb(255,170,60)" : "rgb(240,100,50)",
         stroke: TINTA,
         "stroke-width": 1.5
-    })));
+    }));
     el(s, "path", {
         d: "M62 92 L76 176 L224 176 L238 92 Z",
         fill: "rgb(60,60,70)",
@@ -1951,7 +1951,7 @@ function aceite(s, paso, H) {
         b: b,
         p: 0
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
         const deriva = 9e-5 * (Math.sin(t / 700 + fase[0]) + Math.sin(t / 430 + fase[1]));
@@ -1965,20 +1965,20 @@ function aceite(s, paso, H) {
         med.poner(T);
         prog.poner(p);
         const dorado = clamp(p) * (T > b ? 1.25 : T < a ? .7 : 1);
-        comida.forEach(((c, i) => {
+        comida.forEach((c, i) => {
             const y = 132 + Math.sin(t / 300 + i) * 3;
             c.g.setAttribute("transform", `translate(${c.x} ${y.toFixed(1)})`);
             c.g.firstChild.setAttribute("fill", mezcla("rgb(252,236,190)", T > b + .12 ? "rgb(150,90,40)" : "rgb(222,150,50)", dorado));
-        }));
-        bs.forEach(((bb, i) => {
+        });
+        bs.forEach((bb, i) => {
             const vivo = i < 10 * T;
             bb.setAttribute("opacity", vivo ? 1 : 0);
             bb.setAttribute("cy", (108 + (t / (6 - T * 4) + i * 13) % 60).toFixed(1));
-        }));
+        });
         humo.setAttribute("opacity", T > b + .08 ? .8 : 0);
-        llamas.forEach((l => l.setAttribute("transform", `translate(0 ${on ? -6 : 0}) scale(1 ${on ? 1 : .7})`)));
+        llamas.forEach(l => l.setAttribute("transform", `translate(0 ${on ? -6 : 0}) scale(1 ${on ? 1 : .7})`));
         if (p >= 1) H.fin(1 + 2 * Math.pow(clamp(dentro / total / .92), 1.5));
-    }));
+    });
     arrastrar(s, H, {
         abajo: () => {
             on = true;
@@ -2048,7 +2048,7 @@ function palmear(s, paso, H) {
         zd.setAttribute("opacity", lado > 0 ? .35 : 0);
     };
     marcar();
-    s.addEventListener("pointerdown", (e => {
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const [x] = H.aSvg(e);
@@ -2056,7 +2056,7 @@ function palmear(s, paso, H) {
         const ahora = H.ahora();
         const m = l < 0 ? mi : md;
         m.setAttribute("transform", `translate(${l < 0 ? 104 : 196} ${CY}) scale(${l < 0 ? 1.4 : -1.4} 1.4)`);
-        setTimeout((() => m.setAttribute("transform", `translate(${l < 0 ? 64 : 236} ${CY}) scale(${l < 0 ? 1.4 : -1.4} 1.4)`)), 120);
+        setTimeout(() => m.setAttribute("transform", `translate(${l < 0 ? 64 : 236} ${CY}) scale(${l < 0 ? 1.4 : -1.4} 1.4)`), 120);
         if (l !== lado) {
             notas.push(1.4);
             grieta.setAttribute("opacity", 1);
@@ -2065,7 +2065,7 @@ function palmear(s, paso, H) {
             if (tUlt !== null) {
                 const d = ahora - tUlt;
                 ints.push(d);
-                const ref = ints.length > 1 ? ints.slice(0, -1).reduce(((a2, b2) => a2 + b2), 0) / (ints.length - 1) : d;
+                const ref = ints.length > 1 ? ints.slice(0, -1).reduce((a2, b2) => a2 + b2, 0) / (ints.length - 1) : d;
                 const desv = d / ref - 1;
                 notas.push(ints.length > 1 ? H.notaDe(desv, TOL, .6) : 3);
                 H.sonar(Math.abs(desv) <= TOL ? "tocar" : "no");
@@ -2082,7 +2082,7 @@ function palmear(s, paso, H) {
         }
         marcar();
         if (n >= N) H.fin(H.promedio(notas));
-    }));
+    });
 }
 
 function enroscar(s, paso, H) {
@@ -2100,7 +2100,7 @@ function enroscar(s, paso, H) {
         pts.push([ CX + r * Math.cos(a), CY + r * Math.sin(a) * .86 ]);
     }
     const TOL = H.ancho(7, .35);
-    const camino = hasta => pts.slice(0, hasta + 1).map(((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`)).join(" ");
+    const camino = hasta => pts.slice(0, hasta + 1).map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" ");
     el(s, "rect", {
         x: 40,
         y: 18,
@@ -2184,7 +2184,7 @@ function enroscar(s, paso, H) {
             }
             if (i >= pts.length - 3) {
                 activo = false;
-                const prom = desv.reduce(((a, b) => a + b), 0) / desv.length;
+                const prom = desv.reduce((a, b) => a + b, 0) / desv.length;
                 el(s, "circle", {
                     cx: CX,
                     cy: CY,
@@ -2265,14 +2265,14 @@ function desgranar(s, paso, H) {
     let malos = 0;
     let tUlt = 0;
     const vel = H.rapido(.5);
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
-        H.g.grumos = grumos.filter((g => g.hp > 0)).map((g => ({
+        H.g.grumos = grumos.filter(g => g.hp > 0).map(g => ({
             x: g.x,
             y: g.y,
             r: 7 + g.hp * 5
-        })));
+        }));
         for (const g of grumos) {
             if (g.hp <= 0) continue;
             g.x += g.vx * dt * vel;
@@ -2281,12 +2281,12 @@ function desgranar(s, paso, H) {
             if (g.y < 50 || g.y > 160) g.vy = -g.vy;
             g.e.setAttribute("transform", `translate(${g.x.toFixed(1)} ${g.y.toFixed(1)})`);
         }
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const [x, y] = H.aSvg(e);
-        const g = grumos.find((q => q.hp > 0 && Math.hypot(q.x - x, q.y - y) < 7 + q.hp * 5 + 5));
+        const g = grumos.find(q => q.hp > 0 && Math.hypot(q.x - x, q.y - y) < 7 + q.hp * 5 + 5);
         if (!g) {
             malos++;
             H.sonar("no");
@@ -2304,10 +2304,10 @@ function desgranar(s, paso, H) {
         dibujar(g);
         g.vx *= 1.25;
         g.vy *= 1.25;
-        const listos = grumos.filter((q => q.hp <= 0)).length;
+        const listos = grumos.filter(q => q.hp <= 0).length;
         cuenta.textContent = `${listos} / ${N}`;
         if (listos >= N) H.fin(Math.max(1, 3 - .25 * malos));
-    }));
+    });
 }
 
 function espesar(s, paso, H) {
@@ -2403,17 +2403,17 @@ function espesar(s, paso, H) {
     let tUlt = 0;
     const pintar = () => {
         sopa.setAttribute("fill", mezcla("rgb(250,232,150)", "rgb(232,190,70)", v));
-        papas.forEach(((p, i) => p.setAttribute("r", Math.max(0, 9 - v * 9 * (.8 + i % 3 * .2)).toFixed(1))));
+        papas.forEach((p, i) => p.setAttribute("r", Math.max(0, 9 - v * 9 * (.8 + i % 3 * .2)).toFixed(1)));
         med.poner(v / 1.2);
         pegado.setAttribute("opacity", clamp(pega * 3).toFixed(2));
     };
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
         if (v > .15 && H.ahora() - tMov > 500) pega += dt * 12e-5;
         H.g.v = v;
         pintar();
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
             previo = Math.atan2(p[1] - CY, p[0] - CX);
@@ -2430,10 +2430,10 @@ function espesar(s, paso, H) {
             v = Math.min(1.2, v + Math.abs(d) * .016 * H.rapido(.2));
         }
     });
-    H.boton("Check ✓", (() => {
+    H.boton("Check ✓", () => {
         if (v < .1) return;
         H.fin(H.notaDe(v - MID, (B - A) / 2 + TOL - .07, .3) - Math.min(1, pega * 4));
-    }));
+    });
 }
 
 function remolino(s, paso, H) {
@@ -2521,7 +2521,7 @@ function remolino(s, paso, H) {
     let tUlt = 0;
     let n = 0;
     const notas = [];
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
         w *= Math.exp(-dt / 1300);
@@ -2530,7 +2530,7 @@ function remolino(s, paso, H) {
         med.poner(w);
         giro.setAttribute("transform", `translate(${CX} ${CY}) rotate(${ang.toFixed(1)}) scale(1 0.78)`);
         cintas.setAttribute("transform", `rotate(${(ang * .6).toFixed(1)} ${CX} ${CY})`);
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
             previo = Math.atan2(p[1] - CY, p[0] - CX);
@@ -2543,7 +2543,7 @@ function remolino(s, paso, H) {
                 cuenta.textContent = `${n} / ${N}`;
                 H.sonar(nota >= 2.5 ? "tocar" : "no");
                 bol.setAttribute("transform", "translate(250 70) rotate(-35)");
-                setTimeout((() => bol.setAttribute("transform", "translate(262 70)")), 350);
+                setTimeout(() => bol.setAttribute("transform", "translate(262 70)"), 350);
                 const fino = nota >= 2.5;
                 for (let i = 0; i < 6; i++) {
                     const a = i / 6 * Math.PI * 2 + n;
@@ -2556,7 +2556,7 @@ function remolino(s, paso, H) {
                         "stroke-linecap": "round"
                     });
                 }
-                if (n >= N) setTimeout((() => H.fin(H.promedio(notas))), 400);
+                if (n >= N) setTimeout(() => H.fin(H.promedio(notas)), 400);
             }
         },
         mover: p => {
@@ -2759,12 +2759,12 @@ function marcar(s, paso, H) {
     const TOLD = H.ancho(6, .35);
     Object.assign(H.g, {
         tipo: "marcar",
-        guias: guias.map((({x1: x1, y1: y1, x2: x2, y2: y2}) => ({
+        guias: guias.map(({x1: x1, y1: y1, x2: x2, y2: y2}) => ({
             x1: x1,
             y1: y1,
             x2: x2,
             y2: y2
-        }))),
+        })),
         n: 0
     });
     const notas = [];
@@ -2793,14 +2793,14 @@ function marcar(s, paso, H) {
             const my = (p[1] + y0) / 2;
             let mej = -1;
             let dm = 1e9;
-            guias.forEach(((gg, i) => {
+            guias.forEach((gg, i) => {
                 if (hechas.has(i)) return;
                 const d = Math.hypot(mx - gg.cx, my - gg.cy);
                 if (d < dm) {
                     dm = d;
                     mej = i;
                 }
-            }));
+            });
             if (mej < 0 || dm > 40) return H.sonar("no");
             hechas.add(mej);
             const gg = guias[mej];
@@ -2868,13 +2868,13 @@ function banar(s, paso, H) {
     });
     const cerdo = el(s, "g", {});
     const capas = [ [ TOPE, 12, "rgb(176,90,56)" ], [ TOPE + 12, 10, "rgb(252,236,214)" ], [ TOPE + 22, 10, "rgb(214,110,96)" ], [ TOPE + 32, 9, "rgb(252,236,214)" ], [ TOPE + 41, 12, "rgb(200,96,84)" ] ];
-    const cs = capas.map((([y, h, c]) => el(cerdo, "rect", {
+    const cs = capas.map(([y, h, c]) => el(cerdo, "rect", {
         x: CX - 34,
         y: y,
         width: 68,
         height: h,
         fill: c
-    })));
+    }));
     el(cerdo, "rect", {
         x: CX - 34,
         y: TOPE,
@@ -2979,10 +2979,10 @@ function banar(s, paso, H) {
             chorro.setAttribute("y", (p[1] + 6).toFixed(1));
             chorro.setAttribute("height", Math.max(0, 150 - p[1]).toFixed(1));
             chorro.setAttribute("opacity", 1);
-            setTimeout((() => chorro.setAttribute("opacity", 0)), 300);
+            setTimeout(() => chorro.setAttribute("opacity", 0), 300);
             if (nota >= 2) {
                 const k = n / N;
-                cs.forEach(((c, i) => c.setAttribute("fill", mezcla(capas[i][2], "rgb(130,50,30)", k * (i === 0 ? .7 : .35)))));
+                cs.forEach((c, i) => c.setAttribute("fill", mezcla(capas[i][2], "rgb(130,50,30)", k * (i === 0 ? .7 : .35))));
                 brillo.setAttribute("opacity", k);
             } else el(s, "ellipse", {
                 cx: p[0].toFixed(1),
@@ -3006,7 +3006,7 @@ function descascarar(s, paso, H) {
     H.dibujarCamaron(s, CX - 10, CY - 6, K);
     const TOL = H.ancho(22, .35);
     const angs = [ 200, 235, 270, 305, 340 ];
-    const segs = angs.map(((a, i) => {
+    const segs = angs.map((a, i) => {
         const r = a * Math.PI / 180;
         const x = CX - 10 + 14 * K * Math.cos(r);
         const y = CY - 6 + 14 * K * Math.sin(r);
@@ -3037,16 +3037,16 @@ function descascarar(s, paso, H) {
             fl: fl,
             hecho: false
         };
-    }));
+    });
     const cuenta = letrero(H, s, `0 / ${N}`);
     H.ayuda("Slide each piece of shell off, outward along the arrow");
     Object.assign(H.g, {
         tipo: "descascarar",
-        segs: segs.map((({x: x, y: y, r: r}) => ({
+        segs: segs.map(({x: x, y: y, r: r}) => ({
             x: x,
             y: y,
             r: r
-        }))),
+        })),
         i: 0
     });
     let i = 0;
@@ -3189,12 +3189,12 @@ function soasar(s, paso, H) {
     const fuego = el(s, "g", {
         "data-sin-px": ""
     });
-    const llamas = [ 0, 1, 2 ].map((i => el(fuego, "path", {
+    const llamas = [ 0, 1, 2 ].map(i => el(fuego, "path", {
         d: `M${FX - 22 + i * 15} 178 Q${FX - 14 + i * 15} 140 ${FX - 6 + i * 15} 178 Z`,
         fill: i === 1 ? "rgb(255,200,70)" : "rgb(240,110,50)",
         stroke: TINTA,
         "stroke-width": 1.5
-    })));
+    }));
     el(s, "rect", {
         x: FX - 40,
         y: 176,
@@ -3235,7 +3235,7 @@ function soasar(s, paso, H) {
         stroke: "rgb(190,220,150)",
         "stroke-width": 2
     });
-    const marcas = partes.map(((p, i) => el(s, "rect", {
+    const marcas = partes.map((p, i) => el(s, "rect", {
         x: 0,
         y: 36,
         width: W / NS - 8,
@@ -3244,20 +3244,20 @@ function soasar(s, paso, H) {
         fill: PAPEL,
         stroke: TINTA,
         "stroke-width": 1.5
-    })));
-    const barras = partes.map((() => el(s, "rect", {
+    }));
+    const barras = partes.map(() => el(s, "rect", {
         x: 0,
         y: 37,
         width: 0,
         height: 5,
         fill: "rgb(120,190,110)"
-    })));
+    }));
     H.ayuda("Drag the leaf over the flame · every part bright green, none burnt · then Done");
     let x = FX;
     let tUlt = 0;
     Object.assign(H.g, {
         tipo: "soasar",
-        h: partes.map((() => 0)),
+        h: partes.map(() => 0),
         a: A,
         b: B,
         fx: FX,
@@ -3265,10 +3265,10 @@ function soasar(s, paso, H) {
         ns: NS,
         x: x
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
-        partes.forEach(((p, i) => {
+        partes.forEach((p, i) => {
             const x0 = x - W / 2 + i * W / NS;
             const x1 = x0 + W / NS;
             const solape = Math.max(0, Math.min(x1, FX + FW / 2) - Math.max(x0, FX - FW / 2)) / FW;
@@ -3280,9 +3280,9 @@ function soasar(s, paso, H) {
             barras[i].setAttribute("x", bx + 1);
             barras[i].setAttribute("width", (clamp(p.h / 1.4) * (W / NS - 10)).toFixed(1));
             barras[i].setAttribute("fill", p.h > B + .25 ? "rgb(150,100,60)" : p.h >= A ? "rgb(120,190,110)" : "rgb(230,200,120)");
-        }));
-        llamas.forEach(((l, i) => l.setAttribute("transform", `translate(0 ${(Math.sin(t / 90 + i) * 3).toFixed(1)})`)));
-    }));
+        });
+        llamas.forEach((l, i) => l.setAttribute("transform", `translate(0 ${(Math.sin(t / 90 + i) * 3).toFixed(1)})`));
+    });
     hoja.setAttribute("transform", `translate(${x} 110)`);
     arrastrar(s, H, {
         mover: p => {
@@ -3291,9 +3291,9 @@ function soasar(s, paso, H) {
             hoja.setAttribute("transform", `translate(${x.toFixed(1)} 110)`);
         }
     });
-    H.boton("Done ✓", (() => {
-        H.fin(H.promedio(partes.map((p => H.notaDe(p.h - MID, (B - A) / 2 + TOL - .13, .4)))));
-    }));
+    H.boton("Done ✓", () => {
+        H.fin(H.promedio(partes.map(p => H.notaDe(p.h - MID, (B - A) / 2 + TOL - .13, .4))));
+    });
 }
 
 function huecos(s, paso, H) {
@@ -3321,7 +3321,7 @@ function huecos(s, paso, H) {
     });
     const hs = [ [ 0, 0 ] ];
     for (let i = 0; i < 6; i++) hs.push([ 44 * Math.cos(i * Math.PI / 3), 44 * Math.sin(i * Math.PI / 3) ]);
-    const hoyos = hs.map((([dx, dy]) => {
+    const hoyos = hs.map(([dx, dy]) => {
         const x = CX + dx;
         const y = CY + dy;
         el(s, "circle", {
@@ -3357,7 +3357,7 @@ function huecos(s, paso, H) {
             arroz: arroz,
             aro: aro
         };
-    }));
+    });
     const palillo = el(s, "rect", {
         x: 0,
         y: -60,
@@ -3373,10 +3373,10 @@ function huecos(s, paso, H) {
     H.ayuda("Hold on a hole to pack it with rice · let go when the rice reaches the edge");
     Object.assign(H.g, {
         tipo: "huecos",
-        hoyos: hoyos.map((({x: x, y: y}) => ({
+        hoyos: hoyos.map(({x: x, y: y}) => ({
             x: x,
             y: y
-        }))),
+        })),
         f: 0,
         a: A,
         b: B
@@ -3385,7 +3385,7 @@ function huecos(s, paso, H) {
     let tUlt = 0;
     let tA = 0;
     const notas = [];
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
         if (act) {
@@ -3396,10 +3396,10 @@ function huecos(s, paso, H) {
             act.arroz.setAttribute("fill", act.f > 1.1 ? "rgb(240,226,200)" : "rgb(252,250,244)");
             palillo.setAttribute("transform", `translate(${act.x - 3} ${(act.y + Math.sin(tA / 70) * 4).toFixed(1)})`);
         }
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
-            act = hoyos.find((h => !h.listo && Math.hypot(p[0] - h.x, p[1] - h.y) < RH + 8)) || null;
+            act = hoyos.find(h => !h.listo && Math.hypot(p[0] - h.x, p[1] - h.y) < RH + 8) || null;
             tA = 0;
             if (act) {
                 palillo.setAttribute("opacity", 1);
@@ -3417,7 +3417,7 @@ function huecos(s, paso, H) {
             const nota = H.notaDe(h.f - MID, (B - A) / 2 + TOL - .075, .35);
             notas.push(nota);
             H.sonar(nota >= 2.5 ? "tocar" : "no");
-            const n = hoyos.filter((x => x.listo)).length;
+            const n = hoyos.filter(x => x.listo).length;
             cuenta.textContent = `${n} / ${hoyos.length}`;
             if (n >= hoyos.length) H.fin(H.promedio(notas));
         }
@@ -3537,7 +3537,7 @@ function balanza(s, paso, H) {
         obj: OBJ,
         aire: 0
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
         if (on) {
@@ -3548,11 +3548,11 @@ function balanza(s, paso, H) {
                 g: flujo * dt
             });
         } else flujo = 0;
-        const caen = aire.filter((a => t - a.t >= 280));
-        aire = aire.filter((a => t - a.t < 280));
+        const caen = aire.filter(a => t - a.t >= 280);
+        aire = aire.filter(a => t - a.t < 280);
         for (const a of caen) m += a.g;
         H.g.m = m;
-        H.g.aire = aire.reduce(((x, a) => x + a.g), 0);
+        H.g.aire = aire.reduce((x, a) => x + a.g, 0);
         H.g.flujo = flujo;
         num.textContent = `${Math.round(m)} g`;
         med.poner(m / MAX);
@@ -3565,9 +3565,9 @@ function balanza(s, paso, H) {
         pantalla.setAttribute("fill", Math.abs(m - OBJ) <= TOL ? "rgb(170,230,150)" : m > OBJ + TOL ? "rgb(240,180,170)" : "rgb(190,220,170)");
         if (!on && !aire.length && m > OBJ * .2 && !cerrado && H.g.listo) {
             cerrado = true;
-            setTimeout((() => H.fin(H.notaDe(m - OBJ, TOL, OBJ * .2))), 350);
+            setTimeout(() => H.fin(H.notaDe(m - OBJ, TOL, OBJ * .2)), 350);
         }
-    }));
+    });
     arrastrar(s, H, {
         abajo: () => {
             on = true;
@@ -3680,12 +3680,12 @@ function huevo(s, paso, H) {
         n: 0
     });
     let f = 0;
-    H.bucle((t => {
+    H.bucle(t => {
         if (ocupado) return;
         f = fuerza(t);
         med.poner(f);
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo() || ocupado) return;
         ocupado = true;
@@ -3694,7 +3694,7 @@ function huevo(s, paso, H) {
         notas.push(nota);
         H.sonar(f < .3 ? "no" : "grieta");
         egg.setAttribute("transform", crepe ? "translate(130 80) rotate(20)" : "translate(130 96) rotate(20)");
-        setTimeout((() => {
+        setTimeout(() => {
             egg.setAttribute("opacity", 0);
             const x = 112 + n * 18;
             const y = crepe ? 118 : 140;
@@ -3725,15 +3725,15 @@ function huevo(s, paso, H) {
             H.g.n = n;
             cuenta.textContent = `${n} / ${N}`;
             if (n >= N) return H.fin(H.promedio(notas));
-            setTimeout((() => {
+            setTimeout(() => {
                 egg.setAttribute("transform", pos0);
                 egg.setAttribute("opacity", 1);
                 tBase = H.ahora() - H.t0;
                 H.g.tBase = H.t0 + tBase;
                 ocupado = false;
-            }), 250);
-        }), 260);
-    }));
+            }, 250);
+        }, 260);
+    });
 }
 
 function prensar(s, paso, H) {
@@ -3851,7 +3851,7 @@ function prensar(s, paso, H) {
         sale.setAttribute("opacity", p > .95 ? 1 : 0);
     };
     pintar();
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
         if (on) {
@@ -3860,7 +3860,7 @@ function prensar(s, paso, H) {
             H.g.p = p;
             pintar();
         }
-    }));
+    });
     arrastrar(s, H, {
         abajo: () => {
             on = true;
@@ -3947,7 +3947,7 @@ function picar(s, paso, H) {
         fill: ZONA,
         opacity: 0
     });
-    const cuchi = [ 118, 182 ].map((x => {
+    const cuchi = [ 118, 182 ].map(x => {
         const g = el(s, "g", {
             transform: `translate(${x} 96)`
         });
@@ -3975,7 +3975,7 @@ function picar(s, paso, H) {
             g: g,
             x: x
         };
-    }));
+    });
     const med = medidor(H, s, {
         x: 70,
         y: 16,
@@ -4006,7 +4006,7 @@ function picar(s, paso, H) {
     let dentro = 0;
     let malos = 0;
     let tB = 0;
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tB);
         tB = t;
         if (!empezo) return;
@@ -4017,22 +4017,22 @@ function picar(s, paso, H) {
         med.poner(r / 6);
         const p = clamp(total / DUR);
         prog.poner(p);
-        trozos.forEach(((q, i) => {
+        trozos.forEach((q, i) => {
             const w = 14 * (1 - .6 * p);
             q.setAttribute("width", w.toFixed(1));
             q.setAttribute("height", w.toFixed(1));
             q.setAttribute("x", (112 + i % 5 * 16 * (1 - .3 * p)).toFixed(1));
-        }));
+        });
         if (p >= 1) H.fin(1 + 2 * Math.pow(clamp(dentro / total / .88), 1.4) - .15 * malos);
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const [x] = H.aSvg(e);
         const l = x < 150 ? -1 : 1;
         const c = cuchi[l < 0 ? 0 : 1];
         c.g.setAttribute("transform", `translate(${c.x} 118)`);
-        setTimeout((() => c.g.setAttribute("transform", `translate(${c.x} 96)`)), 90);
+        setTimeout(() => c.g.setAttribute("transform", `translate(${c.x} 96)`), 90);
         if (l !== lado) {
             malos++;
             H.sonar("no");
@@ -4050,7 +4050,7 @@ function picar(s, paso, H) {
         H.g.lado = lado;
         zi.setAttribute("opacity", lado < 0 ? .3 : 0);
         zd.setAttribute("opacity", lado > 0 ? .3 : 0);
-    }));
+    });
 }
 
 function espumar(s, paso, H) {
@@ -4121,11 +4121,11 @@ function espumar(s, paso, H) {
     let buenos = 0;
     let sueltos = 0;
     const cerrar = () => {
-        const n = esp.filter((q => q.hecho)).length;
+        const n = esp.filter(q => q.hecho).length;
         cuenta.textContent = `${buenos} / ${N}`;
         if (n >= N) H.fin(1 + 2 * Math.pow(buenos / N, 1.6) - .1 * sueltos);
     };
-    H.bucle((t => {
+    H.bucle(t => {
         const vivas = [];
         for (const q of esp) {
             if (q.hecho) continue;
@@ -4158,15 +4158,15 @@ function espumar(s, paso, H) {
             });
         }
         H.g.espumas = vivas;
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const [x, y] = H.aSvg(e);
         cuchara.setAttribute("opacity", 1);
         cuchara.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-        setTimeout((() => cuchara.setAttribute("opacity", 0)), 220);
-        const q = esp.find((z => z.e && !z.hecho && Math.hypot(z.x - x, z.y - y) < 20));
+        setTimeout(() => cuchara.setAttribute("opacity", 0), 220);
+        const q = esp.find(z => z.e && !z.hecho && Math.hypot(z.x - x, z.y - y) < 20);
         if (!q) {
             sueltos++;
             return H.sonar("no");
@@ -4176,7 +4176,7 @@ function espumar(s, paso, H) {
         buenos++;
         H.sonar("tocar");
         cerrar();
-    }));
+    });
 }
 
 function sacudir(s, paso, H) {
@@ -4377,17 +4377,17 @@ function limpiar(s, paso, H) {
     H.ayuda("Pick out the little leaves and twigs · don't touch the flowers");
     Object.assign(H.g, {
         tipo: "limpiar",
-        bits: bits.map((({x: x, y: y}) => ({
+        bits: bits.map(({x: x, y: y}) => ({
             x: x,
             y: y
-        })))
+        }))
     });
     let malos = 0;
-    s.addEventListener("pointerdown", (e => {
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const [x, y] = H.aSvg(e);
-        const b = bits.find((q => !q.hecho && Math.hypot(q.x - x, q.y - y) < 13));
+        const b = bits.find(q => !q.hecho && Math.hypot(q.x - x, q.y - y) < 13);
         if (!b) {
             malos++;
             return H.sonar("no");
@@ -4395,14 +4395,14 @@ function limpiar(s, paso, H) {
         b.hecho = true;
         b.g.remove();
         H.sonar("tocar");
-        const n = bits.filter((q => q.hecho)).length;
+        const n = bits.filter(q => q.hecho).length;
         cuenta.textContent = `${n} / ${N}`;
-        H.g.bits = bits.filter((q => !q.hecho)).map((({x: bx, y: by}) => ({
+        H.g.bits = bits.filter(q => !q.hecho).map(({x: bx, y: by}) => ({
             x: bx,
             y: by
-        })));
+        }));
         if (n >= N) H.fin(Math.max(1, 3 - .3 * malos));
-    }));
+    });
 }
 
 function brotes(s, paso, H) {
@@ -4435,7 +4435,7 @@ function brotes(s, paso, H) {
     const az = H.azarDe("brotes");
     const pos = [ [ 52, 118 ], [ 82, 104 ], [ 112, 96 ], [ 142, 92 ], [ 172, 96 ], [ 202, 102 ], [ 232, 114 ], [ 96, 132 ], [ 190, 132 ], [ 140, 124 ] ];
     const buenos = [ 0, 2, 3, 5, 7, 9 ];
-    const brs = pos.map((([x, y], i) => {
+    const brs = pos.map(([x, y], i) => {
         const bueno = buenos.includes(i);
         const g = el(s, "g", {});
         el(g, "line", {
@@ -4496,21 +4496,21 @@ function brotes(s, paso, H) {
             fase: az() * 6,
             hecho: false
         };
-    }));
+    });
     const N = buenos.length;
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
     H.ayuda("Pick only the tender tips (one bud + one leaf): swipe up on them");
     Object.assign(H.g, {
         tipo: "brotes",
-        brotes: brs.map((({x: x, y: y, bueno: bueno}) => ({
+        brotes: brs.map(({x: x, y: y, bueno: bueno}) => ({
             x: x,
             y: y - 18,
             bueno: bueno
-        })))
+        }))
     });
-    H.bucle((t => {
+    H.bucle(t => {
         for (const b of brs) if (!b.hecho) b.g.setAttribute("transform", `translate(${b.x} ${b.y}) rotate(${(Math.sin(t / 500 + b.fase) * 6).toFixed(1)})`);
-    }));
+    });
     let ini = null;
     let n = 0;
     let malos = 0;
@@ -4523,7 +4523,7 @@ function brotes(s, paso, H) {
             const [x0, y0] = ini;
             ini = null;
             if (y0 - p[1] < 16) return;
-            const b = brs.find((q => !q.hecho && Math.abs(q.x - x0) < 16 && y0 > q.y - 40 && y0 < q.y + 8));
+            const b = brs.find(q => !q.hecho && Math.abs(q.x - x0) < 16 && y0 > q.y - 40 && y0 < q.y + 8);
             if (!b) return;
             b.hecho = true;
             b.g.setAttribute("transform", `translate(${b.x} ${b.y - 60})`);
@@ -4624,7 +4624,7 @@ function red(s, paso, H) {
         vy: 0,
         rn: RN
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const nx = CX + 82 * Math.sin(t * f1 + ph);
         const ny = CY + 44 * Math.sin(t * f2);
         const ang = Math.atan2(ny - fy, nx - fx);
@@ -4635,7 +4635,7 @@ function red(s, paso, H) {
         H.g.vx = 82 * f1 * Math.cos(t * f1 + ph);
         H.g.vy = 44 * f2 * Math.cos(t * f2);
         pez.setAttribute("transform", `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) rotate(${(ang * 180 / Math.PI).toFixed(0)})`);
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
             malla.setAttribute("opacity", 1);
@@ -4652,7 +4652,7 @@ function red(s, paso, H) {
             fallos++;
             H.sonar("no");
             cuenta.textContent = fallos >= 3 ? "Got it… at last" : "Missed! Try again";
-            setTimeout((() => malla.setAttribute("opacity", 0)), 250);
+            setTimeout(() => malla.setAttribute("opacity", 0), 250);
             if (fallos >= 4) H.fin(1.2);
         }
     });
@@ -4697,14 +4697,14 @@ function palillo(s, paso, H) {
         fill: TINTA
     });
     const burb = el(s, "g", {});
-    const bs = [ 0, 1, 2, 3 ].map((i => el(burb, "circle", {
+    const bs = [ 0, 1, 2, 3 ].map(i => el(burb, "circle", {
         cx: 50 + i * 60,
         cy: 150,
         r: 2.5,
         fill: "rgb(240,250,252)",
         stroke: "rgb(150,180,190)",
         "stroke-width": 1
-    })));
+    }));
     const palo = el(s, "g", {
         opacity: 0
     });
@@ -4728,21 +4728,21 @@ function palillo(s, paso, H) {
         a: A,
         b: B
     });
-    H.bucle((t => {
+    H.bucle(t => {
         c = t / T;
         H.g.c = c;
         carne.setAttribute("fill", mezcla("rgb(214,190,186)", "rgb(252,250,246)", c / A));
         ojo.setAttribute("fill", c > .7 ? "rgb(240,240,236)" : TINTA);
-        bs.forEach(((b, i) => b.setAttribute("cy", (150 - (t / 40 + i * 13) % 30).toFixed(1))));
+        bs.forEach((b, i) => b.setAttribute("cy", (150 - (t / 40 + i * 13) % 30).toFixed(1)));
         if (c > 1.45) H.fin(1.2);
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const prof = clamp(c / A);
         palo.setAttribute("opacity", 1);
         palo.setAttribute("transform", `translate(140 ${(100 + 30 * prof).toFixed(1)})`);
-        setTimeout((() => palo.setAttribute("opacity", 0)), 450);
+        setTimeout(() => palo.setAttribute("opacity", 0), 450);
         if (c < A - .04) {
             pinchazos++;
             aviso.textContent = c < A * .6 ? "Still raw…" : "Almost…";
@@ -4751,7 +4751,7 @@ function palillo(s, paso, H) {
         }
         H.sonar("tocar");
         H.fin(H.notaDe(c - (A + B) / 2, (B - A) / 2 + TOL - .11, .3) - .12 * Math.max(0, pinchazos - 2));
-    }));
+    });
 }
 
 function aceiteTibio(s, paso, H) {
@@ -4806,7 +4806,7 @@ function aceiteTibio(s, paso, H) {
     });
     const notas = [];
     let tA = 0;
-    H.bucle((t => {
+    H.bucle(t => {
         tA = t;
         const vivos = [];
         for (const c of cams) {
@@ -4828,12 +4828,12 @@ function aceiteTibio(s, paso, H) {
         H.g.cams = vivos;
         H.g.t = t;
         if (notas.length >= N) H.fin(H.promedio(notas));
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const [x, y] = H.aSvg(e);
-        const c = cams.find((q => !q.hecho && Math.hypot(q.x - x, q.y - y) < 22));
+        const c = cams.find(q => !q.hecho && Math.hypot(q.x - x, q.y - y) < 22);
         if (!c) return;
         c.hecho = true;
         const nota = H.notaDe(tA - c.listo - 150, TOL, 900);
@@ -4841,7 +4841,7 @@ function aceiteTibio(s, paso, H) {
         c.g.setAttribute("transform", `translate(${c.x} 30)`);
         H.sonar(nota >= 2.5 ? "tocar" : "no");
         cuenta.textContent = `${notas.length} / ${N}`;
-    }));
+    });
 }
 
 function raspar(s, paso, H) {
@@ -4929,7 +4929,7 @@ function raspar(s, paso, H) {
             hoja.setAttribute("opacity", 0);
             pasadas++;
             if (toco) H.sonar("limpiar");
-            const quedan = pelos.filter((q => !q.hecho)).length;
+            const quedan = pelos.filter(q => !q.hecho).length;
             cuenta.textContent = quedan ? `${quedan} left` : "";
             if (!quedan) H.fin(Math.max(1, 3 - .25 * Math.max(0, pasadas - 2)));
         }
@@ -4999,12 +4999,12 @@ function tapita(s, paso, H) {
     let off = 0;
     let n = 0;
     const notas = [];
-    H.bucle((t => {
+    H.bucle(t => {
         off = 18 * Math.sin(2 * Math.PI * t / P) * (1 - n * .25);
         tapa.setAttribute("transform", `translate(${(150 + off).toFixed(1)} 62)`);
         H.g.off = off;
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo() || n >= N) return;
         const nota = H.notaDe(off, TOL, 14);
@@ -5021,7 +5021,7 @@ function tapita(s, paso, H) {
         });
         cuenta.textContent = `${n} / ${N}`;
         if (n >= N) H.fin(H.promedio(notas));
-    }));
+    });
 }
 
 function volar(s, paso, H) {
@@ -5164,7 +5164,7 @@ function flotar(s, paso, H) {
     const sube = [];
     for (let i = 0; i < N; i++) sube.push((1500 + az() * 2600) / H.rapido(.2));
     const tUlt = Math.max(...sube);
-    const bolas = sube.map(((ts, i) => ({
+    const bolas = sube.map((ts, i) => ({
         ts: ts,
         e: el(s, "circle", {
             cx: 90 + i * 30,
@@ -5174,7 +5174,7 @@ function flotar(s, paso, H) {
             stroke: TINTA,
             "stroke-width": 2.5
         })
-    })));
+    }));
     const cuenta = letrero(H, s, `0 / ${N} floating`);
     H.ayuda("Wait until ALL of them float, then tap to scoop them out");
     Object.assign(H.g, {
@@ -5183,19 +5183,19 @@ function flotar(s, paso, H) {
         t: 0
     });
     let tA = 0;
-    H.bucle((t => {
+    H.bucle(t => {
         tA = t;
         H.g.t = t;
         let arriba = 0;
-        bolas.forEach(((b, i) => {
+        bolas.forEach((b, i) => {
             const k = clamp((t - b.ts) / 500 + 1, 0, 1);
             if (t >= b.ts) arriba++;
             b.e.setAttribute("cy", (160 - 78 * k + Math.sin(t / 200 + i) * 2).toFixed(1));
-        }));
+        });
         cuenta.textContent = `${arriba} / ${N} floating`;
         if (t > tUlt + 4e3) H.fin(1.3);
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         if (tA < tUlt) {
@@ -5203,7 +5203,7 @@ function flotar(s, paso, H) {
             return H.fin(1.4);
         }
         H.fin(H.notaDe(tA - tUlt - 300, H.ancho(450, .3), 2500));
-    }));
+    });
 }
 
 function vigilar(s, H, {T: T, a: a, b: b, pintar: pintar, alTocar: alTocar, tol: tol = .07, tope: tope = 1.6, g: g = {}}) {
@@ -5214,18 +5214,18 @@ function vigilar(s, H, {T: T, a: a, b: b, pintar: pintar, alTocar: alTocar, tol:
         b: b,
         T: T
     });
-    H.bucle((t => {
+    H.bucle(t => {
         k = t / T;
         H.g.k = k;
         pintar(k, t);
         if (k > tope) alTocar(1.2, k);
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const nota = k < a - .25 ? 1.3 : H.notaDe(k - (a + b) / 2, (b - a) / 2 + H.ancho(tol, .35) - tol, .4);
         alTocar(nota, k);
-    }));
+    });
 }
 
 function escaldar(s, paso, H) {
@@ -5305,7 +5305,7 @@ function escaldar(s, paso, H) {
     let giro = 0;
     let previo = null;
     let tU = 0;
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tU);
         tU = t;
         giro *= Math.exp(-dt / 250);
@@ -5319,7 +5319,7 @@ function escaldar(s, paso, H) {
         tetera.setAttribute("transform", on ? "translate(244 48) rotate(-25)" : "translate(250 46)");
         masa.setAttribute("fill", mezcla("rgb(252,252,250)", "rgb(236,240,236)", agua));
         if (agua >= 1) H.fin(H.notaDe(grumo, H.ancho(.1, .35), .4));
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
             on = true;
@@ -5376,14 +5376,14 @@ function transparente(s, paso, H) {
             "stroke-width": 2.5
         }));
     }
-    const vapor = [ 0, 1, 2 ].map((i => el(s, "path", {
+    const vapor = [ 0, 1, 2 ].map(i => el(s, "path", {
         d: `M${100 + i * 50} 70 q-6 -10 0 -20 q6 -10 0 -20`,
         fill: "none",
         stroke: "rgb(250,250,250)",
         "stroke-width": 4,
         "stroke-linecap": "round",
         opacity: .7
-    })));
+    }));
     H.ayuda("Watch the skin turn see-through · tap when you can see the pink shrimp");
     vigilar(s, H, {
         T: 4200 / H.rapido(.2),
@@ -5393,11 +5393,11 @@ function transparente(s, paso, H) {
             tipo: "transparente"
         },
         pintar: (k, t) => {
-            ds.forEach((d => {
+            ds.forEach(d => {
                 d.setAttribute("opacity", clamp(1 - .55 * k, .4, 1).toFixed(2));
                 d.setAttribute("fill", k > 1.35 ? "rgb(230,226,214)" : "rgb(250,250,246)");
-            }));
-            vapor.forEach(((v, i) => v.setAttribute("transform", `translate(0 ${(-((t / 30 + i * 9) % 12)).toFixed(1)})`)));
+            });
+            vapor.forEach((v, i) => v.setAttribute("transform", `translate(0 ${(-((t / 30 + i * 9) % 12)).toFixed(1)})`));
         },
         alTocar: nota => H.fin(nota)
     });
@@ -5520,13 +5520,13 @@ function ventanita(s, paso, H) {
             ry: 6,
             fill: "rgb(255,214,90)"
         });
-        const manchas = [ 0, 1, 2, 3, 4, 5 ].map((() => el(s, "circle", {
+        const manchas = [ 0, 1, 2, 3, 4, 5 ].map(() => el(s, "circle", {
             cx: x - 12 + az() * 24,
             cy: 106 + az() * 6,
             r: 2.5,
             fill: "rgb(110,60,30)",
             opacity: 0
-        })));
+        }));
         tartas.push({
             crema: crema,
             manchas: manchas
@@ -5552,8 +5552,8 @@ function ventanita(s, paso, H) {
         },
         pintar: k => {
             const n = Math.floor(k * 6);
-            tartas.forEach((q => q.manchas.forEach(((m, j) => m.setAttribute("opacity", j < n ? 1 : 0)))));
-            tartas.forEach((q => q.crema.setAttribute("fill", k > 1 ? "rgb(170,110,50)" : "rgb(255,214,90)")));
+            tartas.forEach(q => q.manchas.forEach((m, j) => m.setAttribute("opacity", j < n ? 1 : 0)));
+            tartas.forEach(q => q.crema.setAttribute("fill", k > 1 ? "rgb(170,110,50)" : "rgb(255,214,90)"));
             cuenta.textContent = `${Math.min(6, n)} spots`;
         },
         alTocar: nota => H.fin(nota)
@@ -5609,7 +5609,7 @@ function hojasPlancha(s, paso, H) {
         t0: null,
         t: 0
     });
-    H.bucle((t => {
+    H.bucle(t => {
         tA = t;
         H.g.t = t;
         if (t0 === null) return;
@@ -5620,7 +5620,7 @@ function hojasPlancha(s, paso, H) {
             hoja.setAttribute("fill", "rgb(214,170,110)");
             levantar(1.2);
         }
-    }));
+    });
     const levantar = nota => {
         notas.push(nota);
         n++;
@@ -5641,7 +5641,7 @@ function hojasPlancha(s, paso, H) {
         H.sonar(nota >= 2.5 ? "tocar" : "no");
         if (n >= N) H.fin(H.promedio(notas));
     };
-    s.addEventListener("pointerdown", (e => {
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         if (t0 === null) {
@@ -5649,12 +5649,12 @@ function hojasPlancha(s, paso, H) {
             H.g.t0 = tA;
             hoja.setAttribute("r", 58);
             bola.setAttribute("transform", "translate(0 70)");
-            setTimeout((() => bola.setAttribute("transform", "")), 200);
+            setTimeout(() => bola.setAttribute("transform", ""), 200);
             return H.sonar("tocar");
         }
         const k = (tA - t0) / T;
         levantar(k < .6 ? 1.4 : H.notaDe(k - 1, H.ancho(.15, .35), .5));
-    }));
+    });
 }
 
 function budare(s, paso, H) {
@@ -5701,7 +5701,7 @@ function budare(s, paso, H) {
         t0: 0,
         lado: 0
     });
-    H.bucle((t => {
+    H.bucle(t => {
         tA = t;
         H.g.t = t;
         const k = (t - t0) / T;
@@ -5716,7 +5716,7 @@ function budare(s, paso, H) {
             notas.push(1.2);
             paso2();
         }
-    }));
+    });
     const paso2 = () => {
         if (lado === 0) {
             lado = 1;
@@ -5729,7 +5729,7 @@ function budare(s, paso, H) {
             arepa.setAttribute("stroke-width", 3);
         } else H.fin(H.promedio(notas));
     };
-    s.addEventListener("pointerdown", (e => {
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const k = (tA - t0) / T;
@@ -5737,7 +5737,7 @@ function budare(s, paso, H) {
         notas.push(nota);
         H.sonar(nota >= 2.5 ? "tocar" : "no");
         paso2();
-    }));
+    });
 }
 
 function bolsa(s, paso, H) {
@@ -5880,7 +5880,7 @@ function gelatina(s, paso, H) {
         tipo: "gelatina",
         amp: 1
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tU);
         tU = t;
         amp *= Math.exp(-dt / (650 / H.rapido(.2)));
@@ -5888,8 +5888,8 @@ function gelatina(s, paso, H) {
         med.poner(amp);
         const w = Math.sin(t / 45) * amp;
         gel.setAttribute("transform", `translate(${(w * 6).toFixed(1)} 0) skewX(${(w * 8).toFixed(1)})`);
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const nota = H.notaDe(Math.max(0, amp - .06), H.ancho(.09, .35), .5);
@@ -5907,7 +5907,7 @@ function gelatina(s, paso, H) {
         cuenta.textContent = `${n} / ${N}`;
         amp = 1;
         if (n >= N) H.fin(H.promedio(notas));
-    }));
+    });
 }
 
 function desmechar(s, paso, H) {
@@ -6040,12 +6040,12 @@ function remojar(s, paso, H) {
         a: A,
         b: B
     });
-    H.bucle((t => {
+    H.bucle(t => {
         tA = t;
         const k = dentro ? (t - tD) / T : 0;
         H.g.k = k;
         med.poner(k / 1.6);
-    }));
+    });
     arrastrar(s, H, {
         mover: p => {
             pat.setAttribute("transform", `translate(${clamp(p[0], 80, 220).toFixed(1)} ${clamp(p[1], 30, 150).toFixed(1)})`);
@@ -6090,7 +6090,7 @@ function sinAbrir(s, paso, H) {
         stroke: TINTA,
         "stroke-width": 3
     });
-    const panes = [ 0, 1, 2 ].map((i => el(s, "ellipse", {
+    const panes = [ 0, 1, 2 ].map(i => el(s, "ellipse", {
         cx: 100 + i * 50,
         cy: 128,
         rx: 18,
@@ -6098,7 +6098,7 @@ function sinAbrir(s, paso, H) {
         fill: H.MASA_R,
         stroke: TINTA,
         "stroke-width": 2.5
-    })));
+    }));
     el(s, "rect", {
         x: 62,
         y: 52,
@@ -6115,14 +6115,14 @@ function sinAbrir(s, paso, H) {
         g: {
             tipo: "sin_abrir"
         },
-        pintar: k => panes.forEach(((p, i) => {
+        pintar: k => panes.forEach((p, i) => {
             p.setAttribute("ry", (8 + 12 * clamp(k)).toFixed(1));
             p.setAttribute("cy", (128 - 10 * clamp(k)).toFixed(1));
             p.setAttribute("fill", k > 1.3 ? "rgb(170,110,50)" : mezcla(H.MASA_R, "rgb(222,160,70)", clamp(k - .5) * 2));
             void i;
-        })),
+        }),
         alTocar: (nota, k) => {
-            if (k < .75) panes.forEach((p => p.setAttribute("ry", 6)));
+            if (k < .75) panes.forEach(p => p.setAttribute("ry", 6));
             H.fin(nota);
         }
     });
@@ -6335,9 +6335,9 @@ function armar(s, paso, H) {
     });
     const capa = el(s, "g", {});
     const az = H.azarDe("armar");
-    const pos = ORDEN.map(((_, i) => i)).sort((() => az() - .5));
+    const pos = ORDEN.map((_, i) => i).sort(() => az() - .5);
     const alto = Math.min(24, 168 / ORDEN.length);
-    const botones = ORDEN.map((([nombre, color], i) => {
+    const botones = ORDEN.map(([nombre, color], i) => {
         const k = pos[i];
         const x = 236;
         const y = 30 + k * alto + alto / 2;
@@ -6367,7 +6367,7 @@ function armar(s, paso, H) {
             nombre: nombre,
             alto: alto
         };
-    }));
+    });
     const cartel = letrero(H, s, `Next: ${ORDEN[0][0]}`, 14, 24, "start");
     H.ayuda(paso.ayuda || "Add the fillings in the tamal's order: tap the one shown at the top");
     let i = 0;
@@ -6379,11 +6379,11 @@ function armar(s, paso, H) {
             y: botones[0].y
         }
     });
-    s.addEventListener("pointerdown", (e => {
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const [x, y] = H.aSvg(e);
-        const b = botones.find((q => !q.usado && Math.abs(q.x - x) < 62 && Math.abs(q.y - y) < q.alto / 2));
+        const b = botones.find(q => !q.usado && Math.abs(q.x - x) < 62 && Math.abs(q.y - y) < q.alto / 2);
         if (!b) return;
         if (b.nombre !== ORDEN[i][0]) {
             malos++;
@@ -6405,12 +6405,12 @@ function armar(s, paso, H) {
         i++;
         if (i >= ORDEN.length) return H.fin(Math.max(1, 3 - .3 * malos));
         cartel.textContent = `Next: ${ORDEN[i][0]}`;
-        const sg = botones.find((q => !q.usado && q.nombre === ORDEN[i][0]));
+        const sg = botones.find(q => !q.usado && q.nombre === ORDEN[i][0]);
         H.g.sig = {
             x: sg.x,
             y: sg.y
         };
-    }));
+    });
 }
 
 function quesoEstira(s, paso, H) {
@@ -6583,22 +6583,22 @@ function tostar(s, paso, H) {
     let off = 0;
     let mov = 0;
     let tU = 0;
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tU);
         tU = t;
         mov *= Math.exp(-dt / 300);
         const parejo = clamp(mov / .15);
         let suma = 0;
-        granos.forEach((g => {
+        granos.forEach(g => {
             const f = parejo + (1 - parejo) * g.sesgo * 1.5;
             g.r += dt * 11e-5 * f * H.rapido(.2);
             suma += g.r;
             g.e.setAttribute("fill", g.r < .5 ? mezcla("rgb(150,170,90)", "rgb(200,150,80)", g.r * 2) : mezcla("rgb(200,150,80)", "rgb(50,30,20)", (g.r - .5) * 2));
-        }));
+        });
         const r = suma / granos.length;
         H.g.r = r;
         med.poner(r);
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
             x0 = p[0] - off;
@@ -6614,12 +6614,12 @@ function tostar(s, paso, H) {
             x0 = null;
         }
     });
-    H.boton("Done ✓", (() => {
-        const rs = granos.map((g => g.r));
-        const m = rs.reduce(((a, b) => a + b), 0) / rs.length;
-        const desv = Math.sqrt(rs.reduce(((a, b) => a + (b - m) ** 2), 0) / rs.length);
+    H.boton("Done ✓", () => {
+        const rs = granos.map(g => g.r);
+        const m = rs.reduce((a, b) => a + b, 0) / rs.length;
+        const desv = Math.sqrt(rs.reduce((a, b) => a + (b - m) ** 2, 0) / rs.length);
         H.fin(H.notaDe(m - (A + B) / 2, (B - A) / 2, .3) - Math.max(0, desv - .05) * 6);
-    }));
+    });
 }
 
 function pelusa(s, paso, H) {
@@ -6689,7 +6689,7 @@ function pelusa(s, paso, H) {
                 q.v--;
                 q.e.setAttribute("opacity", q.v ? .5 : 0);
             }
-            const quedan = pelos.filter((q => q.v > 0)).length;
+            const quedan = pelos.filter(q => q.v > 0).length;
             cuenta.textContent = quedan ? `${quedan} left` : "";
             if (!quedan) H.fin(H.notaDe(Math.max(0, (H.ahora() - t0) / 1e3 - 4), H.ancho(3, .35), 8));
         },
@@ -6720,14 +6720,14 @@ function gota(s, paso, H) {
         rx: 4,
         fill: "rgb(250,236,190)"
     });
-    const burb = [ 0, 1, 2, 3 ].map((i => el(s, "circle", {
+    const burb = [ 0, 1, 2, 3 ].map(i => el(s, "circle", {
         cx: 46 + i * 24,
         cy: 110,
         r: 4,
         fill: "rgb(255,246,214)",
         stroke: TINTA,
         "stroke-width": 1
-    })));
+    }));
     el(s, "text", {
         x: 82,
         y: 86,
@@ -6780,17 +6780,17 @@ function gota(s, paso, H) {
         a: A,
         b: B
     });
-    H.bucle((t => {
+    H.bucle(t => {
         k = t / T;
         H.g.k = k;
         almibar.setAttribute("fill", k > 1.3 ? "rgb(110,60,30)" : mezcla("rgb(250,236,190)", "rgb(214,130,50)", k));
-        burb.forEach(((b, i) => b.setAttribute("cy", (112 + (t / (30 - 12 * clamp(k)) + i * 9) % 28).toFixed(1))));
+        burb.forEach((b, i) => b.setAttribute("cy", (112 + (t / (30 - 12 * clamp(k)) + i * 9) % 28).toFixed(1)));
         if (k > 1.5) {
             cartel.textContent = "Burnt…";
             H.fin(1.2);
         }
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo() || ocupado) return;
         ocupado = true;
@@ -6806,8 +6806,8 @@ function gota(s, paso, H) {
             stroke: TINTA,
             "stroke-width": 1.5
         });
-        setTimeout((() => gotaE.setAttribute("cy", 160)), 60);
-        setTimeout((() => {
+        setTimeout(() => gotaE.setAttribute("cy", 160), 60);
+        setTimeout(() => {
             cuchara.setAttribute("opacity", 0);
             resultado.innerHTML = "";
             const col = mezcla("rgb(250,236,190)", "rgb(214,130,50)", kk);
@@ -6851,8 +6851,8 @@ function gota(s, paso, H) {
             cartel.textContent = "Ready to dip the fruit";
             H.sonar("grieta");
             H.fin(H.notaDe(kk - (A + B) / 2, (B - A) / 2 + H.ancho(.1, .35) - .1, .35) - .12 * Math.max(0, pruebas - 2));
-        }), 380);
-    }));
+        }, 380);
+    });
 }
 
 function pitillo(s, paso, H) {
@@ -7012,7 +7012,7 @@ function voltear(s, paso, H) {
             });
             const nota = H.notaDe(v - (A + B) / 2, (B - A) / 2 + H.ancho(.1, .35) - .1, .5);
             H.sonar(nota >= 2.5 ? "tocar" : "no");
-            setTimeout((() => cosa.setAttribute("opacity", 0)), 250);
+            setTimeout(() => cosa.setAttribute("opacity", 0), 250);
             H.fin(nota);
         }
     });
@@ -7044,7 +7044,7 @@ function extender(s, paso, H) {
             opacity: i === 0 ? 1 : 0
         })
     });
-    anillos.forEach(((a, i) => a.e.setAttribute("r", (R * (i + .5) / 6).toFixed(1))));
+    anillos.forEach((a, i) => a.e.setAttribute("r", (R * (i + .5) / 6).toFixed(1)));
     const paleta = el(s, "g", {
         transform: `translate(${CX + R + 30} ${CY})`
     });
@@ -7096,7 +7096,7 @@ function extender(s, paso, H) {
                 anillos[i].v = Math.min(1, anillos[i].v + mov * .006);
                 anillos[i].e.setAttribute("opacity", anillos[i].v.toFixed(2));
             }
-            const hecho = anillos.filter((a => a.v >= 1)).length;
+            const hecho = anillos.filter(a => a.v >= 1).length;
             cuenta.textContent = `${Math.round(hecho / 6 * 100)}%`;
             H.g.anillo = hecho;
             if (hecho >= 6) {
@@ -7167,7 +7167,7 @@ function helado(s, paso, H) {
             const q = pts[pts.length - 1];
             if (p[0] > 40 && p[0] < 190 && p[1] > 90 && p[1] < 180) largo += Math.hypot(p[0] - q[0], p[1] - q[1]);
             pts.push(p);
-            traz.setAttribute("d", pts.map(((z, i) => `${i ? "L" : "M"}${z[0].toFixed(1)} ${z[1].toFixed(1)}`)).join(" "));
+            traz.setAttribute("d", pts.map((z, i) => `${i ? "L" : "M"}${z[0].toFixed(1)} ${z[1].toFixed(1)}`).join(" "));
             bola.setAttribute("r", Math.min(34, largo / 5).toFixed(1));
         },
         arriba: () => {
@@ -7273,12 +7273,12 @@ function unaDireccion(s, paso, H) {
             H.g.v = v;
             med.poner(v);
             relleno.setAttribute("fill", mezcla("rgb(214,150,130)", "rgb(196,120,110)", v));
-            motas.forEach(((m, i) => {
+            motas.forEach((m, i) => {
                 const a2 = ang + i * Math.PI * 2 / motas.length;
                 const rr = .35 + .5 * (i % 3 / 2);
                 m.setAttribute("cx", (CX + 60 * rr * Math.cos(a2)).toFixed(1));
                 m.setAttribute("cy", (CY - 18 + 13 * rr * Math.sin(a2)).toFixed(1));
-            }));
+            });
             if (v >= 1) {
                 previo = null;
                 H.fin(Math.max(1, 3 - .35 * cambios));
@@ -7375,7 +7375,7 @@ function tofuPalma(s, paso, H) {
     H.ayuda("Cut the soft tofu on your palm: slow, gentle strokes down each line");
     Object.assign(H.g, {
         tipo: "tofu",
-        guias: guias.map((g => g.x)),
+        guias: guias.map(g => g.x),
         vlim: VLIM
     });
     let ini = null;
@@ -7394,7 +7394,7 @@ function tofuPalma(s, paso, H) {
             const x = (p[0] + ini.p[0]) / 2;
             ini = null;
             if (Math.abs(dy) < 30) return;
-            const g = guias.find((q => !q.hecho && Math.abs(q.x - x) < 14));
+            const g = guias.find(q => !q.hecho && Math.abs(q.x - x) < 14);
             if (!g) return H.sonar("no");
             g.hecho = true;
             g.e.setAttribute("opacity", 0);
@@ -7410,7 +7410,7 @@ function tofuPalma(s, paso, H) {
                 "stroke-width": roto ? 3 : 1.5
             });
             H.sonar(roto ? "no" : "tocar");
-            const n = guias.filter((q => q.hecho)).length;
+            const n = guias.filter(q => q.hecho).length;
             cuenta.textContent = `${n} / ${N}`;
             if (n >= N) H.fin(H.promedio(notas));
         }
@@ -7484,7 +7484,7 @@ function pintarHuevo(s, paso, H) {
             });
             if (d > R + 4) fuera += m;
             for (const q of pts) if (!q.ok && Math.hypot(q.x - p[0], q.y - p[1]) < 12) q.ok = true;
-            const n = pts.filter((q => q.ok)).length;
+            const n = pts.filter(q => q.ok).length;
             cuenta.textContent = `${Math.round(n / pts.length * 100)}%`;
             if (n >= pts.length) {
                 previo = null;
@@ -7515,12 +7515,12 @@ function glasear(s, paso, H) {
         stroke: TINTA,
         "stroke-width": 3
     });
-    const brasas = [ 0, 1, 2, 3, 4 ].map((i => el(s, "circle", {
+    const brasas = [ 0, 1, 2, 3, 4 ].map(i => el(s, "circle", {
         cx: 60 + i * 45,
         cy: 178,
         r: 6,
         fill: "rgb(240,110,50)"
-    })));
+    }));
     el(s, "line", {
         x1: 20,
         y1: Y0 + ALTO / 2,
@@ -7615,40 +7615,40 @@ function glasear(s, paso, H) {
         if (y < 0) y += total;
         return Y0 + y - total / 2 + ALTO / 2 + FR / 2;
     };
-    H.bucle((t => {
+    H.bucle(t => {
         off = t / P * NF * FR % (NF * FR);
-        franjas.forEach(((f, i) => {
+        franjas.forEach((f, i) => {
             const y1 = Math.max(Y0 + 4, centro(i) - FR / 2 + 2);
             const y2 = Math.min(Y0 + ALTO - 4, centro(i) + FR / 2 - 2);
             if (y2 <= y1) return f.e.setAttribute("opacity", 0);
             f.e.setAttribute("opacity", 1);
             f.e.setAttribute("y", y1.toFixed(1));
             f.e.setAttribute("height", (y2 - y1).toFixed(1));
-        }));
-        brasas.forEach(((b, i) => b.setAttribute("r", (6 + Math.sin(t / 150 + i) * 1.5).toFixed(1))));
+        });
+        brasas.forEach((b, i) => b.setAttribute("r", (6 + Math.sin(t / 150 + i) * 1.5).toFixed(1)));
         let mejor = null;
-        franjas.forEach(((f, i) => {
+        franjas.forEach((f, i) => {
             if (!f.palida || f.hecha) return;
             const dy = centro(i) - ZY;
             if (dy > -FR / 2 && (mejor === null || dy < mejor)) mejor = dy;
-        }));
+        });
         H.g.dy = mejor;
         H.g.vel = NF * FR / P;
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         brocha.setAttribute("transform", `translate(${X1 - 10} ${ZY})`);
-        setTimeout((() => brocha.setAttribute("transform", `translate(${X1 + 22} ${ZY})`)), 160);
+        setTimeout(() => brocha.setAttribute("transform", `translate(${X1 + 22} ${ZY})`), 160);
         let mej = -1;
         let dm = 1e9;
-        franjas.forEach(((f, i) => {
+        franjas.forEach((f, i) => {
             const d = Math.abs(centro(i) - ZY);
             if (d < dm) {
                 dm = d;
                 mej = i;
             }
-        }));
+        });
         const f = franjas[mej];
         if (!f.palida || f.hecha || dm > FR / 2) {
             aviso.textContent = f.hecha ? "Already glazed" : "Wait for a pale one";
@@ -7665,7 +7665,7 @@ function glasear(s, paso, H) {
         H.g.n = hechas;
         cuenta.textContent = `${hechas} / ${N}`;
         if (hechas >= N) H.fin(H.promedio(notas));
-    }));
+    });
 }
 
 function blanquear(s, paso, H) {
@@ -7769,7 +7769,7 @@ function blanquear(s, paso, H) {
         a: A,
         b: B
     });
-    H.bucle((t => {
+    H.bucle(t => {
         tA = t;
         if (enOlla) {
             k = (t - tD) / T;
@@ -7777,7 +7777,7 @@ function blanquear(s, paso, H) {
             med.poner(k / 1.8);
             bok.firstChild.setAttribute("fill", mezcla("rgb(110,170,80)", k > 1.4 ? "rgb(120,130,60)" : "rgb(60,190,80)", clamp(k)));
         }
-    }));
+    });
     arrastrar(s, H, {
         mover: p => {
             bok.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`);
@@ -7876,12 +7876,12 @@ function despegar(s, paso, H) {
     let quema = 0;
     let tMov = 0;
     let tU = 0;
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tU);
         tU = t;
         if (v > .05 && H.ahora() - tMov > 500) quema += dt * 2e-4;
         quemado.setAttribute("opacity", clamp(quema * 2).toFixed(2));
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
             previo = Math.atan2(p[1] - CY, p[0] - CX);
@@ -7898,7 +7898,7 @@ function despegar(s, paso, H) {
             v = Math.min(1, v + Math.abs(d) * .013 * H.rapido(.2));
             H.g.v = v;
             med.poner(v);
-            pegado.forEach(((q, i) => q.setAttribute("opacity", i < 10 * (1 - v) ? 1 : 0)));
+            pegado.forEach((q, i) => q.setAttribute("opacity", i < 10 * (1 - v) ? 1 : 0));
             pasta.setAttribute("rx", (90 - 40 * v).toFixed(1));
             pasta.setAttribute("ry", (52 - 20 * v).toFixed(1));
             pasta.setAttribute("fill", mezcla("rgb(150,50,56)", "rgb(110,30,40)", v));
@@ -7970,9 +7970,9 @@ function rizar(s, paso, H) {
                 segs[i].ok = true;
                 segs[i].e.setAttribute("opacity", 1);
             }
-            const n = segs.filter((q => q.ok)).length;
+            const n = segs.filter(q => q.ok).length;
             cuenta.textContent = `${Math.round(n / 16 * 100)}%`;
-            if (n >= 16) H.fin(H.notaDe(desv.reduce(((x, y) => x + y), 0) / desv.length, TOL, 14));
+            if (n >= 16) H.fin(H.notaDe(desv.reduce((x, y) => x + y, 0) / desv.length, TOL, 14));
         }
     });
 }
@@ -8018,13 +8018,13 @@ function yemas(s, paso, H) {
         tipo: "yemas",
         yemas: []
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tU);
         tU = t;
-        H.g.yemas = ys.filter((q => q.hp > 0)).map((q => ({
+        H.g.yemas = ys.filter(q => q.hp > 0).map(q => ({
             x: q.x,
             y: q.y
-        })));
+        }));
         for (const q of ys) {
             if (q.hp <= 0) continue;
             q.x += q.vx * dt;
@@ -8032,12 +8032,12 @@ function yemas(s, paso, H) {
             q.e.setAttribute("cx", q.x.toFixed(1));
             q.e.setAttribute("cy", q.y.toFixed(1));
         }
-    }));
-    s.addEventListener("pointerdown", (e => {
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const [x, y] = H.aSvg(e);
-        const q = ys.find((z => z.hp > 0 && Math.hypot(z.x - x, z.y - y) < 18));
+        const q = ys.find(z => z.hp > 0 && Math.hypot(z.x - x, z.y - y) < 18);
         if (!q) {
             malos++;
             return H.sonar("no");
@@ -8047,12 +8047,12 @@ function yemas(s, paso, H) {
         q.e.setAttribute("r", 6 + q.hp * 3);
         q.e.setAttribute("ry", 8);
         if (q.hp <= 0) q.e.setAttribute("opacity", 0);
-        const n = ys.filter((z => z.hp <= 0)).length;
+        const n = ys.filter(z => z.hp <= 0).length;
         pure.setAttribute("rx", 20 * n);
         pure.setAttribute("ry", 9 * n);
         cuenta.textContent = `${n} / ${N}`;
         if (n >= N) H.fin(Math.max(1, 3 - .2 * malos));
-    }));
+    });
 }
 
 function chile(s, paso, H) {
@@ -8109,11 +8109,11 @@ function chile(s, paso, H) {
         fill: "rgb(240,190,60)"
     });
     const chis = el(s, "g", {});
-    const cs = [ 0, 1, 2, 3, 4 ].map((() => el(chis, "circle", {
+    const cs = [ 0, 1, 2, 3, 4 ].map(() => el(chis, "circle", {
         r: 2.5,
         fill: "rgb(255,240,180)",
         opacity: 0
-    })));
+    }));
     const med = medidor(H, s, {
         x: 20,
         y: 40,
@@ -8134,7 +8134,7 @@ function chile(s, paso, H) {
         a: A,
         b: B
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tU);
         tU = t;
         if (on) v = Math.min(1.1, v + dt * 35e-5 * H.rapido(.2) * (.7 + .6 * Math.abs(Math.sin(t / 200))));
@@ -8143,12 +8143,12 @@ function chile(s, paso, H) {
         chil.setAttribute("fill", v > .9 ? "rgb(90,30,20)" : mezcla("rgb(160,60,40)", "rgb(230,40,30)", v / .7));
         chorro.setAttribute("height", on ? 66 : 0);
         olla.setAttribute("transform", on ? "translate(222 44) rotate(-30)" : "translate(230 40)");
-        cs.forEach(((c, i) => {
+        cs.forEach((c, i) => {
             c.setAttribute("opacity", on ? 1 : 0);
             c.setAttribute("cx", (110 + i * 20 + Math.sin(t / 50 + i) * 6).toFixed(1));
             c.setAttribute("cy", (112 - (t / 6 + i * 13) % 26).toFixed(1));
-        }));
-    }));
+        });
+    });
     arrastrar(s, H, {
         abajo: () => {
             on = true;
@@ -8208,7 +8208,7 @@ function aplaudir(s, paso, H) {
             const de = dx > 0 ? -1 : 1;
             const m = de < 0 ? mi : md;
             m.setAttribute("transform", `translate(${de < 0 ? 90 : 210} 120) scale(${de < 0 ? 1.3 : -1.3} 1.3)`);
-            setTimeout((() => m.setAttribute("transform", `translate(${de < 0 ? 50 : 250} 120) scale(${de < 0 ? 1.3 : -1.3} 1.3)`)), 150);
+            setTimeout(() => m.setAttribute("transform", `translate(${de < 0 ? 50 : 250} 120) scale(${de < 0 ? 1.3 : -1.3} 1.3)`), 150);
             if (de !== lado) {
                 malos++;
                 return H.sonar("no");
@@ -8217,7 +8217,7 @@ function aplaudir(s, paso, H) {
             lado = -lado;
             H.g.lado = lado;
             H.sonar("tocar");
-            capas.forEach(((c, i) => c.setAttribute("cy", (136 - i * (6 + n * 1.5)).toFixed(1))));
+            capas.forEach((c, i) => c.setAttribute("cy", (136 - i * (6 + n * 1.5)).toFixed(1)));
             cuenta.textContent = `${n} / ${N}`;
             if (n >= N) H.fin(Math.max(1, 3 - .3 * malos));
         }
@@ -8290,7 +8290,7 @@ function soya(s, paso, H) {
         cx: CX,
         cy: CY - 14
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tU);
         tU = t;
         if (on) soy = Math.min(1.2, soy + dt * 3e-4 * H.rapido(.2));
@@ -8307,7 +8307,7 @@ function soya(s, paso, H) {
             ry: 3,
             fill: "rgb(80,40,20)"
         });
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
             on = p[0] > 200;
@@ -8322,10 +8322,10 @@ function soya(s, paso, H) {
             on = false;
         }
     });
-    H.boton("Done ✓", (() => {
+    H.boton("Done ✓", () => {
         if (soy < .15) return;
         H.fin(H.notaDe(soy - (A + B) / 2, (B - A) / 2, .3) - 1.2 * Math.max(0, 1 - mezclado));
-    }));
+    });
 }
 
 function masaje(s, paso, H) {
@@ -8390,7 +8390,7 @@ function masaje(s, paso, H) {
                 fill: "rgba(150,80,40,0.35)"
             });
             for (const q of pts) if (!q.ok && Math.hypot(q.x - p[0], q.y - p[1]) < 14) q.ok = true;
-            const n = pts.filter((q => q.ok)).length;
+            const n = pts.filter(q => q.ok).length;
             cuenta.textContent = `${Math.round(n / pts.length * 100)}%`;
             if (n >= pts.length) H.fin(H.notaDe(Math.max(0, (H.ahora() - t0) / 1e3 - 5), H.ancho(3, .35), 8));
         }
@@ -8399,7 +8399,7 @@ function masaje(s, paso, H) {
 
 function pulpa(s, paso, H) {
     const {el: el, TINTA: TINTA} = H;
-    const mitades = [ 80, 200 ].map((cx => {
+    const mitades = [ 80, 200 ].map(cx => {
         el(s, "circle", {
             cx: cx,
             cy: 100,
@@ -8436,7 +8436,7 @@ function pulpa(s, paso, H) {
             cx: cx,
             sem: sem
         };
-    }));
+    });
     el(s, "path", {
         d: "M110 160 Q114 196 150 196 Q186 196 190 160 Z",
         fill: "rgb(236,240,246)",
@@ -8459,7 +8459,7 @@ function pulpa(s, paso, H) {
     let fuera = 0;
     arrastrar(s, H, {
         mover: p => {
-            const m = mitades.find((q => Math.hypot(p[0] - q.cx, p[1] - 100) < 40));
+            const m = mitades.find(q => Math.hypot(p[0] - q.cx, p[1] - 100) < 40);
             if (!m) {
                 fuera++;
                 return;
@@ -8468,8 +8468,8 @@ function pulpa(s, paso, H) {
                 q.ok = true;
                 q.e.setAttribute("opacity", 0);
             }
-            const total = mitades.reduce(((a, q) => a + q.sem.length), 0);
-            const n = mitades.reduce(((a, q) => a + q.sem.filter((z => z.ok)).length), 0);
+            const total = mitades.reduce((a, q) => a + q.sem.length, 0);
+            const n = mitades.reduce((a, q) => a + q.sem.filter(z => z.ok).length, 0);
             enVaso.setAttribute("rx", 34 * n / total);
             enVaso.setAttribute("ry", 10 * n / total);
             cuenta.textContent = `${Math.round(n / total * 100)}%`;
@@ -8502,12 +8502,12 @@ function flor(s, paso, H) {
         stroke: TINTA,
         "stroke-width": 3
     });
-    const vetas = [ 0, 1, 2, 3 ].map((() => el(s, "path", {
+    const vetas = [ 0, 1, 2, 3 ].map(() => el(s, "path", {
         d: "",
         fill: "none",
         stroke: "rgb(150,190,80)",
         "stroke-width": 2
-    })));
+    }));
     const cortesG = el(s, "g", {});
     const marca = el(s, "path", {
         d: "",
@@ -8549,20 +8549,20 @@ function flor(s, paso, H) {
         N: N,
         sitio: 0
     });
-    H.bucle((t => {
+    H.bucle(t => {
         fase = t / P % 1 * 2 * Math.PI;
         const pinta = (e, a, base) => {
             e.setAttribute("d", linea(a));
             e.setAttribute("opacity", Math.cos(a) > 0 ? base : 0);
         };
         pinta(marca, fase - sitio, 1);
-        vetas.forEach(((v, i) => pinta(v, fase + .8 + i * Math.PI / 2, .8)));
-        cortes.forEach((c => {
+        vetas.forEach((v, i) => pinta(v, fase + .8 + i * Math.PI / 2, .8));
+        cortes.forEach(c => {
             pinta(c.e, fase - c.a, 1);
             pinta(c.e2, fase - c.a, 1);
-        }));
-    }));
-    s.addEventListener("pointerdown", (e => {
+        });
+    });
+    s.addEventListener("pointerdown", e => {
         e.preventDefault();
         if (!H.vivo()) return;
         const x = RX * Math.sin(fase - sitio);
@@ -8592,7 +8592,7 @@ function flor(s, paso, H) {
         cuenta.textContent = `${notas.length} / ${N}`;
         H.g.n = notas.length;
         if (notas.length >= N) H.fin(H.promedio(notas));
-    }));
+    });
 }
 
 function solos(s, paso, H) {
@@ -8614,13 +8614,13 @@ function solos(s, paso, H) {
         fill: "rgb(236,190,80)",
         opacity: .85
     });
-    const llamas = [ 0, 1, 2, 3, 4 ].map((i => el(s, "path", {
+    const llamas = [ 0, 1, 2, 3, 4 ].map(i => el(s, "path", {
         d: `M${100 + i * 25} 194 Q${108 + i * 25} 180 ${114 + i * 25} 194 Z`,
         fill: "rgb(240,110,50)",
         stroke: TINTA,
         "stroke-width": 1.5
-    })));
-    const bs = [ 0, 1, 2 ].map((i => {
+    }));
+    const bs = [ 0, 1, 2 ].map(i => {
         const g = el(s, "g", {
             transform: `translate(${110 + i * 40} 132)`
         });
@@ -8647,7 +8647,7 @@ function solos(s, paso, H) {
             roto: false,
             listo: .9 + i * .12
         };
-    }));
+    });
     const med = medidor(H, s, {
         x: 70,
         y: 22,
@@ -8667,15 +8667,15 @@ function solos(s, paso, H) {
         a: A,
         b: B
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tU);
         tU = t;
         T = clamp(T + dt * ((on ? 4e-4 : -3e-4) + 6e-5 * Math.sin(t / 600)) * H.rapido(.25), .05, 1);
         H.g.T = T;
         med.poner(T);
-        llamas.forEach((l => l.setAttribute("transform", `translate(0 ${on ? -6 : 0})`)));
+        llamas.forEach(l => l.setAttribute("transform", `translate(0 ${on ? -6 : 0})`));
         let vueltas = 0;
-        bs.forEach((b => {
+        bs.forEach(b => {
             if (T >= A) b.c += dt * 3e-4 * (T > B ? 1.4 : 1);
             if (T > .85 && !b.roto) {
                 b.roto = true;
@@ -8686,9 +8686,9 @@ function solos(s, paso, H) {
             vueltas += v;
             b.g.setAttribute("transform", `translate(${b.x} 132) rotate(${v * 180})`);
             b.cuerpo.setAttribute("fill", mezcla("rgb(252,236,190)", "rgb(222,150,50)", clamp(b.c / (b.listo * 2))));
-        }));
-        if (vueltas >= 6) H.fin(Math.max(1, 3 - .6 * bs.filter((b => b.roto)).length));
-    }));
+        });
+        if (vueltas >= 6) H.fin(Math.max(1, 3 - .6 * bs.filter(b => b.roto).length));
+    });
     arrastrar(s, H, {
         abajo: () => {
             on = true;
@@ -8750,13 +8750,13 @@ function arequipe(s, paso, H) {
         cx: CX,
         cy: CY
     });
-    H.bucle((t => {
+    H.bucle(t => {
         const dt = Math.min(40, t - tU);
         tU = t;
         surcoV = Math.max(0, surcoV - dt * (.004 * (1 - v) + 4e-4));
         surco.setAttribute("stroke-width", (surcoV * 10).toFixed(1));
         surco.setAttribute("transform", `rotate(${(t / 20 % 180).toFixed(0)} ${CX} ${CY})`);
-    }));
+    });
     arrastrar(s, H, {
         abajo: p => {
             previo = Math.atan2(p[1] - CY, p[0] - CX);
@@ -8775,10 +8775,10 @@ function arequipe(s, paso, H) {
             leche.setAttribute("fill", mezcla("rgb(250,244,228)", v > 1.05 ? "rgb(120,70,40)" : "rgb(196,130,70)", clamp(v)));
         }
     });
-    H.boton("Done ✓", (() => {
+    H.boton("Done ✓", () => {
         if (v < .1) return;
         H.fin(H.notaDe(v - (A + B) / 2, (B - A) / 2 + H.ancho(.06, .35) - .06, .3));
-    }));
+    });
 }
 
 export const GESTOS = {
@@ -9158,3 +9158,9 @@ export const GESTOS = {
         crear: palillo
     }
 };
+
+export { arrastrar, letrero, medidor, mezcla, clamp, lerp, VERDE, VERDE_O, ROJO, PAPEL, MADERA, MADERA_O, METAL, OLLA };
+
+import { GESTOS_V114 } from "./gestos_v114.js";
+
+Object.assign(GESTOS, GESTOS_V114);

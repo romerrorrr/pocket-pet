@@ -14,10 +14,61 @@ const rgb = s => s.match(/\d+/g).map(Number);
 const mezcla = (a, b, t) => {
     const A = rgb(a);
     const B = rgb(b);
-    return `rgb(${A.map(((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))))).join(",")})`;
+    return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t)))).join(",")})`;
 };
 
 export const EN_LA_OLLA = {
+    shengjian: {
+        pieza: "bao",
+        n: 4,
+        punto: "rgb(110,170,90)"
+    },
+    mantou: {
+        pieza: "bao",
+        n: 3
+    },
+    cheung_fun: {
+        pieza: "rollo",
+        n: 2
+    },
+    lo_mai_gai: {
+        pieza: "tamal",
+        n: 2
+    },
+    huntun: {
+        pieza: "jiaozi",
+        n: 4
+    },
+    pianer: {
+        pieza: "fideos",
+        n: 1
+    },
+    douhua: {
+        pieza: "sopa",
+        n: 1,
+        caldo: "rgb(250,248,238)",
+        trozos: [ "rgb(255,255,250)", "rgb(246,242,230)", "rgb(250,250,244)" ]
+    },
+    suanmei: {
+        pieza: "sopa",
+        n: 1,
+        caldo: "rgb(140,40,50)",
+        trozos: [ "rgb(84,30,40)", "rgb(110,40,50)", "rgb(200,120,60)" ]
+    },
+    arepa_huevo: {
+        pieza: "arepa",
+        n: 1
+    },
+    almojabanas: {
+        pieza: "bola",
+        n: 4,
+        crudo: "rgb(250,236,190)",
+        cocido: "rgb(240,196,110)"
+    },
+    bandeja: {
+        pieza: "patacon",
+        n: 4
+    },
     bao_cerdo: {
         pieza: "bao",
         n: 3
@@ -195,7 +246,7 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
     const n = R.n;
     const fila = (y, x0, x1, k) => Array.from({
         length: n
-    }, ((_, i) => [ n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), y + i % 2 * 4, k ]));
+    }, (_, i) => [ n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (n - 1), y + i % 2 * 4, k ]);
     if (como === "vapor") {
         el(fondo, "ellipse", {
             cx: 150,
@@ -301,15 +352,15 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
         const burb = el(fondo, "g", {});
         const bs = Array.from({
             length: 8
-        }, ((_, i) => el(burb, "circle", {
+        }, (_, i) => el(burb, "circle", {
             cx: 84 + i * 19,
             cy: 94,
             r: 0,
             fill: "none",
             stroke: "rgba(255,255,255,0.85)",
             "stroke-width": 1.5
-        })));
-        animados.push((t => bs.forEach(((b, i) => b.setAttribute("r", (Math.max(0, Math.sin(t / 220 + i * 1.7)) * 3.5 * Math.min(1, t / 900)).toFixed(1))))));
+        }));
+        animados.push(t => bs.forEach((b, i) => b.setAttribute("r", (Math.max(0, Math.sin(t / 220 + i * 1.7)) * 3.5 * Math.min(1, t / 900)).toFixed(1))));
     } else if (como === "rebozar") {
         el(fondo, "ellipse", {
             cx: 150,
@@ -389,15 +440,15 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
         const burb = el(extra, "g", {});
         const bs = Array.from({
             length: 12
-        }, ((_, i) => el(burb, "circle", {
+        }, (_, i) => el(burb, "circle", {
             cx: 80 + i * 12.5,
             cy: 100 + i % 3 * 2,
             r: 0,
             fill: "rgba(255,250,220,0.9)",
             stroke: "rgb(214,160,60)",
             "stroke-width": 1
-        })));
-        animados.push((t => bs.forEach(((b, i) => b.setAttribute("r", (Math.max(0, Math.sin(t / 90 + i * 2.3)) * 2.6).toFixed(1))))));
+        }));
+        animados.push(t => bs.forEach((b, i) => b.setAttribute("r", (Math.max(0, Math.sin(t / 90 + i * 2.3)) * 2.6).toFixed(1))));
     } else if (como === "tapar") {
         el(fondo, "ellipse", {
             cx: 150,
@@ -436,14 +487,14 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
         const burb = el(fondo, "g", {});
         const bs = Array.from({
             length: 10
-        }, ((_, i) => el(burb, "circle", {
+        }, (_, i) => el(burb, "circle", {
             cx: 82 + i * 15,
             cy: 108 + i % 3 * 5 - 5,
             r: 0,
             fill: "none",
             stroke: "rgba(255,255,255,0.9)",
             "stroke-width": 1.5
-        })));
+        }));
         const vapor = el(frente, "g", {});
         for (let i = 0; i < 5; i++) el(vapor, "ellipse", {
             cx: 96 + i * 27,
@@ -481,14 +532,14 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
             stroke: TINTA,
             "stroke-width": 2.5
         });
-        animados.push(((t, x, centro) => {
+        animados.push((t, x, centro) => {
             const queda = Math.max(0, 1 - x / centro);
             agua.setAttribute("opacity", (.85 * queda).toFixed(2));
             agua.setAttribute("rx", (40 + 42 * queda).toFixed(1));
             agua.setAttribute("ry", (10 + 14 * queda).toFixed(1));
-            bs.forEach(((b, i) => b.setAttribute("r", (queda > .05 ? Math.max(0, Math.sin(t / 160 + i * 1.9)) * 3 : 0).toFixed(1))));
+            bs.forEach((b, i) => b.setAttribute("r", (queda > .05 ? Math.max(0, Math.sin(t / 160 + i * 1.9)) * 3 : 0).toFixed(1)));
             vapor.setAttribute("opacity", (.3 + .7 * Math.min(1, x * 1.5) * (queda > 0 ? 1 : .5)).toFixed(2));
-        }));
+        });
         lugares = fila(110, n === 1 ? 150 : 100, n === 1 ? 150 : 200, n === 1 ? 1.4 : 1.15);
     } else if (como === "plancha") {
         el(fondo, "ellipse", {
@@ -547,7 +598,7 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
             stroke: TINTA,
             "stroke-width": 2
         });
-        animados.push((t => luz.setAttribute("fill", mezcla("rgb(120,70,50)", "rgb(250,170,90)", t / 700))));
+        animados.push(t => luz.setAttribute("fill", mezcla("rgb(120,70,50)", "rgb(250,170,90)", t / 700)));
         el(frente, "rect", {
             x: 72,
             y: 54,
@@ -850,13 +901,13 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
                 stroke: TINTA,
                 "stroke-width": 2
             }), "fill", "rgb(255,236,140)", "rgb(255,200,60)");
-            const manchas = [ [ -6, -13 ], [ 5, -11 ], [ 9, -13 ] ].map((([x, y]) => el(g, "circle", {
+            const manchas = [ [ -6, -13 ], [ 5, -11 ], [ 9, -13 ] ].map(([x, y]) => el(g, "circle", {
                 cx: x,
                 cy: y,
                 r: 2,
                 fill: "rgb(160,80,30)",
                 opacity: 0
-            })));
+            }));
             g._manchas = manchas;
         } else if (p === "luna") {
             pc(el(g, "rect", {
@@ -1091,14 +1142,14 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
             }
             g._caramelo = Array.from({
                 length: 4
-            }, ((_, j) => el(g, "ellipse", {
+            }, (_, j) => el(g, "ellipse", {
                 cx: -2,
                 cy: -11 - j * 13,
                 rx: 3,
                 ry: 2,
                 fill: "rgb(255,240,200)",
                 opacity: 0
-            })));
+            }));
         } else if (p === "perlas") {
             for (const [x, y] of [ [ -8, -6 ], [ 0, -9 ], [ 8, -6 ], [ -4, -1 ], [ 5, -1 ] ]) {
                 pc(el(g, "circle", {
@@ -1146,7 +1197,7 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
         g._i = i;
         return g;
     };
-    const gs = lugares.map((([cx, cy, k], i) => pieza(cx, cy, k, i)));
+    const gs = lugares.map(([cx, cy, k], i) => pieza(cx, cy, k, i));
     const flota = como === "hervir" && ![ "sopa", "fideos", "pescado", "loto", "dongpo" ].includes(R.pieza);
     let voltereta = 0;
     const actualizar = (x, A, B, t) => {
@@ -1168,10 +1219,10 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
             if (voltereta > 0) sy *= Math.abs(Math.cos(voltereta * Math.PI));
             g.setAttribute("transform", `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${sx.toFixed(3)} ${Math.max(.05, sy).toFixed(3)})`);
             if (g._camaron) g._camaron.setAttribute("opacity", (.85 * coc).toFixed(2));
-            if (g._manchas) g._manchas.forEach((m => m.setAttribute("opacity", (Math.max(0, coc - .6) * 2.2).toFixed(2))));
+            if (g._manchas) g._manchas.forEach(m => m.setAttribute("opacity", (Math.max(0, coc - .6) * 2.2).toFixed(2)));
             if (g._grietas) g._grietas.setAttribute("opacity", que > 0 ? 1 : 0);
             if (g._salsa) g._salsa.setAttribute("opacity", (.9 * coc).toFixed(2));
-            if (g._caramelo) g._caramelo.forEach((b => b.setAttribute("opacity", (.9 * coc * (1 - que)).toFixed(2))));
+            if (g._caramelo) g._caramelo.forEach(b => b.setAttribute("opacity", (.9 * coc * (1 - que)).toFixed(2)));
             if (g._cuajar) g._cuajar.setAttribute("opacity", (1 - coc).toFixed(2));
         }
         for (const a of animados) a(t, x, centro);

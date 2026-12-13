@@ -469,7 +469,11 @@ const MASA_DE = {
     liusha: "rgb(253,250,244)",
     hargow: "rgb(238,242,238)",
     siumai: "rgb(250,226,140)",
-    congyoubing: "rgb(246,236,210)"
+    congyoubing: "rgb(246,236,210)",
+    jian_dui: "rgb(255,255,253)",
+    arepa_huevo: "rgb(250,226,140)",
+    almojabanas: "rgb(250,232,170)",
+    huntun: "rgb(252,248,236)"
 };
 
 const oscurecer = (col, k) => `rgb(${col.match(/\d+/g).map(v => Math.round(v * k)).join(",")})`;
@@ -1165,10 +1169,24 @@ export const ZONA_COMIDA = {
     te_leche: [ 32, 16, 68, 66 ],
     tinto: [ 30, 28, 60, 44 ],
     xiaolongbao: [ 16, 28, 84, 68 ],
-    zongzi: [ 24, 17, 76, 59 ]
+    zongzi: [ 24, 17, 76, 59 ],
+    shengjian: [ 12, 20, 88, 60 ],
+    cheung_fun: [ 16, 28, 84, 60 ],
+    lo_mai_gai: [ 22, 30, 78, 64 ],
+    jian_dui: [ 14, 16, 86, 68 ],
+    mantou: [ 14, 22, 86, 56 ],
+    pianer: [ 14, 26, 84, 44 ],
+    douhua: [ 16, 26, 84, 46 ],
+    huntun: [ 14, 26, 86, 46 ],
+    suanmei: [ 30, 32, 70, 72 ],
+    arepa_huevo: [ 20, 26, 80, 58 ],
+    almojabanas: [ 14, 20, 86, 62 ],
+    changua: [ 14, 26, 86, 46 ],
+    limonada_coco: [ 28, 32, 72, 72 ],
+    bandeja: [ 16, 30, 84, 62 ]
 };
 
-const BEBIDAS = new Set([ "te_leche", "tinto", "jugo", "lulada", "chocolate", "longjing" ]);
+const BEBIDAS = new Set([ "te_leche", "tinto", "jugo", "lulada", "chocolate", "longjing", "suanmei", "limonada_coco" ]);
 
 const azarDe = txt => {
     let h = 2166136261;
@@ -4226,6 +4244,30 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     y2: 112 + dy,
                     stroke: "rgb(170,210,130)",
                     "stroke-width": 2
+                });
+            }
+        } else if (paso.que === "ciruela") {
+            for (let i = 0; i < 7; i++) {
+                const x = 104 + i % 4 * 30 + (i > 3 ? 15 : 0), y = 100 + (i > 3 ? 26 : 0);
+                el(s, "circle", {
+                    cx: x,
+                    cy: y,
+                    r: 12,
+                    fill: "rgb(84,30,40)",
+                    stroke: TINTA,
+                    "stroke-width": 2.5
+                });
+                el(s, "path", {
+                    d: `M${x - 6} ${y - 2} q3 -6 8 -6`,
+                    fill: "none",
+                    stroke: "rgb(130,60,70)",
+                    "stroke-width": 2
+                });
+                el(s, "circle", {
+                    cx: x - 4,
+                    cy: y - 5,
+                    r: 2.5,
+                    fill: "rgb(150,80,90)"
                 });
             }
         } else if (paso.que === "pollo") {
