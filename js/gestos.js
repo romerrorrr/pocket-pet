@@ -9164,3 +9164,15 @@ export { arrastrar, letrero, medidor, mezcla, clamp, lerp, VERDE, VERDE_O, ROJO,
 import { GESTOS_V114 } from "./gestos_v114.js";
 
 Object.assign(GESTOS, GESTOS_V114);
+
+import { GESTOS_V115A } from "./gestos_v115a.js";
+
+Object.assign(GESTOS, GESTOS_V115A);
+
+import { GESTOS_V115B } from "./gestos_v115b.js";
+
+Object.assign(GESTOS, GESTOS_V115B);
+
+import { GESTOS_V115C } from "./gestos_v115c.js";
+
+Object.assign(GESTOS, GESTOS_V115C);

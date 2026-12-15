@@ -2515,7 +2515,7 @@ function armarBandeja(s, paso, H) {
 
 export const GESTOS_V114 = {
     giro: {
-        nombre: "SWIRL",
+        nombre: "SPIN PAN",
         texto: () => "Swirl the pan so every bottom turns golden",
         crear: giro
     },
@@ -2525,7 +2525,7 @@ export const GESTOS_V114 = {
         crear: inclinar
     },
     raspar_rollo: {
-        nombre: "SCRAPE",
+        nombre: "ROLL SHEET",
         texto: () => "Roll the sheet up with the scraper, smooth and steady",
         crear: rasparRollo
     },
@@ -2555,7 +2555,7 @@ export const GESTOS_V114 = {
         crear: levantar
     },
     cuchara_plana: {
-        nombre: "SCOOP",
+        nombre: "SILKEN",
         texto: () => "Scoop thin, silky layers of tofu",
         crear: cucharaPlana
     },

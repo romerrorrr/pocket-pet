@@ -1592,24 +1592,19 @@ export const RECETAS = [ {
     },
     compra: 160,
     pasos: [ {
-        t: "amasar"
-    }, {
-        t: "rellenar",
-        relleno: "carne"
+        t: "gelatina_caldo"
     }, {
         t: "plegar",
         n: 9,
         relleno: "carne"
     }, {
-        t: "verter",
-        liquido: "agua",
-        en: "plancha",
-        tapar: true
-    }, {
-        t: "cocinar",
-        como: "tapar"
+        t: "acomodar"
     }, {
         t: "giro"
+    }, {
+        t: "agua_borde"
+    }, {
+        t: "topping"
     }, {
         t: "emplatar"
     } ],
@@ -1627,20 +1622,17 @@ export const RECETAS = [ {
     },
     compra: 160,
     pasos: [ {
-        t: "amasar"
+        t: "mezclar_maiz"
     }, {
-        t: "palmear",
-        n: 8
+        t: "aplanar"
     }, {
-        t: "cocinar",
-        como: "freir"
+        t: "banar_arepa"
+    }, {
+        t: "ranura"
     }, {
         t: "deslizar"
     }, {
-        t: "cocinar",
-        como: "freir",
-        segunda: true,
-        texto: "Fry again to seal the egg inside"
+        t: "sellar"
     }, {
         t: "emplatar"
     } ],
@@ -1659,13 +1651,18 @@ export const RECETAS = [ {
     pasos: [ {
         t: "amasar"
     }, {
-        t: "leudar"
+        t: "tronco"
     }, {
         t: "porcionar",
         n: 5
     }, {
+        t: "papelitos",
+        n: 5
+    }, {
         t: "cocinar",
         como: "vapor"
+    }, {
+        t: "no_abrir"
     }, {
         t: "cachetes"
     } ],
@@ -1682,9 +1679,13 @@ export const RECETAS = [ {
     },
     compra: 140,
     pasos: [ {
+        t: "machete"
+    }, {
         t: "rallar",
         que: "coco",
         n: 5
+    }, {
+        t: "trapo"
     }, {
         t: "exprimir",
         que: "limon",
@@ -1693,7 +1694,7 @@ export const RECETAS = [ {
         t: "pulsos",
         n: 6
     }, {
-        t: "pitillo"
+        t: "escarchar"
     }, {
         t: "emplatar"
     } ],
@@ -1710,16 +1711,19 @@ export const RECETAS = [ {
     },
     compra: 170,
     pasos: [ {
-        t: "lavar",
-        que: "camaron"
+        t: "batir"
     }, {
         t: "inclinar"
+    }, {
+        t: "camarones"
     }, {
         t: "cocinar",
         como: "vapor",
         texto: "Steam the sheet until it turns see-through"
     }, {
         t: "raspar_rollo"
+    }, {
+        t: "zigzag"
     }, {
         t: "emplatar"
     } ],
@@ -1740,19 +1744,15 @@ export const RECETAS = [ {
         t: "desmoronar",
         n: 4
     }, {
-        t: "balanza",
-        g: 180,
-        nombre: "corn flour",
-        color: "rgb(250,232,170)"
-    }, {
-        t: "amasar"
+        t: "amasar_queso"
     }, {
         t: "bolitas",
         n: 3,
         color: "rgb(250,236,190)"
     }, {
-        t: "cocinar",
-        como: "horno"
+        t: "horno"
+    }, {
+        t: "molinillo"
     }, {
         t: "emplatar"
     } ],
@@ -1769,18 +1769,16 @@ export const RECETAS = [ {
     },
     compra: 170,
     pasos: [ {
-        t: "amasar"
+        t: "lamina"
     }, {
-        t: "estirar"
-    }, {
-        t: "rellenar",
-        relleno: "carne"
+        t: "puntito"
     }, {
         t: "wonton",
         n: 2
     }, {
-        t: "cocinar",
-        como: "hervir"
+        t: "flotan"
+    }, {
+        t: "fondo"
     }, {
         t: "verter",
         liquido: "caldo",
@@ -1803,17 +1801,19 @@ export const RECETAS = [ {
     },
     compra: 160,
     pasos: [ {
+        t: "calado"
+    }, {
         t: "verter",
         liquido: "leche",
         en: "olla"
     }, {
         t: "hervor"
     }, {
-        t: "huevo"
+        t: "huevo_leche"
     }, {
-        t: "cortar",
-        que: "cebollin",
-        n: 3
+        t: "tijera"
+    }, {
+        t: "cucharon"
     }, {
         t: "emplatar"
     } ],
@@ -1830,20 +1830,15 @@ export const RECETAS = [ {
     },
     compra: 180,
     pasos: [ {
-        t: "amasar"
+        t: "escaldar_masa"
     }, {
-        t: "rellenar",
-        relleno: "frijol"
+        t: "boca_tigre"
     }, {
-        t: "bolitas",
-        n: 3,
-        color: "rgb(255,255,253)"
-    }, {
-        t: "rodar",
-        n: 3,
-        texto: "Roll them in sesame seeds"
+        t: "rebozar"
     }, {
         t: "inflar"
+    }, {
+        t: "escurrir_aceite"
     }, {
         t: "emplatar"
     } ],
@@ -1864,14 +1859,17 @@ export const RECETAS = [ {
         que: "ciruela",
         texto: "Rinse the smoked plums"
     }, {
+        t: "azucar"
+    }, {
         t: "cocinar",
         como: "hervir",
-        texto: "Simmer the plums with hawthorn"
+        texto: "Simmer the plums with hawthorn and sugar"
     }, {
         t: "equilibrar"
     }, {
-        t: "cocinar",
-        como: "enfriar"
+        t: "colar"
+    }, {
+        t: "hielo"
     }, {
         t: "emplatar"
     } ],
@@ -1889,21 +1887,19 @@ export const RECETAS = [ {
     },
     compra: 190,
     pasos: [ {
+        t: "remojar_hoja"
+    }, {
         t: "lavar",
         que: "arroz"
     }, {
-        t: "cortar",
-        que: "pollo",
-        n: 4
-    }, {
-        t: "rellenar",
-        relleno: "arroz",
-        base: "hoja"
+        t: "capas"
     }, {
         t: "envolver"
     }, {
         t: "cocinar",
         como: "vapor"
+    }, {
+        t: "abrir_hoja"
     }, {
         t: "emplatar"
     } ],
@@ -1920,12 +1916,15 @@ export const RECETAS = [ {
     },
     compra: 160,
     pasos: [ {
-        t: "licuar",
-        texto: "Blend the soaked soybeans"
+        t: "molino"
+    }, {
+        t: "prensar_bolsa"
     }, {
         t: "cocinar",
         como: "hervir",
         texto: "Boil the soy milk"
+    }, {
+        t: "cuajar"
     }, {
         t: "cuchara_plana",
         n: 3
@@ -1950,18 +1949,17 @@ export const RECETAS = [ {
     },
     compra: 190,
     pasos: [ {
-        t: "cortar",
-        que: "cerdo",
-        n: 4
+        t: "rebanar"
+    }, {
+        t: "bambu"
+    }, {
+        t: "xuecai"
     }, {
         t: "saltear"
     }, {
         t: "verter",
         liquido: "caldo",
         en: "olla"
-    }, {
-        t: "cocinar",
-        como: "hervir"
     }, {
         t: "levantar",
         n: 3
@@ -1981,9 +1979,9 @@ export const RECETAS = [ {
     },
     compra: 260,
     pasos: [ {
-        t: "cortar",
-        que: "platano",
-        n: 3
+        t: "frijoles"
+    }, {
+        t: "tajadas"
     }, {
         t: "cocinar",
         como: "freir"
@@ -1991,7 +1989,7 @@ export const RECETAS = [ {
         t: "chicharron",
         n: 4
     }, {
-        t: "huevo"
+        t: "huevo_frito"
     }, {
         t: "armar_bandeja"
     }, {
