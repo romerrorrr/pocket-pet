@@ -583,11 +583,376 @@ export const PECES = [ {
     cm: null,
     fuerza: .05,
     estilo: "tranquilo"
+}, {
+    id: "carasio",
+    nombre: "Crucian carp",
+    lugar: "lago",
+    puntos: 1,
+    peso: 28,
+    rareza: 1,
+    cm: [ 10, 25 ],
+    fuerza: .25,
+    estilo: "tranquilo"
+}, {
+    id: "qingyu",
+    nombre: "Black carp",
+    lugar: "lago",
+    puntos: 2,
+    peso: 14,
+    rareza: 1,
+    cm: [ 40, 120 ],
+    fuerza: .55,
+    estilo: "pesado"
+}, {
+    id: "yongyu",
+    nombre: "Bighead carp",
+    lugar: "lago",
+    puntos: 2,
+    peso: 16,
+    rareza: 1,
+    cm: [ 40, 110 ],
+    fuerza: .5,
+    estilo: "pesado"
+}, {
+    id: "huangsang",
+    nombre: "Yellow catfish",
+    lugar: "lago",
+    puntos: 2,
+    peso: 12,
+    rareza: 1,
+    cm: [ 12, 30 ],
+    fuerza: .3,
+    estilo: "nervioso",
+    cuando: {
+        hora: [ "noche" ]
+    }
+}, {
+    id: "medaka",
+    nombre: "Ricefish",
+    lugar: "lago",
+    puntos: 1,
+    peso: 14,
+    rareza: 1,
+    cm: [ 2, 4 ],
+    fuerza: .05,
+    estilo: "nervioso",
+    cuando: {
+        hora: [ "amanecer", "dia" ]
+    }
+}, {
+    id: "culter",
+    nombre: "Topmouth culter",
+    lugar: "lago",
+    puntos: 4,
+    peso: 7,
+    rareza: 2,
+    cm: [ 25, 60 ],
+    fuerza: .6,
+    estilo: "saltarin",
+    cuando: {
+        hora: [ "amanecer", "atardecer" ]
+    }
+}, {
+    id: "paraiso",
+    nombre: "Paradise fish",
+    lugar: "lago",
+    puntos: 3,
+    peso: 8,
+    rareza: 2,
+    cm: [ 5, 10 ],
+    fuerza: .2,
+    estilo: "nervioso",
+    cuando: {
+        hora: [ "dia" ]
+    }
+}, {
+    id: "yanzhi",
+    nombre: "Chinese sucker",
+    lugar: "lago",
+    puntos: 6,
+    peso: 3.5,
+    rareza: 3,
+    cm: [ 30, 60 ],
+    fuerza: .6,
+    estilo: "tirones"
+}, {
+    id: "jiayu",
+    nombre: "Softshell turtle",
+    lugar: "lago",
+    puntos: 5,
+    peso: 4,
+    rareza: 3,
+    cm: [ 20, 40 ],
+    fuerza: .6,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "noche" ]
+    }
+}, {
+    id: "koi_mariposa",
+    nombre: "Butterfly koi",
+    lugar: "lago",
+    puntos: 6,
+    peso: 3,
+    rareza: 3,
+    cm: [ 30, 60 ],
+    fuerza: .5,
+    estilo: "saltarin",
+    cuando: {
+        estacion: "primavera"
+    }
+}, {
+    id: "medusa",
+    nombre: "Peach-blossom jellyfish",
+    lugar: "lago",
+    puntos: 8,
+    peso: 2.5,
+    rareza: 4,
+    cm: [ 1, 3 ],
+    fuerza: .05,
+    estilo: "tranquilo",
+    cuando: {
+        estacion: "verano"
+    }
+}, {
+    id: "pulsera",
+    nombre: "A jade bracelet!",
+    lugar: "lago",
+    puntos: 8,
+    peso: 1.2,
+    rareza: 4,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo"
+}, {
+    id: "koi_jade",
+    nombre: "Jade koi",
+    lugar: "lago",
+    puntos: 25,
+    peso: .8,
+    rareza: 5,
+    cm: [ 70, 110 ],
+    fuerza: .9,
+    estilo: "tirones",
+    cuando: {
+        hora: [ "noche" ],
+        lluvia: true
+    }
+}, {
+    id: "paraguas",
+    nombre: "An oil-paper umbrella…",
+    lugar: "lago",
+    puntos: 0,
+    peso: 5,
+    rareza: 0,
+    cm: null,
+    fuerza: .1,
+    estilo: "tranquilo",
+    cuando: {
+        lluvia: true
+    }
+}, {
+    id: "castana",
+    nombre: "Some water caltrops…",
+    lugar: "lago",
+    puntos: 0,
+    peso: 6,
+    rareza: 0,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo",
+    cuando: {
+        estacion: "otono"
+    }
+}, {
+    id: "tilapia",
+    nombre: "Red tilapia",
+    lugar: "rio",
+    puntos: 1,
+    peso: 28,
+    rareza: 1,
+    cm: [ 15, 35 ],
+    fuerza: .35,
+    estilo: "tranquilo"
+}, {
+    id: "arenca",
+    nombre: "Arenca",
+    lugar: "rio",
+    puntos: 1,
+    peso: 22,
+    rareza: 1,
+    cm: [ 12, 25 ],
+    fuerza: .2,
+    estilo: "saltarin"
+}, {
+    id: "comelon",
+    nombre: "Comelón",
+    lugar: "rio",
+    puntos: 2,
+    peso: 16,
+    rareza: 1,
+    cm: [ 15, 30 ],
+    fuerza: .3,
+    estilo: "nervioso"
+}, {
+    id: "coroncoro",
+    nombre: "Coroncoro",
+    lugar: "rio",
+    puntos: 2,
+    peso: 14,
+    rareza: 1,
+    cm: [ 15, 35 ],
+    fuerza: .4,
+    estilo: "pesado"
+}, {
+    id: "mojarra_amarilla",
+    nombre: "Yellow mojarra",
+    lugar: "rio",
+    puntos: 2,
+    peso: 14,
+    rareza: 1,
+    cm: [ 12, 25 ],
+    fuerza: .35,
+    estilo: "nervioso",
+    cuando: {
+        hora: [ "amanecer", "dia" ]
+    }
+}, {
+    id: "moncholo",
+    nombre: "Moncholo",
+    lugar: "rio",
+    puntos: 3,
+    peso: 9,
+    rareza: 2,
+    cm: [ 25, 50 ],
+    fuerza: .6,
+    estilo: "tirones",
+    cuando: {
+        hora: [ "atardecer", "noche" ]
+    }
+}, {
+    id: "doncella",
+    nombre: "Doncella",
+    lugar: "rio",
+    puntos: 4,
+    peso: 6,
+    rareza: 2,
+    cm: [ 40, 80 ],
+    fuerza: .6,
+    estilo: "tranquilo",
+    cuando: {
+        hora: [ "noche" ]
+    }
+}, {
+    id: "mayupa",
+    nombre: "Mayupa",
+    lugar: "rio",
+    puntos: 3,
+    peso: 8,
+    rareza: 2,
+    cm: [ 20, 50 ],
+    fuerza: .3,
+    estilo: "nervioso",
+    cuando: {
+        hora: [ "noche" ]
+    }
+}, {
+    id: "cangrejo_azul",
+    nombre: "Blue land crab",
+    lugar: "rio",
+    puntos: 3,
+    peso: 7,
+    rareza: 2,
+    cm: [ 6, 12 ],
+    fuerza: .3,
+    estilo: "nervioso",
+    cuando: {
+        lluvia: true
+    }
+}, {
+    id: "patalo",
+    nombre: "Pataló",
+    lugar: "rio",
+    puntos: 5,
+    peso: 4,
+    rareza: 3,
+    cm: [ 25, 50 ],
+    fuerza: .6,
+    estilo: "tirones"
+}, {
+    id: "tucunare",
+    nombre: "Peacock bass",
+    lugar: "rio",
+    puntos: 6,
+    peso: 4,
+    rareza: 3,
+    cm: [ 30, 70 ],
+    fuerza: .8,
+    estilo: "saltarin",
+    cuando: {
+        hora: [ "dia" ]
+    }
+}, {
+    id: "babilla",
+    nombre: "A baby babilla!",
+    lugar: "rio",
+    puntos: 7,
+    peso: 2,
+    rareza: 4,
+    cm: [ 30, 60 ],
+    fuerza: .7,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "noche" ]
+    }
+}, {
+    id: "tunjo",
+    nombre: "A golden tunjo!",
+    lugar: "rio",
+    puntos: 12,
+    peso: 1,
+    rareza: 4,
+    cm: null,
+    fuerza: .05,
+    estilo: "tranquilo"
+}, {
+    id: "el_dorado",
+    nombre: "El Dorado",
+    lugar: "rio",
+    puntos: 25,
+    peso: .6,
+    rareza: 5,
+    cm: [ 80, 130 ],
+    fuerza: .95,
+    estilo: "saltarin",
+    cuando: {
+        hora: [ "amanecer" ]
+    }
+}, {
+    id: "coco",
+    nombre: "A coconut…",
+    lugar: "rio",
+    puntos: 0,
+    peso: 7,
+    rareza: 0,
+    cm: null,
+    fuerza: .1,
+    estilo: "pesado"
 } ];
+
+export const PECES_HD = new Set([ "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo" ]);
 
 export const pezPorId = id => PECES.find(p => p.id === id) || null;
 
 export const esBasura = p => !p || p.rareza === 0;
+
+const NOTAS_ESPECIALES = {
+    pulsera: "It looks just your size ♥",
+    tunjo: "A little gold from El Dorado ♥",
+    paraguas: "Like on the Broken Bridge…",
+    babilla: "Back to mommy, little one!",
+    medusa: "It only comes out in summer ♥"
+};
 
 export const NOTAS_BOTELLA = [ "“You're my favorite catch.”", "“Meet me by the lake?”", "“Dumplings later? ♥”", "“The lake says hi.”", "“Found you!”", "“I ♥ fishing with you.”" ];
 
@@ -623,7 +988,12 @@ export function pistaDe(p) {
     const c = p.cuando || {};
     if (c.hora) partes.push(c.hora.map(h => PISTAS_HORA[h]).join(" or "));
     if (c.lluvia) partes.push("when it rains");
-    if (c.estacion === "invierno") partes.push("in winter");
+    if (c.estacion) partes.push({
+        invierno: "in winter",
+        primavera: "in spring",
+        verano: "in summer",
+        otono: "in autumn"
+    }[c.estacion]);
     if (p.id === "koi_dorado") partes.push("more at night");
     return partes.join(" · ");
 }
@@ -901,6 +1271,10 @@ export function iniciarPesca(contenedor, opts) {
         st.pelea = null;
         cambiar("atrapado", ahora);
         tarjeta(pez, cm, grande, puntos);
+        if (pez.rareza >= 4) st.estallido = {
+            t0: ahora,
+            r: pez.rareza
+        };
         if (pez.rareza >= 5) {
             st.leyenda = ahora;
             sonar("hallazgo");
@@ -915,14 +1289,20 @@ export function iniciarPesca(contenedor, opts) {
     function tarjeta(pez, cm, grande, puntos) {
         const t = $("pesca-tarjeta");
         const estrellas = pez.rareza ? "★".repeat(pez.rareza) + "☆".repeat(5 - pez.rareza) : "";
-        const nota = pez.id === "botella" ? NOTAS_BOTELLA[Math.floor(Math.random() * NOTAS_BOTELLA.length)] : pez.id === "almeja" ? "There's a pearl inside! ♥" : pez.id === "esmeralda" ? "Green as the Andes ♥" : "";
+        const nota = pez.id === "botella" ? NOTAS_BOTELLA[Math.floor(Math.random() * NOTAS_BOTELLA.length)] : pez.id === "almeja" ? "There's a pearl inside! ♥" : pez.id === "esmeralda" ? "Green as the Andes ♥" : NOTAS_ESPECIALES[pez.id] || "";
         const i = E.img(`pesca/pez_${pez.id}.png`);
-        const k = E.listo(i) ? Math.max(2, Math.min(4, Math.floor(84 / i.naturalWidth))) : 3;
+        const hd = PECES_HD.has(pez.id);
+        const k = !E.listo(i) ? 3 : hd ? pez.rareza >= 5 ? 3 : Math.max(2, Math.min(3, Math.floor(130 / i.naturalWidth))) : Math.max(2, Math.min(4, Math.floor(84 / i.naturalWidth)));
         const w = E.listo(i) ? i.naturalWidth * k : 66;
-        t.className = `pesca-tarjeta ${pez.rareza >= 5 ? "leyenda" : ""}`;
-        t.innerHTML = `<img src="${arte(`pesca/pez_${pez.id}.png`)}" alt="" draggable="false" style="width:${w}px" />\n          <span class="pesca-tarjeta-nombre">${pez.nombre}</span>\n          ${estrellas ? `<span class="pesca-tarjeta-estrellas r${pez.rareza}">${estrellas}</span>` : ""}\n          <span class="pesca-tarjeta-sub">${[ cm ? `${cm} cm` : "", puntos ? `+${puntos}` : "", grande ? "Big one!" : "", pez.rareza >= 5 ? "LEGENDARY!" : "" ].filter(Boolean).join(" · ")}</span>\n          ${nota ? `<span class="pesca-tarjeta-nota">${nota}</span>` : ""}`;
+        const clase = pez.rareza >= 5 ? "leyenda" : pez.rareza === 4 ? "epico" : pez.rareza === 3 ? "raro" : "";
+        const cinta = pez.rareza >= 5 ? "LEGENDARY" : pez.rareza === 4 ? "SUPER RARE" : pez.rareza === 3 ? "RARE" : "";
+        const chispas = pez.rareza >= 3 ? Array.from({
+            length: pez.rareza >= 5 ? 10 : pez.rareza === 4 ? 6 : 4
+        }, (_, j) => `<i class="pesca-chispa" style="--x:${[ 6, 92, 14, 84, 50, 2, 96, 30, 70, 40 ][j]}%;--y:${[ 18, 12, 70, 64, 4, 44, 40, 90, 88, 30 ][j]}%;--d:${j * .27 % 1.3}s"></i>`).join("") : "";
+        t.className = `pesca-tarjeta ${clase}`;
+        t.innerHTML = `${pez.rareza >= 4 ? '<span class="pesca-rayos" aria-hidden="true"></span>' : ""}${chispas}${cinta ? `<span class="pesca-cinta">${cinta}</span>` : ""}<img class="${hd ? "hd" : ""}" src="${arte(`pesca/pez_${pez.id}.png`)}" alt="" draggable="false" style="width:${w}px" />\n          <span class="pesca-tarjeta-nombre">${pez.nombre}</span>\n          ${estrellas ? `<span class="pesca-tarjeta-estrellas r${pez.rareza}">${estrellas}</span>` : ""}\n          <span class="pesca-tarjeta-sub">${[ cm ? `${cm} cm` : "", puntos ? `+${puntos}` : "", grande ? "Big one!" : "", "" ].filter(Boolean).join(" · ")}</span>\n          ${nota ? `<span class="pesca-tarjeta-nota">${nota}</span>` : ""}`;
         clearTimeout(tarjeta._t);
-        tarjeta._t = setTimeout(() => t.classList.add("oculto"), pez.rareza >= 5 ? 2600 : nota ? 2400 : 1600);
+        tarjeta._t = setTimeout(() => t.classList.add("oculto"), pez.rareza >= 5 ? 3400 : pez.rareza === 4 ? 2600 : nota ? 2400 : 1600);
     }
     function escapar(ahora, texto) {
         tension.classList.add("oculto");
@@ -1027,8 +1407,27 @@ export function iniciarPesca(contenedor, opts) {
             if (st.estado === "pelea") {
                 const p = st.pelea;
                 const tam = st.pez && st.pez.cm ? Math.min(14, 5 + (st.cm || 20) / 18) : 5;
-                m.fillStyle = noche ? "rgba(6,10,30,0.6)" : "rgba(30,60,80,0.55)";
+                const raro = st.pez ? st.pez.rareza : 0;
                 const dx = Math.sin(ahora / 160) * 3;
+                if (raro >= 4) {
+                    const oro = raro >= 5;
+                    const lat = .5 + .5 * Math.sin(ahora / 180);
+                    m.fillStyle = oro ? `rgba(255,214,90,${.25 + .25 * lat})` : `rgba(150,220,255,${.2 + .2 * lat})`;
+                    m.fillRect(Math.round(x - tam - 4 + dx), y + 1, Math.round(tam * 2 + 8), 7);
+                    m.fillRect(Math.round(x - tam - 1 + dx), y, Math.round(tam * 2 + 2), 9);
+                    for (let i = 0; i < (oro ? 7 : 4); i++) {
+                        const vida = (ahora / 900 + i * .37) % 1;
+                        const px = x + dx + Math.sin(i * 2.1 + ahora / 400) * (tam + 3);
+                        const py = y + 4 - vida * 22;
+                        m.fillStyle = oro ? i % 2 ? "rgb(255,250,210)" : "rgb(255,206,80)" : i % 2 ? "rgb(240,250,255)" : "rgb(160,220,255)";
+                        m.fillRect(Math.round(px), Math.round(py), 1, 1);
+                        if (vida < .5) {
+                            m.fillRect(Math.round(px) - 1, Math.round(py), 3, 1);
+                            m.fillRect(Math.round(px), Math.round(py) - 1, 1, 3);
+                        }
+                    }
+                }
+                m.fillStyle = raro >= 5 ? "rgba(120,80,10,0.6)" : noche ? "rgba(6,10,30,0.6)" : "rgba(30,60,80,0.55)";
                 m.fillRect(Math.round(x - tam + dx), y + 3, Math.round(tam * 2), 3);
                 if (p.fase === "tiron") {
                     m.fillStyle = "rgba(240,250,255,0.85)";
@@ -1053,15 +1452,26 @@ export function iniciarPesca(contenedor, opts) {
             const onda = st.estado === "pica" ? 3 + Math.floor(ahora / 120) % 3 : 3;
             m.fillRect(x - onda - 1, y + 1, onda * 2 + 3, 1);
             if (st.estado === "pica") {
-                const bx = x - 4;
+                const raro = st.pez ? st.pez.rareza : 0;
+                const doble = raro >= 4;
+                const bx = x - (doble ? 7 : 4);
                 const by = y - 17 + Math.floor(ahora / 150) % 2;
+                if (raro >= 5) {
+                    const k = ahora % 600 / 600;
+                    m.fillStyle = `rgba(255,214,90,${.8 * (1 - k)})`;
+                    const r = Math.round(4 + k * 14);
+                    m.fillRect(x - r, y + 1, r * 2 + 1, 1);
+                    m.fillRect(x - r + 3, y + 3, r * 2 - 5, 1);
+                }
                 m.fillStyle = "rgb(24,22,30)";
-                m.fillRect(bx - 1, by - 1, 10, 11);
-                m.fillStyle = "rgb(252,248,238)";
-                m.fillRect(bx, by, 8, 9);
-                m.fillStyle = "rgb(214,70,64)";
-                m.fillRect(bx + 3, by + 1, 2, 5);
-                m.fillRect(bx + 3, by + 7, 2, 1);
+                m.fillRect(bx - 1, by - 1, doble ? 16 : 10, 11);
+                m.fillStyle = raro >= 5 ? "rgb(255,222,110)" : doble ? "rgb(214,236,255)" : "rgb(252,248,238)";
+                m.fillRect(bx, by, doble ? 14 : 8, 9);
+                m.fillStyle = raro >= 5 ? "rgb(170,60,20)" : "rgb(214,70,64)";
+                for (const ox of doble ? [ 4, 8 ] : [ 3 ]) {
+                    m.fillRect(bx + ox, by + 1, 2, 5);
+                    m.fillRect(bx + ox, by + 7, 2, 1);
+                }
             }
         }
         if (st.salto) {
@@ -1082,8 +1492,32 @@ export function iniciarPesca(contenedor, opts) {
             }
             if (ahora - st.salto.t0 > 1300) st.salto = null;
         }
-        if (st.leyenda && ahora - st.leyenda < 2400) {
-            const k = (ahora - st.leyenda) / 2400;
+        if (st.estallido && ahora - st.estallido.t0 < 1600) {
+            const k = (ahora - st.estallido.t0) / 1600;
+            const oro = st.estallido.r >= 5;
+            m.save();
+            if (oro && k < .12) {
+                m.globalAlpha = .7 * (1 - k / .12);
+                m.fillStyle = "rgb(255,252,236)";
+                m.fillRect(0, 0, MW, MH);
+            }
+            m.globalAlpha = 1 - k;
+            for (let i = 0; i < (oro ? 34 : 18); i++) {
+                const a = i * 2.39 + (oro ? 0 : .5);
+                const r = 8 + k * (oro ? 130 : 70) * (.6 + i % 4 * .15);
+                const px = Math.round(PJ_X + 30 + Math.cos(a) * r);
+                const py = Math.round(PIE - 60 + Math.sin(a) * r * .7 + k * k * 30);
+                m.fillStyle = oro ? i % 3 ? "rgb(255,214,90)" : "rgb(255,255,240)" : i % 3 ? "rgb(160,220,255)" : "rgb(255,255,255)";
+                m.fillRect(px, py, 1, 1);
+                if (i % 2 === 0 && k < .7) {
+                    m.fillRect(px - 1, py, 3, 1);
+                    m.fillRect(px, py - 1, 1, 3);
+                }
+            }
+            m.restore();
+        } else if (st.estallido) st.estallido = null;
+        if (st.leyenda && ahora - st.leyenda < 3e3) {
+            const k = (ahora - st.leyenda) / 3e3;
             m.save();
             m.globalAlpha = (1 - k) * .55;
             m.fillStyle = "rgb(255,226,120)";
@@ -1134,10 +1568,18 @@ export function iniciarPesca(contenedor, opts) {
         const ahora = reloj();
         if (st.estado !== "eligiendo" && st.estado !== "fin") {
             const queda = Math.max(0, DURACION_MS - (ahora - st.empezo));
-            $("pesca-tiempo").textContent = Math.ceil(queda / 1e3);
-            if (queda <= 0) {
+            const prorroga = queda <= 0 && (st.estado === "pelea" || st.estado === "pica" || st.estado === "atrapado" && ahora - st.t < (st.leyenda && ahora - st.leyenda < 3400 ? 3400 : 1700) || st.estado === "escapo" && ahora - st.t < 900);
+            const chip = $("pesca-tiempo");
+            chip.textContent = Math.ceil(queda / 1e3);
+            chip.classList.toggle("prorroga", queda <= 0);
+            if (queda <= 0 && !prorroga) {
                 terminar();
                 return;
+            }
+            if (prorroga && !st.avisoProrroga && (st.estado === "pelea" || st.estado === "pica")) {
+                st.avisoProrroga = true;
+                cartel("Time's up! Land this one!", 1600);
+                pista(st.estado === "pica" ? "Tap now!" : "Hold to reel in · let go when it pulls!");
             }
             if (st.estado === "esperando" && ahora >= st.picaEn) {
                 st.pez = st.forzado ? pezPorId(st.forzado) : elegirPez(ctxPesca());
@@ -1168,7 +1610,7 @@ export function iniciarPesca(contenedor, opts) {
                     vibrar([ 60, 40, 60 ]);
                     escapar(ahora, "Snap! The line broke…");
                 } else if (r === "escapo") escapar(ahora, "It swam away…");
-            } else if (st.estado === "atrapado" && ahora - st.t > 1100 || st.estado === "escapo" && ahora - st.t > 700) {
+            } else if (queda > 0 && (st.estado === "atrapado" && ahora - st.t > 1100 || st.estado === "escapo" && ahora - st.t > 700)) {
                 cambiar("listo", ahora);
             }
         }

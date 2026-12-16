@@ -492,19 +492,19 @@ export function abrirNovena(f = new Date) {
 const JUEGOS = [ {
     id: "siyno",
     nombre: "Sí y No",
-    regla: "I'll ask you questions. Answer anything… except YES or NO!"
+    regla: "Answer my questions without saying YES or NO (no “yeah”, no “nope”!). Less time every round."
 }, {
     id: "pajita",
     nombre: "Pajita en boca",
-    regla: "When I say “¡Pajita en boca!”, tap the straw fast. But careful: I'll try to trick you!"
+    regla: "Tap the straw only when I finish saying “¡Pajita en boca!”. I'll try to trick you, and the straw moves!"
 }, {
     id: "trespies",
     nombre: "Tres pies",
-    regla: "Slip your foot between my two feet when they open. Five times!"
+    regla: "Slip your foot between mine when they're wide open. Careful: sometimes I fake it. Six times!"
 }, {
     id: "dar",
     nombre: "Dar y no recibir",
-    regla: "Don't accept ANYTHING I give you. Not even buñuelos. Good luck ♥"
+    regla: "Don't accept ANYTHING. Read carefully, I'll word things sneakily… and dodge what I throw!"
 } ];
 
 function juegoDelDia(f = new Date) {
@@ -523,17 +523,31 @@ export function abrirMenuAguinaldos() {
     }));
 }
 
-function fondoAguinaldo(raiz) {
+function fondoAguinaldo(raiz, {juego: juego = false} = {}) {
     const {g: g, W: W, H: H} = E.escena(raiz);
+    const piso = H - 30;
     const fondo = E.capa(W, H, h => {
-        E.degradado(h, 0, 0, W, H, [ 40, 20, 30 ], [ 92, 42, 46 ], 6);
-        h.fillStyle = "rgba(255,210,170,0.07)";
-        for (let y = 20; y < H; y += 12) for (let x = y / 12 % 2 * 6; x < W; x += 12) h.fillRect(x, y, 1, 1);
+        E.pared(h, W, H, piso, {
+            col: [ 112, 46, 54 ],
+            col2: [ 84, 34, 42 ]
+        });
+        if (juego) {
+            const tx = Math.round(W * .02), tw = Math.round(W * .2);
+            h.fillStyle = "rgb(150,52,56)";
+            h.fillRect(tx, piso + 6, tw, 10);
+            h.fillStyle = "rgb(236,196,110)";
+            for (let x = tx + 2; x < tx + tw - 2; x += 4) h.fillRect(x, piso + 10, 2, 2);
+            h.fillStyle = "rgb(110,36,40)";
+            h.fillRect(tx, piso + 15, tw, 1);
+        }
     });
     const tramo = Math.max(60, Math.round(W / 4));
+    const vx = Math.round(W * (juego ? .03 : .62));
     cadaFrame(t => {
         g.drawImage(fondo, 0, 0);
+        if (!juego) E.ventanaNoche(g, vx, 30, 46, 34, t, null);
         for (let x = -4, k = 0; x < W; x += tramo, k++) E.guirnalda(g, x, x + tramo, 2, 6, t, k * 2, 5);
+        for (let x = 10; x < W; x += Math.max(36, Math.round(W / 9))) E.velita(g, x, piso + 2, t + x * 13);
         E.pintarMascotasDOM(raiz);
     });
 }
@@ -579,183 +593,280 @@ function vidasHTML(n, total = 3) {
     }, (_, i) => `<span class="${i < n ? "llena" : "vacia"}">♥</span>`).join("")}</div>`;
 }
 
+function escenaJuego(id, cara, cuerpo, {meta: meta = 0, vidas: vidas = 3} = {}) {
+    const j = JUEGOS.find(x => x.id === id);
+    const raiz = pantalla("aguinaldo", `\n      <div class="fco-juego">\n        <div class="fco-juego-izq">${mascotaHTML(cara)}<div class="fco-juego-nombre">${esc(j.nombre)}</div></div>\n        <div class="fco-juego-der fco-tarjeta">\n          <div class="fco-hud"><span id="fco-vidas"></span><span class="fco-pips" id="fco-pips"></span></div>\n          ${cuerpo}\n        </div>\n      </div>`);
+    fondoAguinaldo(raiz, {
+        juego: true
+    });
+    const pips = raiz.querySelector("#fco-pips");
+    const hud = {
+        vidas: (n, total = vidas) => raiz.querySelector("#fco-vidas").innerHTML = vidasHTML(n, total),
+        pips: n => pips.innerHTML = Array.from({
+            length: meta
+        }, (_, i) => `<i class="${i < n ? "si" : ""}"></i>`).join(""),
+        sacudir: () => {
+            const t = raiz.querySelector(".fco-tarjeta");
+            t.classList.remove("sacude");
+            void t.offsetWidth;
+            t.classList.add("sacude");
+        }
+    };
+    hud.vidas(vidas);
+    hud.pips(0);
+    return {
+        raiz: raiz,
+        hud: hud
+    };
+}
+
+function globo(el, texto, {grita: grita = false} = {}) {
+    el.textContent = texto;
+    el.classList.remove("grita");
+    if (grita) {
+        void el.offsetWidth;
+        el.classList.add("grita");
+    }
+}
+
+const TRAMPAS_SIYNO = [ "Yes", "No", "Yeah", "Nope", "Yep", "Nah", "Sí", "No way!", "Yes, of course", "No, never", "Yes ♥", "Noo…" ];
+
 const PREGUNTAS_SIYNO = [ {
     p: "Do you love me?",
-    r: [ [ "Yes!", 1 ], [ "No", 1 ], [ "More than buñuelos ♥", 0 ] ]
+    ok: [ "More than buñuelos ♥", "Obviously" ]
 }, {
     p: "Are you sleepy?",
-    r: [ [ "No", 1 ], [ "A tiny bit…", 0 ], [ "Yes", 1 ] ]
+    ok: [ "A tiny bit…", "Never!" ]
 }, {
     p: "Is this your first Novena?",
-    r: [ [ "It's my first ♥", 0 ], [ "Yes", 1 ], [ "No", 1 ] ]
+    ok: [ "It's my first ♥", "Maybe…" ]
 }, {
     p: "Do you like natilla?",
-    r: [ [ "Mmm, delicious", 0 ], [ "Yes!", 1 ], [ "No…", 1 ] ]
+    ok: [ "Mmm, delicious", "I love it" ]
 }, {
     p: "Can I eat your buñuelo?",
-    r: [ [ "No!", 1 ], [ "Over my dead body", 0 ], [ "Yes", 1 ] ]
+    ok: [ "Over my dead body", "Hmm… half" ]
 }, {
     p: "Are you cold?",
-    r: [ [ "Yes", 1 ], [ "Hug me and we'll see", 0 ], [ "No", 1 ] ]
+    ok: [ "Hug me and we'll see", "A little" ]
 }, {
     p: "Is it Christmas yet?",
-    r: [ [ "Almost!", 0 ], [ "No", 1 ], [ "Yes", 1 ] ]
+    ok: [ "Almost!", "Soon ♥" ]
 }, {
     p: "Did you say yes?",
-    r: [ [ "Maybe…", 0 ], [ "Never!", 0 ], [ "No", 1 ] ]
+    ok: [ "Never!", "I didn't!" ]
 }, {
     p: "Is Baozi the cutest?",
-    r: [ [ "Obviously", 0 ], [ "Yes", 1 ], [ "No", 1 ] ]
-}, {
-    p: "Are you sure?",
-    r: [ [ "Yes", 1 ], [ "Totally sure", 0 ], [ "No", 1 ] ]
+    ok: [ "Obviously", "Of course ♥" ]
 }, {
     p: "Do you want to stop playing?",
-    r: [ [ "No!", 1 ], [ "Keep going!", 0 ], [ "Yes", 1 ] ]
+    ok: [ "Keep going!", "Not yet" ]
+}, {
+    p: "Can you sing a villancico?",
+    ok: [ "Tutaina tuturumá ♪", "Maybe later" ]
+}, {
+    p: "Did you pray the whole Novena?",
+    ok: [ "Every night ♥", "Mostly" ]
+}, {
+    p: "Is the pesebre ready?",
+    ok: [ "Almost done", "It's beautiful" ]
+}, {
+    p: "Do you want more buñuelos?",
+    ok: [ "Always", "Two more ♥" ]
+} ];
+
+const RAPIDAS_SIYNO = [ {
+    p: "Really?",
+    ok: [ "Really!", "Of course" ]
+}, {
+    p: "Are you sure?",
+    ok: [ "Totally sure", "Absolutely" ]
+}, {
+    p: "Promise?",
+    ok: [ "I promise ♥", "Pinky promise" ]
 } ];
 
 function jugarSiYNo() {
-    const preguntas = [ ...PREGUNTAS_SIYNO ].sort(() => Math.random() - .5).slice(0, 6);
-    let i = 0;
-    let vidas = 2;
-    const raiz = pantalla("aguinaldo", `\n      <div class="fco-juego">\n        <div class="fco-juego-izq">${mascotaHTML("curioso")}<div class="fco-juego-nombre">Sí y No</div><div id="fco-vidas"></div></div>\n        <div class="fco-juego-der">\n          <div class="fco-pregunta" id="fco-pregunta"></div>\n          <div class="fco-tiempo"><span id="fco-barra"></span></div>\n          <div class="fco-opciones" id="fco-opciones"></div>\n        </div>\n      </div>`);
-    fondoAguinaldo(raiz);
+    const N = 8;
+    const preguntas = [ ...PREGUNTAS_SIYNO ].sort(() => Math.random() - .5).slice(0, N);
+    let i = 0, vidas = 2, limite = 0, dura = 5e3, activa = false;
+    const {raiz: raiz, hud: hud} = escenaJuego("siyno", "curioso", `\n          <div class="fco-globo" id="fco-pregunta"></div>\n          <div class="fco-tiempo"><span id="fco-barra"></span></div>\n          <div class="fco-opciones" id="fco-opciones"></div>`, {
+        meta: N,
+        vidas: 2
+    });
     const preg = raiz.querySelector("#fco-pregunta");
     const ops = raiz.querySelector("#fco-opciones");
     const barra = raiz.querySelector("#fco-barra");
-    let limite = 0;
-    let activa = false;
-    const pintarVidas = () => raiz.querySelector("#fco-vidas").innerHTML = vidasHTML(vidas, 2);
+    const mostrar = (q, ms) => {
+        activa = true;
+        globo(preg, q.p, {
+            grita: ms < 2600
+        });
+        limite = performance.now() + ms;
+        dura = ms;
+        const malas = [ ...TRAMPAS_SIYNO ].sort(() => Math.random() - .5).slice(0, i > 4 ? 3 : 2);
+        const buenas = [ ...q.ok ].sort(() => Math.random() - .5).slice(0, i > 4 ? 1 : 2);
+        ops.innerHTML = [ ...malas.map(t => [ t, 1 ]), ...buenas.map(t => [ t, 0 ]) ].sort(() => Math.random() - .5).map(([t, malo]) => `<button class="boton" data-malo="${malo}">${esc(t)}</button>`).join("");
+        ops.querySelectorAll("button").forEach(b => b.addEventListener("click", () => responder(b)));
+    };
+    const responder = b => {
+        if (!activa) return;
+        if (b.dataset.malo === "1") return fallo(`You said “${b.textContent}”! ♥`);
+        activa = false;
+        Sonido.sonar("moneda");
+        ponerCara(raiz, "sorprendido");
+        hud.pips(i);
+        if (i >= 2 && i < N && Math.random() < .45) {
+            const r = RAPIDAS_SIYNO[Math.floor(Math.random() * RAPIDAS_SIYNO.length)];
+            despues(() => mostrar(r, 1900), 260);
+            return;
+        }
+        despues(siguiente, 520);
+    };
     const fallo = texto => {
         activa = false;
         vidas -= 1;
-        pintarVidas();
+        hud.vidas(vidas, 2);
+        hud.sacudir();
         Sonido.sonar("no");
         vibrar(40);
         ponerCara(raiz, "euforico");
-        preg.textContent = texto;
+        globo(preg, texto);
         ops.innerHTML = "";
-        if (vidas <= 0) despues(() => terminarJuego("siyno", false, "Gotcha! ♥ You said it!"), 1400); else despues(siguiente, 1500);
+        if (vidas <= 0) despues(() => terminarJuego("siyno", false, "Gotcha! ♥ You said it!"), 1400); else despues(siguiente, 1400);
     };
     const siguiente = () => {
         if (i >= preguntas.length) {
             activa = true;
             ponerCara(raiz, "feliz");
-            preg.textContent = "Okay, the game is over! Did you have fun?";
-            limite = performance.now() + 6e3;
-            ops.innerHTML = `<button class="boton" data-r="1">Yes!</button><button class="boton" data-r="0">So much fun ♥</button>`;
+            globo(preg, "Okay, the game is over! You were great. Did you have fun?");
+            limite = performance.now() + 5e3;
+            dura = 5e3;
+            ops.innerHTML = [ [ "Yes!", 1 ], [ "So much fun ♥", 0 ], [ "Yeah ♥", 1 ] ].sort(() => Math.random() - .5).map(([t, m]) => `<button class="boton" data-r="${m}">${esc(t)}</button>`).join("");
             ops.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
                 if (!activa) return;
                 activa = false;
-                if (b.dataset.r === "1") terminarJuego("siyno", false, "HA! The game wasn't over! You said “yes” ♥ The oldest trick in the Novena!"); else terminarJuego("siyno", true, "Noooo! You didn't fall for my last trick! You win ♥");
+                if (b.dataset.r === "1") terminarJuego("siyno", false, `HA! The game wasn't over! You said “${b.textContent}” ♥ The oldest trick in the Novena!`); else terminarJuego("siyno", true, "Noooo! You didn't fall for my last trick! You win ♥");
             }));
             return;
         }
         const q = preguntas[i++];
-        activa = true;
         ponerCara(raiz, "curioso");
-        preg.textContent = q.p;
-        limite = performance.now() + 6e3;
-        ops.innerHTML = [ ...q.r ].sort(() => Math.random() - .5).map(([t, malo]) => `<button class="boton" data-malo="${malo}">${esc(t)}</button>`).join("");
-        ops.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
-            if (!activa) return;
-            if (b.dataset.malo === "1") fallo(`You said “${b.textContent}”! ♥`); else {
-                activa = false;
-                Sonido.sonar("moneda");
-                ponerCara(raiz, "sorprendido");
-                despues(siguiente, 650);
-            }
-        }));
+        mostrar(q, 5e3 - (i - 1) / (N - 1) * 2600);
     };
-    pintarVidas();
     cadaFrame(t => {
         if (!activa) return;
-        const q = Math.max(0, (limite - t) / 6e3);
+        const q = Math.max(0, (limite - t) / dura);
         barra.style.width = `${Math.round(q * 100)}%`;
+        barra.classList.toggle("apura", q < .35);
         if (q <= 0) fallo("Too slow! ♥");
     });
-    despues(siguiente, 400);
+    despues(siguiente, 500);
 }
 
+const PAJITA_FALSAS = [ [ "¡Pajita", "en", "bota!" ], [ "¡Pajita", "en", "boda!" ], [ "¡Pajita", "en", "bolsa!" ], [ "¡Papita", "en", "boca!" ], [ "¡Paleta", "en", "boca!" ], [ "¡Pajita", "en", "Bogotá!" ], [ "¡Pajarito", "en", "boca!" ], [ "¡Pajita", "en…", "…roca!" ], [ "¡Pajita", "en", "bo…", "…la!" ] ];
+
 function jugarPajita() {
-    const FALSAS = [ "¡Papita en boca!", "¡Pajita en bota!", "¡Pajarito en boca!", "¡Pajita en Bogotá!", "¡Paleta en boca!", "Pa… pa… ¡paella!", "¡Pajita en roca!" ];
-    let vidas = 3;
-    let aciertos = 0;
-    const META = 6;
-    let llamada = null;
-    const raiz = pantalla("aguinaldo", `\n      <div class="fco-juego">\n        <div class="fco-juego-izq">${mascotaHTML("curioso")}<div class="fco-juego-nombre">Pajita en boca</div><div id="fco-vidas"></div></div>\n        <div class="fco-juego-der">\n          <div class="fco-grito" id="fco-grito">Get ready…</div>\n          <button class="fco-pajita" id="fco-pajita" aria-label="Straw"><img src="${arte("fiesta/pajita.png")}" alt="" draggable="false" /></button>\n          <div class="fco-cuenta" id="fco-cuenta">0/${META}</div>\n        </div>\n      </div>`);
-    fondoAguinaldo(raiz);
+    const META = 8;
+    let vidas = 3, aciertos = 0, llamada = null, terminado = false, ronda = 0;
+    const {raiz: raiz, hud: hud} = escenaJuego("pajita", "curioso", `\n          <div class="fco-globo grande" id="fco-grito">Get ready…</div>\n          <div class="fco-mesa" id="fco-mesa">\n            <button class="fco-pajita" id="fco-pajita" aria-label="Straw"><img src="${arte("fiesta/pajita.png")}" alt="" draggable="false" /></button>\n          </div>`, {
+        meta: META
+    });
     const grito = raiz.querySelector("#fco-grito");
-    const cuenta = raiz.querySelector("#fco-cuenta");
-    const pintarVidas = () => raiz.querySelector("#fco-vidas").innerHTML = vidasHTML(vidas);
-    pintarVidas();
-    let terminado = false;
+    const boton = raiz.querySelector("#fco-pajita");
+    const SITIOS = [ [ 14, 12 ], [ 50, 8 ], [ 86, 14 ], [ 26, 52 ], [ 74, 54 ], [ 50, 30 ] ];
+    let sitio = 5;
+    const mover = () => {
+        let n;
+        do {
+            n = Math.floor(Math.random() * SITIOS.length);
+        } while (n === sitio);
+        sitio = n;
+        boton.style.left = `${SITIOS[n][0]}%`;
+        boton.style.top = `${SITIOS[n][1]}%`;
+    };
+    mover();
     const fin = gano => {
         if (terminado) return;
         terminado = true;
-        terminarJuego("pajita", gano, gano ? "Your straw was ready every time! You win ♥" : "Hehe, gotcha! The straw wasn't ready ♥");
+        terminarJuego("pajita", gano, gano ? "Your straw was ready every single time! You win ♥" : "Hehe, gotcha! The straw wasn't ready ♥");
     };
     const pierde = texto => {
         vidas -= 1;
-        pintarVidas();
+        hud.vidas(vidas);
+        hud.sacudir();
         Sonido.sonar("no");
         vibrar(40);
-        grito.textContent = texto;
+        globo(grito, texto);
         ponerCara(raiz, "euforico");
-        if (vidas <= 0) despues(() => fin(false), 1100);
+        llamada = null;
+        if (vidas <= 0) despues(() => fin(false), 1100); else despues(gritar, 1300);
     };
     const gritar = () => {
         if (terminado || vidas <= 0) return;
-        const real = Math.random() < .55;
+        ronda++;
+        const real = Math.random() < .5;
+        const palabras = real ? [ "¡Pajita", "en", "boca!" ] : azar(PAJITA_FALSAS);
+        const ventana = Math.max(650, 1250 - aciertos * 80);
         llamada = {
             real: real,
-            hasta: performance.now() + 1700
+            completo: false,
+            id: ronda
         };
-        grito.textContent = real ? "¡Pajita en boca!" : azar(FALSAS);
-        grito.classList.remove("grita");
-        void grito.offsetWidth;
-        grito.classList.add("grita");
-        ponerCara(raiz, real ? "sorprendido" : "curioso");
-        Sonido.sonar("tecla");
-        despues(() => {
-            if (llamada && llamada.real && !terminado) pierde("Too late! ♥");
-            llamada = null;
-            if (!terminado && vidas > 0) despues(gritar, 700 + Math.random() * 1300);
-        }, 1700);
+        ponerCara(raiz, "curioso");
+        globo(grito, "…");
+        if (ronda > 1) mover();
+        let k = 0;
+        const paso = () => {
+            if (terminado || !llamada || llamada.id !== ronda) return;
+            globo(grito, palabras.slice(0, k + 1).join(" "), {
+                grita: k === palabras.length - 1
+            });
+            Sonido.sonar("tecla");
+            k++;
+            if (k < palabras.length) {
+                const pausa = palabras[k].startsWith("…") ? 700 : 240 + Math.random() * 160;
+                despues(paso, pausa);
+                return;
+            }
+            llamada.completo = true;
+            ponerCara(raiz, real ? "sorprendido" : "curioso");
+            const id = ronda;
+            despues(() => {
+                if (!llamada || llamada.id !== id || terminado) return;
+                if (llamada.real) return pierde("Too late! ♥");
+                llamada = null;
+                despues(gritar, 400 + Math.random() * 900);
+            }, real ? ventana : 1100);
+        };
+        despues(paso, 500 + Math.random() * 900);
     };
-    raiz.querySelector("#fco-pajita").addEventListener("click", () => {
+    boton.addEventListener("click", () => {
         if (terminado) return;
-        if (llamada && llamada.real) {
+        if (llamada && llamada.real && llamada.completo) {
             llamada = null;
             aciertos += 1;
-            cuenta.textContent = `${aciertos}/${META}`;
+            hud.pips(aciertos);
             Sonido.sonar("moneda");
-            grito.textContent = "¡Pajita! ♥";
+            globo(grito, "¡Pajita! ♥");
+            boton.classList.add("en-boca");
+            despues(() => boton.classList.remove("en-boca"), 400);
             ponerCara(raiz, "triste");
-            if (aciertos >= META) despues(() => fin(true), 800);
-        } else {
-            const habia = llamada;
-            llamada = null;
-            pierde(habia ? "That wasn't “pajita en boca”! ♥" : "I didn't say anything yet! ♥");
-        }
+            if (aciertos >= META) despues(() => fin(true), 800); else despues(gritar, 700);
+        } else if (llamada && !llamada.completo) pierde("Wait until I finish! ♥"); else if (llamada) pierde("That wasn't “pajita en boca”! ♥"); else pierde("I didn't say anything! ♥");
     });
-    despues(gritar, 1500);
+    despues(gritar, 1200);
 }
 
 function jugarTresPies() {
-    let vidas = 3;
-    let aciertos = 0;
-    const META = 5;
-    let terminado = false;
-    let bloqueo = 0;
-    let flash = null;
-    const raiz = pantalla("aguinaldo", `\n      <div class="fco-juego">\n        <div class="fco-juego-izq">${mascotaHTML("curioso")}<div class="fco-juego-nombre">Tres pies</div><div id="fco-vidas"></div></div>\n        <div class="fco-juego-der">\n          <div class="fco-grito" id="fco-grito">Tap when my feet are open!</div>\n          <canvas class="fco-pies" id="fco-pies" width="120" height="46"></canvas>\n          <div class="fco-cuenta" id="fco-cuenta">0/${META}</div>\n          <button class="boton" id="fco-meter">¡Tres pies!</button>\n        </div>\n      </div>`);
-    fondoAguinaldo(raiz);
+    const META = 6, CW = 160, CH = 64;
+    let vidas = 3, aciertos = 0, terminado = false, bloqueo = 0, flash = null, pisa = null;
+    const {raiz: raiz, hud: hud} = escenaJuego("trespies", "curioso", `\n          <div class="fco-globo" id="fco-grito">Slip your foot in when my feet are wide open!</div>\n          <canvas class="fco-pies" id="fco-pies" width="${CW}" height="${CH}"></canvas>\n          <button class="boton" id="fco-meter">¡Tres pies!</button>`, {
+        meta: META
+    });
     const pies = raiz.querySelector("#fco-pies");
     const g = pies.getContext("2d");
     const grito = raiz.querySelector("#fco-grito");
-    const pintarVidas = () => raiz.querySelector("#fco-vidas").innerHTML = vidasHTML(vidas);
-    pintarVidas();
     g.imageSmoothingEnabled = false;
     const yo = Personaje.actual();
     const cuerpo = E.img(yo === "mantou" ? "mantou/cuerpo.png" : "caras/cuerpo.png");
@@ -770,68 +881,114 @@ function jugarTresPies() {
         izq: [ 33, 13 ],
         der: [ 46, 16 ]
     };
-    const PISO = 38;
-    const t0 = performance.now();
-    let velocidad = 1;
+    const PISO = 52, CX = CW / 2;
+    let fase = {
+        de: 0,
+        a: 1,
+        t0: performance.now(),
+        dura: 700
+    }, abre = 0, velocidad = 1;
+    const nuevaFase = t => {
+        const cerrando = fase.a > .5;
+        const amago = !cerrando && Math.random() < .3;
+        fase = {
+            de: abre,
+            a: cerrando ? 0 : amago ? .45 + Math.random() * .12 : 1,
+            t0: t,
+            dura: (cerrando ? 260 + Math.random() * 380 : 300 + Math.random() * 500) / velocidad,
+            quieto: cerrando ? 0 : 220 + Math.random() * 420 / velocidad
+        };
+    };
     const estado = t => {
-        const s = (t - t0) / 1e3 * velocidad;
-        const abre = (Math.sin(s * 2.6) + 1) / 2;
-        const pie = 60 + Math.sin(s * 1.7 + 1) * 42;
+        const q = clamp01((t - fase.t0) / fase.dura);
+        abre = fase.de + (fase.a - fase.de) * (q < .5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q));
+        if (q >= 1 && t - fase.t0 - fase.dura > (fase.quieto || 0)) nuevaFase(t);
+        const s = t / 1e3 * velocidad;
+        const pie = CX + Math.sin(s * 2.1 + 1) * 40 + Math.sin(s * 5.3) * 5;
         return {
             abre: abre,
             pie: pie,
-            izq: 60 - 3 - abre * 17,
-            der: 60 + 3 + abre * 17
+            izq: CX - 3 - abre * 22,
+            der: CX + 3 + abre * 22
         };
     };
-    let pisa = null;
     cadaFrame(t => {
         const e = estado(t);
-        g.clearRect(0, 0, 120, 46);
-        g.fillStyle = "rgb(86,46,48)";
-        g.fillRect(0, 0, 120, PISO);
-        g.fillStyle = "rgb(104,58,58)";
-        for (let x = 4; x < 120; x += 8) g.fillRect(x, 0, 1, PISO);
-        for (let y = PISO; y < 46; y++) {
-            g.fillStyle = (y - PISO) % 4 === 0 ? "rgb(150,96,70)" : "rgb(176,116,84)";
-            g.fillRect(0, y, 120, 1);
+        g.clearRect(0, 0, CW, CH);
+        g.fillStyle = "rgb(110,48,54)";
+        g.fillRect(0, 0, CW, PISO);
+        g.fillStyle = "rgb(124,58,62)";
+        for (let x = 5; x < CW; x += 10) g.fillRect(x, 0, 1, PISO - 6);
+        g.fillStyle = "rgb(76,44,34)";
+        g.fillRect(0, PISO - 6, CW, 6);
+        g.fillStyle = "rgb(104,66,46)";
+        g.fillRect(0, PISO - 6, CW, 1);
+        for (let y = PISO; y < CH; y++) {
+            g.fillStyle = (y - PISO) % 4 === 0 ? "rgb(150,96,70)" : "rgb(180,120,86)";
+            g.fillRect(0, y, CW, 1);
         }
         g.fillStyle = "rgb(150,96,70)";
-        for (let x = 0; x < 120; x += 12) g.fillRect(x + Math.floor((46 - PISO) / 4) % 2 * 6, PISO, 1, 8);
-        g.fillStyle = "rgba(0,0,0,0.3)";
-        g.fillRect(Math.round(e.izq - P.izq[1]), PISO, P.izq[1], 1);
-        g.fillRect(Math.round(e.der), PISO, P.der[1], 1);
-        if (E.listo(cuerpo)) {
-            g.drawImage(cuerpo, P.izq[0], P.y, P.izq[1], P.h, Math.round(e.izq - P.izq[1]), PISO - P.h + 1, P.izq[1], P.h);
-            g.drawImage(cuerpo, P.der[0], P.y, P.der[1], P.h, Math.round(e.der), PISO - P.h + 1, P.der[1], P.h);
+        for (let x = -40; x < CW + 40; x += 14) g.fillRect(Math.round(CX + (x - CX) * 1.25), PISO + 4, 1, CH - PISO - 4);
+        if (e.abre > .68) {
+            g.fillStyle = "rgba(140,230,150,0.35)";
+            g.fillRect(Math.round(e.izq) + 1, PISO - 2, Math.round(e.der - e.izq) - 1, 4);
         }
+        const ZW = 22, ZH = 11;
+        const pierna = yo === "mantou" ? [ "rgb(250,248,240)", "rgb(214,206,196)" ] : [ "rgb(34,30,44)", "rgb(70,80,150)" ];
+        for (const [x0, lado] of [ [ e.izq - 9, -1 ], [ e.der + 5, 1 ] ]) {
+            const x = Math.round(x0);
+            g.fillStyle = "rgb(24,22,30)";
+            g.fillRect(x - 1, 0, 6, PISO - ZH + 3);
+            g.fillStyle = pierna[0];
+            g.fillRect(x, 0, 4, PISO - ZH + 3);
+            g.fillStyle = pierna[1];
+            g.fillRect(lado < 0 ? x : x + 3, 0, 1, PISO - ZH + 3);
+        }
+        g.fillStyle = "rgba(0,0,0,0.28)";
+        g.fillRect(Math.round(e.izq - ZW) + 1, PISO, ZW, 2);
+        g.fillRect(Math.round(e.der) - 1, PISO, ZW, 2);
+        E.poner(g, "fiesta/zapato_baozi.png", Math.round(e.izq - ZW), PISO - ZH + 1, {
+            espejo: true
+        });
+        E.poner(g, "fiesta/zapato_baozi.png", Math.round(e.der), PISO - ZH + 1);
         let fx = e.pie, fy = 2;
         if (pisa) {
-            const q = (t - pisa.t) / 380;
+            const q = (t - pisa.t) / 360;
             if (q >= 1) pisa = null; else {
                 fx = pisa.x;
-                fy = 2 + (q < .5 ? q * 2 : (1 - q) * 2) * (PISO - 13);
+                fy = 2 + (q < .5 ? q * 2 : (1 - q) * 2) * (PISO - 17);
             }
         }
-        g.fillStyle = "rgba(255,255,255,0.18)";
-        g.fillRect(Math.round(fx), fy + 12, 1, PISO - fy - 12);
-        E.poner(g, "fiesta/pie_ella.png", Math.round(fx - 8), Math.round(fy));
-        if (flash && t - flash.t < 400) {
-            g.fillStyle = flash.ok ? "rgba(120,220,140,0.35)" : "rgba(255,90,90,0.35)";
-            g.fillRect(0, 0, 120, 46);
+        const sx = Math.round(fx - 11), sy = Math.round(fy);
+        g.fillStyle = "rgba(0,0,0,0.2)";
+        g.fillRect(sx + 3, PISO + 1, 16, 2);
+        g.fillStyle = "rgb(24,22,30)";
+        g.fillRect(sx + 3, 0, 8, sy + 3);
+        g.fillStyle = "rgb(90,120,180)";
+        g.fillRect(sx + 4, 0, 6, sy + 3);
+        g.fillStyle = "rgb(70,96,150)";
+        g.fillRect(sx + 4, 0, 1, sy + 3);
+        E.poner(g, "fiesta/zapato_ella.png", sx, sy);
+        if (flash && t - flash.t < 380) {
+            g.fillStyle = flash.ok ? "rgba(120,220,140,0.32)" : "rgba(255,90,90,0.32)";
+            g.fillRect(0, 0, CW, CH);
         }
     });
     const fin = gano => {
         if (terminado) return;
         terminado = true;
-        terminarJuego("trespies", gano, gano ? "Five times between my feet! ¡Tres pies! You win ♥" : "My feet were too fast for you! Hehe ♥");
+        terminarJuego("trespies", gano, gano ? "Six times between my feet! ¡Tres pies! You win ♥" : "My feet were too fast for you! Hehe ♥");
+    };
+    window.__tresPies = () => {
+        const e = estado(performance.now());
+        return e.abre > .68 && e.pie > e.izq + 6 && e.pie < e.der - 6;
     };
     raiz.querySelector("#fco-meter").addEventListener("click", () => {
         const t = performance.now();
         if (terminado || t < bloqueo) return;
-        bloqueo = t + 500;
+        bloqueo = t + 450;
         const e = estado(t);
-        const ok = e.abre > .55 && e.pie > e.izq + 3 && e.pie < e.der - 3;
+        const ok = e.abre > .68 && e.pie > e.izq + 4 && e.pie < e.der - 4;
         flash = {
             t: t,
             ok: ok
@@ -842,16 +999,19 @@ function jugarTresPies() {
         };
         if (ok) {
             aciertos += 1;
-            velocidad += .18;
-            raiz.querySelector("#fco-cuenta").textContent = `${aciertos}/${META}`;
-            grito.textContent = "¡Tres pies! ♥";
+            velocidad += .15;
+            hud.pips(aciertos);
+            globo(grito, "¡Tres pies! ♥", {
+                grita: true
+            });
             Sonido.sonar("moneda");
             ponerCara(raiz, "sorprendido");
             if (aciertos >= META) despues(() => fin(true), 700);
         } else {
             vidas -= 1;
-            pintarVidas();
-            grito.textContent = e.abre <= .55 ? "My feet were closed!" : "You missed the gap!";
+            hud.vidas(vidas);
+            hud.sacudir();
+            globo(grito, e.abre <= .68 ? "My feet weren't open enough!" : "You missed the gap!");
             Sonido.sonar("no");
             vibrar(40);
             ponerCara(raiz, "euforico");
@@ -860,132 +1020,183 @@ function jugarTresPies() {
     });
 }
 
+const clamp01 = x => Math.max(0, Math.min(1, x));
+
 const OFERTAS = [ {
     t: "Here, a warm buñuelo for you ♥",
     item: "tienda/comida_bunuelos.png",
     si: "Thank you!",
-    no: "No, thanks ♥",
-    trampa: true
+    no: "No, thanks ♥"
 }, {
     t: "Can you hold my natilla for a second?",
     item: "tienda/comida_natilla.png",
     si: "Sure",
-    no: "Nope! ♥",
-    trampa: true
-}, {
-    t: "Could you pass me the remote?",
-    item: null,
-    si: "Here you go",
-    no: "Get it yourself",
-    trampa: false,
-    dar: true
-}, {
-    t: "Catch!!",
-    item: "tienda/comida_uvas.png",
-    si: "Catch it",
-    no: "Dodge!",
-    trampa: true
+    no: "Nope! ♥"
 }, {
     t: "I made you a tinto… just the way you like it.",
     item: "tienda/comida_tinto.png",
     si: "Aww, thanks",
-    no: "Nice try ♥",
-    trampa: true
-}, {
-    t: "Give me a kiss?",
-    item: null,
-    si: "Mwah ♥",
-    no: "Not now",
-    trampa: false,
-    dar: true
+    no: "Nice try ♥"
 }, {
     t: "Look what I found! It's yours. Free!",
     item: "tienda/comida_manzana_paz.png",
     si: "Ooh, let me see",
-    no: "Keep it ♥",
-    trampa: true
-}, {
-    t: "Can you give me a hug?",
-    item: null,
-    si: "Of course ♥",
-    no: "Later",
-    trampa: false,
-    dar: true
+    no: "Keep it ♥"
 }, {
     t: "You dropped this!",
     item: "tienda/comida_castanas.png",
     si: "Oh, thanks!",
-    no: "Not mine ♥",
-    trampa: true
+    no: "Not mine ♥"
 }, {
     t: "Take my hand… let's dance a little!",
     item: null,
     si: "Okay!",
-    no: "Hmm… no ♥",
-    trampa: true
+    no: "Hmm… later ♥"
+}, {
+    t: "Will you REFUSE my buñuelo?",
+    item: "tienda/comida_bunuelos.png",
+    si: "I'd never refuse!",
+    no: "I refuse ♥"
+}, {
+    t: "Should I keep this tinto for myself?",
+    item: "tienda/comida_tinto.png",
+    si: "No, give it to me",
+    no: "Yes, keep it"
+}, {
+    t: "You DON'T want this natilla, right?",
+    item: "tienda/comida_natilla.png",
+    si: "I do want it!",
+    no: "Right, I don't"
+}, {
+    t: "Don't take this, okay? It's not for you.",
+    item: "tienda/comida_manzana_paz.png",
+    si: "Gimme gimme",
+    no: "Okay, I won't"
+}, {
+    t: "Close your eyes and open your hand…",
+    item: null,
+    si: "*opens hand*",
+    no: "Hands in my pockets ♥"
+}, {
+    t: "Would it be rude to say no to my gift?",
+    item: null,
+    si: "Very rude, I'll take it",
+    no: "Not rude at all"
 } ];
 
+const PIDE = [ {
+    t: "Could you pass me the remote?",
+    si: "Here you go",
+    no: "Get it yourself"
+}, {
+    t: "Give me a kiss?",
+    si: "Mwah ♥",
+    no: "Not now"
+}, {
+    t: "Can you give me a hug?",
+    si: "Of course ♥",
+    no: "Later"
+}, {
+    t: "Can I have one of your buñuelos?",
+    si: "Take two ♥",
+    no: "Mine!"
+} ];
+
+const LANZA = [ "tienda/comida_uvas.png", "tienda/comida_bunuelos.png", "tienda/comida_castanas.png" ];
+
 function jugarDar() {
-    const rondas = [ ...OFERTAS ].sort(() => Math.random() - .5).slice(0, 7);
-    let i = 0;
-    let terminado = false;
-    const raiz = pantalla("aguinaldo", `\n      <div class="fco-juego">\n        <div class="fco-juego-izq">${mascotaHTML("feliz")}<div class="fco-juego-nombre">Dar y no recibir</div><div class="fco-cuenta" id="fco-cuenta">0/7</div></div>\n        <div class="fco-juego-der">\n          <div class="fco-pregunta" id="fco-pregunta"></div>\n          <div class="fco-oferta" id="fco-oferta"></div>\n          <div class="fco-tiempo"><span id="fco-barra"></span></div>\n          <div class="fco-opciones" id="fco-opciones"></div>\n        </div>\n      </div>`);
-    fondoAguinaldo(raiz);
+    const N = 9;
+    const rondas = [ ...[ ...OFERTAS ].sort(() => Math.random() - .5).slice(0, 6).map(o => ({
+        ...o,
+        tipo: "oferta"
+    })), ...[ ...PIDE ].sort(() => Math.random() - .5).slice(0, 1).map(o => ({
+        ...o,
+        tipo: "pide"
+    })), {
+        tipo: "lanza",
+        t: "Catch!!",
+        item: azar(LANZA)
+    }, {
+        tipo: "lanza",
+        t: "Think fast!",
+        item: azar(LANZA)
+    } ].sort(() => Math.random() - .5);
+    let i = 0, terminado = false, limite = 0, dura = 4e3, activa = null;
+    const {raiz: raiz, hud: hud} = escenaJuego("dar", "feliz", `\n          <div class="fco-globo" id="fco-pregunta"></div>\n          <div class="fco-oferta" id="fco-oferta"></div>\n          <div class="fco-tiempo"><span id="fco-barra"></span></div>\n          <div class="fco-opciones" id="fco-opciones"></div>`, {
+        meta: N,
+        vidas: 1
+    });
     const preg = raiz.querySelector("#fco-pregunta");
     const ofe = raiz.querySelector("#fco-oferta");
     const ops = raiz.querySelector("#fco-opciones");
     const barra = raiz.querySelector("#fco-barra");
-    let limite = 0;
-    let activa = null;
-    const fin = gano => {
+    const fin = (gano, texto) => {
         if (terminado) return;
         terminado = true;
-        terminarJuego("dar", gano, gano ? "Seven times and you didn't take a single thing! You win ♥" : "You took it! ♥ In this game, receiving anything means you lose. Hehe!");
+        terminarJuego("dar", gano, texto || (gano ? "Nine times and you didn't take a single thing! You win ♥" : "You took it! ♥ In this game, receiving anything means you lose. Hehe!"));
+    };
+    const bien = (texto, cara) => {
+        activa = null;
+        hud.pips(i);
+        Sonido.sonar("moneda");
+        globo(preg, texto);
+        ponerCara(raiz, cara);
+        ofe.className = "fco-oferta";
+        despues(siguiente, 800);
     };
     const siguiente = () => {
         if (i >= rondas.length) return fin(true);
         const r = rondas[i++];
         activa = r;
-        raiz.querySelector("#fco-cuenta").textContent = `${i - 1}/${rondas.length}`;
-        ponerCara(raiz, r.trampa ? "enamorado" : "curioso");
-        preg.textContent = r.t;
+        dura = Math.max(2300, 4200 - i * 210);
+        limite = performance.now() + dura;
+        ponerCara(raiz, r.tipo === "pide" ? "curioso" : "enamorado");
+        globo(preg, r.t, {
+            grita: r.tipo === "lanza"
+        });
+        ofe.className = "fco-oferta" + (r.item ? r.tipo === "lanza" ? " lanzado" : " vuela" : "");
         ofe.innerHTML = r.item ? `<img src="${arte(r.item)}" alt="" draggable="false" />` : "";
-        ofe.classList.toggle("vuela", !!r.item);
-        limite = performance.now() + 5e3;
-        ops.innerHTML = [ [ r.si, "si" ], [ r.no, "no" ] ].sort(() => Math.random() - .5).map(([t, k]) => `<button class="boton" data-k="${k}">${esc(t)}</button>`).join("");
+        if (r.tipo === "lanza") {
+            dura = 1150;
+            limite = performance.now() + dura;
+            ops.innerHTML = `<button class="boton" data-k="esquiva">Dodge!</button>`;
+        } else ops.innerHTML = [ [ r.si, "si" ], [ r.no, "no" ] ].sort(() => Math.random() - .5).map(([t, k]) => `<button class="boton" data-k="${k}">${esc(t)}</button>`).join("");
         ops.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
             if (activa !== r || terminado) return;
-            activa = null;
-            if (b.dataset.k === "si" && r.trampa) {
+            const k = b.dataset.k;
+            if (k === "esquiva") return bien("Hmph! You dodged it!", "triste");
+            if (r.tipo === "oferta" && k === "si") {
+                activa = null;
                 ponerCara(raiz, "euforico");
-                return fin(false);
+                return fin(false, `“${b.textContent}”… so you took it! ♥ Read carefully next time, hehe!`);
             }
-            Sonido.sonar("moneda");
-            preg.textContent = r.dar && b.dataset.k === "si" ? "Giving is allowed! ♥" : "Hmph. Fine.";
-            ponerCara(raiz, r.dar && b.dataset.k === "si" ? "enamorado" : "triste");
-            despues(siguiente, 900);
+            if (r.tipo === "pide" && k === "si") return bien("Giving is allowed! ♥", "enamorado");
+            bien("Hmph. Fine.", "triste");
         }));
     };
     ofe.addEventListener("click", () => {
         if (activa && activa.item && !terminado) {
             activa = null;
             ponerCara(raiz, "euforico");
-            fin(false);
+            fin(false, "You touched it! That counts as taking it ♥");
         }
     });
     cadaFrame(t => {
         if (!activa) return;
-        const q = Math.max(0, (limite - t) / 5e3);
+        const q = Math.max(0, (limite - t) / dura);
         barra.style.width = `${Math.round(q * 100)}%`;
+        barra.classList.toggle("apura", q < .35);
         if (q <= 0) {
             const r = activa;
             activa = null;
-            preg.textContent = r.dar ? "You didn't give me anything… that's allowed. Hmph." : "Hmph… you didn't take it.";
-            ponerCara(raiz, "triste");
-            despues(siguiente, 900);
+            if (r.tipo === "lanza") {
+                ponerCara(raiz, "euforico");
+                return fin(false, "It landed right in your hands! You caught it = you received it ♥");
+            }
+            bien(r.tipo === "pide" ? "You didn't give me anything… that's allowed. Hmph." : "Hmph… you didn't take it.", "triste");
         }
     });
-    despues(siguiente, 400);
+    despues(siguiente, 500);
 }
 
 function abrirRegalos(f = new Date) {

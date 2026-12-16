@@ -54,7 +54,7 @@ import { Tienda, porId as productoTienda } from "./tienda.js";
 
 import { leerRecord } from "./juego.js";
 
-import { iniciarPesca, leerRecordPesca, PECES, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS } from "./pesca.js";
+import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -1066,6 +1066,7 @@ function renderVistaActual() {
             cancionesRitmo: Musica.estacionesParaJugar().length,
             libro: PECES.map(p => ({
                 id: p.id,
+                hd: PECES_HD.has(p.id),
                 nombre: p.nombre,
                 lugar: p.lugar,
                 rareza: p.rareza,
@@ -3944,6 +3945,7 @@ function abrirLibroPeces() {
     if (viejo) viejo.remove();
     const datosLibro = PECES.map(p => ({
         id: p.id,
+        hd: PECES_HD.has(p.id),
         nombre: p.nombre,
         lugar: p.lugar,
         rareza: p.rareza,
