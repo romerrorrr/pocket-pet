@@ -4,6 +4,8 @@ import { ANIMOS, fechaLegible, resumenDelDia, claveDelDiaLogico, preguntaDelDia 
 
 import * as Personaje from "./personaje.js";
 
+import { PAPELES, CINTAS, TINTAS, MAX_HOJA, limpiarEstilo } from "./estiloDiario.js";
+
 const BAYER = [ [ 0, 8, 2, 10 ], [ 12, 4, 14, 6 ], [ 3, 11, 1, 9 ], [ 15, 7, 13, 5 ] ].map(f => f.map(v => v / 16));
 
 const C = {
@@ -394,12 +396,33 @@ function htmlFoto(item, M, s) {
     return `<img class="libro-foto-img cubre ${lisa ? "" : "pixel"}" src="${item.dataUrl}" alt="" draggable="false">`;
 }
 
+function capaPapel(st) {
+    const p = PAPELES.find(x => x.id === st.papel);
+    return p ? `<i class="libro-papel papel-${p.id}" style="background:${p.color}"></i>` : "";
+}
+
+function capaStickersHoja(lado, st, L, s, o) {
+    const [x0, y0, x1, y1] = L[lado];
+    const w = (x1 - x0 + 1) * s, h = (y1 - y0 + 1) * s;
+    const deco = o.deco || null;
+    const lista = (st.hoja || []).map((x, i) => [ x, i ]).filter(([x]) => x.lado === lado);
+    if (!lista.length && !deco) return "";
+    return `<div class="libro-hoja-stickers ${deco ? "editando" : ""}" data-lado="${lado}" aria-hidden="true">${lista.map(([x, i]) => {
+        const html = o.htmlSticker ? o.htmlSticker(x.id) : "";
+        if (!html) return "";
+        const t = Math.round(x.s * w);
+        return `<div class="sticker-pagina hs ${deco && deco.elegido === i ? "elegido" : ""}" data-hs="${i}" style="left:${Math.round(x.x * w)}px;top:${Math.round(x.y * h)}px;width:${t}px;height:${t}px;transform:translate(-50%,-50%) rotate(${x.r}deg)">${html}</div>`;
+    }).join("")}</div>`;
+}
+
+const tintaDe = st => st.tinta || (st.papel === "noche" ? "blanca" : "");
+
 function hojaIzq(e, L, s, o, {escribir: escribir = null} = {}) {
     const M = medidasPolaroid(L);
     const items = escribir ? escribir.items : itemsDelDia(e.fecha);
     const i = Math.min(o.indice || 0, Math.max(0, items.length - 1));
     const item = items[i] || null;
-    const st = e && e.estilo || {};
+    const st = !escribir && o.estilo || e && e.estilo || {};
     const cinta = st.cinta && st.cinta !== "def" ? `<span class="libro-cinta cinta-${esc(st.cinta)}" style="left:${(M.polW / 2 - 15) * s}px;width:${30 * s}px;height:${9 * s}px"></span>` : `<img class="libro-cinta" src="${cintaWashi()}" alt="" style="left:${(M.polW / 2 - 15) * s}px;width:${30 * s}px;height:${9 * s}px">`;
     const sinFoto = escribir ? `<div class="libro-foto-cara" id="escribir-personaje">${escribir.cara}</div>` : `<div class="libro-foto-arte">${htmlFotoArteDelDia(e)}</div>`;
     const stickers = !escribir && st.stickers && st.stickers.length && o.htmlSticker ? `<div class="libro-stickers" style="transform:scale(${M.polW * s / 160})">${htmlStickersPagina(st.stickers, o.htmlSticker)}</div>` : "";
@@ -413,7 +436,7 @@ function hojaIzq(e, L, s, o, {escribir: escribir = null} = {}) {
         const lineas = Math.max(1, Math.floor(alto / 16));
         nota = `<div class="libro-dice" style="top:${(M.polY + M.polH + 7) * s}px;left:${(M.polX + 3) * s}px;width:${(M.polW - 3) * s}px;max-height:${alto}px">${cara("ojo_especial_enamorado.png", "boca_base_feliz.png", 11, s)}<span class="libro-dice-texto" data-sin-nombre style="-webkit-line-clamp:${lineas}">“${esc(dice)}”</span></div>`;
     }
-    return `\n    <div class="libro-polaroid ${item ? "" : "sin-foto"}" data-libro-foto style="left:${M.polX * s}px;top:${M.polY * s}px;width:${M.polW * s}px;height:${M.polH * s}px">\n      <div class="libro-foto" style="left:${5 * s}px;top:${5 * s}px;width:${M.fotoW * s}px;height:${M.fotoH * s}px">${item ? htmlFoto(item, M, s) : sinFoto}${contador}</div>\n      <div class="libro-pie" style="top:${(5 + M.fotoH + 4) * s}px">${esc(escribir ? "Today" : pieDeFoto(item))}</div>\n      ${cinta}${stickers}\n    </div>\n    ${nota}\n    ${o.pagina ? `<div class="libro-num" style="left:${7 * s}px;top:${(M.ph - 12) * s}px">${o.pagina}</div>` : ""}`;
+    return `\n    ${escribir ? "" : capaPapel(st)}\n    <div class="libro-polaroid ${item ? "" : "sin-foto"}" data-libro-foto style="left:${M.polX * s}px;top:${M.polY * s}px;width:${M.polW * s}px;height:${M.polH * s}px${!escribir && st.giro ? `;transform:rotate(${st.giro}deg)` : ""}">\n      <div class="libro-foto" style="left:${5 * s}px;top:${5 * s}px;width:${M.fotoW * s}px;height:${M.fotoH * s}px">${item ? htmlFoto(item, M, s) : sinFoto}${contador}</div>\n      <div class="libro-pie" style="top:${(5 + M.fotoH + 4) * s}px">${esc(escribir ? "Today" : pieDeFoto(item))}</div>\n      ${cinta}${stickers}\n    </div>\n    ${nota}\n    ${o.pagina ? `<div class="libro-num" style="left:${7 * s}px;top:${(M.ph - 12) * s}px">${o.pagina}</div>` : ""}\n    ${escribir ? "" : capaStickersHoja("izq", st, L, s, o)}`;
 }
 
 function cosasDelDia(e, o) {
@@ -446,6 +469,7 @@ function hojaDer(e, L, s, o, {escribir: escribir = null} = {}) {
         const yTexto = L.renglon0 + 2 * L.paso;
         return `${cab}\n      <div class="libro-animo-escribir" style="left:${(ancho - 34) * s}px;top:${3 * s}px;width:${30 * s}px">${escribir.caraGrande}</div>\n      <div class="libro-pregunta" style="left:${tx * s}px;top:${yR(L.renglon0 + L.paso) - lh + 3}px;width:${(ancho - 8 - tx) * s}px;line-height:${lh}px">${esc(escribir.pregunta)}</div>\n      <textarea id="texto-hoy" class="libro-textarea ${chico ? "chico" : ""}" maxlength="400" placeholder="A few words about today…" data-sin-nombre style="left:${tx * s}px;top:${yR(yTexto) - lh + 3}px;width:${(ancho - 8 - tx) * s}px;height:${(nLineas - 3) * lh}px;line-height:${lh}px">${esc(escribir.texto)}</textarea>\n      <button class="libro-sello" id="btn-guardar-hoy" type="button" style="left:${(ancho - (chico ? 46 : 52)) * s}px;top:${(ry1 - ry0 - 22) * s}px;height:${13 * s}px">${glifo("check")} SAVE</button>`;
     }
+    const st = o.estilo || e.estilo || {};
     const a = animoDe(e.animo);
     const animo = a ? `<div class="libro-animo" style="left:${(ancho - 36) * s}px;top:${5 * s}px;width:${30 * s}px">${cara(a.ojo, a.boca, 15, s)}<span>${esc(a.nombre)}</span></div>` : "";
     const cosas = cosasDelDia(e, o);
@@ -456,7 +480,8 @@ function hojaDer(e, L, s, o, {escribir: escribir = null} = {}) {
     const yTexto = L.renglon0 + L.paso;
     const texto = e.texto ? `<div class="libro-texto ${chico ? "chico" : ""}" data-sin-nombre style="left:${tx * s}px;top:${yR(yTexto) - lh + 3}px;width:${(ancho - 8 - tx) * s}px;max-height:${Math.max(lh, (yCosas - yTexto) * s)}px;line-height:${lh}px">${esc(e.texto)}</div>` : `<div class="libro-texto vacio" style="left:${tx * s}px;top:${yR(yTexto) - lh + 3}px;line-height:${lh}px">${e.fecha === claveDelDiaLogico() ? "Nothing written yet…" : "No words this day."}</div>`;
     const lista = cosas.length ? `<div class="libro-cosas ${chico ? "dos" : ""}" style="left:${tx * s}px;top:${yR(yCosas) + 3}px;width:${(ancho - 6 - tx) * s}px;max-height:${filasCosas * lh}px;line-height:${lh}px">${cosas.map(([g, largo, attr, corto]) => `<${attr ? 'button type="button"' : "div"} class="libro-cosa" ${attr || ""}>${glifo(g)}<span>${esc(chico && corto ? corto : largo)}</span></${attr ? "button" : "div"}>`).join("")}</div>` : "";
-    return `${cab}${animo}${texto}${lista}\n      ${o.pagina ? `<div class="libro-num" style="left:${(ancho - 26) * s}px;top:${(ry1 - ry0 - 12) * s}px">${o.pagina + 1}</div>` : ""}`;
+    const tinta = tintaDe(st);
+    return `${capaPapel(st)}<div class="libro-tinta ${tinta ? `tinta-${esc(tinta)}` : ""}">${cab}${animo}${texto}${lista}\n      ${o.pagina ? `<div class="libro-num" style="left:${(ancho - 26) * s}px;top:${(ry1 - ry0 - 12) * s}px">${o.pagina + 1}</div>` : ""}</div>\n      ${capaStickersHoja("der", st, L, s, o)}`;
 }
 
 function capaHoja(lado, L, s, html) {
@@ -501,14 +526,31 @@ export function abrirLibro(raizApp, dia, o) {
         const op = {
             ...o,
             indice: st.indice,
-            pagina: 1 + 2 * i
+            pagina: 1 + 2 * i,
+            deco: st.deco,
+            estilo: st.deco ? st.deco.estilo : null
         };
+        capa.classList.toggle("decorando", !!st.deco);
         capa.innerHTML = `<div class="libro-escena" style="width:${W * s}px;height:${H * s}px">\n          <img class="libro-marco" src="${D.url}" alt="" draggable="false" style="width:${W * s}px;height:${H * s}px">\n        </div>`;
         const escena = capa.querySelector(".libro-escena");
         escena.appendChild(capaHoja("izq", L, s, hojaIzq(e, L, s, op)));
         escena.appendChild(capaHoja("der", L, s, hojaDer(e, L, s, op)));
         const [cx0, cy0, cx1, cy1] = L.tapa;
         const alto = Math.max(26, cy0 * s - 12);
+        abierto.L = L;
+        abierto.s = s;
+        abierto.D = D;
+        abierto.e = e;
+        if (st.deco) {
+            pintarDeco(escena, {
+                cx0: cx0,
+                cx1: cx1,
+                W: W,
+                s: s,
+                alto: alto
+            });
+            return;
+        }
         escena.insertAdjacentHTML("beforeend", `\n          <button class="libro-btn" type="button" data-libro="cerrar" style="left:${cx0 * s}px;top:6px;height:${alto}px">${glifo("atras")} Diary</button>\n          <button class="libro-btn" type="button" data-libro="escribir" style="right:${(W - 1 - cx1) * s + 108}px;top:6px;height:${alto}px">✎ Write</button>\n          <button class="libro-btn" type="button" data-libro="decorar" style="right:${(W - 1 - cx1) * s}px;top:6px;height:${alto}px">✿ Decorate</button>\n          ${i > 0 ? `<button class="libro-flecha" type="button" data-libro="atras" aria-label="Previous day" style="left:${cx0 * s / 2 - 12}px;top:${(cy0 + cy1) / 2 * s - 18}px">${glifo("izq")}</button>` : ""}\n          ${i < dias.length - 1 ? `<button class="libro-flecha" type="button" data-libro="adelante" aria-label="Next day" style="left:${cx1 * s + (W - cx1) * s / 2 - 12}px;top:${(cy0 + cy1) / 2 * s - 18}px">${glifo("der")}</button>` : ""}`);
         const t = escena.querySelector(".libro-texto");
         if (t && t.scrollHeight > t.clientHeight + 2) t.classList.add("con-mas");
@@ -517,8 +559,272 @@ export function abrirLibro(raizApp, dia, o) {
         abierto.D = D;
         abierto.e = e;
     };
+    const catalogo = () => o.catalogo ? o.catalogo() : {
+        stickers: [],
+        grupos: []
+    };
+    const copia = x => JSON.parse(JSON.stringify(x));
+    const pasarAlLibro = (estilo, L, s) => {
+        const viejos = estilo.stickers || [];
+        if (!viejos.length) return estilo;
+        const M = medidasPolaroid(L);
+        const [x0, y0, x1, y1] = L.izq;
+        const w = (x1 - x0 + 1) * s, h = (y1 - y0 + 1) * s, k = M.polW * s / 160;
+        const hoja = [ ...estilo.hoja || [] ];
+        for (const v of viejos) hoja.push({
+            id: v.id,
+            lado: "izq",
+            x: (M.polX * s + v.x * k) / w,
+            y: (M.polY * s + v.y * k) / h,
+            s: v.s * k / w,
+            r: v.r || 0
+        });
+        return {
+            ...estilo,
+            stickers: [],
+            hoja: hoja.slice(0, MAX_HOJA)
+        };
+    };
+    const empezarDeco = () => {
+        const e = o.entrada(st.dia);
+        if (!e || !abierto.L) return;
+        const base = copia(e.estilo || {});
+        st.deco = {
+            estilo: pasarAlLibro({
+                papel: null,
+                cinta: null,
+                tinta: null,
+                giro: null,
+                stickers: [],
+                hoja: [],
+                ...base
+            }, abierto.L, abierto.s),
+            historia: [],
+            elegido: null,
+            pestana: "stickers",
+            grupo: null,
+            cajon: true
+        };
+        if (o.sonar) o.sonar("tocar");
+        pintar();
+    };
+    const guardarDeco = () => {
+        const limpio = limpiarEstilo(st.deco.estilo);
+        st.deco = null;
+        if (o.alGuardarEstilo) o.alGuardarEstilo(st.dia, limpio);
+        pintar();
+    };
+    const recordar = () => {
+        const d = st.deco;
+        d.historia.push(copia(d.estilo));
+        if (d.historia.length > 40) d.historia.shift();
+    };
+    const muestraCinta = id => `<i class="libro-cinta-muestra cinta-${id}"></i>`;
+    const htmlCajon = () => {
+        const d = st.deco;
+        const ocultar = `<button class="libro-chip libro-chip-ocultar" type="button" data-deco="ocultar">▾ Hide</button>`;
+        if (d.pestana === "stickers") {
+            const cat = catalogo();
+            const grupo = d.grupo && cat.grupos.some(g => g.id === d.grupo) ? d.grupo : cat.grupos[0] && cat.grupos[0].id;
+            d.grupo = grupo;
+            const lista = cat.stickers.filter(x => x.grupo === grupo);
+            const lleno = d.estilo.hoja.length >= MAX_HOJA;
+            return `<div class="libro-cajon-fila">${cat.grupos.map(g => `<button type="button" class="grupo-decorar ${g.id === grupo ? "activo" : ""}" data-deco-grupo="${esc(g.id)}">${g.html}</button>`).join("")}${ocultar}</div>\n              ${lleno ? `<div class="libro-cajon-aviso">That's ${MAX_HOJA} stickers — the pages are full! Remove one to add another.</div>` : `<div class="libro-cajon-grilla">${lista.map(x => `<button type="button" class="celda-sticker" data-deco-poner="${esc(x.id)}" aria-label="${esc(x.nombre || x.id)}">${x.html}</button>`).join("")}</div>`}`;
+        }
+        const chip = (attr, val, on, html) => `<button type="button" class="libro-chip ${on ? "on" : ""}" ${attr}="${val}">${html}</button>`;
+        if (d.pestana === "papel") {
+            const giros = [ [ -2, "⟲ Tilt left" ], [ 0, "Straight" ], [ 2, "⟳ Tilt right" ] ];
+            return `<div class="libro-cajon-fila">${chip("data-deco-papel", "", !d.estilo.papel, `<i class="libro-muestra" style="background:rgb(244,236,218)"></i>Default`)}${PAPELES.map(p => chip("data-deco-papel", p.id, d.estilo.papel === p.id, `<i class="libro-muestra" style="background:${p.color}"></i>${esc(p.nombre)}`)).join("")}${ocultar}</div>\n              <div class="libro-cajon-fila"><span class="libro-cajon-etiqueta">Photo</span>${giros.map(([g, n]) => chip("data-deco-giro", g, (d.estilo.giro || 0) === g, n)).join("")}</div>`;
+        }
+        if (d.pestana === "cinta") return `<div class="libro-cajon-fila">${chip("data-deco-cinta", "", !d.estilo.cinta, `${muestraCinta("def")}Default`)}${CINTAS.map(c => chip("data-deco-cinta", c.id, d.estilo.cinta === c.id, `${muestraCinta(c.id)}${esc(c.nombre)}`)).join("")}${ocultar}</div>`;
+        return `<div class="libro-cajon-fila">${chip("data-deco-tinta", "", !d.estilo.tinta, `<i class="libro-muestra" style="background:rgb(52,40,48)"></i>Default`)}${TINTAS.map(t => chip("data-deco-tinta", t.id, d.estilo.tinta === t.id, `<i class="libro-muestra" style="background:${t.color}"></i>${esc(t.nombre)}`)).join("")}${ocultar}</div>`;
+    };
+    function pintarDeco(escena, {cx0: cx0, cx1: cx1, W: W, s: s, alto: alto}) {
+        const d = st.deco;
+        const tabs = [ [ "stickers", "✿ Stickers" ], [ "papel", "Paper" ], [ "cinta", "Tape" ], [ "tinta", "Ink" ] ];
+        escena.insertAdjacentHTML("beforeend", `<div class="libro-deco-barra" style="left:${cx0 * s}px;right:${(W - 1 - cx1) * s}px;top:6px;height:${alto}px">\n            ${tabs.map(([id, n]) => `<button class="libro-btn ${d.pestana === id && d.cajon ? "on" : ""}" type="button" data-deco-tab="${id}">${n}</button>`).join("")}\n            <span class="libro-deco-esp"></span>\n            <button class="libro-btn" type="button" data-deco="deshacer" ${d.historia.length ? "" : "disabled"}>↶ Undo</button>\n            <button class="libro-btn libro-btn-listo" type="button" data-deco="listo">${glifo("check")} Done</button>\n          </div>`);
+        if (d.cajon) capa.insertAdjacentHTML("beforeend", `<div class="libro-cajon libro-cajon-${d.pestana}">${htmlCajon()}</div>`);
+        const el = d.elegido != null ? escena.querySelector(`.hs[data-hs="${d.elegido}"]`) : null;
+        if (el) {
+            const r = el.getBoundingClientRect(), rc = capa.getBoundingClientRect();
+            const ancho = 5 * 30;
+            const x = Math.max(4, Math.min(rc.width - ancho - 4, r.left - rc.left + r.width / 2 - ancho / 2));
+            let y = r.top - rc.top - 36;
+            if (y < alto + 12) y = r.bottom - rc.top + 6;
+            capa.insertAdjacentHTML("beforeend", `<div class="libro-manijas" style="left:${x}px;top:${y}px">\n              <button type="button" data-deco-man="girar" aria-label="Rotate">↻</button><button type="button" data-deco-man="menos" aria-label="Smaller">−</button><button type="button" data-deco-man="mas" aria-label="Bigger">+</button><button type="button" data-deco-man="frente" aria-label="To the front">⤒</button><button type="button" data-deco-man="quitar" aria-label="Remove">✕</button></div>`);
+        }
+    }
+    const clicDeco = ev => {
+        const d = st.deco;
+        const t = ev.target;
+        const tab = t.closest("[data-deco-tab]");
+        if (tab) {
+            const p = tab.dataset.decoTab;
+            d.cajon = !(d.cajon && d.pestana === p);
+            d.pestana = p;
+            if (o.sonar) o.sonar("tocar");
+            pintar();
+            return;
+        }
+        const b = t.closest("[data-deco]");
+        if (b) {
+            const que = b.dataset.deco;
+            if (que === "listo") {
+                if (o.sonar) o.sonar("guardado");
+                guardarDeco();
+            } else if (que === "deshacer" && d.historia.length) {
+                d.estilo = d.historia.pop();
+                d.elegido = null;
+                if (o.sonar) o.sonar("tocar");
+                pintar();
+            } else if (que === "ocultar") {
+                d.cajon = false;
+                pintar();
+            }
+            return;
+        }
+        const g = t.closest("[data-deco-grupo]");
+        if (g) {
+            d.grupo = g.dataset.decoGrupo;
+            if (o.sonar) o.sonar("tocar");
+            pintar();
+            return;
+        }
+        const poner = t.closest("[data-deco-poner]");
+        if (poner) {
+            if (d.estilo.hoja.length >= MAX_HOJA) return;
+            const item = catalogo().stickers.find(x => x.id === poner.dataset.decoPoner);
+            if (!item) return;
+            recordar();
+            const nIzq = d.estilo.hoja.filter(x => x.lado === "izq").length;
+            const lado = nIzq <= d.estilo.hoja.length - nIzq ? "izq" : "der";
+            const tam = item.lado >= 90 ? .24 : item.lado >= 70 ? .2 : .14;
+            d.estilo.hoja.push({
+                id: item.id,
+                lado: lado,
+                x: .3 + Math.random() * .4,
+                y: .22 + Math.random() * .16,
+                s: tam,
+                r: 0
+            });
+            d.elegido = d.estilo.hoja.length - 1;
+            d.cajon = false;
+            if (o.sonar) o.sonar("tocar");
+            pintar();
+            return;
+        }
+        const ch = t.closest("[data-deco-papel], [data-deco-cinta], [data-deco-tinta], [data-deco-giro]");
+        if (ch) {
+            recordar();
+            if (ch.dataset.decoGiro != null) d.estilo.giro = Number(ch.dataset.decoGiro) || null; else {
+                const campo = ch.dataset.decoPapel != null ? "papel" : ch.dataset.decoCinta != null ? "cinta" : "tinta";
+                const v = ch.dataset[`deco${campo[0].toUpperCase()}${campo.slice(1)}`];
+                d.estilo[campo] = v || null;
+            }
+            if (o.sonar) o.sonar("tocar");
+            pintar();
+            return;
+        }
+        const man = t.closest("[data-deco-man]");
+        if (man && d.elegido != null && d.estilo.hoja[d.elegido]) {
+            const x = d.estilo.hoja[d.elegido];
+            recordar();
+            const que = man.dataset.decoMan;
+            if (que === "girar") x.r = (x.r + 15) % 360; else if (que === "menos") x.s = Math.max(.05, Math.round(x.s * .85 * 1e3) / 1e3); else if (que === "mas") x.s = Math.min(.7, Math.round(x.s * 1.18 * 1e3) / 1e3); else if (que === "frente") {
+                d.estilo.hoja.splice(d.elegido, 1);
+                d.estilo.hoja.push(x);
+                d.elegido = d.estilo.hoja.length - 1;
+            } else if (que === "quitar") {
+                d.estilo.hoja.splice(d.elegido, 1);
+                d.elegido = null;
+            }
+            if (o.sonar) o.sonar("tocar");
+            pintar();
+            return;
+        }
+        if (!t.closest(".hs") && !t.closest(".libro-cajon") && d.elegido != null) {
+            d.elegido = null;
+            pintar();
+        }
+    };
+    let arrastre = null;
+    capa.addEventListener("pointerdown", ev => {
+        if (!st.deco) return;
+        const el = ev.target.closest(".hs");
+        if (!el) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const i = Number(el.dataset.hs);
+        const x = st.deco.estilo.hoja[i];
+        if (!x) return;
+        try {
+            capa.setPointerCapture(ev.pointerId);
+        } catch (err) {}
+        arrastre = {
+            i: i,
+            el: el,
+            x0: ev.clientX,
+            y0: ev.clientY,
+            l0: parseFloat(el.style.left),
+            t0: parseFloat(el.style.top),
+            movio: false
+        };
+        if (st.deco.elegido !== i) {
+            st.deco.elegido = i;
+            for (const o2 of capa.querySelectorAll(".hs.elegido")) o2.classList.remove("elegido");
+            el.classList.add("elegido");
+            const m = capa.querySelector(".libro-manijas");
+            if (m) m.remove();
+        }
+    }, true);
+    capa.addEventListener("pointermove", ev => {
+        if (!arrastre) return;
+        const dx = ev.clientX - arrastre.x0, dy = ev.clientY - arrastre.y0;
+        if (!arrastre.movio && Math.hypot(dx, dy) < 4) return;
+        if (!arrastre.movio) {
+            arrastre.movio = true;
+            recordar();
+            const m = capa.querySelector(".libro-manijas");
+            if (m) m.remove();
+        }
+        arrastre.el.style.left = `${arrastre.l0 + dx}px`;
+        arrastre.el.style.top = `${arrastre.t0 + dy}px`;
+    });
+    const soltarArrastre = ev => {
+        if (!arrastre) return;
+        const a = arrastre;
+        arrastre = null;
+        const x = st.deco && st.deco.estilo.hoja[a.i];
+        if (x && a.movio) {
+            const r = a.el.getBoundingClientRect();
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            const hojas = [ ...capa.querySelectorAll(".lb-hoja") ];
+            let mejor = null, dist = Infinity;
+            for (const h of hojas) {
+                const rh = h.getBoundingClientRect();
+                const ddx = Math.max(rh.left - cx, 0, cx - rh.right), ddy = Math.max(rh.top - cy, 0, cy - rh.bottom);
+                const dd = ddx + ddy;
+                if (dd < dist) {
+                    dist = dd;
+                    mejor = {
+                        h: h,
+                        rh: rh
+                    };
+                }
+            }
+            if (mejor) {
+                x.lado = mejor.h.classList.contains("lb-hoja-der") ? "der" : "izq";
+                const cl = (v, a1, b1) => Math.max(a1, Math.min(b1, v));
+                x.x = Math.round(cl((cx - mejor.rh.left) / mejor.rh.width, .02, .98) * 1e3) / 1e3;
+                x.y = Math.round(cl((cy - mejor.rh.top) / mejor.rh.height, .02, .98) * 1e3) / 1e3;
+            }
+        }
+        pintar();
+    };
+    capa.addEventListener("pointerup", soltarArrastre);
+    capa.addEventListener("pointercancel", soltarArrastre);
     const girar = dir => {
-        if (st.girando) return;
+        if (st.girando || st.deco) return;
         const dias = o.dias();
         const i = dias.indexOf(st.dia);
         const j = i + dir;
@@ -572,6 +878,10 @@ export function abrirLibro(raizApp, dia, o) {
         }, 1400);
     };
     capa.addEventListener("click", ev => {
+        if (st.deco) {
+            clicDeco(ev);
+            return;
+        }
         const b = ev.target.closest("[data-libro]");
         if (b) {
             const que = b.dataset.libro;
@@ -580,8 +890,10 @@ export function abrirLibro(raizApp, dia, o) {
                 cerrarLibro();
                 if (o.alCerrar) o.alCerrar(st.dia);
             } else if (que === "adelante") girar(1); else if (que === "atras") girar(-1); else if (que === "decorar") {
-                cerrarLibro();
-                o.alDecorar(st.dia);
+                if (o.catalogo) empezarDeco(); else {
+                    cerrarLibro();
+                    o.alDecorar(st.dia);
+                }
             } else if (que === "escribir") {
                 cerrarLibro();
                 o.alEscribir(st.dia);
@@ -621,7 +933,7 @@ export function abrirLibro(raizApp, dia, o) {
     });
     let toque = null;
     capa.addEventListener("pointerdown", ev => {
-        if (ev.target.closest("button, textarea")) return;
+        if (st.deco || ev.target.closest("button, textarea")) return;
         toque = {
             x: ev.clientX,
             y: ev.clientY

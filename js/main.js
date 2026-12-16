@@ -4925,6 +4925,11 @@ function abrirLibroEn(dia) {
         dias: () => [ ...diario.entradas ].map(e => e.fecha).sort(),
         entrada: k => diario.entrada(k),
         htmlSticker: op.htmlSticker,
+        catalogo: () => catalogoStickers(),
+        alGuardarEstilo: (d, estilo) => {
+            diario.ponerEstilo(d, estilo);
+            guardarTodo();
+        },
         nombreLugar: nombreDeLugar,
         buscarCarta: id => cartasEntregadas.includes(id) ? buscarCarta(id) : null,
         preguntaDe: preguntaParaPolaroid,

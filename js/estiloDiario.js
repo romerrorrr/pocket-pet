@@ -128,7 +128,7 @@ export const PAPELES_CUADERNO = [ {
     nombre: "Mix"
 } ];
 
-const tiene = (lista, id) => lista.some((x => x.id === id));
+const tiene = (lista, id) => lista.some(x => x.id === id);
 
 const num = (v, min, max, def) => Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : def;
 
@@ -146,6 +146,21 @@ export function limpiarSticker(st) {
     };
 }
 
+export const MAX_HOJA = 20;
+
+export function limpiarStickerHoja(st) {
+    if (!st || typeof st !== "object" || typeof st.id !== "string" || !/^[a-z0-9_-]{1,60}$/i.test(st.id)) return null;
+    const r3 = v => Math.round(v * 1e3) / 1e3;
+    return {
+        id: st.id,
+        lado: st.lado === "der" ? "der" : "izq",
+        x: r3(num(st.x, -.08, 1.08, .5)),
+        y: r3(num(st.y, -.08, 1.08, .5)),
+        s: r3(num(st.s, .05, .7, .2)),
+        r: (Math.round(num(st.r, -720, 720, 0) / 15) * 15 % 360 + 360) % 360
+    };
+}
+
 export function limpiarEstilo(e) {
     if (!e || typeof e !== "object") return null;
     const out = {
@@ -153,12 +168,14 @@ export function limpiarEstilo(e) {
         cinta: tiene(CINTAS, e.cinta) ? e.cinta : null,
         tinta: tiene(TINTAS, e.tinta) ? e.tinta : null,
         giro: GIROS.includes(e.giro) ? e.giro : null,
-        stickers: (Array.isArray(e.stickers) ? e.stickers : []).map(limpiarSticker).filter(Boolean).slice(0, MAX_STICKERS)
+        stickers: (Array.isArray(e.stickers) ? e.stickers : []).map(limpiarSticker).filter(Boolean).slice(0, MAX_STICKERS),
+        hoja: (Array.isArray(e.hoja) ? e.hoja : []).map(limpiarStickerHoja).filter(Boolean).slice(0, MAX_HOJA)
     };
+    if (!out.hoja.length) delete out.hoja;
     return estiloVacio(out) ? null : out;
 }
 
-export const estiloVacio = e => !e || !e.papel && !e.cinta && !e.tinta && e.giro == null && !(e.stickers && e.stickers.length);
+export const estiloVacio = e => !e || !e.papel && !e.cinta && !e.tinta && e.giro == null && !(e.stickers && e.stickers.length) && !(e.hoja && e.hoja.length);
 
 export function limpiarCuaderno(c) {
     const o = c && typeof c === "object" ? c : {};

@@ -28,13 +28,13 @@ const escrita = e => !!e && (!!e.animo || !!(e.texto && e.texto.trim()));
 
 export function resumenDelMes(mes, datos) {
     const {entradas: entradas = [], fotosDelDia: fotosDelDia = () => [], nombreLugar: nombreLugar = id => id, arteLugar: arteLugar = () => null, conSticker: conSticker = () => false, preguntas: preguntas = [], palabras: palabras = [], puntos: puntosMapa = [], proximo: proximo = []} = datos;
-    const delMes = entradas.filter((e => e && typeof e.fecha === "string" && e.fecha.startsWith(mes))).sort(((a, b) => a.fecha < b.fecha ? -1 : 1));
-    const conAlgo = delMes.filter((e => e.pasos > 0 || (e.lugares || []).length || escrita(e) || e.fotos > 0 || e.cuidados > 0 || e.juegos > 0));
+    const delMes = entradas.filter(e => e && typeof e.fecha === "string" && e.fecha.startsWith(mes)).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+    const conAlgo = delMes.filter(e => e.pasos > 0 || (e.lugares || []).length || escrita(e) || e.fotos > 0 || e.cuidados > 0 || e.juegos > 0);
     if (conAlgo.length < 3) return null;
     const [y, m] = mes.split("-").map(Number);
     const diasDelMes = new Date(y, m, 0).getDate();
     const primerDia = (new Date(y, m - 1, 1).getDay() + 6) % 7;
-    const porFecha = new Map(delMes.map((e => [ e.fecha, e ])));
+    const porFecha = new Map(delMes.map(e => [ e.fecha, e ]));
     let pasos = 0;
     let paginas = 0;
     let fotos = 0;
@@ -85,7 +85,7 @@ export function resumenDelMes(mes, datos) {
             animo: e && e.animo || null,
             foto: foto,
             propia: !!susFotos.length,
-            sticker: nuevos.find((l => conSticker(l))) || null,
+            sticker: nuevos.find(l => conSticker(l)) || null,
             pasos: e && e.pasos || 0
         });
     }
@@ -93,14 +93,14 @@ export function resumenDelMes(mes, datos) {
     let puntos = -1;
     for (const e of delMes) {
         if (!escrita(e)) continue;
-        const st = e.estilo && e.estilo.stickers && e.estilo.stickers.length || 0;
+        const st = e.estilo ? (e.estilo.stickers || []).length + (e.estilo.hoja || []).length : 0;
         const p = (PUNTOS_ANIMO[e.animo] || 0) * 10 + (e.texto && e.texto.trim() ? 8 : 0) + Math.min(st, 6) * 2 + ((fotosDelDia(e.fecha) || []).length ? 5 : 0) + ((e.lugares || []).length ? 4 : 0);
         if (p > puntos) {
             puntos = p;
             mejor = e;
         }
     }
-    const diaMejor = mejor ? dias.find((x => x.clave === mejor.fecha)) : null;
+    const diaMejor = mejor ? dias.find(x => x.clave === mejor.fecha) : null;
     const mejorDia = mejor ? {
         clave: mejor.fecha,
         d: Number(mejor.fecha.slice(8)),
@@ -108,18 +108,18 @@ export function resumenDelMes(mes, datos) {
         texto: (mejor.texto || "").trim(),
         foto: diaMejor && diaMejor.foto
     } : null;
-    const conFoto = dias.filter((x => x.foto));
+    const conFoto = dias.filter(x => x.foto);
     const elegidas = [];
     if (conFoto.length <= 4) elegidas.push(...conFoto); else for (let k = 0; k < 4; k++) elegidas.push(conFoto[Math.round(k * (conFoto.length - 1) / 3)]);
-    const animoMasComun = ORDEN_ANIMOS.reduce(((a, b) => conteo[b] > conteo[a] ? b : a), "bien");
-    const pregs = (Array.isArray(preguntas) ? preguntas : []).filter((q => q && q.texto));
+    const animoMasComun = ORDEN_ANIMOS.reduce((a, b) => conteo[b] > conteo[a] ? b : a, "bien");
+    const pregs = (Array.isArray(preguntas) ? preguntas : []).filter(q => q && q.texto);
     const marcador = {
         yo: 0,
         vos: 0,
         ambos: 0
     };
     for (const q of pregs) if (q.tipo === "quien" && marcador[q.respuesta] != null) marcador[q.respuesta] += 1;
-    const destacada = pregs.filter((q => q.nota && q.nota.trim())).sort(((a, b) => (b.tipo === "abierta") - (a.tipo === "abierta") || b.nota.length - a.nota.length))[0] || null;
+    const destacada = pregs.filter(q => q.nota && q.nota.trim()).sort((a, b) => (b.tipo === "abierta") - (a.tipo === "abierta") || b.nota.length - a.nota.length)[0] || null;
     return {
         mes: mes,
         nombre: nombreDelMes(mes),
@@ -129,24 +129,24 @@ export function resumenDelMes(mes, datos) {
         fotos: fotos,
         juegos: juegos,
         mejorRacha: mejorRacha,
-        lugares: lugares.map((id => ({
+        lugares: lugares.map(id => ({
             id: id,
             nombre: nombreLugar(id),
             sticker: conSticker(id)
-        }))),
+        })),
         primerLugar: lugares.length ? nombreLugar(lugares[0]) : null,
         amigos: [ ...amigos ],
         conteo: conteo,
-        diasConAnimo: ORDEN_ANIMOS.reduce(((s, a) => s + conteo[a]), 0),
+        diasConAnimo: ORDEN_ANIMOS.reduce((s, a) => s + conteo[a], 0),
         animoMasComun: animoMasComun,
         dias: dias,
         primerDia: primerDia,
         mejorDia: mejorDia,
-        fotosDestacadas: elegidas.map((x => ({
+        fotosDestacadas: elegidas.map(x => ({
             foto: x.foto,
             d: x.d,
             propia: x.propia
-        }))),
+        })),
         cuidados: cuidados,
         diasConPasos: diasConPasos,
         mejorPasos: mejorPasos,
@@ -158,8 +158,8 @@ export function resumenDelMes(mes, datos) {
             quien: marcador.yo + marcador.vos + marcador.ambos,
             destacada: destacada
         },
-        palabras: (Array.isArray(palabras) ? palabras : []).filter((w => w && w.es)),
-        puntos: (Array.isArray(puntosMapa) ? puntosMapa : []).filter((q => q && Number.isFinite(q.lat) && Number.isFinite(q.lon))),
+        palabras: (Array.isArray(palabras) ? palabras : []).filter(w => w && w.es),
+        puntos: (Array.isArray(puntosMapa) ? puntosMapa : []).filter(q => q && Number.isFinite(q.lat) && Number.isFinite(q.lon)),
         proximo: [ ...feriadosDe(mesSiguiente(mes)), ...Array.isArray(proximo) ? proximo : [] ].slice(0, 4)
     };
 }
@@ -190,7 +190,7 @@ const FERIADOS = {
 function feriadosDe(mes) {
     const m = Number(mes.slice(5, 7));
     const corto = nombreDelMes(mes).slice(0, 3);
-    return (FERIADOS[m] || []).map((([d, n]) => `${corto} ${d} · ${n}`));
+    return (FERIADOS[m] || []).map(([d, n]) => `${corto} ${d} · ${n}`);
 }
 
 export function cartaDelMes(r, {nombre: nombre = ""} = {}) {
@@ -211,13 +211,13 @@ export function cartaDelMes(r, {nombre: nombre = ""} = {}) {
     };
 }
 
-const esc = t => String(t ?? "").replace(/[&<>"']/g, (c => ({
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;"
-}[c])));
+}[c]));
 
 const mil = n => Number(n || 0).toLocaleString("en-US");
 
@@ -251,8 +251,8 @@ const reducido = () => {
 
 export function puntosDelMapa(puntos) {
     const out = [];
-    for (const p of [ ...puntos ].sort(((a, b) => (a.d || 0) - (b.d || 0)))) {
-        if (out.some((q => Math.abs(q.lat - p.lat) < .0014 && Math.abs(q.lon - p.lon) < .0016))) continue;
+    for (const p of [ ...puntos ].sort((a, b) => (a.d || 0) - (b.d || 0))) {
+        if (out.some(q => Math.abs(q.lat - p.lat) < .0014 && Math.abs(q.lon - p.lon) < .0016)) continue;
         out.push(p);
         if (out.length >= 40) break;
     }
@@ -278,7 +278,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
     const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
     const estrellas = Array.from({
         length: 64
-    }, ((_, k) => `<i class="mz-estrella ${k % 9 ? "" : "g"}" style="left:${(azar() * 100).toFixed(1)}%;top:${(azar() * 60).toFixed(1)}%;animation-delay:${(azar() * 2.4).toFixed(2)}s"></i>`)).join("");
+    }, (_, k) => `<i class="mz-estrella ${k % 9 ? "" : "g"}" style="left:${(azar() * 100).toFixed(1)}%;top:${(azar() * 60).toFixed(1)}%;animation-delay:${(azar() * 2.4).toFixed(2)}s"></i>`).join("");
     const noche = (pjs = "") => `\n    <div class="mz-noche-cielo">${estrellas}</div>\n    <div class="mz-luna"></div>\n    <div class="mz-fugaz"></div>\n    <canvas class="mz-silueta"></canvas>\n    ${pjs}`;
     const pjsNoche = cara => `<div class="mz-noche-pj" style="left:${companero ? 3 : 8}%;bottom:14%;height:58%">${figura(cara)}</div>` + (companero ? `<div class="mz-noche-pj dos" style="left:21%;bottom:14%;height:52%">${figura(cara, companero)}</div>` : "");
     function plantar(escena, colina, H) {
@@ -340,7 +340,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
     }
     const titulo = t => {
         let n = 0;
-        return t.split(/(<br>)/).map((x => x === "<br>" ? x : [ ...x ].map((c => `<span style="--i:${n++}">${c === " " ? "&nbsp;" : esc(c)}</span>`)).join(""))).join("");
+        return t.split(/(<br>)/).map(x => x === "<br>" ? x : [ ...x ].map(c => `<span style="--i:${n++}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")).join("");
     };
     vistas.push({
         tipo: "cine",
@@ -355,7 +355,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         alMostrar: (el, ts) => {
             const sil = silueta(el.querySelector(".mz-silueta"));
             if (sil) plantar(el, sil.colina, sil.H);
-            ts.push(setTimeout((() => el.querySelector(".mz-fugaz") && el.querySelector(".mz-fugaz").classList.add("va")), 1500));
+            ts.push(setTimeout(() => el.querySelector(".mz-fugaz") && el.querySelector(".mz-fugaz").classList.add("va"), 1500));
         }
     });
     vistas.push({
@@ -368,7 +368,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
             fotos: r.fotosDestacadas.slice(0, 3)
         }
     });
-    const fotoMini = r.fotosDestacadas.find((f => f.propia)) || r.fotosDestacadas[0];
+    const fotoMini = r.fotosDestacadas.find(f => f.propia) || r.fotosDestacadas[0];
     vistas.push({
         tipo: "libro",
         clase: "mz-numeros",
@@ -383,29 +383,29 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         }
     });
     if (r.pasos > 0) {
-        const max = Math.max(...r.dias.map((x => x.pasos)), 1);
+        const max = Math.max(...r.dias.map(x => x.pasos), 1);
         const mejorD = r.mejorPasos ? r.mejorPasos.d : 0;
-        const conPasos = r.dias.filter((x => x.pasos > 0));
-        const faroles = conPasos.map(((x, k) => `<i class="mz-farol ${x.d === mejorD ? "mejor" : ""}" style="left:${(44 + (x.d - 1) / Math.max(1, r.dias.length - 1) * 51).toFixed(1)}%;top:${(54 - x.pasos / max * 38).toFixed(1)}%;--dy:${(x.pasos / max * 38 + 10).toFixed(0)}vh;--k:${k}"></i>`)).join("");
+        const conPasos = r.dias.filter(x => x.pasos > 0);
+        const faroles = conPasos.map((x, k) => `<i class="mz-farol ${x.d === mejorD ? "mejor" : ""}" style="left:${(44 + (x.d - 1) / Math.max(1, r.dias.length - 1) * 51).toFixed(1)}%;top:${(54 - x.pasos / max * 38).toFixed(1)}%;--dy:${(x.pasos / max * 38 + 10).toFixed(0)}vh;--k:${k}"></i>`).join("");
         vistas.push({
             tipo: "cine",
             clase: "mz-pasos",
             html: `\n        <div class="mz-lago"></div>\n        <div class="mz-faroles">${faroles}${Array.from({
                 length: 8
-            }, ((_, k) => `<i class="mz-luciernaga" style="left:${8 + k * 11}%;top:${62 + k % 3 * 6}%;animation-delay:${(k * .37).toFixed(2)}s"></i>`)).join("")}</div>\n        <canvas class="mz-frente"></canvas>\n        ${companero ? `<div class="mz-caminante dos" style="left:15%;bottom:7.5%;height:44%"><div class="mz-camina">${figura("feliz", companero)}</div></div>` : ""}\n        <div class="mz-caminante" style="left:${companero ? 27 : 22}%;bottom:6.5%;height:50%"><div class="mz-camina">${figura("feliz")}</div></div>\n        <div class="mz-datos">\n          <small>${N} · ON FOOT</small>\n          <b data-cuenta="${r.pasos}" data-dur="2400" data-tic>0</b>\n          <span>STEPS TOGETHER</span>\n          ${r.comparacion ? `<p>${esc(r.comparacion)} ♥</p>` : ""}\n        </div>\n        ${r.mejorPasos ? `<div class="mz-etiqueta-mejor"><i class="mz-corona"></i>${MES3} ${mejorD} · ${mil(r.mejorPasos.pasos)}</div>` : ""}`,
+            }, (_, k) => `<i class="mz-luciernaga" style="left:${8 + k * 11}%;top:${62 + k % 3 * 6}%;animation-delay:${(k * .37).toFixed(2)}s"></i>`).join("")}</div>\n        <canvas class="mz-frente"></canvas>\n        ${companero ? `<div class="mz-caminante dos" style="left:15%;bottom:7.5%;height:44%"><div class="mz-camina">${figura("feliz", companero)}</div></div>` : ""}\n        <div class="mz-caminante" style="left:${companero ? 27 : 22}%;bottom:6.5%;height:50%"><div class="mz-camina">${figura("feliz")}</div></div>\n        <div class="mz-datos">\n          <small>${N} · ON FOOT</small>\n          <b data-cuenta="${r.pasos}" data-dur="2400" data-tic>0</b>\n          <span>STEPS TOGETHER</span>\n          ${r.comparacion ? `<p>${esc(r.comparacion)} ♥</p>` : ""}\n        </div>\n        ${r.mejorPasos ? `<div class="mz-etiqueta-mejor"><i class="mz-corona"></i>${MES3} ${mejorD} · ${mil(r.mejorPasos.pasos)}</div>` : ""}`,
             tarjeta: {
                 titulo: `${r.nombre.toUpperCase()} ON FOOT`,
                 grande: `${mil(r.pasos)} steps`,
                 lineas: [ r.comparacion ].filter(Boolean),
                 cara: "feliz",
-                barras: r.dias.map((x => x.pasos)),
+                barras: r.dias.map(x => x.pasos),
                 mejor: mejorD
             },
             alMostrar: (el, ts) => {
                 const cv = el.querySelector(".mz-frente");
                 cielo(cv, el);
-                ts.push(setTimeout((() => el.classList.add("faroles-suben")), 500));
-                ts.push(setTimeout((() => {
+                ts.push(setTimeout(() => el.classList.add("faroles-suben"), 500));
+                ts.push(setTimeout(() => {
                     const m = el.querySelector(".mz-farol.mejor");
                     const e = el.querySelector(".mz-etiqueta-mejor");
                     if (!m || !e) return;
@@ -414,7 +414,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
                     e.style.left = `${Math.max(8, Math.min(a.left - c.left - 40, c.width - e.offsetWidth - 14))}px`;
                     e.style.top = `${Math.max(c.height * .09, a.top - c.top - 34)}px`;
                     e.classList.add("ve");
-                }), 3900));
+                }, 3900));
             }
         });
     }
@@ -428,9 +428,9 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         const g = cv.getContext("2d");
         const largos = Array.from({
             length: 8
-        }, ((_, i) => Array.from({
+        }, (_, i) => Array.from({
             length: 40
-        }, ((_, k) => 10 + (i * 97 + k * 53) % 23))));
+        }, (_, k) => 10 + (i * 97 + k * 53) % 23));
         const t0 = performance.now();
         const quieto = reducido();
         const dibujar = ahora => {
@@ -483,23 +483,23 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         requestAnimationFrame(dibujar);
     }
     const total = r.diasConAnimo || 1;
-    const enOrden = ORDEN_ANIMOS.filter((a => r.conteo[a]));
+    const enOrden = ORDEN_ANIMOS.filter(a => r.conteo[a]);
     const mejor = r.mejorDia;
-    const cal = [ "M", "T", "W", "T", "F", "S", "S" ].map((d => `<div class="mz-dsem">${d}</div>`)).join("") + `<div></div>`.repeat(r.primerDia) + r.dias.map(((x, k) => `<div class="mz-cal-dia ${x.foto ? "con-foto" : ""} ${mejor && x.d === mejor.d ? "mejor" : ""}" style="--d:${(.1 + k * .03).toFixed(2)}">\n          ${x.foto ? `<img class="${x.propia ? "" : "arte"}" src="${x.foto}" alt="" draggable="false" />` : ""}\n          <span class="n">${x.d}</span>\n          ${x.animo ? `<span class="mz-cal-cara">${carita(x.animo)}</span>` : ""}\n          ${x.sticker ? `<img class="mz-cal-sticker" src="${srcSticker(x.sticker)}" alt="" draggable="false" />` : ""}\n        </div>`)).join("");
+    const cal = [ "M", "T", "W", "T", "F", "S", "S" ].map(d => `<div class="mz-dsem">${d}</div>`).join("") + `<div></div>`.repeat(r.primerDia) + r.dias.map((x, k) => `<div class="mz-cal-dia ${x.foto ? "con-foto" : ""} ${mejor && x.d === mejor.d ? "mejor" : ""}" style="--d:${(.1 + k * .03).toFixed(2)}">\n          ${x.foto ? `<img class="${x.propia ? "" : "arte"}" src="${x.foto}" alt="" draggable="false" />` : ""}\n          <span class="n">${x.d}</span>\n          ${x.animo ? `<span class="mz-cal-cara">${carita(x.animo)}</span>` : ""}\n          ${x.sticker ? `<img class="mz-cal-sticker" src="${srcSticker(x.sticker)}" alt="" draggable="false" />` : ""}\n        </div>`).join("");
     vistas.push({
         tipo: "libro",
         clase: "mz-animos",
         izq: `${washi(`HOW ${N} FELT`, "left:7%;top:6%;--r:-2deg", "verde")}<div class="mz-cal">${cal}</div>`,
-        der: `\n      ${mejor ? `<div class="mz-polaroid mz-aparece" style="left:12%;top:12%;width:56%;--r:-4deg;--d:.2">\n               <div class="mz-cinta"></div>\n               <div class="mz-polaroid-foto">${mejor.foto ? `<img src="${mejor.foto}" alt="" draggable="false" />` : `<span class="mz-polaroid-cara">${carita(mejor.animo)}</span>`}</div>\n               <b>THE BEST DAY · ${MES3} ${mejor.d}</b>\n               ${mejor.texto ? `<span data-sin-nombre>“${esc(mejor.texto)}”</span>` : `<span>${esc(NOMBRE_ANIMO[mejor.animo] || "")}</span>`}\n             </div>` : ""}\n      ${r.diasConAnimo ? `<div class="mz-tiras">${enOrden.map(((a, k) => `<div class="mz-tira mz-aparece" style="--w:${Math.max(18, r.conteo[a] / total * 100).toFixed(0)}%;--c:${COLOR_ANIMO[a]};--d:${(.6 + k * .15).toFixed(2)};--r:${k % 2 ? 1 : -1}deg"><span>${NOMBRE_ANIMO[a]}</span><b>${r.conteo[a]}</b></div>`)).join("")}</div>` : mano("You didn't write pages this month —<br />that's okay ♥", "left:14%;bottom:20%;--r:-2deg;--d:.4")}`,
+        der: `\n      ${mejor ? `<div class="mz-polaroid mz-aparece" style="left:12%;top:12%;width:56%;--r:-4deg;--d:.2">\n               <div class="mz-cinta"></div>\n               <div class="mz-polaroid-foto">${mejor.foto ? `<img src="${mejor.foto}" alt="" draggable="false" />` : `<span class="mz-polaroid-cara">${carita(mejor.animo)}</span>`}</div>\n               <b>THE BEST DAY · ${MES3} ${mejor.d}</b>\n               ${mejor.texto ? `<span data-sin-nombre>“${esc(mejor.texto)}”</span>` : `<span>${esc(NOMBRE_ANIMO[mejor.animo] || "")}</span>`}\n             </div>` : ""}\n      ${r.diasConAnimo ? `<div class="mz-tiras">${enOrden.map((a, k) => `<div class="mz-tira mz-aparece" style="--w:${Math.max(18, r.conteo[a] / total * 100).toFixed(0)}%;--c:${COLOR_ANIMO[a]};--d:${(.6 + k * .15).toFixed(2)};--r:${k % 2 ? 1 : -1}deg"><span>${NOMBRE_ANIMO[a]}</span><b>${r.conteo[a]}</b></div>`).join("")}</div>` : mano("You didn't write pages this month —<br />that's okay ♥", "left:14%;bottom:20%;--r:-2deg;--d:.4")}`,
         tarjeta: {
             titulo: `HOW ${r.nombre.toUpperCase()} FELT`,
             cara: r.conteo.triste + r.conteo.cansada > r.conteo.genial + r.conteo.bien ? "enamorado" : "euforico",
-            animos: enOrden.map((a => [ r.conteo[a], COLOR_ANIMO[a], NOMBRE_ANIMO[a] ])),
+            animos: enOrden.map(a => [ r.conteo[a], COLOR_ANIMO[a], NOMBRE_ANIMO[a] ]),
             lineas: mejor ? [ `The best day: ${r.nombre} ${mejor.d}`, mejor.texto ? `“${mejor.texto}”` : "" ].filter(Boolean) : []
         }
     });
     const pts = puntosDelMapa(r.puntos);
-    const sellos = r.lugares.length ? `<div class="mz-sellos">${r.lugares.slice(0, 6).map(((l, k) => `<div class="mz-sello-postal mz-aparece" style="--r:${[ -4, 3, -2, 5, -3, 2 ][k]}deg;--d:${(.3 + k * .18).toFixed(2)}">${l.sticker ? `<img src="${srcSticker(l.id)}" alt="" draggable="false" />` : `<i>✿</i>`}<span>${esc(l.nombre)}</span></div>`)).join("")}</div>` : "";
+    const sellos = r.lugares.length ? `<div class="mz-sellos">${r.lugares.slice(0, 6).map((l, k) => `<div class="mz-sello-postal mz-aparece" style="--r:${[ -4, 3, -2, 5, -3, 2 ][k]}deg;--d:${(.3 + k * .18).toFixed(2)}">${l.sticker ? `<img src="${srcSticker(l.id)}" alt="" draggable="false" />` : `<i>✿</i>`}<span>${esc(l.nombre)}</span></div>`).join("")}</div>` : "";
     const notaLugares = `${pts.length >= 2 ? `${pts.length} spots on our map` : r.lugares.length ? "" : "No new places this month…<br />next month, let's find one together!"}${r.lugares.length ? `${pts.length >= 2 ? "<br />" : ""}${r.lugares.length} new ${r.lugares.length === 1 ? "stamp" : "stamps"}${r.lugares.length > 6 ? ` (+${r.lugares.length - 6} more)` : ""} ♥` : ""}${r.amigos.length ? `<br />${r.amigos.length === 1 ? "a friend came to visit" : `${r.amigos.length} friends came to visit`}` : ""}`;
     if (mapa && pts.length >= 2) {
         vistas.push({
@@ -512,7 +512,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
             tarjeta: {
                 titulo: "WHERE WE WENT",
                 cara: "feliz",
-                lineas: [ `${pts.length} spots on our map`, ...r.lugares.slice(0, 3).map((l => `✿ ${l.nombre}`)) ]
+                lineas: [ `${pts.length} spots on our map`, ...r.lugares.slice(0, 3).map(l => `✿ ${l.nombre}`) ]
             },
             alMostrar: (el, ts) => dibujarMapa(el, pts, ts)
         });
@@ -525,7 +525,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
             tarjeta: {
                 titulo: r.lugares.length ? "WHERE WE WENT" : "OUR LITTLE WORLD",
                 cara: "curioso",
-                lineas: r.lugares.slice(0, 4).map((l => `✿ ${l.nombre}`))
+                lineas: r.lugares.slice(0, 4).map(l => `✿ ${l.nombre}`)
             }
         });
     }
@@ -535,11 +535,11 @@ export function abrirLibrito(contenedor, r, opts = {}) {
     if (P.total) {
         const m = P.marcador;
         const tope = Math.max(m.yo, m.vos, m.ambos, 1);
-        const gana = P.quien ? [ "yo", "vos", "ambos" ].reduce(((a, b) => m[b] > m[a] ? b : a)) : null;
+        const gana = P.quien ? [ "yo", "vos", "ambos" ].reduce((a, b) => m[b] > m[a] ? b : a) : null;
         vistas.push({
             tipo: "libro",
             clase: "mz-preguntas",
-            izq: `\n        ${washi("OUR NIGHT QUESTIONS", "left:7%;top:7%;--r:-2deg", "lila")}\n        ${mano(`<b data-cuenta="${P.total}" data-tic>0</b> ${P.total === 1 ? "question" : "questions"} answered<br />together, at 10 pm ♥`, "left:10%;top:22%;--r:-2deg;--d:.1")}\n        ${P.quien ? `<div class="mz-marcador">${[ [ "yo", "Me" ], [ "vos", "You" ], [ "ambos", "Both ♥" ] ].map((([id, n], k) => `<div class="mz-marca ${gana === id && m[id] ? "gana" : ""}" style="--h:${Math.max(4, m[id] / tope * 100).toFixed(0)}%;--d:${(.4 + k * .2).toFixed(2)}"><b data-cuenta="${m[id]}">0</b><div class="mz-marca-col"><i></i></div><span>${n}</span></div>`)).join("")}</div>` : ""}`,
+            izq: `\n        ${washi("OUR NIGHT QUESTIONS", "left:7%;top:7%;--r:-2deg", "lila")}\n        ${mano(`<b data-cuenta="${P.total}" data-tic>0</b> ${P.total === 1 ? "question" : "questions"} answered<br />together, at 10 pm ♥`, "left:10%;top:22%;--r:-2deg;--d:.1")}\n        ${P.quien ? `<div class="mz-marcador">${[ [ "yo", "Me" ], [ "vos", "You" ], [ "ambos", "Both ♥" ] ].map(([id, n], k) => `<div class="mz-marca ${gana === id && m[id] ? "gana" : ""}" style="--h:${Math.max(4, m[id] / tope * 100).toFixed(0)}%;--d:${(.4 + k * .2).toFixed(2)}"><b data-cuenta="${m[id]}">0</b><div class="mz-marca-col"><i></i></div><span>${n}</span></div>`).join("")}</div>` : ""}`,
             der: `\n        ${P.destacada ? `<div class="mz-ficha mz-aparece" style="left:9%;top:12%;width:76%;--r:2deg;--d:.5"><div class="mz-cinta"></div><small>${esc(P.destacada.texto)}</small><span data-sin-nombre>“${esc(P.destacada.nota)}”</span></div>` : mano("Every night a new question…<br />I love hearing your answers ♥", "left:12%;top:20%;--r:-3deg;--d:.4")}\n        <div class="mz-sticker mz-aparece" style="right:6%;bottom:6%;width:40%;--r:4deg;--d:.8">${figura("curioso")}</div>`,
             tarjeta: {
                 titulo: "OUR NIGHT QUESTIONS",
@@ -555,31 +555,31 @@ export function abrirLibrito(contenedor, r, opts = {}) {
             tipo: "libro",
             clase: "mz-palabras",
             izq: `\n        ${washi("WORDS WE LEARNED", "left:8%;top:7%;--r:-3deg", "amarillo")}\n        ${mano(`<b data-cuenta="${r.palabras.length}" data-tic>0</b> new ${r.palabras.length === 1 ? "word" : "words"} in Spanish & Chinese`, "left:10%;top:22%;--r:-1deg;--d:.1")}\n        <div class="mz-palabras-grilla">${ws.slice(0, 3).map(tarjeta).join("")}</div>`,
-            der: ws.length > 3 ? `<div class="mz-palabras-grilla der">${ws.slice(3).map(((w, k) => tarjeta(w, k + 3))).join("")}</div>${stickers("euforico", {
+            der: ws.length > 3 ? `<div class="mz-palabras-grilla der">${ws.slice(3).map((w, k) => tarjeta(w, k + 3)).join("")}</div>${stickers("euforico", {
                 grande: false
             })}` : stickers("euforico"),
             tarjeta: {
                 titulo: "WORDS WE LEARNED",
                 cara: "euforico",
-                lineas: ws.slice(0, 4).map((w => `${w.es} · ${w.zh} · ${w.en}`))
+                lineas: ws.slice(0, 4).map(w => `${w.es} · ${w.zh} · ${w.en}`)
             }
         });
     }
-    const pilas = [ [ r.cuidados, "corazon", r.cuidados === 1 ? "time you took care of me" : "times you took care of me" ], [ r.juegos, "estrella", r.juegos === 1 ? "game we played" : "games we played" ], [ r.fotos, "camara", r.fotos === 1 ? "photo we took" : "photos we took" ] ].filter((([n]) => n > 0));
+    const pilas = [ [ r.cuidados, "corazon", r.cuidados === 1 ? "time you took care of me" : "times you took care of me" ], [ r.juegos, "estrella", r.juegos === 1 ? "game we played" : "games we played" ], [ r.fotos, "camara", r.fotos === 1 ? "photo we took" : "photos we took" ] ].filter(([n]) => n > 0);
     const fotos = r.fotosDestacadas.slice(0, 3);
     if (pilas.length || fotos.length) {
         const posFotos = [ [ "left:6%;top:9%", -5 ], [ "left:44%;top:16%", 4 ], [ "left:18%;top:48%", -2 ] ];
         vistas.push({
             tipo: "libro",
             clase: "mz-cuidado",
-            izq: `\n        ${washi("TAKING CARE OF EACH OTHER", "left:6%;top:7%;--r:-2deg")}\n        ${pilas.length ? `<div class="mz-pilas">${pilas.map((([n, g, t], j) => `<div class="mz-pila" style="--j:${j}">\n                    <div class="mz-pila-iconos">${Array.from({
+            izq: `\n        ${washi("TAKING CARE OF EACH OTHER", "left:6%;top:7%;--r:-2deg")}\n        ${pilas.length ? `<div class="mz-pilas">${pilas.map(([n, g, t], j) => `<div class="mz-pila" style="--j:${j}">\n                    <div class="mz-pila-iconos">${Array.from({
                 length: Math.min(n, 15)
-            }, ((_, k) => `<i class="glifo g-${g}" style="--k:${k}"></i>`)).join("")}</div>\n                    <b data-cuenta="${n}" ${j ? "" : "data-tic"}>0</b><span>${esc(t)}</span>\n                  </div>`)).join("")}</div>` : mano("Thank you for taking care of me ♥", "left:12%;top:30%")}`,
-            der: fotos.length ? fotos.map(((f, k) => `<figure class="mz-foto mz-aparece" style="${posFotos[k][0]};--r:${posFotos[k][1]}deg;--d:${(.3 + k * .3).toFixed(2)}"><div class="mz-cinta"></div><img class="${f.propia ? "" : "arte"}" src="${f.foto}" alt="" draggable="false" /><figcaption>${corto(r.mes, f.d)}</figcaption></figure>`)).join("") + (r.fotos ? "" : mano("the places we stamped ♥", "right:8%;bottom:8%;--r:-3deg;--d:1.2")) : stickers("enamorado"),
+            }, (_, k) => `<i class="glifo g-${g}" style="--k:${k}"></i>`).join("")}</div>\n                    <b data-cuenta="${n}" ${j ? "" : "data-tic"}>0</b><span>${esc(t)}</span>\n                  </div>`).join("")}</div>` : mano("Thank you for taking care of me ♥", "left:12%;top:30%")}`,
+            der: fotos.length ? fotos.map((f, k) => `<figure class="mz-foto mz-aparece" style="${posFotos[k][0]};--r:${posFotos[k][1]}deg;--d:${(.3 + k * .3).toFixed(2)}"><div class="mz-cinta"></div><img class="${f.propia ? "" : "arte"}" src="${f.foto}" alt="" draggable="false" /><figcaption>${corto(r.mes, f.d)}</figcaption></figure>`).join("") + (r.fotos ? "" : mano("the places we stamped ♥", "right:8%;bottom:8%;--r:-3deg;--d:1.2")) : stickers("enamorado"),
             tarjeta: {
                 titulo: "TAKING CARE OF EACH OTHER",
                 cara: "enamorado",
-                lineas: pilas.map((([n, , t]) => `${mil(n)} ${t}`)),
+                lineas: pilas.map(([n, , t]) => `${mil(n)} ${t}`),
                 fotos: fotos
             }
         });
@@ -592,7 +592,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         clase: "mz-carta",
         html: `${noche(pjsNoche("enamorado"))}\n      <div class="mz-corazones">${Array.from({
             length: 9
-        }, ((_, k) => `<i style="left:${6 + k * 11}%;--k:${k}"></i>`)).join("")}</div>\n      <div class="mz-carta-lado">\n        <div class="mz-carta-papel">\n          <div class="mz-carta-saludo" data-sin-nombre>${esc(carta.saludo)}</div>\n          ${carta.frases.map(((f, k) => `<p style="--k:${k}">${esc(f)}</p>`)).join("")}\n          <div class="mz-carta-firma" style="--k:${carta.frases.length}">${esc(carta.cierre)}<br />— ${esc(personaje)}</div>\n        </div>\n        ${r.proximo.length ? `<div class="mz-proximo"><b>COMING IN ${esc(r.siguiente.toUpperCase())}</b>${r.proximo.slice(0, 3).map((t => `<span data-sin-nombre>${esc(t)}</span>`)).join("")}</div>` : ""}\n        <button class="boton chico" type="button" data-mes-cerrar>Close the book ♥</button>\n      </div>`,
+        }, (_, k) => `<i style="left:${6 + k * 11}%;--k:${k}"></i>`).join("")}</div>\n      <div class="mz-carta-lado">\n        <div class="mz-carta-papel">\n          <div class="mz-carta-saludo" data-sin-nombre>${esc(carta.saludo)}</div>\n          ${carta.frases.map((f, k) => `<p style="--k:${k}">${esc(f)}</p>`).join("")}\n          <div class="mz-carta-firma" style="--k:${carta.frases.length}">${esc(carta.cierre)}<br />— ${esc(personaje)}</div>\n        </div>\n        ${r.proximo.length ? `<div class="mz-proximo"><b>COMING IN ${esc(r.siguiente.toUpperCase())}</b>${r.proximo.slice(0, 3).map(t => `<span data-sin-nombre>${esc(t)}</span>`).join("")}</div>` : ""}\n        <button class="boton chico" type="button" data-mes-cerrar>Close the book ♥</button>\n      </div>`,
         tarjeta: {
             titulo: `A LETTER FROM ${personaje.toUpperCase()}`,
             noche: true,
@@ -604,7 +604,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
             if (sil) plantar(el, sil.colina, sil.H);
         }
     });
-    contenedor.innerHTML = `\n    <div class="pantalla-mes mz" id="pantalla-mes">\n      <div class="mz-mesa" id="mz-mesa">\n        <div class="mz-libro cerrado" id="mz-libro">\n          <div class="mz-hoja izq" id="mz-izq"></div>\n          <div class="mz-hoja der" id="mz-der"></div>\n          <div class="mz-lomo"></div>\n          <div class="mz-tapa" id="mz-tapa">\n            <div class="mz-tapa-frente">\n              <div class="mz-cinta-tapa"></div>\n              <div class="mz-dorado chico">— ${ANIO} —</div>\n              <div class="mz-dorado grande">OUR<br />${N}</div>\n              <div class="mz-ventanita">${figura("euforico", null, false)}</div>\n              <div class="mz-dorado chico">${esc((companero ? `${personaje} & ${companero === "mantou" ? "Mantou" : "Baozi"}` : personaje).toUpperCase())}</div>\n              <div class="mz-cera" id="mz-cera"><span></span></div>\n            </div>\n            <div class="mz-tapa-dorso mz-hoja izq" id="mz-dorso"></div>\n          </div>\n        </div>\n        <div class="mz-pista-libro" id="mz-pista">tap to open ›</div>\n      </div>\n      <div class="mz-cine" id="mz-cine"></div>\n      <button class="boton-volver mes-volver" type="button" data-mes-cerrar aria-label="Close">×</button>\n      ${guardar ? `<button class="mes-guardar" type="button" data-mes-guardar aria-label="Save this page as an image">${glifo("camara")} Save</button>` : ""}\n      <div class="mes-puntos">${vistas.map(((_, k) => `<i data-p="${k}"></i>`)).join("")}</div>\n    </div>`;
+    contenedor.innerHTML = `\n    <div class="pantalla-mes mz" id="pantalla-mes">\n      <div class="mz-mesa" id="mz-mesa">\n        <div class="mz-libro cerrado" id="mz-libro">\n          <div class="mz-hoja izq" id="mz-izq"></div>\n          <div class="mz-hoja der" id="mz-der"></div>\n          <div class="mz-lomo"></div>\n          <div class="mz-tapa" id="mz-tapa">\n            <div class="mz-tapa-frente">\n              <div class="mz-cinta-tapa"></div>\n              <div class="mz-dorado chico">— ${ANIO} —</div>\n              <div class="mz-dorado grande">OUR<br />${N}</div>\n              <div class="mz-ventanita">${figura("euforico", null, false)}</div>\n              <div class="mz-dorado chico">${esc((companero ? `${personaje} & ${companero === "mantou" ? "Mantou" : "Baozi"}` : personaje).toUpperCase())}</div>\n              <div class="mz-cera" id="mz-cera"><span></span></div>\n            </div>\n            <div class="mz-tapa-dorso mz-hoja izq" id="mz-dorso"></div>\n          </div>\n        </div>\n        <div class="mz-pista-libro" id="mz-pista">tap to open ›</div>\n      </div>\n      <div class="mz-cine" id="mz-cine"></div>\n      <button class="boton-volver mes-volver" type="button" data-mes-cerrar aria-label="Close">×</button>\n      ${guardar ? `<button class="mes-guardar" type="button" data-mes-guardar aria-label="Save this page as an image">${glifo("camara")} Save</button>` : ""}\n      <div class="mes-puntos">${vistas.map((_, k) => `<i data-p="${k}"></i>`).join("")}</div>\n    </div>`;
     const $ = id => contenedor.querySelector(`#${id}`);
     const pantalla = $("pantalla-mes");
     const mesa = $("mz-mesa");
@@ -649,10 +649,10 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         const recorte = marco.querySelector(".mz-mapa-recorte") || marco;
         const W = recorte.clientWidth || 300;
         const H = recorte.clientHeight || 200;
-        const enMapa = puntos.map((p => mapa.pos(p.lat, p.lon))).filter(Boolean);
+        const enMapa = puntos.map(p => mapa.pos(p.lat, p.lon)).filter(Boolean);
         if (enMapa.length < 2) return;
-        const xs = enMapa.map((p => p.x));
-        const ys = enMapa.map((p => p.y));
+        const xs = enMapa.map(p => p.x);
+        const ys = enMapa.map(p => p.y);
         let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
         const minSpan = Math.max(24, mapa.w / 40);
         const padX = Math.max((x1 - x0) * .18, minSpan / 2);
@@ -673,15 +673,15 @@ export function abrirLibrito(contenedor, r, opts = {}) {
             left: `${ox}px`,
             top: `${oy}px`
         });
-        const sp = enMapa.map((p => ({
+        const sp = enMapa.map(p => ({
             x: ox + p.x * k,
             y: oy + p.y * k
-        })));
+        }));
         const svg = marco.querySelector(".mes-mapa-ruta");
         svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-        const d = sp.map(((p, j) => `${j ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)).join(" ");
+        const d = sp.map((p, j) => `${j ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
         const dur = Math.min(4.5, 1 + sp.length * .35);
-        svg.innerHTML = `<path class="ruta-sombra" d="${d}" /><path class="ruta" d="${d}" />${sp.map(((p, j) => `<g class="pin" style="--t:${(j / Math.max(1, sp.length - 1) * dur).toFixed(2)}s"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" /><circle class="pin-c" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.5" /></g>`)).join("")}`;
+        svg.innerHTML = `<path class="ruta-sombra" d="${d}" /><path class="ruta" d="${d}" />${sp.map((p, j) => `<g class="pin" style="--t:${(j / Math.max(1, sp.length - 1) * dur).toFixed(2)}s"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" /><circle class="pin-c" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.5" /></g>`).join("")}`;
         const ruta = svg.querySelector(".ruta");
         let largo = 1e3;
         try {
@@ -701,22 +701,22 @@ export function abrirLibrito(contenedor, r, opts = {}) {
             pj.style.left = `${off.x + p.x}px`;
             pj.style.top = `${off.y + p.y}px`;
             if (j > 0) pj.classList.toggle("al-reves", p.x < sp[j - 1].x);
-            if (j < sp.length - 1) ts.push(setTimeout((() => ir(j + 1)), dur * 1e3 / Math.max(1, sp.length - 1)));
+            if (j < sp.length - 1) ts.push(setTimeout(() => ir(j + 1), dur * 1e3 / Math.max(1, sp.length - 1)));
         };
         pj.classList.add("sin-transicion");
         ir(0);
         void pj.offsetWidth;
         pj.classList.remove("sin-transicion");
-        if (!reducido() && sp.length > 1) ts.push(setTimeout((() => ir(1)), 300)); else ir(sp.length - 1);
+        if (!reducido() && sp.length > 1) ts.push(setTimeout(() => ir(1), 300)); else ir(sp.length - 1);
     }
     const vivoLibro = v => {
         for (const h of [ hIzq, hDer ]) h.classList.add("vivo");
-        requestAnimationFrame((() => {
+        requestAnimationFrame(() => {
             if (!vivo) return;
             if (v.alMostrar) v.alMostrar(libro, timers);
             cuentas(hIzq);
             cuentas(hDer);
-        }));
+        });
     };
     const quietoLibro = () => {
         for (const h of [ hIzq, hDer ]) h.classList.remove("vivo");
@@ -738,15 +738,15 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         cine.appendChild(nueva);
         for (const vieja of [ ...cine.children ]) if (vieja !== nueva) {
             vieja.classList.remove("activa");
-            setTimeout((() => vieja.remove()), 900);
+            setTimeout(() => vieja.remove(), 900);
         }
         verMesa(false);
-        requestAnimationFrame((() => requestAnimationFrame((() => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
             if (!vivo) return;
             nueva.classList.add("activa");
             if (v.alMostrar) v.alMostrar(nueva, timers);
             cuentas(nueva);
-        }))));
+        }));
     }
     function cerrarLibro() {
         quietoLibro();
@@ -757,12 +757,12 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         $("mz-pista").classList.remove("oculta");
         const cera = $("mz-cera");
         cera.classList.remove("puesta");
-        timers.push(setTimeout((() => {
+        timers.push(setTimeout(() => {
             if (!vivo) return;
             cera.classList.add("puesta");
             sonar("guardado");
             vibrar(18);
-        }), 700));
+        }, 700));
     }
     function abrirElLibro(v) {
         ocupado = true;
@@ -774,12 +774,12 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         libro.classList.remove("cerrado");
         tapa.classList.add("abierta");
         sonar("hoja");
-        timers.push(setTimeout((() => {
+        timers.push(setTimeout(() => {
             hIzq.innerHTML = v.izq;
             tapa.classList.add("fuera");
             ocupado = false;
             vivoLibro(v);
-        }), reducido() ? 0 : 1250));
+        }, reducido() ? 0 : 1250));
     }
     function voltear(v, dir) {
         ocupado = true;
@@ -796,13 +796,13 @@ export function abrirLibrito(contenedor, r, opts = {}) {
             hIzq.className = `mz-hoja izq ${v.clase}`;
         }
         libro.appendChild(hoja);
-        requestAnimationFrame((() => requestAnimationFrame((() => hoja.classList.add("gira")))));
-        timers.push(setTimeout((() => {
+        requestAnimationFrame(() => requestAnimationFrame(() => hoja.classList.add("gira")));
+        timers.push(setTimeout(() => {
             ponerPliego(v);
             hoja.remove();
             ocupado = false;
             vivoLibro(v);
-        }), reducido() ? 0 : 720));
+        }, reducido() ? 0 : 720));
     }
     const mostrar = (dir = 0) => {
         timers.forEach(clearTimeout);
@@ -826,7 +826,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
                 tapa.classList.remove("fuera");
                 tapa.classList.add("abierta");
                 hIzq.innerHTML = "";
-                requestAnimationFrame((() => requestAnimationFrame((() => cerrarLibro()))));
+                requestAnimationFrame(() => requestAnimationFrame(() => cerrarLibro()));
             } else cerrarLibro();
             return;
         }
@@ -867,7 +867,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         guardando = false;
         if (b) b.classList.remove("ocupado");
     }
-    pantalla.addEventListener("click", (e => {
+    pantalla.addEventListener("click", e => {
         if (!vivo) return;
         if (e.target.closest("[data-mes-cerrar]")) {
             vivo = false;
@@ -891,7 +891,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         if (vistas[i].tipo === "cine" || anterior && anterior.tipo === "cine") sonar("tocar");
         vibrar(8);
         mostrar(dir);
-    }));
+    });
     mostrar();
     return {
         destruir() {
@@ -899,19 +899,19 @@ export function abrirLibrito(contenedor, r, opts = {}) {
             timers.forEach(clearTimeout);
         },
         _pagina: () => i,
-        _paginas: () => vistas.map((v => v.clase)),
+        _paginas: () => vistas.map(v => v.clase),
         _ocupado: () => ocupado,
         _guardar: () => guardarVista()
     };
 }
 
-const cargarImg = src => new Promise((res => {
+const cargarImg = src => new Promise(res => {
     if (!src) return res(null);
     const im = new Image;
     im.onload = () => res(im);
     im.onerror = () => res(null);
     im.src = src;
-}));
+});
 
 function renglones(g, texto, ancho) {
     const out = [];
@@ -998,14 +998,14 @@ export async function dibujarTarjeta(spec = {}, {capas: capas = () => [], compan
         const bw = ancho;
         const paso = bw / spec.barras.length;
         const base = H - 80;
-        spec.barras.forEach(((v, k) => {
+        spec.barras.forEach((v, k) => {
             const h = v ? Math.max(6, v / max * 150) : 3;
             g.fillStyle = k + 1 === spec.mejor ? "rgb(232,168,30)" : "rgb(200,70,100)";
             g.fillRect(Math.round(bx + k * paso + 2), base - h, Math.max(3, Math.floor(paso - 4)), h);
-        }));
+        });
     }
     if (spec.animos && spec.animos.length) {
-        const tot = spec.animos.reduce(((s, a) => s + a[0]), 0) || 1;
+        const tot = spec.animos.reduce((s, a) => s + a[0], 0) || 1;
         let bx = X;
         for (const [n, col] of spec.animos) {
             const w = n / tot * ancho;
@@ -1018,8 +1018,8 @@ export async function dibujarTarjeta(spec = {}, {capas: capas = () => [], compan
         g.strokeRect(X, H - 140, ancho, 36);
     }
     if (!spec.barras && !spec.animos && spec.fotos && spec.fotos.length) {
-        const fotos = (await Promise.all(spec.fotos.slice(0, 3).map((f => cargarImg(f.foto))))).filter(Boolean);
-        fotos.forEach(((im, k) => {
+        const fotos = (await Promise.all(spec.fotos.slice(0, 3).map(f => cargarImg(f.foto)))).filter(Boolean);
+        fotos.forEach((im, k) => {
             g.save();
             g.translate(X + 20 + k * 175, H - 220);
             g.rotate([ -.06, .05, -.03 ][k]);
@@ -1030,7 +1030,7 @@ export async function dibujarTarjeta(spec = {}, {capas: capas = () => [], compan
             const sh = 120 / s;
             g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 0, 0, 160, 120);
             g.restore();
-        }));
+        });
     }
     g.fillStyle = noche ? "rgba(255,240,230,0.7)" : "rgba(22,20,22,0.55)";
     g.font = '14px "Press Start 2P"';
