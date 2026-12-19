@@ -6086,6 +6086,7 @@ window.addEventListener("beforeunload", () => {
 });
 
 window.__mochi = {
+    libroPeces: () => abrirLibroPeces(),
     nuestro: () => nuestroReg,
     abrirNuestro: () => abrirNuestro(),
     get vista() {
