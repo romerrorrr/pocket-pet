@@ -6968,3 +6968,7 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .cine-hilo_rojo .cine-rayos { top: 37%; }
 .cine-hilo_rojo .cine-titulo { bottom: 6.5%; }
 .cine-hilo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+
+.pesca-cine.en-prologo *, .pesca-cine.en-prologo *::before, .pesca-cine.en-prologo *::after { animation-play-state: paused !important; }
+.pesca-cine.en-prologo > :not(.cine-prologo) { visibility: hidden; }
+.cine-prologo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; }
