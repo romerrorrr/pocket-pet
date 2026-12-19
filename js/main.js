@@ -54,7 +54,7 @@ import { Tienda, porId as productoTienda } from "./tienda.js";
 
 import { leerRecord } from "./juego.js";
 
-import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto } from "./nuestroCuarto.js";
+import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES_TIENDA } from "./nuestroCuarto.js";
 
 import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS } from "./pesca.js";
 
@@ -312,6 +312,10 @@ function cargarPesca(datos) {
     for (const [id, cm] of Object.entries(datos.grande || {})) if (pezPorId(id) && Number.isFinite(cm) && cm > 0) pescaReg.grande[id] = Math.round(cm);
     for (const [id, n] of Object.entries(datos.libro || {})) if (pezPorId(id) && Number.isFinite(n) && n > 0) pescaReg.libro[id] = Math.floor(n);
     pescaReg.pecera = (datos.pecera || []).filter(id => PECES_DE_PECERA.has(id)).slice(-4);
+    pescaReg.vistos = {};
+    if (datos.vistos && typeof datos.vistos === "object") {
+        for (const id of Object.keys(datos.vistos)) if (pezPorId(id)) pescaReg.vistos[id] = 1;
+    } else for (const id of Object.keys(pescaReg.libro)) pescaReg.vistos[id] = 1;
     if (datos.miticos && typeof datos.miticos === "object") {
         pescaReg.miticos = {};
         for (const l of [ "lago", "rio" ]) if (Number.isFinite(datos.miticos[l])) pescaReg.miticos[l] = datos.miticos[l];
@@ -4001,6 +4005,7 @@ function decosDelCuarto() {
 function abrirLibroPeces() {
     const viejo = document.getElementById("libro-hoja");
     if (viejo) viejo.remove();
+    if (!pescaReg.vistos) pescaReg.vistos = {};
     const datosLibro = PECES.map(p => ({
         id: p.id,
         hd: PECES_HD.has(p.id),
@@ -4011,7 +4016,8 @@ function abrirLibroPeces() {
         rareza: p.rareza,
         pista: pistaDe(p),
         grande: pescaReg.grande[p.id] || 0,
-        n: pescaReg.libro[p.id] || 0
+        n: pescaReg.libro[p.id] || 0,
+        nuevo: (pescaReg.libro[p.id] || 0) > 0 && !pescaReg.vistos[p.id]
     }));
     screenEl.insertAdjacentHTML("beforeend", R.htmlLibroPeces(datosLibro));
     const hoja = document.getElementById("libro-hoja");
@@ -4035,6 +4041,16 @@ function abrirLibroPeces() {
             Sonido.sonar("tocar");
             detalle.innerHTML = R.htmlDetallePez(p);
             detalle.classList.remove("oculto");
+            if (p.nuevo) {
+                p.nuevo = false;
+                pescaReg.vistos[p.id] = 1;
+                b.classList.remove("nuevo");
+                Sonido.sonar("hallazgo");
+                guardarTodo();
+                const pest = hoja.querySelector(`[data-libro-lugar="${p.lugar}"] .libro-nuevos`);
+                const quedan = datosLibro.filter(x => x.lugar === p.lugar && x.nuevo).length;
+                if (pest) quedan ? pest.textContent = `${quedan} new` : pest.remove();
+            }
             document.getElementById("btn-libro-detalle-volver").addEventListener("click", () => detalle.classList.add("oculto"));
         });
     }
@@ -5711,6 +5727,8 @@ function iniciarPescaJuego() {
         alSalir: volverALaTele,
         delDia: delDiaPesca,
         yaCelestial: id => (pescaReg.libro[id] || 0) > 0,
+        yaEnLibro: id => (pescaReg.libro[id] || 0) > 0,
+        grandeDe: id => pescaReg.grande[id] || 0,
         miticoBloqueado: lugar => Date.now() - ((pescaReg.miticos || {})[lugar] || 0) < 5 * 864e5,
         alPicarMitico: lugar => {
             pescaReg.miticos = {
@@ -6206,7 +6224,7 @@ function abrirNuestro() {
         decos: decosDelCuarto(),
         peces: peces,
         sellados: [ ...lugaresReg ? lugaresReg.desbloqueados : [] ],
-        muebles: [ "mueble_sofa", "mueble_librero", "mueble_lampara", "mueble_alfombra" ].filter(id => tienda.tiene(id))
+        muebles: MUEBLES_TIENDA.map(m => m[0]).filter(id => tienda.tiene(id))
     });
     const companero = mudanza && mudanza.estado === "vive" ? companeroId() : null;
     Sonido.sonar("tocar");

@@ -186,6 +186,62 @@ export const CATALOGO = [ {
     arte: "cuarto2/mueble_alfombra.png",
     texto: "A round woven rug. For Our Room."
 }, {
+    id: "mueble_mesa_te",
+    tipo: "mueble",
+    nombre: "Tea table",
+    precio: 350,
+    semana: 0,
+    arte: "cuarto2/mueble_mesa_te.png",
+    texto: "A low tea table with a celadon teapot, two cups and mooncakes. Longjing time ♥ For Our Room."
+}, {
+    id: "mueble_farol_pie",
+    tipo: "mueble",
+    nombre: "Paper lantern",
+    precio: 300,
+    semana: 0,
+    arte: "cuarto2/mueble_farol_pie.png",
+    texto: "A red paper lantern on a bamboo pole. It glows at night. For Our Room."
+}, {
+    id: "mueble_biombo_lago",
+    tipo: "mueble",
+    nombre: "West Lake screen",
+    precio: 550,
+    semana: 0,
+    arte: "cuarto2/mueble_biombo_lago.png",
+    texto: "A folding screen painted with the lake, the hills and Leifeng Pagoda. For Our Room."
+}, {
+    id: "mueble_hamaca",
+    tipo: "mueble",
+    nombre: "Hammock",
+    precio: 600,
+    semana: 0,
+    arte: "cuarto2/mueble_hamaca.png",
+    texto: "A colorful Colombian hammock. For lazy Sundays together ♥ For Our Room."
+}, {
+    id: "mueble_mochila",
+    tipo: "mueble",
+    nombre: "Wayuu mochila",
+    precio: 200,
+    semana: 0,
+    arte: "cuarto2/mueble_mochila.png",
+    texto: "A handwoven Wayuu bag from La Guajira, hanging on the wall. For Our Room."
+}, {
+    id: "mueble_cafeto",
+    tipo: "mueble",
+    nombre: "Coffee plant",
+    precio: 250,
+    semana: 0,
+    arte: "cuarto2/mueble_cafeto.png",
+    texto: "A little coffee plant with red cherries, straight from the Eje Cafetero. For Our Room."
+}, {
+    id: "mueble_cuadro_leifeng",
+    tipo: "mueble",
+    nombre: "Leifeng at sunset",
+    precio: 300,
+    semana: 0,
+    arte: "cuarto2/mueble_cuadro_leifeng.png",
+    texto: "A painting of Leifeng Pagoda glowing over the lake at sunset. For Our Room."
+}, {
     id: "te",
     tipo: "cuarto",
     nombre: "Tea house",

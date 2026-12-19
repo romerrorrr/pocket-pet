@@ -1836,7 +1836,7 @@ const PISTAS_HORA = {
 
 export function pistaDe(p) {
     const partes = [ LUGARES_PESCA[p.lugar].nombre ];
-    if (p.celestial) partes.push("only once in a lifetime… they say"); else if (p.mitico) partes.push("1 in 1000 bites… they say");
+    if (p.celestial) partes.push("only once in a lifetime… they say"); else if (p.mitico) partes.push("1 in 300 bites… they say");
     const c = p.cuando || {};
     if (c.hora) partes.push(c.hora.map(h => PISTAS_HORA[h]).join(" or "));
     if (c.lluvia) partes.push("when it rains");
@@ -2179,7 +2179,7 @@ export function tocarSalto(s, pez) {
 }
 
 export function iniciarPesca(contenedor, opts) {
-    const {arte: arte, momento: momento = "dia", lluvia: lluvia = false, estacion: estacion = "invierno", cana: idCana = "bambu", sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}, delDia: delDia = null, miticoBloqueado: miticoBloqueado = () => false, alPicarMitico: alPicarMitico = () => {}, yaCelestial: yaCelestial = () => false} = opts;
+    const {arte: arte, momento: momento = "dia", lluvia: lluvia = false, estacion: estacion = "invierno", cana: idCana = "bambu", sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}, delDia: delDia = null, miticoBloqueado: miticoBloqueado = () => false, alPicarMitico: alPicarMitico = () => {}, yaCelestial: yaCelestial = () => false, yaEnLibro: yaEnLibro = () => true, grandeDe: grandeDe = () => 0} = opts;
     const cana = CANAS[idCana] || CANAS.bambu;
     let dif = leer(CLAVE_DIFICULTAD, v => !!DIFICULTADES_PESCA[v], "normal");
     let D = DIFICULTADES_PESCA[dif];
@@ -2473,10 +2473,17 @@ export function iniciarPesca(contenedor, opts) {
         const chispas = pez.rareza >= 3 ? Array.from({
             length: pez.rareza >= 5 ? 10 : pez.rareza === 4 ? 6 : 4
         }, (_, j) => `<i class="pesca-chispa" style="--x:${[ 6, 92, 14, 84, 50, 2, 96, 30, 70, 40 ][j]}%;--y:${[ 18, 12, 70, 64, 4, 44, 40, 90, 88, 30 ][j]}%;--d:${j * .27 % 1.3}s"></i>`).join("") : "";
-        t.className = `pesca-tarjeta ${clase}`;
-        t.innerHTML = `${pez.rareza >= 4 ? '<span class="pesca-rayos" aria-hidden="true"></span>' : ""}${chispas}${cinta ? `<span class="pesca-cinta">${cinta}</span>` : ""}<img class="${hd ? "hd" : ""}" src="${arte(`pesca/pez_${pez.id}.png`)}" alt="" draggable="false" style="width:${w}px" />\n          <span class="pesca-tarjeta-nombre">${pez.nombre}</span>\n          ${estrellas ? `<span class="pesca-tarjeta-estrellas r${pez.rareza}">${estrellas}</span>` : ""}\n          <span class="pesca-tarjeta-sub">${[ cm ? `${cm} cm` : "", puntos ? `+${puntos}` : "", grande ? "Big one!" : "", delDiaHoy ? "Fish of the day! ×2" : "" ].filter(Boolean).join(" · ")}</span>\n          ${nota ? `<span class="pesca-tarjeta-nota">${nota}</span>` : ""}`;
+        const antes = st.capturas.slice(0, -1).filter(c => c.id === pez.id);
+        const nuevo = !esBasura(pez) && !yaEnLibro(pez.id) && !antes.length;
+        const record = !nuevo && cm && cm > Math.max(grandeDe(pez.id), ...antes.map(c => c.cm || 0));
+        const gotas = Array.from({
+            length: 8
+        }, (_, j) => `<i class="pesca-gota" style="--a:${-160 + j * 20}deg;--d:${j % 3 * .04}s"></i>`).join("");
+        t.className = `pesca-tarjeta ${clase} con-salto`;
+        t.innerHTML = `${pez.rareza >= 4 ? '<span class="pesca-rayos" aria-hidden="true"></span>' : ""}${chispas}${cinta ? `<span class="pesca-cinta">${cinta}</span>` : ""}${nuevo ? '<span class="pesca-sello nuevo">NEW SPECIES!</span>' : record ? `<span class="pesca-sello record">NEW RECORD · ${cm} cm</span>` : ""}<span class="pesca-salto">${gotas}<img class="${hd ? "hd" : ""}" src="${arte(`pesca/pez_${pez.id}.png`)}" alt="" draggable="false" style="width:${w}px" /></span>\n          <span class="pesca-tarjeta-nombre">${pez.nombre}</span>\n          ${estrellas ? `<span class="pesca-tarjeta-estrellas r${pez.rareza}">${estrellas}</span>` : ""}\n          <span class="pesca-tarjeta-sub">${[ cm ? `${cm} cm` : "", puntos ? `+${puntos}` : "", grande ? "Big one!" : "", delDiaHoy ? "Fish of the day! ×2" : "" ].filter(Boolean).join(" · ")}</span>\n          ${nota ? `<span class="pesca-tarjeta-nota">${nota}</span>` : ""}`;
         clearTimeout(tarjeta._t);
-        tarjeta._t = setTimeout(() => t.classList.add("oculto"), pez.rareza >= 5 ? 3400 : pez.rareza === 4 ? 2600 : nota ? 2400 : 1600);
+        tarjeta._t = setTimeout(() => t.classList.add("oculto"), (pez.rareza >= 5 ? 3400 : pez.rareza === 4 ? 2600 : nota ? 2400 : 1600) + (nuevo || record ? 700 : 0));
+        if (nuevo || record) setTimeout(() => sonar("hallazgo"), 350);
     }
     function escapar(ahora, texto) {
         if (st.pez && st.pez.mitico) texto = SE_ESCAPO_MITICO[st.pez.id] || texto;

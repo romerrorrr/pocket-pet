@@ -92,7 +92,7 @@ export class NuestroCuarto {
     }
 }
 
-export const MUEBLES_TIENDA = [ [ "mueble_sofa", "Velvet sofa", "Furniture", "piso" ], [ "mueble_librero", "Bookshelf", "Furniture", "piso" ], [ "mueble_lampara", "Floor lamp", "Lights", "piso" ], [ "mueble_alfombra", "Round rug", "Decor", "alfombra" ] ];
+export const MUEBLES_TIENDA = [ [ "mueble_sofa", "Velvet sofa", "Furniture", "piso" ], [ "mueble_librero", "Bookshelf", "Furniture", "piso" ], [ "mueble_lampara", "Floor lamp", "Lights", "piso" ], [ "mueble_alfombra", "Round rug", "Decor", "alfombra" ], [ "mueble_mesa_te", "Tea table", "Furniture", "piso" ], [ "mueble_farol_pie", "Paper lantern", "Lights", "piso" ], [ "mueble_biombo_lago", "West Lake screen", "Furniture", "piso" ], [ "mueble_hamaca", "Hammock", "Furniture", "piso" ], [ "mueble_mochila", "Wayuu mochila", "Decor", "pared" ], [ "mueble_cafeto", "Coffee plant", "Decor", "piso" ], [ "mueble_cuadro_leifeng", "Leifeng at sunset", "Decor", "pared" ] ];
 
 const ANIM = {
     farolitos: [ 4, t => Math.floor(t / 450) % 4 ],
@@ -153,7 +153,7 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
         de: "Shop",
         pestana: pestana,
         donde: donde,
-        base: id === "mueble_lampara" ? "farol" : id
+        base: id === "mueble_lampara" || id === "mueble_farol_pie" ? "farol" : id
     });
     for (const id of sellados) if (RECUERDOS.has(id)) L.push({
         id: `r:${id}`,
@@ -543,7 +543,7 @@ export function abrirNuestroCuarto(o) {
             const l = c && LUCES[c.base];
             if (!l) continue;
             const [w, h] = tam(p.id);
-            focos.push([ p.x + w / 2, p.y + (c.id === "m:mueble_lampara" ? 8 : c.base === "farol" ? h * .7 : h / 2), l[0], l[1] ]);
+            focos.push([ p.x + w / 2, p.y + (c.id === "m:mueble_lampara" ? 8 : c.id === "m:mueble_farol_pie" ? 15 : c.base === "farol" ? h * .7 : h / 2), l[0], l[1] ]);
         }
         for (const [x, y, r, k] of focos) {
             const gr = g.createRadialGradient(x, y, 2, x, y, r);

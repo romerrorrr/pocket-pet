@@ -1,3 +1,5 @@
+import { crearAmbiente } from "./ambiente.js";
+
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
 
 const DURACION_MS = 4e4;
@@ -47,7 +49,7 @@ const CHILE = "comida/juego_chile.png";
 const claveRecord = dif => dif === "normal" ? CLAVE_RECORD : `${CLAVE_RECORD}_${dif}`;
 
 export function leerRecord(dif = null) {
-    if (!dif) return Math.max(...Object.keys(DIFICULTADES).map((d => leerRecord(d))));
+    if (!dif) return Math.max(...Object.keys(DIFICULTADES).map(d => leerRecord(d)));
     try {
         return Number(localStorage.getItem(claveRecord(dif))) || 0;
     } catch (e) {
@@ -79,7 +81,8 @@ export function iniciarJuego(contenedor, opts) {
     let dif = leerDificultad();
     let D = DIFICULTADES[dif];
     let record = leerRecord(dif);
-    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-snack con-cuarto" id="area-minijuego">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip" id="juego-puntos">0</span>\n        <span class="juego-chip juego-combo oculto" id="juego-combo">x2</span>\n        <span class="juego-corazones" id="juego-corazones">${"<i></i>".repeat(CORAZONES)}</span>\n        <span class="juego-chip" id="minijuego-tiempo">40</span>\n      </div>\n      <div class="juego-record" id="juego-record">BEST ${record}</div>\n      <div class="juego-cielo" id="juego-cielo"></div>\n      <div class="juego-personaje" id="caja-cara-minijuego">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      ${opts.bannerMotion || ""}\n      <div class="pista-minijuego" id="juego-pista">Drag or tilt to move · catch the snacks · avoid the chili!</div>\n      <div class="juego-cuenta oculto" id="juego-cuenta">3</div>\n      <div class="juego-dificultad" id="juego-dificultad">\n        <div class="juego-dificultad-titulo">SNACK RAIN</div>\n        <div class="juego-dificultad-botones">\n          ${Object.entries(DIFICULTADES).map((([id, d]) => `<button class="boton ${id === dif ? "" : "boton-fantasma"}" data-dificultad="${id}">${d.nombre}<small>best ${leerRecord(id)}</small></button>`)).join("")}\n        </div>\n      </div>\n    </div>`;
+    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-snack con-cuarto" id="area-minijuego">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip" id="juego-puntos">0</span>\n        <span class="juego-chip juego-combo oculto" id="juego-combo">x2</span>\n        <span class="juego-corazones" id="juego-corazones">${"<i></i>".repeat(CORAZONES)}</span>\n        <span class="juego-chip" id="minijuego-tiempo">40</span>\n      </div>\n      <div class="juego-record" id="juego-record">BEST ${record}</div>\n      <div class="juego-cielo" id="juego-cielo"></div>\n      <div class="juego-personaje" id="caja-cara-minijuego">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      ${opts.bannerMotion || ""}\n      <div class="pista-minijuego" id="juego-pista">Drag or tilt to move · catch the snacks · avoid the chili!</div>\n      <div class="juego-cuenta oculto" id="juego-cuenta">3</div>\n      <div class="juego-dificultad" id="juego-dificultad">\n        <div class="juego-dificultad-titulo">SNACK RAIN</div>\n        <div class="juego-dificultad-botones">\n          ${Object.entries(DIFICULTADES).map(([id, d]) => `<button class="boton ${id === dif ? "" : "boton-fantasma"}" data-dificultad="${id}">${d.nombre}<small>best ${leerRecord(id)}</small></button>`).join("")}\n        </div>\n      </div>\n    </div>`;
+    crearAmbiente(contenedor.querySelector("#area-minijuego"), "snack", opts.arte);
     const area = contenedor.querySelector("#area-minijuego");
     blindarToques(area);
     const cielo = contenedor.querySelector("#juego-cielo");
@@ -118,31 +121,31 @@ export function iniciarJuego(contenedor, opts) {
         st.objetivo = Math.min(.94, Math.max(.06, (clientX - r.left) / r.width));
     };
     let dedoHasta = 0;
-    area.addEventListener("pointerdown", (e => {
+    area.addEventListener("pointerdown", e => {
         if (e.target.closest("button")) return;
         dedoHasta = performance.now() + 1200;
         mover(e.clientX);
-    }));
+    });
     const soltarDedo = () => {
         dedoHasta = Math.min(dedoHasta, performance.now() + 250);
     };
     area.addEventListener("pointerup", soltarDedo);
     area.addEventListener("pointercancel", soltarDedo);
-    area.addEventListener("pointermove", (e => {
+    area.addEventListener("pointermove", e => {
         if (e.buttons || e.pointerType === "touch") {
             dedoHasta = performance.now() + 1200;
             mover(e.clientX);
         }
-    }));
+    });
     const teclas = e => {
         if (e.key === "ArrowLeft") st.objetivo = Math.max(.06, st.objetivo - .12);
         if (e.key === "ArrowRight") st.objetivo = Math.min(.94, st.objetivo + .12);
     };
     window.addEventListener("keydown", teclas);
-    cablearVolver(contenedor, (() => {
+    cablearVolver(contenedor, () => {
         if (!st.vivo || st.terminado) return;
         if (!st.empezo) alSalir(); else terminar();
-    }));
+    });
     function cara(ojo, boca, ms = 380) {
         const el = pj.querySelector(".sprite-cara");
         cambiarCara(el, ojo, boca);
@@ -170,10 +173,10 @@ export function iniciarJuego(contenedor, opts) {
         st.items.push(item);
     }
     function quitar(item, clase = "") {
-        st.items = st.items.filter((i => i !== item));
+        st.items = st.items.filter(i => i !== item);
         if (clase) {
             item.el.classList.add(clase);
-            setTimeout((() => item.el.remove()), 300);
+            setTimeout(() => item.el.remove(), 300);
         } else item.el.remove();
     }
     function flotante(texto, x, clase = "") {
@@ -182,7 +185,7 @@ export function iniciarJuego(contenedor, opts) {
         f.textContent = texto;
         f.style.left = `${x * 100}%`;
         cielo.appendChild(f);
-        setTimeout((() => f.remove()), 700);
+        setTimeout(() => f.remove(), 700);
     }
     function atrapar(item) {
         if (!st.vivo || st.terminado) return;
@@ -224,7 +227,7 @@ export function iniciarJuego(contenedor, opts) {
         c.textContent = `x${m}`;
         c.classList.toggle("oculto", m < 2);
         const cs = [ ...$("juego-corazones").children ];
-        cs.forEach(((h, i) => h.classList.toggle("vacio", i >= st.corazones)));
+        cs.forEach((h, i) => h.classList.toggle("vacio", i >= st.corazones));
     }
     function cuadro(t) {
         if (!st.vivo) return;
@@ -277,7 +280,7 @@ export function iniciarJuego(contenedor, opts) {
         if (nuevoRecord) guardarRecord(dif, st.puntos);
         for (const it of st.items) it.el.remove();
         st.items = [];
-        setTimeout((() => {
+        setTimeout(() => {
             detener();
             alTerminar({
                 puntos: st.puntos,
@@ -286,7 +289,7 @@ export function iniciarJuego(contenedor, opts) {
                 nuevoRecord: nuevoRecord,
                 dificultad: dif
             });
-        }), 400);
+        }, 400);
     }
     function detener() {
         st.vivo = false;
@@ -299,7 +302,7 @@ export function iniciarJuego(contenedor, opts) {
         cuenta.classList.remove("oculto");
         contando = true;
         let n = 3;
-        const tic = setInterval((() => {
+        const tic = setInterval(() => {
             if (!st.vivo || st.terminado) {
                 clearInterval(tic);
                 return;
@@ -310,18 +313,18 @@ export function iniciarJuego(contenedor, opts) {
                 clearInterval(tic);
                 contando = false;
                 cuenta.textContent = "GO!";
-                setTimeout((() => cuenta.remove()), 500);
+                setTimeout(() => cuenta.remove(), 500);
                 st.empezo = performance.now();
                 st.proximo = st.empezo + 200;
                 if (opts.alEmpezar) opts.alEmpezar();
                 const pista = $("juego-pista");
-                if (pista) setTimeout((() => pista.classList.add("oculto")), 3500);
+                if (pista) setTimeout(() => pista.classList.add("oculto"), 3500);
             }
-        }), 600);
+        }, 600);
     }
     for (const b of contenedor.querySelectorAll("[data-dificultad]")) {
-        b.addEventListener("pointerdown", (e => e.stopPropagation()));
-        b.addEventListener("click", (e => {
+        b.addEventListener("pointerdown", e => e.stopPropagation());
+        b.addEventListener("click", e => {
             e.stopPropagation();
             dif = b.dataset.dificultad;
             D = DIFICULTADES[dif];
@@ -339,7 +342,7 @@ export function iniciarJuego(contenedor, opts) {
                 espera = null;
             }
             if (espera && typeof espera.then === "function") espera.then(arrancar, arrancar); else arrancar();
-        }));
+        });
     }
     requestAnimationFrame(cuadro);
     return {

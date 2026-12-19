@@ -1,3 +1,5 @@
+import { crearAmbiente } from "./ambiente.js";
+
 import { sonidoHabilitado, modoDeAudio } from "./sonido.js";
 
 import { leerRecordDe, guardarRecordDe, leerDificultadDe, guardarDificultadDe, NOMBRES_DIFICULTAD, lienzoPixel, imagen, lista, flotante, multiplicador, HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
@@ -91,11 +93,11 @@ export function calcularAjuste(toques, tiempos, {calentamiento: calentamiento = 
         if (d >= -.15 && d < intervalo - .15) desfases.push(d);
     }
     if (desfases.length < 6) return null;
-    const orden = [ ...desfases ].sort(((a, b) => a - b));
+    const orden = [ ...desfases ].sort((a, b) => a - b);
     const mediana = orden[Math.floor(orden.length / 2)];
-    const cerca = desfases.filter((d => Math.abs(d - mediana) <= .08));
+    const cerca = desfases.filter(d => Math.abs(d - mediana) <= .08);
     if (cerca.length < 5) return null;
-    const media = cerca.reduce(((a, b) => a + b), 0) / cerca.length;
+    const media = cerca.reduce((a, b) => a + b, 0) / cerca.length;
     return {
         ajuste: Math.min(AJUSTE_MAX, Math.max(AJUSTE_MIN, media)),
         usados: cerca.length
@@ -111,7 +113,7 @@ export const leerRecordRitmo = (cancion = null, dif = null) => {
 
 export function notasDelJuego(melodia, paso, separacion, enTiempo = false, relleno = null) {
     const porAltura = lista => {
-        const frecs = [ ...new Set(lista.map((n => n.frec))) ].sort(((a, b) => a - b));
+        const frecs = [ ...new Set(lista.map(n => n.frec)) ].sort((a, b) => a - b);
         return f => Math.min(2, Math.floor(frecs.indexOf(f) / Math.max(1, frecs.length) * 3));
     };
     const carril = porAltura(melodia);
@@ -142,7 +144,7 @@ export function notasDelJuego(melodia, paso, separacion, enTiempo = false, relle
                 c: carrilR(n.frec)
             });
         }
-        elegidas = [ ...elegidas, ...extra ].sort(((a, b) => a.t - b.t));
+        elegidas = [ ...elegidas, ...extra ].sort((a, b) => a.t - b.t);
     }
     const notas = [];
     let ultimoCarril = -1;
@@ -169,31 +171,32 @@ export function iniciarRitmo(contenedor, opts) {
     let cancion = (() => {
         try {
             const c = localStorage.getItem(CLAVE_CANCION);
-            if (canciones.some((x => x.id === c))) return c;
+            if (canciones.some(x => x.id === c)) return c;
         } catch (e) {}
         const radio = musica.estacionActual && musica.estacionActual();
-        return radio && canciones.some((x => x.id === radio.id)) ? radio.id : canciones[0].id;
+        return radio && canciones.some(x => x.id === radio.id) ? radio.id : canciones[0].id;
     })();
     let dif = leerDificultadDe(CLAVE);
     let D = DIFICULTADES_RITMO[dif];
-    const nombreDe = id => (canciones.find((c => c.id === id)) || {}).nombre || "";
-    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-ritmo con-cuarto" id="area-ritmo">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip" id="ritmo-puntos">0</span>\n        <span class="juego-chip juego-combo oculto" id="ritmo-combo">x2</span>\n      </div>\n      <div class="juego-record" id="ritmo-record">RADIO BEATS</div>\n      <div class="juego-personaje ritmo-personaje" id="ritmo-personaje">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      <div class="juego-cielo" id="ritmo-capa"></div>\n      <div class="pista-minijuego" id="ritmo-pista">Tap the lane when the snack reaches its circle</div>\n      <div class="juego-dificultad" id="ritmo-cartel">\n        <div class="juego-dificultad-titulo">RADIO BEATS</div>\n        <div class="ritmo-canciones">\n          ${canciones.map((c => `<button class="boton chico ${c.id === cancion ? "" : "boton-fantasma"}" data-cancion="${c.id}">♪ ${c.nombre}</button>`)).join("")}\n        </div>\n        <div class="juego-dificultad-botones" id="ritmo-dificultades"></div>\n        <div class="ritmo-sync" id="ritmo-sync"></div>\n      </div>\n    </div>`;
+    const nombreDe = id => (canciones.find(c => c.id === id) || {}).nombre || "";
+    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-ritmo con-cuarto" id="area-ritmo">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip" id="ritmo-puntos">0</span>\n        <span class="juego-chip juego-combo oculto" id="ritmo-combo">x2</span>\n      </div>\n      <div class="juego-record" id="ritmo-record">RADIO BEATS</div>\n      <div class="juego-personaje ritmo-personaje" id="ritmo-personaje">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      <div class="juego-cielo" id="ritmo-capa"></div>\n      <div class="pista-minijuego" id="ritmo-pista">Tap the lane when the snack reaches its circle</div>\n      <div class="juego-dificultad" id="ritmo-cartel">\n        <div class="juego-dificultad-titulo">RADIO BEATS</div>\n        <div class="ritmo-canciones">\n          ${canciones.map(c => `<button class="boton chico ${c.id === cancion ? "" : "boton-fantasma"}" data-cancion="${c.id}">♪ ${c.nombre}</button>`).join("")}\n        </div>\n        <div class="juego-dificultad-botones" id="ritmo-dificultades"></div>\n        <div class="ritmo-sync" id="ritmo-sync"></div>\n      </div>\n    </div>`;
+    crearAmbiente(contenedor.querySelector("#area-ritmo"), "ritmo", opts.arte);
     const $ = id => contenedor.querySelector(`#${id}`);
     const area = $("area-ritmo");
     blindarToques(area);
     const L = lienzoPixel(area, ALTO, "juego-lienzo ritmo-lienzo");
     const ctx = L.ctx;
-    const comidas = COMIDAS.map((c => imagen(arte(c))));
+    const comidas = COMIDAS.map(c => imagen(arte(c)));
     function pintarDificultades() {
-        $("ritmo-dificultades").innerHTML = Object.entries(NOMBRES_DIFICULTAD).map((([id, n]) => `<button class="boton ${id === dif ? "" : "boton-fantasma"}" data-elegir-dificultad="${id}">${n}<small>best ${leerRecordRitmo(cancion, id)}</small></button>`)).join("");
+        $("ritmo-dificultades").innerHTML = Object.entries(NOMBRES_DIFICULTAD).map(([id, n]) => `<button class="boton ${id === dif ? "" : "boton-fantasma"}" data-elegir-dificultad="${id}">${n}<small>best ${leerRecordRitmo(cancion, id)}</small></button>`).join("");
         for (const b of contenedor.querySelectorAll("[data-elegir-dificultad]")) {
-            b.addEventListener("pointerdown", (e => e.stopPropagation()));
-            b.addEventListener("click", (e => {
+            b.addEventListener("pointerdown", e => e.stopPropagation());
+            b.addEventListener("click", e => {
                 e.stopPropagation();
                 dif = b.dataset.elegirDificultad;
                 guardarDificultadDe(CLAVE, dif);
                 empezar();
-            }));
+            });
         }
     }
     pintarDificultades();
@@ -206,20 +209,20 @@ export function iniciarRitmo(contenedor, opts) {
             return;
         }
         caja.innerHTML = ajuste == null ? `<button class="boton chico boton-fantasma" type="button" id="btn-ritmo-sync">♪ Sync</button><span>Bluetooth headphones? Sync once.</span>` : `<button class="boton chico boton-fantasma" type="button" id="btn-ritmo-sync">♪ Sync again</button><span>Synced (${Math.round(ajuste * 1e3)} ms)</span><button class="ritmo-sync-quitar" type="button" id="btn-ritmo-sync-quitar">reset</button>`;
-        for (const b of caja.querySelectorAll("button")) b.addEventListener("pointerdown", (e => e.stopPropagation()));
-        $("btn-ritmo-sync").addEventListener("click", (e => {
+        for (const b of caja.querySelectorAll("button")) b.addEventListener("pointerdown", e => e.stopPropagation());
+        $("btn-ritmo-sync").addEventListener("click", e => {
             e.stopPropagation();
             abrirAjuste();
-        }));
+        });
         const quitar = $("btn-ritmo-sync-quitar");
         if (quitar) {
-            quitar.addEventListener("click", (e => {
+            quitar.addEventListener("click", e => {
                 e.stopPropagation();
                 ajuste = null;
                 guardarAjusteRitmo(null);
                 sonar("tocar");
                 pintarSync();
-            }));
+            });
         }
     }
     pintarSync();
@@ -241,11 +244,11 @@ export function iniciarRitmo(contenedor, opts) {
             const toques = [];
             panel.innerHTML = `\n        <div class="juego-dificultad-titulo">SYNC</div>\n        <div class="ritmo-ajuste-texto" id="ritmo-ajuste-texto">Listen to the clicks…</div>\n        <div class="ritmo-ajuste-puntos" aria-hidden="true">${"<i></i>".repeat(puntos)}</div>\n        <div class="juego-dificultad-botones"><button class="boton boton-fantasma" type="button" id="btn-ajuste-cancelar">Cancel</button></div>`;
             const btnCancelar = panel.querySelector("#btn-ajuste-cancelar");
-            btnCancelar.addEventListener("pointerdown", (e => e.stopPropagation()));
-            btnCancelar.addEventListener("click", (e => {
+            btnCancelar.addEventListener("pointerdown", e => e.stopPropagation());
+            btnCancelar.addEventListener("click", e => {
                 e.stopPropagation();
                 cerrar();
-            }));
+            });
             sesionDeJuego();
             st.metro = musica.metronomo({
                 bpm: BPM_AJUSTE,
@@ -260,9 +263,9 @@ export function iniciarRitmo(contenedor, opts) {
             const marcas = panel.querySelectorAll(".ritmo-ajuste-puntos i");
             const aviso = m.tiempos[CALENTAMIENTO] - 60 / BPM_AJUSTE / 2;
             const cuandoAviso = Math.max(0, (aviso - m.reloj()) * 1e3);
-            st.timerAjuste = setTimeout((() => {
+            st.timerAjuste = setTimeout(() => {
                 texto.textContent = "Now tap anywhere, right on each click ♪";
-            }), cuandoAviso);
+            }, cuandoAviso);
             const toque = e => {
                 if (e.target.closest("button")) return;
                 e.preventDefault();
@@ -283,7 +286,7 @@ export function iniciarRitmo(contenedor, opts) {
                 });
             };
             const fin = (m.tiempos[m.tiempos.length - 1] - m.reloj() + .7) * 1e3;
-            st.timerAjuste2 = setTimeout((() => {
+            st.timerAjuste2 = setTimeout(() => {
                 panel.removeEventListener("pointerdown", toque);
                 if (st.metro === m) {
                     m.detener();
@@ -296,25 +299,25 @@ export function iniciarRitmo(contenedor, opts) {
                     sonar("guardado");
                 } else sonar("no");
                 panel.innerHTML = `\n          <div class="juego-dificultad-titulo">${r ? "SYNCED ♪" : "HMM…"}</div>\n          <div class="ritmo-ajuste-texto">${r ? `Your sound arrives ${Math.round(r.ajuste * 1e3)} ms late. The game knows now ♥` : "The taps were a bit uneven. Want to try again?"}</div>\n          <div class="juego-dificultad-botones">\n            ${r ? "" : `<button class="boton boton-fantasma" type="button" id="btn-ajuste-otra">Try again</button>`}\n            <button class="boton" type="button" id="btn-ajuste-listo">${r ? "Let's play" : "Cancel"}</button>\n          </div>`;
-                for (const b of panel.querySelectorAll("button")) b.addEventListener("pointerdown", (e => e.stopPropagation()));
-                panel.querySelector("#btn-ajuste-listo").addEventListener("click", (e => {
+                for (const b of panel.querySelectorAll("button")) b.addEventListener("pointerdown", e => e.stopPropagation());
+                panel.querySelector("#btn-ajuste-listo").addEventListener("click", e => {
                     e.stopPropagation();
                     cerrar();
-                }));
+                });
                 const otra = panel.querySelector("#btn-ajuste-otra");
                 if (otra) {
-                    otra.addEventListener("click", (e => {
+                    otra.addEventListener("click", e => {
                         e.stopPropagation();
                         empezarAjuste();
-                    }));
+                    });
                 }
-            }), fin);
+            }, fin);
         };
         empezarAjuste();
     }
     for (const b of contenedor.querySelectorAll("[data-cancion]")) {
-        b.addEventListener("pointerdown", (e => e.stopPropagation()));
-        b.addEventListener("click", (e => {
+        b.addEventListener("pointerdown", e => e.stopPropagation());
+        b.addEventListener("click", e => {
             e.stopPropagation();
             cancion = b.dataset.cancion;
             try {
@@ -323,7 +326,7 @@ export function iniciarRitmo(contenedor, opts) {
             for (const x of contenedor.querySelectorAll("[data-cancion]")) x.classList.toggle("boton-fantasma", x.dataset.cancion !== cancion);
             sonar("tocar");
             pintarDificultades();
-        }));
+        });
     }
     const st = {
         estado: "eligiendo",
@@ -365,11 +368,11 @@ export function iniciarRitmo(contenedor, opts) {
         alSeguir: () => {
             if (!st.juego) return;
             st.retomando = true;
-            st.juego.seguir().catch((() => false)).then((() => {
+            st.juego.seguir().catch(() => false).then(() => {
                 st.retomando = false;
                 st.relojVisto = null;
                 st.relojVistoEn = performance.now();
-            }));
+            });
         }
     });
     const quieto = () => pausa.pausado() || st.retomando;
@@ -392,26 +395,26 @@ export function iniciarRitmo(contenedor, opts) {
             terminar();
             return;
         }
-        st.notas = notasDeDificultad(st.juego, D).map((n => ({
+        st.notas = notasDeDificultad(st.juego, D).map(n => ({
             ...n,
             t: n.t + st.juego.t0,
             hecha: null
-        })));
+        }));
         st.relojVistoEn = performance.now();
         st.fin = st.juego.t0 + st.juego.duracion + .8;
         st.estado = "jugando";
         $("ritmo-record").textContent = `♪ ${nombreDe(cancion).toUpperCase()} · BEST ${leerRecordRitmo(cancion, dif)}`;
         if (!st.juego.conAudio) $("ritmo-pista").textContent = "Turn the sound on to hear the song ♪";
-        setTimeout((() => {
+        setTimeout(() => {
             const p = $("ritmo-pista");
             if (p) p.classList.add("oculto");
-        }), 5e3);
+        }, 5e3);
     }
-    cablearVolver(contenedor, (() => {
+    cablearVolver(contenedor, () => {
         if (!st.vivo) return;
         soltarAjuste();
         if (st.estado === "eligiendo") alSalir(); else terminar();
-    }));
+    });
     const desfase = () => st.juego.conAudio && ajuste != null ? ajuste : st.juego.latencia;
     const ahora = () => st.juego ? st.juego.reloj() - desfase() : 0;
     const centroCarril = c => L.W / 2 + (c - 1) * SEPARACION;
@@ -455,7 +458,7 @@ export function iniciarRitmo(contenedor, opts) {
         c.textContent = st.combo >= 5 ? `${st.combo} COMBO${m > 1 ? ` x${m}` : ""}` : "";
         c.classList.toggle("oculto", st.combo < 5);
     }
-    area.addEventListener("pointerdown", (e => {
+    area.addEventListener("pointerdown", e => {
         if (e.target.closest("button")) return;
         e.preventDefault();
         const r = area.getBoundingClientRect();
@@ -470,7 +473,7 @@ export function iniciarRitmo(contenedor, opts) {
             }
         }
         tocar(carril);
-    }));
+    });
     const teclas = e => {
         if (st.teclaAjuste) {
             st.teclaAjuste(e);
@@ -624,10 +627,10 @@ export function iniciarRitmo(contenedor, opts) {
             fallados: st.fallados,
             total: st.notas.length,
             ahora: ahora(),
-            proximas: st.notas.filter((n => !n.hecha)).slice(0, 3).map((n => ({
+            proximas: st.notas.filter(n => !n.hecha).slice(0, 3).map(n => ({
                 t: n.t,
                 carril: n.carril
-            })))
+            }))
         })
     };
 }
