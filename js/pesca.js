@@ -1192,11 +1192,176 @@ export const PECES = [ {
     cm: null,
     fuerza: 1.1,
     estilo: "pesado"
+}, {
+    id: "bai_suzhen",
+    nombre: "Bai Suzhen, the White Snake",
+    lugar: "lago",
+    puntos: 100,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    monedas: 2500,
+    cm: null,
+    fuerza: 1.25,
+    estilo: "saltarin",
+    cuando: {
+        hora: [ "noche" ],
+        lluvia: true
+    }
+}, {
+    id: "hilo_rojo",
+    nombre: "The Red Thread of Fate",
+    lugar: "rio",
+    puntos: 100,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    monedas: 2500,
+    cm: null,
+    fuerza: 1.25,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "atardecer" ],
+        lluvia: true
+    }
 } ];
 
 export const PECES_HD = new Set([ "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo", "gancho", "canjo", "dormilon", "pez_hielo", "huagu", "gan", "caracol", "rana_arroz", "lata_te", "remo", "picuda", "vizcaina", "barbudo", "liso", "agujeta", "pacora", "iguana", "sardinata", "tinto", "guacharaca" ]);
 
 export const PROB_MITICO = 1 / 1e3;
+
+export const PROB_CELESTIAL = 1 / 3e3;
+
+export const esCelestial = p => !!(p && p.celestial);
+
+const ORBES_SERPIENTE = [ [ 25.2, 7.9, 7.4 ], [ 79.6, 16.5, 7.4 ], [ 13.8, 22.9, 7.4 ], [ 90.5, 42.4, 6.2 ], [ 9.6, 46.6, 7.9 ], [ 90.7, 58.9, 6.2 ] ];
+
+const LEYENDA_CELESTIAL = {
+    bai_suzhen: "Under the rain on the Broken Bridge, she came back for love…",
+    hilo_rojo: "Tied between two souls by the Old Man under the Moon. It may stretch across oceans, but it never breaks…"
+};
+
+export const corazonPunto = t => {
+    const s = Math.sin(t);
+    return [ 16 * s * s * s, -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) ];
+};
+
+export function trazoSeda(g, pts, w, a = 1, brillo = 1) {
+    if (pts.length < 2) return;
+    g.lineCap = g.lineJoin = "round";
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.globalCompositeOperation = "lighter";
+    g.strokeStyle = `rgba(255,40,70,${.1 * a * brillo})`;
+    g.lineWidth = w * 7;
+    g.stroke();
+    g.strokeStyle = `rgba(255,70,95,${.26 * a * brillo})`;
+    g.lineWidth = w * 2.8;
+    g.stroke();
+    g.globalCompositeOperation = "source-over";
+    g.strokeStyle = `rgba(110,4,22,${.85 * a})`;
+    g.lineWidth = w * 1.4;
+    g.stroke();
+    g.strokeStyle = `rgba(222,28,56,${a})`;
+    g.lineWidth = w;
+    g.stroke();
+    g.strokeStyle = `rgba(255,178,182,${.7 * a})`;
+    g.lineWidth = Math.max(.6, w * .3);
+    g.stroke();
+}
+
+function cuerda(g, camino, w) {
+    g.lineCap = g.lineJoin = "round";
+    camino();
+    g.strokeStyle = "#5e0414";
+    g.lineWidth = w * 1.55;
+    g.stroke();
+    g.strokeStyle = "#d2203c";
+    g.lineWidth = w;
+    g.stroke();
+    g.strokeStyle = "rgba(255,150,160,.75)";
+    g.lineWidth = w * .32;
+    g.stroke();
+}
+
+export function dibujarNudo(g, x, y, r, e = 0, escala = 1) {
+    if (escala <= 0) return;
+    g.save();
+    g.translate(x, y + r);
+    g.rotate(Math.sin(e * 1.3) * .04);
+    g.scale(escala, escala);
+    const w = Math.max(1.4, r * .13);
+    const by = r + r * .32, largo = r * 2.1;
+    for (let i = 0; i < 17; i++) {
+        const k = i / 16 - .5, ox = k * r * .8, vaiven = Math.sin(e * 1.6 + i * .4) * r * .06;
+        g.strokeStyle = i % 3 ? "#c41a36" : "#e8455c";
+        g.lineWidth = Math.max(1, r * .07);
+        g.beginPath();
+        g.moveTo(ox * .4, by + r * .2);
+        g.quadraticCurveTo(ox * 1.1, by + largo * .5, ox * 1.45 + vaiven, by + largo);
+        g.stroke();
+    }
+    const oro = (yy, rr) => {
+        const gr = g.createRadialGradient(-rr * .35, yy - rr * .35, rr * .1, 0, yy, rr);
+        gr.addColorStop(0, "#fff4c8");
+        gr.addColorStop(.5, "#f0c15a");
+        gr.addColorStop(1, "#8a5a14");
+        g.fillStyle = gr;
+        g.beginPath();
+        g.arc(0, yy, rr, 0, Math.PI * 2);
+        g.fill();
+    };
+    oro(r + r * .16, r * .2);
+    g.fillStyle = "#d9a740";
+    g.fillRect(-r * .2, by + r * .12, r * .4, r * .16);
+    g.fillStyle = "rgba(255,240,190,.8)";
+    g.fillRect(-r * .2, by + r * .12, r * .4, r * .04);
+    g.save();
+    g.rotate(Math.PI / 4);
+    const a = r / Math.SQRT2, n = 4, paso = 2 * a / n;
+    for (let lado = 0; lado < 4; lado++) {
+        g.save();
+        g.rotate(lado * Math.PI / 2);
+        for (const sg of [ -1, 1 ]) cuerda(g, () => {
+            g.beginPath();
+            g.ellipse(sg * a * .45, -a - a * .22, a * .2, a * .3, 0, Math.PI * .95, Math.PI * 2.05);
+        }, w * .85);
+        g.restore();
+    }
+    for (let i = 0; i < n; i++) {
+        const v = -a + (i + .5) * paso;
+        cuerda(g, () => {
+            g.beginPath();
+            g.moveTo(-a, v);
+            g.lineTo(a, v);
+        }, w);
+    }
+    for (let i = 0; i < n; i++) {
+        const v = -a + (i + .5) * paso;
+        cuerda(g, () => {
+            g.beginPath();
+            g.moveTo(v, -a);
+            g.lineTo(v, a);
+        }, w);
+    }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i + j) % 2 === 0) {
+        const vx = -a + (j + .5) * paso, vy = -a + (i + .5) * paso;
+        cuerda(g, () => {
+            g.beginPath();
+            g.moveTo(vx - paso * .32, vy);
+            g.lineTo(vx + paso * .32, vy);
+        }, w);
+    }
+    cuerda(g, () => {
+        g.beginPath();
+        g.rect(-a, -a, 2 * a, 2 * a);
+    }, w * .9);
+    g.restore();
+    g.restore();
+}
 
 const BASURA_FACTOR = .75;
 
@@ -1320,7 +1485,7 @@ const PISTAS_HORA = {
 
 export function pistaDe(p) {
     const partes = [ LUGARES_PESCA[p.lugar].nombre ];
-    if (p.mitico) partes.push("1 in 1000 bites… they say");
+    if (p.celestial) partes.push("only once in a lifetime… they say"); else if (p.mitico) partes.push("1 in 1000 bites… they say");
     const c = p.cuando || {};
     if (c.hora) partes.push(c.hora.map(h => PISTAS_HORA[h]).join(" or "));
     if (c.lluvia) partes.push("when it rains");
@@ -1360,8 +1525,10 @@ function leer(clave, valido, porDefecto) {
 
 export function elegirPez(ctx, azar = Math.random) {
     const cana = CANAS[ctx.cana] || CANAS.bambu;
-    if (azar() < probMitico(cana)) {
-        const m = PECES.find(p => p.mitico && p.lugar === ctx.lugar);
+    const cel = PECES.find(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx) && !(ctx.yaCelestial && ctx.yaCelestial(p.id)));
+    if (cel && !ctx.sinMitico && azar() < PROB_CELESTIAL * (1 + Math.max(0, cana.suerte - 1) * .5)) return cel;
+    if (!ctx.sinMitico && azar() < probMitico(cana)) {
+        const m = PECES.find(p => p.mitico && !p.celestial && p.lugar === ctx.lugar);
         if (m) return m;
     }
     const tabla = PECES.filter(p => disponible(p, ctx) && p.peso > 0).map(p => {
@@ -1591,9 +1758,9 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
     if (recogiendo) {
         s.dist -= .32 * cana.carrete * dif.recoge * (tiron ? .2 : 1) * (1 - .3 * F) * dt;
         const aviso = tiron && s.t - s.desdeTiron < .18;
-        s.tension += (tiron ? aviso ? .1 : .7 + 1.2 * F : .05 + .2 * F) * dif.tension / cana.linea * dt;
+        s.tension += (tiron ? aviso ? .15 : .85 + 1.3 * F : .16 + .3 * F) * dif.tension / cana.linea * dt;
     } else {
-        s.tension -= 1.1 * dt;
+        s.tension -= .95 * dt;
         s.dist += (tiron ? .03 + .07 * F : .015) * dt;
     }
     s.tension = Math.max(0, s.tension);
@@ -1645,7 +1812,7 @@ export function tocarSalto(s, pez) {
 }
 
 export function iniciarPesca(contenedor, opts) {
-    const {arte: arte, momento: momento = "dia", lluvia: lluvia = false, estacion: estacion = "invierno", cana: idCana = "bambu", sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}, delDia: delDia = null} = opts;
+    const {arte: arte, momento: momento = "dia", lluvia: lluvia = false, estacion: estacion = "invierno", cana: idCana = "bambu", sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}, delDia: delDia = null, miticoBloqueado: miticoBloqueado = () => false, alPicarMitico: alPicarMitico = () => {}, yaCelestial: yaCelestial = () => false} = opts;
     const cana = CANAS[idCana] || CANAS.bambu;
     let dif = leer(CLAVE_DIFICULTAD, v => !!DIFICULTADES_PESCA[v], "normal");
     let D = DIFICULTADES_PESCA[dif];
@@ -1673,7 +1840,9 @@ export function iniciarPesca(contenedor, opts) {
         momento: momento,
         lluvia: lluvia,
         estacion: estacion,
-        cana: idCana
+        cana: idCana,
+        sinMitico: !!st.yaMitico || !!miticoBloqueado(lugar),
+        yaCelestial: yaCelestial
     });
     const PJ_X = 86;
     const PIE = 124;
@@ -1713,10 +1882,12 @@ export function iniciarPesca(contenedor, opts) {
         ultimo: 0
     };
     const pista = t => {
-        $("pesca-pista").textContent = t;
+        const p = $("pesca-pista");
+        if (p) p.textContent = t;
     };
     const cartel = (t, ms = 1100) => {
         const c = $("pesca-cartel");
+        if (!c) return;
         c.textContent = t;
         c.classList.remove("oculto");
         clearTimeout(cartel._t);
@@ -1792,7 +1963,7 @@ export function iniciarPesca(contenedor, opts) {
             st.pelea.vistoSalto = !!st.yaSalto;
             ptPanel.classList.remove("oculto");
             ptPanel.classList.toggle("mitico", !!st.pez.mitico);
-            ptTag.textContent = st.pez.mitico ? "??? MYTHIC" : `??? · ${ESTILOS_PELEA[estiloPelea(st.pez)] || ""}`;
+            ptTag.textContent = st.pez.celestial ? "✧ ??? CELESTIAL ✧" : st.pez.mitico ? "??? MYTHIC" : `??? · ${ESTILOS_PELEA[estiloPelea(st.pez)] || ""}`;
             cambiar("pelea", ahora);
             st.ultimo = ahora;
             pista("");
@@ -1804,7 +1975,7 @@ export function iniciarPesca(contenedor, opts) {
         tension.classList.remove("oculto");
         tension.classList.toggle("mitico", !!st.pez.mitico);
         ppPez.src = arte(`pesca/pez_${st.pez.id}.png`);
-        ppTag.textContent = st.pez.mitico ? "??? MYTHIC" : ESTILOS_PELEA[estiloPelea(st.pez)] || "";
+        ppTag.textContent = st.pez.celestial ? "✧ ??? CELESTIAL ✧" : st.pez.mitico ? "??? MYTHIC" : ESTILOS_PELEA[estiloPelea(st.pez)] || "";
         cambiar("pelea", ahora);
         st.ultimo = ahora;
         pista("Hold to push the net → · let go and it slides back · keep the fish inside!");
@@ -1951,7 +2122,536 @@ export function iniciarPesca(contenedor, opts) {
         sonar("no");
         pista("Tap to cast");
     }
+    function cinematica(pez) {
+        const t0 = reloj();
+        st.revelando = {
+            t0: t0
+        };
+        const serpiente = pez.id === "bai_suzhen", esHilo = pez.id === "hilo_rojo";
+        const kanji = serpiente ? "白蛇" : esHilo ? "红线" : pez.nombre;
+        const src = arte(`pesca/celestial_${pez.id}.png`);
+        const div = document.createElement("div");
+        div.className = `pesca-cine cine-${pez.id}`;
+        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · a souvenir for Our Room</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>`;
+        area.appendChild(div);
+        let pintarSerpiente = null;
+        if (serpiente) {
+            const lz = div.querySelector(".cine-lienzo"), cg = lz.getContext("2d");
+            const im1 = new Image, im2 = new Image;
+            let base = null, orden = null, salida = null, dist = null, dmax = 1;
+            im1.src = arte(`pesca/celestial_${pez.id}_pintura.png`);
+            im2.src = arte(`pesca/celestial_${pez.id}_orden.png`);
+            const leer = i => {
+                const c = document.createElement("canvas");
+                c.width = i.naturalWidth;
+                c.height = i.naturalHeight;
+                const x = c.getContext("2d");
+                x.drawImage(i, 0, 0);
+                return x.getImageData(0, 0, c.width, c.height);
+            };
+            let ultimoBrillo = -1;
+            pintarSerpiente = e => {
+                if (!base) {
+                    if (!(im1.complete && im1.naturalWidth && im2.complete && im2.naturalWidth)) return;
+                    const w = lz.width = im1.naturalWidth, h = lz.height = im1.naturalHeight;
+                    base = leer(im1).data;
+                    orden = leer(im2).data;
+                    salida = cg.createImageData(w, h);
+                    dist = new Float32Array(w * h);
+                    const cx = w * .42, cy = h * .4;
+                    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) dist[y * w + x] = Math.hypot(x - cx, y - cy);
+                    dmax = Math.max(...[ [ 0, 0 ], [ w, 0 ], [ 0, h ], [ w, h ] ].map(([x, y]) => Math.hypot(x - cx, y - cy)));
+                }
+                const p = Math.max(0, Math.min(1, (e - 2.9) / 1.8));
+                const R = p * p * (3 - 2 * p) * (dmax + 60);
+                const brillo = e > 5.4 ? (e - 5.4) / 2.8 % 1 * 340 - 40 : -999;
+                const clave = p < 1 ? -2 : Math.round(brillo);
+                if (clave === ultimoBrillo && p >= 1) return;
+                ultimoBrillo = clave;
+                const o = salida.data;
+                for (let j = 0, i = 0; j < dist.length; j++, i += 4) {
+                    const a = base[i + 3];
+                    const f = Math.max(0, Math.min(1, (R - dist[j]) / 70));
+                    if (!a || !f) {
+                        o[i + 3] = 0;
+                        continue;
+                    }
+                    let r = base[i], g = base[i + 1], b = base[i + 2];
+                    if (p < 1 && f < 1) {
+                        const k = 1 - f;
+                        r += (255 - r) * k;
+                        g += (232 - g) * k;
+                        b += (160 - b) * k;
+                    }
+                    const v = orden[i];
+                    if (v) {
+                        const d = Math.abs(v - brillo);
+                        if (d < 18) {
+                            const k = (1 - d / 18) * .5;
+                            r += (255 - r) * k;
+                            g += (250 - g) * k;
+                            b += (228 - b) * k;
+                        }
+                    }
+                    o[i] = r;
+                    o[i + 1] = g;
+                    o[i + 2] = b;
+                    o[i + 3] = a * f;
+                }
+                cg.putImageData(salida, 0, 0);
+            };
+        }
+        const pasos = [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ].map(([ms, n]) => setTimeout(() => sonar(n), ms));
+        const vib = [ setTimeout(() => vibrar([ 30, 50, 30, 50, 30 ]), 2700), setTimeout(() => vibrar(220), 4600) ];
+        const cv = div.querySelector(".cine-particulas"), g = cv.getContext("2d");
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const ajustar = () => {
+            cv.width = Math.round(cv.clientWidth * dpr);
+            cv.height = Math.round(cv.clientHeight * dpr);
+        };
+        ajustar();
+        const W = () => cv.width, H = () => cv.height;
+        const cols = serpiente ? [ "#ffd9e6", "#ffb6cf", "#fff6fa", "#f59ab9" ] : [ "#e8304e", "#ff8aa0", "#ffd27a", "#b8102e" ];
+        const luz = serpiente ? "255,236,190" : "255,190,200";
+        const bichos = Array.from({
+            length: 34
+        }, () => ({
+            x: Math.random(),
+            y: .55 + Math.random() * .45,
+            v: .02 + Math.random() * .05,
+            f: Math.random() * 6.28,
+            r: 1 + Math.random() * 2.2
+        }));
+        const petalos = Array.from({
+            length: 90
+        }, (_, i) => {
+            const a = Math.random() * 6.28, v = .12 + Math.random() * .35;
+            return {
+                x: .5,
+                y: .52,
+                vx: Math.cos(a) * v,
+                vy: Math.sin(a) * v - .12,
+                g: .05 + Math.random() * .05,
+                giro: Math.random() * 6.28,
+                vg: 2 + Math.random() * 4,
+                r: 3 + Math.random() * 4,
+                c: cols[i % cols.length],
+                vida: 0
+            };
+        });
+        const fx = div.querySelector(".cine-fx"), fg = fx.getContext("2d");
+        const rgbT = serpiente ? [ 255, 220, 150 ] : [ 255, 150, 165 ];
+        const T = (a, k = 1) => `rgba(${rgbT[0]},${rgbT[1]},${rgbT[2]},${a * k})`;
+        const gotas = Array.from({
+            length: 46
+        }, () => {
+            const a = Math.random() * Math.PI * 2, v = .35 + Math.random() * .9;
+            return {
+                vx: Math.cos(a) * v * .55,
+                vy: -(.6 + Math.random() * 1.1),
+                vz: Math.sin(a) * v * .12,
+                r: .8 + Math.random() * 1.8
+            };
+        });
+        const haces = Array.from({
+            length: 7
+        }, (_, i) => ({
+            x: (i - 3) * .035 + (Math.random() - .5) * .02,
+            w: .02 + Math.random() * .05,
+            f: Math.random() * 6.28,
+            v: .8 + Math.random() * 1.6
+        }));
+        const brillos = Array.from({
+            length: 60
+        }, () => ({
+            x: (Math.random() - .5) * .16,
+            y: Math.random(),
+            f: Math.random() * 6.28,
+            w: 3 + Math.random() * 14
+        }));
+        function efectos(e) {
+            const w = fx.width = Math.round(fx.clientWidth * dpr), h = fx.height = Math.round(fx.clientHeight * dpr);
+            const cx = w * .5, ag = h * .68, iy = h * .705;
+            fg.clearRect(0, 0, w, h);
+            fg.globalCompositeOperation = "lighter";
+            const luzAgua = Math.min(1, Math.max(0, (e - .6) / 1.5));
+            for (const b of brillos) {
+                const y = ag + b.y * (h - ag), k = luzAgua * (.25 + .75 * Math.abs(Math.sin(e * 2.2 + b.f))) * (1 - b.y * .6);
+                fg.fillStyle = T(.5, k);
+                fg.fillRect(cx + b.x * w * (1 + b.y * 1.5) - b.w * dpr / 2, y, b.w * dpr * (1 + b.y), 1.5 * dpr);
+            }
+            if (e > .3 && e < 1.32) {
+                const k = (e - .3) / 1.02, y = -h * .05 + (iy + h * .05) * k * k;
+                const est = fg.createLinearGradient(0, y - h * .22, 0, y);
+                est.addColorStop(0, T(0));
+                est.addColorStop(1, "rgba(255,255,255,.95)");
+                fg.strokeStyle = est;
+                fg.lineWidth = 2.2 * dpr;
+                fg.beginPath();
+                fg.moveTo(cx, Math.max(0, y - h * .22 * k));
+                fg.lineTo(cx, y);
+                fg.stroke();
+                const gr = fg.createRadialGradient(cx, y, 0, cx, y, 26 * dpr);
+                gr.addColorStop(0, "rgba(255,255,255,1)");
+                gr.addColorStop(.25, T(.8));
+                gr.addColorStop(1, T(0));
+                fg.fillStyle = gr;
+                fg.fillRect(cx - 26 * dpr, y - 26 * dpr, 52 * dpr, 52 * dpr);
+                fg.fillStyle = T(.35, k * k);
+                fg.beginPath();
+                fg.ellipse(cx, iy, 40 * dpr * k, 6 * dpr * k, 0, 0, Math.PI * 2);
+                fg.fill();
+            }
+            if (e >= 1.3) {
+                const t = e - 1.3;
+                if (t < .6) {
+                    const gr = fg.createRadialGradient(cx, iy, 0, cx, iy, 160 * dpr);
+                    gr.addColorStop(0, `rgba(255,255,255,${.9 * (1 - t / .6)})`);
+                    gr.addColorStop(.3, T(.5, 1 - t / .6));
+                    gr.addColorStop(1, T(0));
+                    fg.fillStyle = gr;
+                    fg.beginPath();
+                    fg.ellipse(cx, iy, 160 * dpr, 40 * dpr, 0, 0, Math.PI * 2);
+                    fg.fill();
+                }
+                if (t < .55) {
+                    const alto = Math.sin(t / .55 * Math.PI) * h * .11;
+                    const gr = fg.createLinearGradient(0, iy - alto, 0, iy);
+                    gr.addColorStop(0, "rgba(255,255,255,.9)");
+                    gr.addColorStop(1, T(.1));
+                    fg.fillStyle = gr;
+                    fg.beginPath();
+                    fg.ellipse(cx, iy - alto / 2, 3.5 * dpr, alto / 2, 0, 0, Math.PI * 2);
+                    fg.fill();
+                }
+                if (t < 1.3) for (const d of gotas) {
+                    const x = cx + d.vx * t * h * .6, y = iy + (d.vy * t + 1.6 * t * t) * h * .3 + d.vz * t * h;
+                    if (y > iy + d.vz * t * h + 2) continue;
+                    fg.fillStyle = `rgba(255,255,255,${.9 * (1 - t / 1.3)})`;
+                    fg.beginPath();
+                    fg.arc(x, y, d.r * dpr, 0, Math.PI * 2);
+                    fg.fill();
+                }
+                fg.globalCompositeOperation = "source-over";
+                const anillo = (rx, ry, fase, ancho, color) => {
+                    fg.lineWidth = ancho;
+                    fg.strokeStyle = color;
+                    fg.beginPath();
+                    for (let j = 0; j <= 64; j++) {
+                        const th = j / 64 * Math.PI * 2, m = 1 + .035 * Math.sin(th * 3 + fase) + .02 * Math.sin(th * 7 - fase * 1.7);
+                        const x = cx + Math.cos(th) * rx * m, y = iy + Math.sin(th) * ry * m;
+                        j ? fg.lineTo(x, y) : fg.moveTo(x, y);
+                    }
+                    fg.stroke();
+                };
+                for (let i = 0; i < 5; i++) {
+                    const ti = t - i * .42;
+                    if (ti <= 0 || ti > 4) continue;
+                    const k = 1 - Math.pow(1 - Math.min(1, ti / 4), 2.6);
+                    const rx = 10 * dpr + k * w * .5, ry = rx * .12, a = Math.pow(1 - ti / 4, 1.5) * (1 - i * .14);
+                    for (let q = 0; q < 3; q++) {
+                        const d = q * 5 * dpr * (1 + k);
+                        anillo(rx - d, ry - d * .12, e * 1.3 + i + q, Math.max(.8, 1.6 - k) * dpr, `rgba(6,12,24,${.45 * a})`);
+                        anillo(rx - d, ry - d * .12 - 1.2 * dpr, e * 1.3 + i + q, Math.max(.7, 1.3 - k) * dpr, i === 0 && q === 0 && ti < .8 ? T(.75, a) : `rgba(214,228,255,${.38 * a * (1 - q * .25)})`);
+                    }
+                }
+                fg.globalCompositeOperation = "lighter";
+            }
+            if (!esHilo && e > 2.6 && e < 5.4) {
+                const sube = Math.min(1, (e - 2.6) / 1.4), baja = e > 4.6 ? 1 - (e - 4.6) / .8 : 1;
+                for (const b of haces) {
+                    const x = cx + b.x * w, ancho = b.w * w * (.5 + sube), alto = ag * sube * 1.05;
+                    const a = (.16 + .1 * Math.sin(e * b.v * 3 + b.f)) * baja;
+                    for (let k = 0; k < 10; k++) {
+                        const y0 = iy - alto * k / 10, y1 = iy - alto * (k + 1) / 10, an = ancho * (.25 + .75 * (k + .5) / 10);
+                        const gr = fg.createLinearGradient(x - an, 0, x + an, 0);
+                        const al = a * Math.pow(1 - k / 10, 1.6) * (k === 0 ? 1.6 : 1);
+                        gr.addColorStop(0, T(0));
+                        gr.addColorStop(.5, k < 2 ? `rgba(255,255,255,${al})` : T(al));
+                        gr.addColorStop(1, T(0));
+                        fg.fillStyle = gr;
+                        fg.fillRect(x - an, y1, an * 2, y0 - y1 + 1);
+                    }
+                }
+                const gr = fg.createRadialGradient(cx, iy, 0, cx, iy, 120 * dpr);
+                gr.addColorStop(0, `rgba(255,255,255,${.6 * sube * baja})`);
+                gr.addColorStop(1, T(0));
+                fg.fillStyle = gr;
+                fg.beginPath();
+                fg.ellipse(cx, iy, 120 * dpr, 22 * dpr, 0, 0, Math.PI * 2);
+                fg.fill();
+            }
+            fg.globalCompositeOperation = "source-over";
+        }
+        let pintarHilo = null;
+        if (esHilo) {
+            const hv = div.querySelector(".cine-hilo"), hg = hv.getContext("2d");
+            const VUELO = [ [ .5, .7 ], [ .5, .56 ], [ .55, .32 ], [ .7, .15 ], [ .9, .16 ], [ 1.08, .38 ], [ .95, .62 ], [ .7, .71 ], [ .4, .65 ], [ .15, .5 ], [ -.08, .3 ], [ .08, .1 ], [ .32, .06 ], [ .52, .14 ], [ .64, .3 ], [ .58, .46 ], [ .44, .42 ], [ .4, .24 ], [ .47, .13 ], [ .5, .22 ], [ .5, .344 ] ];
+            const F0 = 2.3, F1 = 3.95, F2 = 4.6;
+            let geo = null;
+            const construir = (w, h) => {
+                const P = [];
+                const n = VUELO.length;
+                for (let i = 0; i < n - 1; i++) {
+                    const p0 = VUELO[Math.max(0, i - 1)], p1 = VUELO[i], p2 = VUELO[i + 1], p3 = VUELO[Math.min(n - 1, i + 2)];
+                    for (let k = 0; k < 30; k++) {
+                        const t = k / 30, t2 = t * t, t3 = t2 * t;
+                        const cr = j => .5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3);
+                        P.push([ cr(0) * w, cr(1) * h ]);
+                    }
+                }
+                const nf = P.length, kk = .44 * h / 29;
+                for (let j = 0; j <= 260; j++) {
+                    const [x, y] = corazonPunto(j / 260 * Math.PI * 2);
+                    P.push([ w * .5 + x * kk, h * .42 + y * kk ]);
+                }
+                const S = [ 0 ];
+                for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+                geo = {
+                    w: w,
+                    h: h,
+                    P: P,
+                    S: S,
+                    Lf: S[nf - 1],
+                    Lh: S[S.length - 1] - S[nf - 1]
+                };
+            };
+            const en = s => {
+                const {P: P, S: S} = geo;
+                s = Math.max(0, Math.min(S[S.length - 1], s));
+                let lo = 0, hi = S.length - 1;
+                while (hi - lo > 1) {
+                    const m = lo + hi >> 1;
+                    S[m] <= s ? lo = m : hi = m;
+                }
+                const k = (s - S[lo]) / (S[hi] - S[lo] || 1);
+                return [ P[lo][0] + (P[hi][0] - P[lo][0]) * k, P[lo][1] + (P[hi][1] - P[lo][1]) * k ];
+            };
+            const chispas = [];
+            const chispa = (x, y, v, n) => {
+                for (let i = 0; i < n; i++) {
+                    const a = Math.random() * Math.PI * 2, vv = v * (.3 + Math.random());
+                    chispas.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(a) * vv,
+                        vy: Math.sin(a) * vv,
+                        t: 0,
+                        vida: .5 + Math.random() * .8,
+                        oro: Math.random() < .45,
+                        r: .6 + Math.random() * 1.4
+                    });
+                }
+            };
+            let ultCabeza = null, nudoListo = false;
+            const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+            pintarHilo = (e, dt) => {
+                const w = Math.round(hv.clientWidth * dpr), h = Math.round(hv.clientHeight * dpr);
+                if (hv.width !== w || hv.height !== h) {
+                    hv.width = w;
+                    hv.height = h;
+                }
+                if (!geo || geo.w !== w || geo.h !== h) construir(w, h);
+                hg.clearRect(0, 0, w, h);
+                if (e < F0) return;
+                const {Lf: Lf, Lh: Lh} = geo, grosor = 2.3 * dpr, cola = Math.min(.85 * w, 900 * dpr);
+                if (e < F2 + .3) {
+                    let sH, sT;
+                    if (e < F1) {
+                        const u = (e - F0) / (F1 - F0);
+                        sH = Lf * (u - Math.sin(2 * Math.PI * u) * .08);
+                    } else sH = Lf + Lh * (1 - Math.pow(1 - Math.min(1, (e - F1) / (F2 - F1)), 1.3));
+                    sT = sH - cola;
+                    if (e > F2) sT += (Lf - (Lf + Lh - cola)) * suave((e - F2) / .3);
+                    sT = Math.max(0, Math.min(sT, Lf));
+                    const paso = 4 * dpr, N = Math.ceil((sH - sT) / paso), pts = [];
+                    for (let i = 0; i <= N; i++) {
+                        const s = sH - i * paso, d = sH - s, [x, y] = en(s), [x2, y2] = en(s + 2 * dpr);
+                        let nx = -(y2 - y), ny = x2 - x;
+                        const l = Math.hypot(nx, ny) || 1;
+                        const amp = s < Lf ? 7 * dpr * Math.min(1, d / (140 * dpr)) * Math.min(1, (Lf - s) / (60 * dpr)) : 0;
+                        const o = Math.sin(d * .03 / dpr - e * 13) * amp;
+                        pts.push([ x + nx / l * o, y + ny / l * o, d ]);
+                    }
+                    for (let i = 0; i < pts.length - 1; i += 10) {
+                        const tramo = pts.slice(i, i + 11), d = tramo[0][2], s = sH - d;
+                        const a = s >= Lf ? 1 : Math.pow(Math.max(0, 1 - d / Math.max(1, Math.min(cola, sH - sT + 1))), .8);
+                        trazoSeda(hg, tramo, grosor * (.55 + .45 * a), a, 1.2);
+                    }
+                    if (e < F2) {
+                        const [x, y] = en(sH);
+                        hg.globalCompositeOperation = "lighter";
+                        const gr = hg.createRadialGradient(x, y, 0, x, y, 26 * dpr);
+                        gr.addColorStop(0, "rgba(255,255,255,1)");
+                        gr.addColorStop(.18, "rgba(255,200,205,.9)");
+                        gr.addColorStop(.5, "rgba(255,60,90,.35)");
+                        gr.addColorStop(1, "rgba(255,40,70,0)");
+                        hg.fillStyle = gr;
+                        hg.fillRect(x - 26 * dpr, y - 26 * dpr, 52 * dpr, 52 * dpr);
+                        const fl = hg.createLinearGradient(x - 70 * dpr, 0, x + 70 * dpr, 0);
+                        fl.addColorStop(0, "rgba(255,80,110,0)");
+                        fl.addColorStop(.5, "rgba(255,235,235,.8)");
+                        fl.addColorStop(1, "rgba(255,80,110,0)");
+                        hg.fillStyle = fl;
+                        hg.fillRect(x - 70 * dpr, y - .8 * dpr, 140 * dpr, 1.6 * dpr);
+                        hg.globalCompositeOperation = "source-over";
+                        if (ultCabeza) {
+                            const v = Math.hypot(x - ultCabeza[0], y - ultCabeza[1]) / Math.max(dt, .001);
+                            chispa(x, y, Math.min(140, v * .08) * dpr, Math.min(6, 1 + v / (500 * dpr)) | 0);
+                        }
+                        ultCabeza = [ x, y ];
+                    }
+                }
+                if (e >= F2) {
+                    if (!nudoListo) {
+                        nudoListo = true;
+                        const [x, y] = en(Lf + Lh / 2);
+                        chispa(x, y, 160 * dpr, 90);
+                    }
+                    const m = suave(Math.min(1, Math.max(0, (e - F2 - .3) / .75)));
+                    const flota = e > 5.4 ? Math.sin((e - 5.4) * 1.6) * 3 * dpr : 0;
+                    const cy = h * (.42 + (.29 - .42) * m) + flota, kk = h * (.44 + (.29 - .44) * m) / 29, cx = w * .5;
+                    const late = 1 + Math.max(0, Math.sin((e - F2) * 2.4)) * .03 * m;
+                    const pts = [];
+                    for (let j = 0; j <= 200; j++) {
+                        const [x, y] = corazonPunto(j / 200 * Math.PI * 2);
+                        pts.push([ cx + x * kk * late, cy + y * kk * late ]);
+                    }
+                    const tip = [ cx, cy + 17 * kk * late ], r = 4.2 * kk;
+                    const crece = suave(Math.min(1, Math.max(0, (e - 5.05) / .8)));
+                    if (crece > 0) for (const sg of [ -1, 1 ]) {
+                        const cab = [], x0 = cx + sg * r * .75, y0 = tip[1] + r, dist = w * .5 + 20 * dpr - r;
+                        for (let i = 0; i <= 60; i++) {
+                            const u = i / 60 * crece;
+                            cab.push([ x0 + sg * dist * u, y0 + (h * .3 - y0) * u + Math.sin(Math.PI * u) * h * .07 + Math.sin(u * 9 - e * 2) * 3 * dpr * u ]);
+                        }
+                        trazoSeda(hg, cab, grosor * .6, .85, .8);
+                    }
+                    hg.globalCompositeOperation = "lighter";
+                    const gr = hg.createRadialGradient(cx, cy, 0, cx, cy, 24 * kk);
+                    gr.addColorStop(0, `rgba(255,80,110,${.22 + .08 * Math.sin(e * 2.4)})`);
+                    gr.addColorStop(1, "rgba(255,60,90,0)");
+                    hg.fillStyle = gr;
+                    hg.fillRect(cx - 24 * kk, cy - 24 * kk, 48 * kk, 48 * kk);
+                    hg.globalCompositeOperation = "source-over";
+                    if (e >= F2 + .3) trazoSeda(hg, pts, grosor * (1.1 - .15 * m), 1, 1.3);
+                    if (e > 5.3) {
+                        const u = (e - 5.3) * .42 % 1, i0 = Math.floor(u * 200);
+                        const tramo = [];
+                        for (let i = -14; i <= 14; i++) tramo.push(pts[(i0 + i + 200) % 200]);
+                        hg.globalCompositeOperation = "lighter";
+                        hg.lineCap = "round";
+                        hg.strokeStyle = "rgba(255,225,225,.55)";
+                        hg.lineWidth = grosor * 1.2;
+                        hg.beginPath();
+                        tramo.forEach((p, k) => k ? hg.lineTo(p[0], p[1]) : hg.moveTo(p[0], p[1]));
+                        hg.stroke();
+                        hg.globalCompositeOperation = "source-over";
+                    }
+                    const q = Math.min(1, (e - F2 - .12) / .45);
+                    if (q > 0) dibujarNudo(hg, tip[0], tip[1], r, e, q < 1 ? 1 + Math.sin(q * Math.PI) * .25 - (1 - q) * .9 : 1);
+                }
+                hg.globalCompositeOperation = "lighter";
+                for (let i = chispas.length - 1; i >= 0; i--) {
+                    const c = chispas[i];
+                    c.t += dt;
+                    if (c.t > c.vida) {
+                        chispas.splice(i, 1);
+                        continue;
+                    }
+                    c.vx *= 1 - dt * 2;
+                    c.vy = c.vy * (1 - dt * 2) + 40 * dpr * dt;
+                    c.x += c.vx * dt;
+                    c.y += c.vy * dt;
+                    const a = 1 - c.t / c.vida, rr = c.r * dpr * 3;
+                    const gr = hg.createRadialGradient(c.x, c.y, 0, c.x, c.y, rr);
+                    gr.addColorStop(0, c.oro ? `rgba(255,230,160,${a})` : `rgba(255,140,160,${a})`);
+                    gr.addColorStop(1, "rgba(255,80,100,0)");
+                    hg.fillStyle = gr;
+                    hg.fillRect(c.x - rr, c.y - rr, rr * 2, rr * 2);
+                }
+                hg.globalCompositeOperation = "source-over";
+            };
+        }
+        let vivo = true, ult = performance.now();
+        const anima = t => {
+            if (!vivo) return;
+            const dt = Math.min(.05, (t - ult) / 1e3), e = (reloj() - t0) / 1e3;
+            ult = t;
+            if (cv.width !== Math.round(cv.clientWidth * dpr)) ajustar();
+            g.clearRect(0, 0, W(), H());
+            if (e < 6) efectos(e); else if (fx.width) fg.clearRect(0, 0, fx.width, fx.height);
+            if (pintarSerpiente && e > 2.8) pintarSerpiente(e);
+            if (pintarHilo) pintarHilo(e, dt);
+            if (e > 2.7) {
+                g.globalCompositeOperation = "lighter";
+                for (const q of bichos) {
+                    q.y -= q.v * dt;
+                    q.f += dt * 3;
+                    if (q.y < .1) q.y = 1;
+                    const a = Math.min(1, (e - 2.7) / 1.5) * (.45 + .55 * Math.abs(Math.sin(q.f)));
+                    const x = (q.x + Math.sin(q.f * .4) * .01) * W(), y = q.y * H(), r = q.r * dpr * 4;
+                    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+                    gr.addColorStop(0, `rgba(${luz},${a})`);
+                    gr.addColorStop(1, `rgba(${luz},0)`);
+                    g.fillStyle = gr;
+                    g.fillRect(x - r, y - r, r * 2, r * 2);
+                }
+                g.globalCompositeOperation = "source-over";
+            }
+            if (e > 4.6) for (const q of petalos) {
+                q.vida += dt;
+                q.vx *= 1 - dt * .9;
+                q.vy = q.vy * (1 - dt * .9) + q.g * dt;
+                q.x += (q.vx + Math.sin(q.giro * .7) * .015) * dt;
+                q.y += q.vy * dt;
+                q.giro += q.vg * dt;
+                if (q.y > 1.1) {
+                    q.y = -.05;
+                    q.x = Math.random();
+                    q.vx = 0;
+                    q.vy = .04;
+                }
+                g.save();
+                g.translate(q.x * W(), q.y * H());
+                g.rotate(q.giro * .5);
+                g.scale(Math.cos(q.giro), 1);
+                g.globalAlpha = Math.min(1, q.vida * 3) * .95;
+                g.fillStyle = q.c;
+                g.beginPath();
+                g.ellipse(0, 0, q.r * dpr, q.r * dpr * .55, 0, 0, Math.PI * 2);
+                g.fill();
+                g.restore();
+            }
+            requestAnimationFrame(anima);
+        };
+        requestAnimationFrame(anima);
+        const cerrar = e => {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (reloj() - t0 < 5200) return;
+            vivo = false;
+            pasos.forEach(clearTimeout);
+            vib.forEach(clearTimeout);
+            div.removeEventListener("pointerdown", cerrar);
+            div.classList.add("saliendo");
+            setTimeout(() => div.remove(), 700);
+            st.empezo += reloj() - t0;
+            st.revelando = null;
+            cambiar("listo");
+            pista("Tap to cast");
+            if (st.trasRevelar) {
+                const f = st.trasRevelar;
+                st.trasRevelar = null;
+                setTimeout(f, 800);
+            }
+        };
+        div.addEventListener("pointerdown", cerrar);
+    }
     function revelar(pez, cm) {
+        if (pez.celestial) return cinematica(pez);
         const t0 = reloj();
         st.revelando = {
             t0: t0
@@ -2327,6 +3027,10 @@ export function iniciarPesca(contenedor, opts) {
             if (st.estado === "esperando" && ahora >= st.picaEn) {
                 st.pez = st.forzado ? pezPorId(st.forzado) : elegirPez(ctxPesca());
                 st.forzado = null;
+                if (st.pez && st.pez.mitico) {
+                    st.yaMitico = true;
+                    alPicarMitico(lugar);
+                }
                 cambiar("pica", ahora);
                 vibrar(40);
                 sonar("encuentro");

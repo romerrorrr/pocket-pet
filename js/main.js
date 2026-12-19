@@ -312,6 +312,14 @@ function cargarPesca(datos) {
     for (const [id, cm] of Object.entries(datos.grande || {})) if (pezPorId(id) && Number.isFinite(cm) && cm > 0) pescaReg.grande[id] = Math.round(cm);
     for (const [id, n] of Object.entries(datos.libro || {})) if (pezPorId(id) && Number.isFinite(n) && n > 0) pescaReg.libro[id] = Math.floor(n);
     pescaReg.pecera = (datos.pecera || []).filter(id => PECES_DE_PECERA.has(id)).slice(-4);
+    if (datos.miticos && typeof datos.miticos === "object") {
+        pescaReg.miticos = {};
+        for (const l of [ "lago", "rio" ]) if (Number.isFinite(datos.miticos[l])) pescaReg.miticos[l] = datos.miticos[l];
+    }
+    for (const p of PECES) if (p.mitico && !p.celestial && pescaReg.libro[p.id] && !(pescaReg.miticos && pescaReg.miticos[p.lugar])) pescaReg.miticos = {
+        ...pescaReg.miticos || {},
+        [p.lugar]: Date.now()
+    };
     const d = datos.dia;
     if (d && typeof d === "object" && typeof d.fecha === "string") {
         pescaReg.dia = {
@@ -3997,6 +4005,7 @@ function abrirLibroPeces() {
         id: p.id,
         hd: PECES_HD.has(p.id),
         mitico: !!p.mitico,
+        celestial: !!p.celestial,
         nombre: p.nombre,
         lugar: p.lugar,
         rareza: p.rareza,
@@ -5700,7 +5709,16 @@ function iniciarPescaJuego() {
         vibrar: vibrar,
         alTerminar: terminarPesca,
         alSalir: volverALaTele,
-        delDia: delDiaPesca
+        delDia: delDiaPesca,
+        yaCelestial: id => (pescaReg.libro[id] || 0) > 0,
+        miticoBloqueado: lugar => Date.now() - ((pescaReg.miticos || {})[lugar] || 0) < 5 * 864e5,
+        alPicarMitico: lugar => {
+            pescaReg.miticos = {
+                ...pescaReg.miticos || {},
+                [lugar]: Date.now()
+            };
+            guardarTodo();
+        }
     });
 }
 
