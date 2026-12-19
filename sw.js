@@ -1,4 +1,4 @@
-const VERSION = "baozi-2f1e7d922c";
+const VERSION = "baozi-9407bea85a";
 
 const HASHES = {
     "./assets/pesca/mitico_sellado.png": "0ef592bd99b6",
@@ -1120,7 +1120,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "57e2d35101a8",
+    "./css/style.css": "1c091da58c43",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "bcec71be91dd",
@@ -1169,7 +1169,7 @@ const HASHES = {
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "f2cd48548616",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/pesca.js": "372cfe820e9d",
+    "./js/pesca.js": "0ca0b2fe46a4",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d2f0e7dda534",
     "./js/pieza_datos.js": "bb4ebcf16e65",
