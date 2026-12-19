@@ -1294,10 +1294,11 @@ export function dibujarNudo(g, x, y, r, e = 0, escala = 1) {
     g.scale(escala, escala);
     const w = Math.max(1.4, r * .13);
     const by = r + r * .32, largo = r * 2.1;
-    for (let i = 0; i < 17; i++) {
-        const k = i / 16 - .5, ox = k * r * .8, vaiven = Math.sin(e * 1.6 + i * .4) * r * .06;
-        g.strokeStyle = i % 3 ? "#c41a36" : "#e8455c";
-        g.lineWidth = Math.max(1, r * .07);
+    const TONOS = [ "#9e0f28", "#c41a36", "#d92644", "#e8455c", "#b5142f", "#f06a7c" ];
+    for (let i = 0; i < 36; i++) {
+        const k = i / 35 - .5, ox = k * r * .8, vaiven = Math.sin(e * 1.6 + i * .4) * r * .06;
+        g.strokeStyle = TONOS[i * 7 % TONOS.length];
+        g.lineWidth = Math.max(.8, r * .035);
         g.beginPath();
         g.moveTo(ox * .4, by + r * .2);
         g.quadraticCurveTo(ox * 1.1, by + largo * .5, ox * 1.45 + vaiven, by + largo);
@@ -1360,6 +1361,267 @@ export function dibujarNudo(g, x, y, r, e = 0, escala = 1) {
     }, w * .9);
     g.restore();
     g.restore();
+}
+
+function hacerPrologo(cv, pez, arte) {
+    const g = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const suave = u => (u = Math.max(0, Math.min(1, u)), u * u * (3 - 2 * u));
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const serp = pez.id === "bai_suzhen";
+    let img = null;
+    if (serp) {
+        img = new Image;
+        img.src = arte(`pesca/celestial_${pez.id}_pintura.png`);
+    }
+    const bokeh = Array.from({
+        length: 26
+    }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: .02 + Math.random() * .07,
+        v: (Math.random() - .5) * .03,
+        a: .05 + Math.random() * .14,
+        oro: Math.random() < .4
+    }));
+    const lugar = serp ? "WEST LAKE  ·  HANGZHOU" : "RÍO MAGDALENA  ·  COLOMBIA";
+    let off = null, og = null;
+    const pintarBokeh = (W, H, t, tinte) => {
+        g.globalCompositeOperation = "lighter";
+        for (const b of bokeh) {
+            const x = ((b.x + b.v * t) % 1 + 1) % 1 * W, y = b.y * H, r = b.r * H;
+            const gr = g.createRadialGradient(x, y, r * .6, x, y, r);
+            const c = b.oro ? "255,205,130" : tinte;
+            gr.addColorStop(0, `rgba(${c},${b.a})`);
+            gr.addColorStop(.85, `rgba(${c},${b.a * .8})`);
+            gr.addColorStop(1, `rgba(${c},0)`);
+            g.fillStyle = gr;
+            g.beginPath();
+            g.arc(x, y, r, 0, Math.PI * 2);
+            g.fill();
+        }
+        g.globalCompositeOperation = "source-over";
+    };
+    const destello = (W, H, k, c = "255,230,200") => {
+        if (k <= 0) return;
+        g.globalCompositeOperation = "lighter";
+        const gr = g.createLinearGradient(0, 0, W, H);
+        gr.addColorStop(0, `rgba(${c},${.55 * k})`);
+        gr.addColorStop(.5, `rgba(${c},${.1 * k})`);
+        gr.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = gr;
+        g.fillRect(0, 0, W, H);
+        g.globalCompositeOperation = "source-over";
+    };
+    const plano = (W, H, cx, cy, ancho, giro = 0) => {
+        if (!img || !img.complete || !img.naturalWidth) return false;
+        const k = W / ancho;
+        g.save();
+        g.translate(W / 2, H / 2);
+        g.rotate(giro);
+        g.scale(k, k);
+        g.translate(-cx, -cy);
+        g.imageSmoothingEnabled = false;
+        g.drawImage(img, 0, 0);
+        g.restore();
+        return true;
+    };
+    const seda = (W, H, t) => {
+        const cy = H * (.5 + Math.sin(t * .8) * .03), A = H * .095, lam = W * .5, gro = H * .085;
+        g.save();
+        g.translate(W / 2, cy);
+        g.rotate(-.14 + t * .02);
+        const segs = [];
+        for (let h = 0; h < 2; h++) for (let i = 0; i < 180; i++) {
+            const x = -W * .65 + i / 179 * W * 1.3, f = x / lam * Math.PI * 2 + t * 3.2 + h * Math.PI;
+            segs.push({
+                x: x,
+                y: Math.sin(f) * A,
+                z: Math.cos(f),
+                h: h
+            });
+        }
+        segs.sort((a, b) => a.z - b.z);
+        g.lineCap = "round";
+        for (const q of segs) {
+            const l = .5 + .5 * q.z, w = gro * (.82 + .18 * q.z);
+            g.strokeStyle = `rgb(${Math.round(lerp(70, 226, l))},${Math.round(lerp(4, 40, l))},${Math.round(lerp(18, 62, l))})`;
+            g.lineWidth = w;
+            g.beginPath();
+            g.moveTo(q.x - 3, q.y);
+            g.lineTo(q.x + 3, q.y);
+            g.stroke();
+            if (q.z > .3) {
+                g.strokeStyle = `rgba(255,190,195,${(q.z - .3) * .7})`;
+                g.lineWidth = w * .18;
+                g.beginPath();
+                g.moveTo(q.x - 3, q.y - w * .22);
+                g.lineTo(q.x + 3, q.y - w * .22);
+                g.stroke();
+            }
+        }
+        g.strokeStyle = "rgba(255,120,140,.35)";
+        g.lineWidth = 1 * dpr;
+        for (let i = 0; i < 40; i++) {
+            const x = -W * .6 + i * 97 % 120 / 120 * W * 1.2, y = Math.sin(x / lam * Math.PI * 2 + t * 3.2) * A;
+            g.beginPath();
+            g.moveTo(x, y);
+            g.lineTo(x + (i % 7 - 3) * 3 * dpr, y + (i % 2 ? -1 : 1) * gro * (.55 + i % 5 * .08));
+            g.stroke();
+        }
+        g.restore();
+    };
+    return (t, dt) => {
+        const W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+        if (cv.width !== W || cv.height !== H) {
+            cv.width = W;
+            cv.height = H;
+        }
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.fillStyle = "#000";
+        g.fillRect(0, 0, W, H);
+        let corte = 0;
+        if (serp) {
+            g.fillStyle = "#0b1020";
+            g.fillRect(0, 0, W, H);
+            if (t < 1.7) {
+                plano(W, H, lerp(170, 330, suave(t / 1.7)), lerp(470, 490, t / 1.7), 290, -.05);
+                g.globalCompositeOperation = "lighter";
+                const bx = lerp(-.3, 1.3, t / 1.7) * W, gr = g.createLinearGradient(bx - W * .2, 0, bx + W * .2, H);
+                gr.addColorStop(0, "rgba(255,215,140,0)");
+                gr.addColorStop(.5, "rgba(255,215,140,.28)");
+                gr.addColorStop(1, "rgba(255,215,140,0)");
+                g.fillStyle = gr;
+                g.fillRect(0, 0, W, H);
+                g.globalCompositeOperation = "source-over";
+            } else if (t < 2.9) {
+                const u = (t - 1.7) / 1.2;
+                plano(W, H, lerp(380, 270, suave(u)), lerp(585, 565, u), lerp(250, 220, u), .06 - u * .05);
+                corte = t - 1.7;
+            } else {
+                const u = (t - 2.9) / 2.1, z = t < 4.5 ? lerp(215, 175, suave(u * 1.3)) : lerp(175, 30, Math.pow((t - 4.5) / .5, 2));
+                const cx = t < 4.5 ? 202 : lerp(202, 175, suave((t - 4.5) / .5)), cy = t < 4.5 ? 196 : lerp(196, 204, suave((t - 4.5) / .5));
+                plano(W, H, cx, cy, z);
+                const k = W / z, ojo = (x, y) => [ W / 2 + (x - cx) * k, H / 2 + (y - cy) * k ];
+                g.globalCompositeOperation = "lighter";
+                const brillo = suave((t - 3.3) / .4) * (.75 + .25 * Math.sin(t * 9));
+                for (const [x, y] of [ ojo(175, 204), ojo(228, 204) ]) {
+                    const rr = 8 * k, gr = g.createRadialGradient(x, y, 0, x, y, rr);
+                    gr.addColorStop(0, `rgba(255,90,70,${.9 * brillo})`);
+                    gr.addColorStop(1, "rgba(255,40,40,0)");
+                    g.fillStyle = gr;
+                    g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+                }
+                const fl = suave((t - 3.7) / .2) * (1 - suave((t - 4.1) / .4));
+                if (fl > 0) {
+                    const [x, y] = ojo(201, 168);
+                    g.fillStyle = `rgba(255,240,220,${fl})`;
+                    g.fillRect(x - 60 * dpr, y - .8 * dpr, 120 * dpr, 1.6 * dpr);
+                    g.fillRect(x - .8 * dpr, y - 30 * dpr, 1.6 * dpr, 60 * dpr);
+                    const gr = g.createRadialGradient(x, y, 0, x, y, 24 * dpr);
+                    gr.addColorStop(0, `rgba(255,255,255,${fl})`);
+                    gr.addColorStop(1, "rgba(255,80,80,0)");
+                    g.fillStyle = gr;
+                    g.fillRect(x - 24 * dpr, y - 24 * dpr, 48 * dpr, 48 * dpr);
+                }
+                g.globalCompositeOperation = "source-over";
+                const ab = suave((t - 3) / .55) * H * .5;
+                g.fillStyle = "#000";
+                g.fillRect(0, 0, W, H / 2 - ab);
+                g.fillRect(0, H / 2 + ab, W, H / 2 - ab + 1);
+                corte = t - 2.9;
+            }
+        } else {
+            if (t < 1.7) {
+                pintarBokeh(W, H, t, "255,80,110");
+                seda(W, H, t);
+            } else if (t < 3) {
+                const u = (t - 1.7) / 1.3;
+                pintarBokeh(W, H, t, "255,80,110");
+                if (!off || off.width !== W || off.height !== H) {
+                    off = document.createElement("canvas");
+                    off.width = W;
+                    off.height = H;
+                    og = off.getContext("2d");
+                }
+                og.setTransform(1, 0, 0, 1, 0, 0);
+                og.clearRect(0, 0, W, H);
+                const r = H * lerp(.62, .7, u);
+                og.translate(W * .5, H * .5);
+                og.rotate(lerp(-.18, .08, suave(u)));
+                og.translate(-W * .5, -H * .5);
+                dibujarNudo(og, W * lerp(.46, .54, u), H * .5 - r, r, t, 1);
+                og.setTransform(1, 0, 0, 1, 0, 0);
+                og.globalCompositeOperation = "source-atop";
+                const bx = lerp(-.2, 1.2, u) * W, gr = og.createLinearGradient(bx - W * .15, 0, bx + W * .15, H * .3);
+                gr.addColorStop(0, "rgba(255,240,220,0)");
+                gr.addColorStop(.5, "rgba(255,240,220,.45)");
+                gr.addColorStop(1, "rgba(255,240,220,0)");
+                og.fillStyle = gr;
+                og.fillRect(0, 0, W, H);
+                og.globalCompositeOperation = "source-over";
+                g.drawImage(off, 0, 0);
+                corte = t - 1.7;
+            } else if (t < 4.1) {
+                const u = (t - 3) / 1.1, r = H * .42, top = H * lerp(.5, .38, suave(u)) - 2.3 * r;
+                pintarBokeh(W, H, t + 3, "255,120,140");
+                dibujarNudo(g, W * .5, top, r, t * 1.4, 1);
+                const by = top + r + r * 1.16, fl = suave((u - .35) / .15) * (1 - suave((u - .6) / .35));
+                if (fl > 0) {
+                    g.globalCompositeOperation = "lighter";
+                    g.fillStyle = `rgba(255,240,200,${fl})`;
+                    g.fillRect(W * .5 - 90 * dpr, by - r * .3, 180 * dpr, 1.6 * dpr);
+                    g.fillRect(W * .5 - .8 * dpr, by - r * .3 - 40 * dpr, 1.6 * dpr, 80 * dpr);
+                    g.globalCompositeOperation = "source-over";
+                }
+                corte = t - 3;
+            } else {
+                const u = (t - 4.1) / .9, R = H * lerp(.7, .5, suave(u)), mx = W * .6, my = H * .62;
+                const gl = g.createRadialGradient(mx, my, R * .9, mx, my, R * 1.8);
+                gl.addColorStop(0, "rgba(255,170,180,.35)");
+                gl.addColorStop(1, "rgba(255,120,150,0)");
+                g.fillStyle = gl;
+                g.fillRect(0, 0, W, H);
+                const gm = g.createRadialGradient(mx - R * .3, my - R * .3, R * .1, mx, my, R);
+                gm.addColorStop(0, "#fff7f2");
+                gm.addColorStop(.7, "#f2d8d2");
+                gm.addColorStop(1, "#c9a7a8");
+                g.fillStyle = gm;
+                g.beginPath();
+                g.arc(mx, my, R, 0, Math.PI * 2);
+                g.fill();
+                const pts = [], fin = suave(u * 1.4);
+                for (let i = 0; i <= 80 * fin; i++) {
+                    const k = i / 80;
+                    pts.push([ lerp(-.05, 1.05, k) * W, H * (.5 + .16 * Math.sin(k * Math.PI * 1.2 + .3) - .06 * k) ]);
+                }
+                trazoSeda(g, pts, 3.4 * dpr, 1, 1.4);
+                corte = t - 4.1;
+            }
+        }
+        destello(W, H, corte > 0 && corte < .35 ? 1 - corte / .35 : 0, serp ? "255,225,180" : "255,170,180");
+        const lt = suave(t / .6) * (1 - suave((t - 1.35) / .35));
+        if (lt > 0) {
+            g.fillStyle = `rgba(255,240,225,${.85 * lt})`;
+            g.font = `italic ${Math.round(H * .045)}px Georgia, serif`;
+            g.textAlign = "center";
+            g.letterSpacing = `${Math.round(H * .012)}px`;
+            g.fillText(lugar, W / 2, H * .83);
+            g.letterSpacing = "0px";
+        }
+        const vg = g.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .65);
+        vg.addColorStop(0, "rgba(0,0,0,0)");
+        vg.addColorStop(1, "rgba(0,0,0,.75)");
+        g.fillStyle = vg;
+        g.fillRect(0, 0, W, H);
+        g.fillStyle = "#000";
+        g.fillRect(0, 0, W, H * .1);
+        g.fillRect(0, H * .9, W, H * .1 + 1);
+        const negro = Math.max(1 - suave(t / .5), suave((t - 4.65) / .35));
+        if (negro > 0) {
+            g.fillStyle = `rgba(0,0,0,${negro})`;
+            g.fillRect(0, 0, W, H);
+        }
+    };
 }
 
 const BASURA_FACTOR = .75;
@@ -2123,16 +2385,18 @@ export function iniciarPesca(contenedor, opts) {
         pista("Tap to cast");
     }
     function cinematica(pez) {
-        const t0 = reloj();
+        const PROLOGO = pez.id === "bai_suzhen" || pez.id === "hilo_rojo" ? 5 : 0;
+        const tIni = reloj();
+        let t0 = tIni + PROLOGO * 1e3;
         st.revelando = {
-            t0: t0
+            t0: tIni
         };
         const serpiente = pez.id === "bai_suzhen", esHilo = pez.id === "hilo_rojo";
         const kanji = serpiente ? "白蛇" : esHilo ? "红线" : pez.nombre;
         const src = arte(`pesca/celestial_${pez.id}.png`);
         const div = document.createElement("div");
-        div.className = `pesca-cine cine-${pez.id}`;
-        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · a souvenir for Our Room</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>`;
+        div.className = `pesca-cine cine-${pez.id}${PROLOGO ? " en-prologo" : ""}`;
+        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · a souvenir for Our Room</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
         area.appendChild(div);
         let pintarSerpiente = null;
         if (serpiente) {
@@ -2201,8 +2465,25 @@ export function iniciarPesca(contenedor, opts) {
                 cg.putImageData(salida, 0, 0);
             };
         }
-        const pasos = [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ].map(([ms, n]) => setTimeout(() => sonar(n), ms));
-        const vib = [ setTimeout(() => vibrar([ 30, 50, 30, 50, 30 ]), 2700), setTimeout(() => vibrar(220), 4600) ];
+        let pasos = [], vib = [];
+        const programar = () => {
+            pasos.forEach(clearTimeout);
+            vib.forEach(clearTimeout);
+            const d = Math.max(0, t0 - reloj());
+            pasos = [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ].map(([ms, n]) => setTimeout(() => sonar(n), ms + d));
+            if (PROLOGO && d > 0) pasos.push(setTimeout(() => sonar("encuentro"), (pez.id === "bai_suzhen" ? 3e3 : 1700) - (PROLOGO * 1e3 - d)));
+            vib = [ setTimeout(() => vibrar([ 30, 50, 30, 50, 30 ]), 2700 + d), setTimeout(() => vibrar(220), 4600 + d) ];
+        };
+        programar();
+        const pintarPrologo = PROLOGO ? hacerPrologo(div.querySelector(".cine-prologo"), pez, arte) : null;
+        let enPrologo = !!PROLOGO;
+        const acabarPrologo = () => {
+            if (!enPrologo) return;
+            enPrologo = false;
+            div.classList.remove("en-prologo");
+            const pc = div.querySelector(".cine-prologo");
+            if (pc) pc.remove();
+        };
         const cv = div.querySelector(".cine-particulas"), g = cv.getContext("2d");
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const ajustar = () => {
@@ -2444,6 +2725,7 @@ export function iniciarPesca(contenedor, opts) {
                 }
             };
             let ultCabeza = null, nudoListo = false;
+            const rastro = [ [], [] ];
             const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
             pintarHilo = (e, dt) => {
                 const w = Math.round(hv.clientWidth * dpr), h = Math.round(hv.clientHeight * dpr);
@@ -2517,7 +2799,41 @@ export function iniciarPesca(contenedor, opts) {
                         const [x, y] = corazonPunto(j / 200 * Math.PI * 2);
                         pts.push([ cx + x * kk * late, cy + y * kk * late ]);
                     }
-                    const tip = [ cx, cy + 17 * kk * late ], r = 4.2 * kk;
+                    const tip = [ cx, cy + 17 * kk * late ], r = 4.6 * kk;
+                    const almas = e > 5.2 ? [ 0, Math.PI ].map((f, i) => {
+                        const a = (e - 5.2) * 1.7 + f, en = Math.min(1, (e - 5.2) / .8);
+                        const p = [ cx + Math.cos(a) * 22 * kk, cy + 2 * kk + Math.sin(a) * 6 * kk - Math.cos(a) * 3 * kk ];
+                        const cola = rastro[i];
+                        cola.push(p);
+                        if (cola.length > 26) cola.shift();
+                        return {
+                            p: p,
+                            delante: Math.sin(a) > 0,
+                            en: en,
+                            c: i ? "255,150,180" : "255,220,150",
+                            cola: cola
+                        };
+                    }) : [];
+                    const alma = q => {
+                        hg.globalCompositeOperation = "lighter";
+                        for (let k = 1; k < q.cola.length; k++) {
+                            hg.strokeStyle = `rgba(${q.c},${k / q.cola.length * .5 * q.en})`;
+                            hg.lineWidth = k / q.cola.length * 3 * dpr;
+                            hg.beginPath();
+                            hg.moveTo(q.cola[k - 1][0], q.cola[k - 1][1]);
+                            hg.lineTo(q.cola[k][0], q.cola[k][1]);
+                            hg.stroke();
+                        }
+                        const rr = (q.delante ? 16 : 11) * dpr, [x, y] = q.p;
+                        const gr = hg.createRadialGradient(x, y, 0, x, y, rr);
+                        gr.addColorStop(0, `rgba(255,255,255,${q.en})`);
+                        gr.addColorStop(.25, `rgba(${q.c},${.8 * q.en})`);
+                        gr.addColorStop(1, `rgba(${q.c},0)`);
+                        hg.fillStyle = gr;
+                        hg.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+                        hg.globalCompositeOperation = "source-over";
+                    };
+                    almas.filter(q => !q.delante).forEach(alma);
                     const crece = suave(Math.min(1, Math.max(0, (e - 5.05) / .8)));
                     if (crece > 0) for (const sg of [ -1, 1 ]) {
                         const cab = [], x0 = cx + sg * r * .75, y0 = tip[1] + r, dist = w * .5 + 20 * dpr - r;
@@ -2550,6 +2866,7 @@ export function iniciarPesca(contenedor, opts) {
                     }
                     const q = Math.min(1, (e - F2 - .12) / .45);
                     if (q > 0) dibujarNudo(hg, tip[0], tip[1], r, e, q < 1 ? 1 + Math.sin(q * Math.PI) * .25 - (1 - q) * .9 : 1);
+                    almas.filter(q => q.delante).forEach(alma);
                 }
                 hg.globalCompositeOperation = "lighter";
                 for (let i = chispas.length - 1; i >= 0; i--) {
@@ -2578,6 +2895,14 @@ export function iniciarPesca(contenedor, opts) {
             if (!vivo) return;
             const dt = Math.min(.05, (t - ult) / 1e3), e = (reloj() - t0) / 1e3;
             ult = t;
+            if (enPrologo) {
+                if (e < 0) {
+                    pintarPrologo(e + PROLOGO, dt);
+                    requestAnimationFrame(anima);
+                    return;
+                }
+                acabarPrologo();
+            }
             if (cv.width !== Math.round(cv.clientWidth * dpr)) ajustar();
             g.clearRect(0, 0, W(), H());
             if (e < 6) efectos(e); else if (fx.width) fg.clearRect(0, 0, fx.width, fx.height);
@@ -2631,6 +2956,12 @@ export function iniciarPesca(contenedor, opts) {
                 e.preventDefault();
                 e.stopPropagation();
             }
+            if (enPrologo) {
+                t0 = reloj();
+                acabarPrologo();
+                programar();
+                return;
+            }
             if (reloj() - t0 < 5200) return;
             vivo = false;
             pasos.forEach(clearTimeout);
@@ -2638,7 +2969,7 @@ export function iniciarPesca(contenedor, opts) {
             div.removeEventListener("pointerdown", cerrar);
             div.classList.add("saliendo");
             setTimeout(() => div.remove(), 700);
-            st.empezo += reloj() - t0;
+            st.empezo += reloj() - tIni;
             st.revelando = null;
             cambiar("listo");
             pista("Tap to cast");
