@@ -21,7 +21,7 @@ export const DIFICULTADES_PESCA = {
         tension: .7,
         recoge: 1.15,
         red: .33,
-        anillo: 1.15
+        anillo: 1.4
     },
     normal: {
         nombre: "NORMAL",
@@ -29,7 +29,7 @@ export const DIFICULTADES_PESCA = {
         tension: 1,
         recoge: 1,
         red: .27,
-        anillo: .9
+        anillo: 1.15
     },
     hard: {
         nombre: "HARD",
@@ -37,7 +37,7 @@ export const DIFICULTADES_PESCA = {
         tension: 1.15,
         recoge: .95,
         red: .22,
-        anillo: .7
+        anillo: .9
     }
 };
 
@@ -1563,9 +1563,12 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
         return "sigue";
     }
     if (saltos && s.t >= s.proxSalto && s.dist < 1.05) {
+        const primero = !s.vistoSalto;
+        s.vistoSalto = true;
         s.salto = {
             t0: s.t,
-            dur: dif.anillo * (pez.rareza >= 5 ? .75 : 1) * (pez.mitico ? .85 : 1)
+            dur: dif.anillo * (pez.rareza >= 5 ? .85 : 1) * (pez.mitico ? .9 : 1) * (primero ? 1.7 : 1),
+            lento: primero
         };
         s.fase = "calma";
         s.faseHasta = s.t + 1.2;
@@ -1578,6 +1581,7 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
             s.faseHasta = s.t + base * (.7 + azar() * .8) * (1.2 - F * .5);
         } else {
             s.fase = "tiron";
+            s.desdeTiron = s.t;
             const base = est === "nervioso" ? .35 : est === "pesado" ? 1.1 : est === "tirones" ? .8 : est === "saltarin" ? .6 : .5;
             s.faseHasta = s.t + base * (.7 + azar() * .6) * (.5 + F);
             if (!saltos && est === "saltarin") s.salta = s.t;
@@ -1586,9 +1590,10 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
     const tiron = s.fase === "tiron";
     if (recogiendo) {
         s.dist -= .32 * cana.carrete * dif.recoge * (tiron ? .2 : 1) * (1 - .3 * F) * dt;
-        s.tension += (tiron ? .8 + 1.5 * F : .06 + .22 * F) * dif.tension / cana.linea * dt;
+        const aviso = tiron && s.t - s.desdeTiron < .18;
+        s.tension += (tiron ? aviso ? .1 : .7 + 1.2 * F : .05 + .2 * F) * dif.tension / cana.linea * dt;
     } else {
-        s.tension -= .9 * dt;
+        s.tension -= 1.1 * dt;
         s.dist += (tiron ? .03 + .07 * F : .015) * dt;
     }
     s.tension = Math.max(0, s.tension);
@@ -1606,16 +1611,17 @@ function programarSalto(s, pez, azar = Math.random) {
 
 export function tocarSalto(s, pez) {
     if (!s.salto) return null;
+    if (s.t < s.salto.t0 + s.salto.dur * .5) return null;
     const err = Math.abs(s.t - (s.salto.t0 + s.salto.dur));
     let r;
-    if (err < .12) {
+    if (err < .13) {
         s.dist -= .25;
         r = {
             texto: "Perfect! ✦",
             bien: true,
             perfecto: true
         };
-    } else if (err < .28) {
+    } else if (err < .3) {
         s.dist -= .13;
         r = {
             texto: "Good!",
@@ -1624,7 +1630,7 @@ export function tocarSalto(s, pez) {
     } else {
         s.dist += .06;
         r = {
-            texto: s.t < s.salto.t0 + s.salto.dur ? "Too early…" : "Too late…",
+            texto: s.t < s.salto.t0 + s.salto.dur ? "A bit early…" : "Too late…",
             bien: false
         };
     }
@@ -1783,6 +1789,7 @@ export function iniciarPesca(contenedor, opts) {
         st.cm = tamano(st.pez);
         if (modo !== "red") {
             st.pelea = nuevaPeleaTira(st.pez);
+            st.pelea.vistoSalto = !!st.yaSalto;
             ptPanel.classList.remove("oculto");
             ptPanel.classList.toggle("mitico", !!st.pez.mitico);
             ptTag.textContent = st.pez.mitico ? "??? MYTHIC" : `??? · ${ESTILOS_PELEA[estiloPelea(st.pez)] || ""}`;
@@ -2161,7 +2168,8 @@ export function iniciarPesca(contenedor, opts) {
                     m.stroke();
                     const ro = rad + 22 * Math.max(0, 1 - k);
                     m.lineWidth = 2;
-                    m.strokeStyle = k > .86 && k < 1.12 ? "rgb(140,255,150)" : "rgb(255,220,90)";
+                    const err = Math.abs(p.t - (p.salto.t0 + p.salto.dur));
+                    m.strokeStyle = err < .3 && k >= .5 ? "rgb(140,255,150)" : "rgb(255,220,90)";
                     m.beginPath();
                     m.arc(fx, fy, ro, 0, Math.PI * 2);
                     m.stroke();
@@ -2340,17 +2348,18 @@ export function iniciarPesca(contenedor, opts) {
                     sonar("tocar");
                 }
                 if (pl.salto && !antesSalto) {
+                    st.yaSalto = true;
                     vibrar([ 15, 20, 15 ]);
                     sonar("encuentro");
                 }
                 const ten = Math.min(1, pl.tension);
-                ptLinea.style.height = `${Math.round(ten * 100)}%`;
+                ptLinea.style.width = `${Math.round(ten * 100)}%`;
                 ptLinea.style.background = ten > .75 ? "#e0503c" : ten > .45 ? "#f0c050" : "#7cc870";
                 ptPanel.classList.toggle("peligro", ten > .75);
                 ptCatch.style.width = `${Math.round(pl.captura * 100)}%`;
                 ptCatchN.textContent = `CATCH ${Math.round(pl.captura * 100)}%`;
                 const aviso = pl.aviso && pl.t - pl.aviso.t < .9 ? pl.aviso : null;
-                const [cl, txt] = aviso ? [ aviso.bien ? "oro" : "rojo", aviso.texto ] : pl.salto ? [ "oro", "It jumped! · TAP when the ring closes" ] : pl.fase === "tiron" ? [ "rojo", st.recogiendo ? "It's pulling! · LET GO" : "It's pulling… wait" ] : [ "verde", st.recogiendo ? "Reeling in…" : "It's resting · HOLD to reel in" ];
+                const [cl, txt] = aviso ? [ aviso.bien ? "oro" : "rojo", aviso.texto ] : pl.salto ? [ "oro", pl.salto.lento ? "Slow-mo! · TAP when the ring turns green" : "It jumped! · TAP when the ring turns green" ] : pl.fase === "tiron" ? [ "rojo", st.recogiendo ? "It's pulling! · LET GO" : "It's pulling… wait" ] : [ "verde", st.recogiendo ? "Reeling in…" : "It's resting · HOLD to reel in" ];
                 if (ptEstado.textContent !== txt) ptEstado.textContent = txt;
                 ptEstado.className = `pt-estado ${cl}`;
                 if (r === "atrapado") atrapar(ahora); else if (r === "rompio") {
