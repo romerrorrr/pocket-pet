@@ -1221,6 +1221,7 @@ export const PECES = [ {
     cm: null,
     fuerza: 1.25,
     estilo: "pesado",
+    prob: 1 / 560,
     cuando: {
         hora: [ "atardecer", "noche" ]
     }
@@ -1230,7 +1231,7 @@ export const PECES_HD = new Set([ "el_dorado", "koi_dragon", "koi_jade", "esturi
 
 export const PROB_MITICO = 1 / 300;
 
-export const PROB_CELESTIAL = 1 / 250;
+export const PROB_CELESTIAL = 1 / 400;
 
 export const esCelestial = p => !!(p && p.celestial);
 
@@ -1524,7 +1525,7 @@ function leer(clave, valido, porDefecto) {
 export function elegirPez(ctx, azar = Math.random) {
     const cana = CANAS[ctx.cana] || CANAS.bambu;
     const cel = PECES.find(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx) && !(ctx.yaCelestial && ctx.yaCelestial(p.id)));
-    if (cel && !(ctx.miticoEnPartida ?? ctx.sinMitico) && azar() < PROB_CELESTIAL * (ctx.lluvia ? 2 : 1) * (1 + Math.max(0, cana.suerte - 1) * .5)) return cel;
+    if (cel && !(ctx.miticoEnPartida ?? ctx.sinMitico) && azar() < (cel.prob || PROB_CELESTIAL) * (ctx.lluvia ? 2 : 1) * (1 + Math.max(0, cana.suerte - 1) * .5)) return cel;
     if (!ctx.sinMitico && azar() < probMitico(cana)) {
         const m = PECES.find(p => p.mitico && !p.celestial && p.lugar === ctx.lugar);
         if (m) return m;
