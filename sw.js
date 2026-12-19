@@ -1,4 +1,4 @@
-const VERSION = "baozi-e27c11207c";
+const VERSION = "baozi-2f88502dd9";
 
 const HASHES = {
     "./assets/pesca/pez_hilo_rojo.png": "a792469a365a",
@@ -176,7 +176,7 @@ const HASHES = {
     "./assets/pesca/pez_amarga.png": "09335df0c78d",
     "./assets/pesca/pez_dorada.png": "03c59c268eb9",
     "./assets/pesca/pez_moneda.png": "60744b9c6655",
-    "./assets/pesca/fondo_rio_dia.png": "203333cccf8a",
+    "./assets/pesca/fondo_rio_dia.png": "a09f36537e16",
     "./assets/pesca/pez_blanquillo.png": "eaa07812db44",
     "./assets/pesca/pez_cachama.png": "6a88f8649b96",
     "./assets/pesca/pez_salamandra.png": "e5d369929f2f",
@@ -191,7 +191,7 @@ const HASHES = {
     "./assets/pesca/pez_carpa_hierba.png": "14374e3bede6",
     "./assets/pesca/pez_esturion.png": "a46f2b0d2631",
     "./assets/pesca/pez_nicuro.png": "3681ee71019e",
-    "./assets/pesca/fondo_rio_noche.png": "6c0e519b5f78",
+    "./assets/pesca/fondo_rio_noche.png": "462d5aff8338",
     "./assets/pesca/pez_tetra.png": "8ef57932f9f1",
     "./assets/pesca/pez_esmeralda.png": "e97c0b8d2836",
     "./assets/pesca/pez_bota.png": "96d2cc76df28",
@@ -531,8 +531,8 @@ const HASHES = {
     "./assets/npcs/npc_ruchong_saludo.png": "de5f75c76b44",
     "./assets/npcs/npc_usagi.png": "c972dd1716f4",
     "./assets/npcs/npc_usagi_saludo.png": "818788463c4d",
-    "./assets/pesca/fondo_dia.png": "7e4b46a0929a",
-    "./assets/pesca/fondo_noche.png": "af83dbc48d3a",
+    "./assets/pesca/fondo_dia.png": "6976f5ee7391",
+    "./assets/pesca/fondo_noche.png": "cec89d14b299",
     "./assets/pesca/pez_bagre.png": "2e5ba73e263a",
     "./assets/pesca/pez_botella.png": "af9e0ecff3e4",
     "./assets/pesca/pez_camaron.png": "bad97c2a3e7c",
@@ -1155,7 +1155,7 @@ const HASHES = {
     "./js/escena_cuarto_datos.js": "6a41e2946cef",
     "./js/escena_datos.js": "7d2cbd64c853",
     "./js/estiloDiario.js": "d4591d9ed918",
-    "./js/faroles.js": "127a9c05d438",
+    "./js/faroles.js": "ebec28eadca1",
     "./js/fechas.js": "ce2c76de4421",
     "./js/fiestas.js": "0f1d06f28556",
     "./js/final.js": "3a1c9872d684",
@@ -1177,7 +1177,7 @@ const HASHES = {
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "f2cd48548616",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/pesca.js": "8d058b3d1ebe",
+    "./js/pesca.js": "95ca162cca44",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d2f0e7dda534",
     "./js/pieza_datos.js": "bb4ebcf16e65",
