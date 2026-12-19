@@ -149,7 +149,7 @@ export const CATALOGO = [ {
     id: "nuestro_cuarto",
     tipo: "estudio",
     nombre: "Our Room",
-    precio: 4e3,
+    precio: 2500,
     semana: 0,
     arte: "tienda/cuarto_nuestro.png",
     texto: "An empty room that's all yours. Decorate it with everything you've collected ♥"
