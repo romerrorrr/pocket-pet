@@ -6841,3 +6841,24 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .libro-pez img.libro-sellado { filter: none; opacity: 1; image-rendering: pixelated; width: 108px; height: auto; animation: sellado-brilla 2.4s ease-in-out infinite; }
 .libro-detalle-arte img.libro-sellado { filter: none; opacity: 1; image-rendering: pixelated; width: 240px; max-height: none; height: auto; animation: sellado-brilla 2.4s ease-in-out infinite; }
 @keyframes sellado-brilla { 50% { filter: drop-shadow(0 0 6px rgba(120, 230, 170, .7)); } }
+
+.pesca-tira { position: absolute; inset: 0; pointer-events: none; z-index: 4; font-family: "Press Start 2P", monospace; }
+.pesca-tira.oculto { display: none; }
+.pt-tag { position: absolute; left: max(12px, env(safe-area-inset-left)); top: 17%; font-size: 9px; padding: 6px 8px; border: 3px solid #2e181c; background: #faf4e6; color: #342828; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); }
+.pesca-tira.mitico .pt-tag { background: #dff3e6; color: #1e5a3a; }
+.pt-catch { position: absolute; left: 50%; transform: translateX(-50%); top: 3.2%; width: 32%; height: 20px; border: 3px solid #2e181c; background: #3a3040; overflow: hidden; }
+.pt-catch i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(#9be08a, #4fae5a); transition: width .1s linear; }
+.pt-catch b { position: absolute; inset: 0; text-align: center; font-size: 9px; line-height: 14px; color: #fff; text-shadow: 1px 1px 0 #000; font-weight: normal; }
+.pt-linea { position: absolute; left: 34.5%; top: 16%; width: 20px; height: 34%; border: 3px solid #2e181c; background: rgba(40, 30, 40, .55); }
+.pt-linea::before { content: ""; position: absolute; inset: 0; background: linear-gradient(#e0503c 0 22%, #f0c050 22% 45%, #7cc870 45%); opacity: .35; }
+.pt-linea i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: #7cc870; }
+.pt-linea span { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 7px; color: #fff; text-shadow: 1px 1px 0 #000; }
+.pesca-tira.peligro .pt-linea { animation: pt-tiembla .12s steps(2) infinite; }
+@keyframes pt-tiembla { 50% { transform: translateX(2px); } }
+.pt-estado { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom)); font-size: 11px; padding: 8px 12px; border: 3px solid #2e181c; box-shadow: 0 3px 0 rgba(0, 0, 0, .35); white-space: nowrap; }
+.pt-estado.verde { background: #e2f2dc; color: #2a5a2a; }
+.pt-estado.rojo { background: #ffd9d2; color: #a02a20; }
+.pt-estado.oro { background: #fff0b8; color: #7a5a10; }
+.pesca-modos { display: flex; gap: 6px; align-items: center; justify-content: center; margin: 4px 0; }
+.pesca-modos span { font-family: "Press Start 2P", monospace; font-size: 8px; color: #fff3d0; margin-right: 4px; }
+.pesca-modos .chip-elegir { padding: 4px 8px; font-size: 12px; }
