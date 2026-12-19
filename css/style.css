@@ -6862,3 +6862,109 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .pesca-modos { display: flex; gap: 6px; align-items: center; justify-content: center; margin: 4px 0; }
 .pesca-modos span { font-family: "Press Start 2P", monospace; font-size: 8px; color: #fff3d0; margin-right: 4px; }
 .pesca-modos .chip-elegir { padding: 4px 8px; font-size: 12px; }
+
+.pesca-cine { position: absolute; inset: 0; z-index: 8; overflow: hidden; cursor: pointer; background: #000; --oro1: #fff6d8; --oro2: #f6d27a; --oro3: #b8862e; --tinte: 255, 214, 140; --tinte2: 150, 200, 255; }
+.pesca-cine.saliendo { animation: cine-sale .7s ease-in both; }
+@keyframes cine-sale { to { opacity: 0; filter: blur(6px); } }
+.pesca-cine i { position: absolute; display: block; pointer-events: none; }
+@keyframes cine-in { from { opacity: 0; } to { opacity: 1; } }
+
+.cine-camara { position: absolute; inset: 0; transform-origin: 50% 62%; animation: cine-zoom 4.6s cubic-bezier(.3, 0, .6, 1) both, cine-golpe .9s cubic-bezier(.2, .8, .2, 1) 4.6s both, cine-tiembla .45s linear 2.7s 3; }
+@keyframes cine-zoom { from { transform: scale(1.0); } to { transform: scale(1.12); } }
+@keyframes cine-golpe { from { transform: scale(1.18); } to { transform: scale(1.0); } }
+@keyframes cine-tiembla { 25% { translate: 2px -1px; } 50% { translate: -2px 1px; } 75% { translate: 1px 2px; } }
+
+.cine-cielo { inset: 0; background: linear-gradient(#02040c 0%, #071226 45%, #12243c 64%, #0a1828 100%); opacity: 0; animation: cine-in 2s ease-out .2s both; }
+.cine-estrellas { inset: 0 0 40% 0; opacity: 0; animation: cine-in 3s ease .6s both, cine-titila 3.2s ease-in-out 3s infinite alternate; background-image: radial-gradient(1.5px 1.5px at 8% 18%, #fff, transparent), radial-gradient(1px 1px at 18% 52%, #fff, transparent), radial-gradient(2px 2px at 29% 12%, #fffbe8, transparent), radial-gradient(1px 1px at 41% 34%, #fff, transparent), radial-gradient(1.5px 1.5px at 57% 9%, #fff, transparent), radial-gradient(1px 1px at 66% 44%, #fff, transparent), radial-gradient(2px 2px at 78% 22%, #fffbe8, transparent), radial-gradient(1px 1px at 88% 58%, #fff, transparent), radial-gradient(1px 1px at 94% 14%, #fff, transparent), radial-gradient(1px 1px at 3% 70%, #fff, transparent), radial-gradient(1.5px 1.5px at 49% 62%, #fff, transparent); }
+@keyframes cine-titila { to { opacity: .55; } }
+.cine-luna { left: 50%; top: 10%; width: min(34vh, 200px); aspect-ratio: 1; margin-left: calc(min(34vh, 200px) / -2); border-radius: 50%; background: radial-gradient(circle at 42% 40%, #fffdf2, #f3ead0 55%, #d9cfb0 100%); box-shadow: 0 0 60px 20px rgba(255, 244, 210, .35), 0 0 160px 60px rgba(160, 190, 255, .18); opacity: 0; animation: cine-luna 3.6s cubic-bezier(.2, .7, .2, 1) .4s both; }
+@keyframes cine-luna { from { opacity: 0; transform: translateY(40%); } to { opacity: .95; transform: none; } }
+.cine-sol { left: 50%; top: 40%; width: 60vw; height: 30vh; margin-left: -30vw; background: radial-gradient(ellipse, rgba(255, 220, 150, .75), rgba(255, 190, 120, .2) 45%, transparent 70%); opacity: 0; animation: cine-in 3s ease .4s both; }
+.cine-montes { left: -5%; right: -5%; bottom: 31%; height: 30%; background: linear-gradient(170deg, transparent 38%, #18241a 39%) 0 0 / 34% 100% repeat-x, linear-gradient(-160deg, transparent 42%, #101a12 43%) 10% 0 / 41% 100% repeat-x; opacity: 0; animation: cine-in 2s ease .5s both; }
+
+.cine-niebla { left: -50%; width: 200%; height: 22%; bottom: 26%; background: radial-gradient(ellipse at 30% 50%, rgba(220, 230, 255, .16), transparent 60%), radial-gradient(ellipse at 70% 60%, rgba(220, 230, 255, .12), transparent 60%); filter: blur(8px); opacity: 0; animation: cine-in 2s ease 1s both, cine-niebla 14s linear infinite; }
+.cine-niebla.n2 { bottom: 36%; height: 16%; animation: cine-in 2s ease 1.4s both, cine-niebla 20s linear infinite reverse; }
+@keyframes cine-niebla { to { transform: translateX(25%); } }
+
+.cine-agua { left: 0; right: 0; bottom: 0; height: 32%; background: linear-gradient(rgba(var(--tinte2), .22), rgba(4, 10, 20, .95) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); opacity: 0; animation: cine-in 1.6s ease .4s both; }
+.cine-agua::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 7px, rgba(255, 255, 255, .05) 7px 8px); animation: cine-olas 3s linear infinite; }
+@keyframes cine-olas { to { background-position: 0 16px; } }
+
+.cine-gota { left: 50%; top: -8%; width: 3px; height: 26px; margin-left: -1.5px; border-radius: 2px; background: linear-gradient(transparent, #fff); box-shadow: 0 0 14px 4px rgba(var(--tinte), .9); animation: cine-gota 1s cubic-bezier(.55, 0, 1, .45) .3s both; }
+@keyframes cine-gota { from { top: -8%; opacity: 1; } 95% { opacity: 1; } to { top: 67%; opacity: 0; } }
+.cine-chispa { left: 50%; top: 68%; width: 120px; height: 30px; margin: -15px 0 0 -60px; border-radius: 50%; background: radial-gradient(rgba(255, 255, 255, .95), rgba(var(--tinte), .5) 40%, transparent 70%); opacity: 0; animation: cine-chispa .9s ease-out 1.28s both; }
+@keyframes cine-chispa { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(2.2); } }
+.cine-onda { left: 50%; top: 68%; width: 60px; height: 14px; margin: -7px 0 0 -30px; border-radius: 50%; border: 1.5px solid rgba(var(--tinte), .95); box-shadow: 0 0 10px rgba(var(--tinte), .6); opacity: 0; animation: cine-onda 3s cubic-bezier(.1, .6, .3, 1) var(--d) both; }
+@keyframes cine-onda { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(12); } }
+
+.cine-columna { left: 50%; bottom: 31%; width: 8px; height: 0; translate: -50% 0; background: linear-gradient(to top, #fff, rgba(var(--tinte), .65) 35%, rgba(var(--tinte), 0)); filter: blur(2px); mix-blend-mode: screen; animation: cine-columna 1.8s cubic-bezier(.2, .8, .2, 1) 2.7s both, cine-in .9s ease 4.6s reverse both; }
+@keyframes cine-columna { 0% { height: 0; width: 8px; } 55% { height: 72%; width: 30px; } 100% { height: 76%; width: min(46vh, 240px); } }
+.cine-aura { left: 50%; bottom: 30%; width: min(80vh, 460px); aspect-ratio: 1; translate: -50% 40%; border-radius: 50%; background: radial-gradient(rgba(var(--tinte), .55), rgba(var(--tinte), .12) 45%, transparent 68%); opacity: 0; animation: cine-in 1.2s ease 4.4s both, cine-aura 2.6s ease-in-out 5.6s infinite alternate; }
+@keyframes cine-aura { to { transform: scale(1.08); opacity: .8; } }
+
+.cine-criatura { left: 50%; bottom: 34%; position: absolute; height: min(48vh, 260px); width: auto; image-rendering: auto; translate: -50% 0; opacity: 0; transform: translateY(40%); filter: brightness(0) drop-shadow(0 0 2px rgba(var(--tinte), 1)) drop-shadow(0 0 14px rgba(var(--tinte), .9)); animation: cine-sube 1.9s cubic-bezier(.2, .8, .2, 1) 2.9s both, cine-enciende .9s ease-out 4.6s both, cine-flota 3.4s ease-in-out 5.6s infinite; }
+@keyframes cine-sube { from { opacity: 0; transform: translateY(40%); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes cine-enciende { from { filter: brightness(4) drop-shadow(0 0 24px rgba(255, 255, 255, 1)); } to { filter: brightness(1) drop-shadow(0 0 3px rgba(var(--tinte), .9)) drop-shadow(0 0 18px rgba(var(--tinte), .55)); } }
+@keyframes cine-flota { 50% { transform: translateY(-6px); } }
+.cine-reflejo { position: absolute; left: 50%; top: 69%; height: min(48vh, 260px); width: auto; image-rendering: auto; translate: -50% 0; transform: scaleY(-.55); transform-origin: top; opacity: 0; filter: blur(1.5px) brightness(.8); -webkit-mask: linear-gradient(#000, transparent 75%); mask: linear-gradient(#000, transparent 75%); animation: cine-reflejo .9s ease 4.7s both, cine-ondula 2.2s ease-in-out 5.6s infinite; }
+@keyframes cine-reflejo { to { opacity: .32; } }
+@keyframes cine-ondula { 50% { transform: scaleY(-.55) skewX(3deg); } }
+
+.cine-destello { inset: 0; background: radial-gradient(circle at 50% 58%, #fff, rgba(255, 255, 255, .85) 40%, rgba(var(--tinte), .3)); opacity: 0; animation: cine-flash 1.1s ease-out 4.6s both; z-index: 3; }
+@keyframes cine-flash { 0% { opacity: 0; } 8% { opacity: 1; } 100% { opacity: 0; } }
+.cine-choque { left: 50%; top: 52%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .9); box-shadow: 0 0 30px rgba(var(--tinte), .9), inset 0 0 20px rgba(var(--tinte), .6); opacity: 0; animation: cine-choque 1.2s cubic-bezier(.1, .7, .3, 1) 4.62s both; }
+@keyframes cine-choque { 0% { opacity: 1; transform: scale(.2); } 100% { opacity: 0; transform: scale(30); } }
+.cine-aurora { left: -20%; right: -20%; top: 2%; height: 48%; background: linear-gradient(100deg, transparent 12%, rgba(var(--tinte2), .28) 30%, rgba(var(--tinte), .32) 48%, rgba(210, 150, 255, .24) 66%, transparent 88%); filter: blur(14px); opacity: 0; animation: cine-in 2s ease-out 4.7s both, cine-aurora-mueve 7s ease-in-out 4.7s infinite alternate; }
+@keyframes cine-aurora-mueve { to { transform: translateX(8%) skewX(-10deg); } }
+.cine-rayos { left: 50%; top: 52%; width: 1200px; height: 1200px; margin: -600px 0 0 -600px; background: repeating-conic-gradient(rgba(var(--tinte), .13) 0deg 4deg, transparent 4deg 14deg); -webkit-mask: radial-gradient(circle, #000 5%, transparent 55%); mask: radial-gradient(circle, #000 5%, transparent 55%); opacity: 0; animation: cine-in 1.2s ease-out 4.7s both, pr-gira 40s linear 4.7s infinite; }
+
+.cine-kanji { position: absolute; left: 0; right: 0; top: 24%; z-index: 4; text-align: center; font-family: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif", Georgia, serif; font-weight: 700; font-size: clamp(54px, 22vh, 150px); letter-spacing: .35em; text-indent: .35em; background: linear-gradient(180deg, var(--oro1) 10%, var(--oro2) 50%, var(--oro3) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgba(var(--tinte), .7)); opacity: 0; animation: cine-kanji 2.6s cubic-bezier(.3, .6, .3, 1) 1.5s both; }
+@keyframes cine-kanji { 0% { opacity: 0; transform: scale(1.12); filter: blur(10px) drop-shadow(0 0 18px rgba(var(--tinte), .7)); } 30% { opacity: 1; transform: scale(1); filter: blur(0) drop-shadow(0 0 18px rgba(var(--tinte), .7)); } 72% { opacity: 1; } 100% { opacity: 0; transform: scale(.94) translateY(-10px); filter: blur(8px) drop-shadow(0 0 18px rgba(var(--tinte), .7)); } }
+
+.cine-titulo { position: absolute; left: 0; right: 0; bottom: 12.5%; z-index: 5; display: grid; justify-items: center; gap: 5px; text-align: center; pointer-events: none; }
+.cine-raya { display: flex; align-items: center; gap: 12px; opacity: 0; animation: cine-in .6s ease 5.2s both; }
+.cine-raya i { position: static !important; display: block; height: 1px; width: 0; background: linear-gradient(90deg, transparent, var(--oro2), transparent); animation: cine-raya .9s cubic-bezier(.2, .8, .2, 1) 5.2s forwards; }
+@keyframes cine-raya { to { width: min(22vw, 150px); } }
+.cine-raya small { font-family: Georgia, serif; font-size: 11px; letter-spacing: .5em; text-indent: .5em; color: var(--oro2); text-shadow: 0 0 8px rgba(var(--tinte), .6); }
+.cine-titulo b { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(20px, 5.4vh, 36px); letter-spacing: .04em; background: linear-gradient(100deg, var(--oro3) 0%, var(--oro2) 30%, #fffbe8 45%, var(--oro2) 60%, var(--oro3) 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .7)) drop-shadow(0 0 14px rgba(var(--tinte), .45)); opacity: 0; animation: cine-nombre 1s cubic-bezier(.2, .8, .2, 1) 5.5s both, cine-brillo 3s linear 6.4s infinite; }
+@keyframes cine-nombre { from { opacity: 0; transform: translateY(8px); letter-spacing: .3em; } to { opacity: 1; transform: none; letter-spacing: .04em; } }
+@keyframes cine-brillo { from { background-position: 120% 0; } to { background-position: -130% 0; } }
+.cine-leyenda { font-family: Georgia, serif; font-style: italic; font-size: 14px; color: rgba(255, 248, 232, .92); text-shadow: 0 2px 6px #000; opacity: 0; animation: cine-in 1.2s ease 6.2s both; }
+.cine-titulo em { font-style: normal; font-family: "Press Start 2P", monospace; font-size: 9px; letter-spacing: .08em; color: var(--oro2); text-shadow: 0 2px 0 #000; opacity: 0; animation: cine-in .8s ease 6.9s both; }
+.cine-toca { font-size: 11px; color: #fff; opacity: 0; animation: cine-in .4s ease 7.6s forwards, latido-suave 1.4s steps(2) 8s infinite; }
+
+.cine-vineta { inset: 0; z-index: 2; background: radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(0, 0, 0, .7) 100%); }
+.cine-particulas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.cine-franja { left: 0; right: 0; height: 10%; background: #000; z-index: 6; }
+.cine-franja.arriba { top: 0; animation: cine-franja-a 1s cubic-bezier(.2, .8, .2, 1) both; }
+.cine-franja.abajo { bottom: 0; animation: cine-franja-b 1s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes cine-franja-a { from { transform: translateY(-100%); } }
+@keyframes cine-franja-b { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .pesca-cine *, .pesca-cine { animation-duration: .01s !important; } }
+@keyframes pr-gira { to { transform: rotate(360deg); } }
+.libro-pez.celestial { background: linear-gradient(160deg, #fff6d8, #f3d98a); box-shadow: inset 0 0 0 2px #b8862e, inset 0 0 0 4px #fff0b0; }
+.libro-pez.celestial::after { content: "CELESTIAL"; color: #8a5a10; }
+.libro-detalle-arte.mitico img[src*="celestial_"] { image-rendering: pixelated; }
+.cine-titulo::before { content: ""; position: absolute; left: 0; right: 0; bottom: -30%; height: 170%; z-index: -1; background: linear-gradient(transparent, rgba(0, 0, 0, .55) 45%, rgba(0, 0, 0, .75)); opacity: 0; animation: cine-in 1s ease 5.1s both; }
+.cine-bai_suzhen .cine-titulo { bottom: 10.5%; }
+
+.cine-bai_suzhen .cine-luna, .cine-bai_suzhen .cine-reflejo { display: none; }
+.cine-pintura { position: absolute; left: 50%; bottom: 27%; height: min(62vh, 380px); aspect-ratio: 603 / 640; translate: -50% 0; animation: cine-flota 4s ease-in-out 5.6s infinite; }
+.cine-pintura .cine-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; filter: drop-shadow(0 0 22px rgba(var(--tinte), .28)); animation: cine-golpecito 1s ease-out 4.6s both; }
+@keyframes cine-golpecito { from { filter: brightness(1.9) drop-shadow(0 0 30px rgba(255, 255, 255, .9)); } to { filter: drop-shadow(0 0 22px rgba(var(--tinte), .28)); } }
+.cine-orbe { position: absolute; left: var(--x); top: var(--y); width: var(--t); aspect-ratio: 1; translate: -50% -50%; opacity: 0; filter: drop-shadow(0 0 8px rgba(255, 214, 120, .85)); animation: cine-orbe-sale .9s cubic-bezier(.2, 1.4, .4, 1) calc(4.7s + var(--i) * .13s) both, cine-orbe-flota calc(3.4s + var(--i) * .55s) ease-in-out calc(5.6s + var(--i) * .2s) infinite alternate, cine-orbe-luz 2.2s ease-in-out calc(5.6s + var(--i) * .3s) infinite alternate; }
+@keyframes cine-orbe-sale { from { opacity: 0; transform: scale(0) rotate(-90deg); } 60% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes cine-orbe-flota { 0% { transform: translate(0, 0); } 33% { transform: translate(calc(6px + var(--i) * 1px), -9px) rotate(8deg); } 66% { transform: translate(-5px, -4px) rotate(-6deg); } 100% { transform: translate(3px, 8px) rotate(4deg); } }
+@keyframes cine-orbe-luz { to { filter: drop-shadow(0 0 16px rgba(255, 224, 150, 1)) brightness(1.15); } }
+.cine-bai_suzhen .cine-titulo { bottom: 9%; }
+
+.cine-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.cine-hilo_rojo { --tinte: 255, 120, 145; --tinte2: 255, 190, 170; --oro1: #fff0ea; --oro2: #ff9aa8; --oro3: #b8243e; }
+.cine-hilo_rojo .cine-cielo { background: linear-gradient(#04030a 0%, #150b24 38%, #4a1834 58%, #1a0a16 66%, #0b0610 100%); }
+.cine-hilo_rojo .cine-luna { left: 18%; top: 11%; width: min(20vh, 110px); margin-left: calc(min(20vh, 110px) / -2); background: radial-gradient(circle at 42% 40%, #fff6f0, #f6e0d8 55%, #d8b8b0 100%); box-shadow: 0 0 60px 20px rgba(255, 220, 215, .3), 0 0 160px 60px rgba(255, 110, 140, .16); }
+.cine-hilo_rojo .cine-kanji { color: transparent; filter: drop-shadow(0 0 22px rgba(255, 70, 100, .75)); }
+.cine-hilo_rojo .cine-aura { bottom: 46%; width: min(70vh, 380px); }
+.cine-hilo_rojo .cine-rayos { top: 37%; }
+.cine-hilo_rojo .cine-titulo { bottom: 6.5%; }
+.cine-hilo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
