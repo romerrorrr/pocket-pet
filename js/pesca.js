@@ -1206,8 +1206,7 @@ export const PECES = [ {
     fuerza: 1.25,
     estilo: "saltarin",
     cuando: {
-        hora: [ "noche" ],
-        lluvia: true
+        hora: [ "noche" ]
     }
 }, {
     id: "hilo_rojo",
@@ -1223,16 +1222,15 @@ export const PECES = [ {
     fuerza: 1.25,
     estilo: "pesado",
     cuando: {
-        hora: [ "atardecer" ],
-        lluvia: true
+        hora: [ "atardecer", "noche" ]
     }
 } ];
 
 export const PECES_HD = new Set([ "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo", "gancho", "canjo", "dormilon", "pez_hielo", "huagu", "gan", "caracol", "rana_arroz", "lata_te", "remo", "picuda", "vizcaina", "barbudo", "liso", "agujeta", "pacora", "iguana", "sardinata", "tinto", "guacharaca" ]);
 
-export const PROB_MITICO = 1 / 1e3;
+export const PROB_MITICO = 1 / 300;
 
-export const PROB_CELESTIAL = 1 / 3e3;
+export const PROB_CELESTIAL = 1 / 250;
 
 export const esCelestial = p => !!(p && p.celestial);
 
@@ -1526,7 +1524,7 @@ function leer(clave, valido, porDefecto) {
 export function elegirPez(ctx, azar = Math.random) {
     const cana = CANAS[ctx.cana] || CANAS.bambu;
     const cel = PECES.find(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx) && !(ctx.yaCelestial && ctx.yaCelestial(p.id)));
-    if (cel && !ctx.sinMitico && azar() < PROB_CELESTIAL * (1 + Math.max(0, cana.suerte - 1) * .5)) return cel;
+    if (cel && !(ctx.miticoEnPartida ?? ctx.sinMitico) && azar() < PROB_CELESTIAL * (ctx.lluvia ? 2 : 1) * (1 + Math.max(0, cana.suerte - 1) * .5)) return cel;
     if (!ctx.sinMitico && azar() < probMitico(cana)) {
         const m = PECES.find(p => p.mitico && !p.celestial && p.lugar === ctx.lugar);
         if (m) return m;
@@ -1842,6 +1840,7 @@ export function iniciarPesca(contenedor, opts) {
         estacion: estacion,
         cana: idCana,
         sinMitico: !!st.yaMitico || !!miticoBloqueado(lugar),
+        miticoEnPartida: !!st.yaMitico,
         yaCelestial: yaCelestial
     });
     const PJ_X = 86;
