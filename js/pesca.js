@@ -1237,10 +1237,100 @@ export const esCelestial = p => !!(p && p.celestial);
 
 const ORBES_SERPIENTE = [ [ 25.2, 7.9, 7.4 ], [ 79.6, 16.5, 7.4 ], [ 13.8, 22.9, 7.4 ], [ 90.5, 42.4, 6.2 ], [ 9.6, 46.6, 7.9 ], [ 90.7, 58.9, 6.2 ] ];
 
+const CIELO_MITICO = {
+    dragon_jade: {
+        arriba: [ 4, 26, 24 ],
+        horizonte: [ 22, 96, 76 ],
+        agua: [ 8, 46, 40 ],
+        nube: [ 10, 40, 36 ],
+        acento: [ 120, 255, 190 ],
+        lluvia: [ 170, 255, 220 ],
+        rayo: [ 205, 255, 232 ]
+    },
+    mohan: {
+        arriba: [ 28, 12, 4 ],
+        horizonte: [ 130, 64, 18 ],
+        agua: [ 58, 32, 12 ],
+        nube: [ 40, 20, 8 ],
+        acento: [ 255, 184, 90 ],
+        lluvia: [ 255, 220, 170 ],
+        rayo: [ 255, 232, 190 ]
+    },
+    bai_suzhen: {
+        celeste: true,
+        arriba: [ 6, 10, 30 ],
+        horizonte: [ 60, 84, 140 ],
+        agua: [ 16, 26, 58 ],
+        acento: [ 200, 228, 255 ],
+        lluvia: [ 210, 230, 255 ],
+        rayo: [ 236, 246, 255 ],
+        aurora: [ [ 150, 230, 255 ], [ 220, 240, 255 ], [ 190, 170, 255 ] ]
+    },
+    hilo_rojo: {
+        celeste: true,
+        arriba: [ 22, 3, 12 ],
+        horizonte: [ 150, 28, 52 ],
+        agua: [ 56, 8, 22 ],
+        acento: [ 255, 96, 120 ],
+        lluvia: [ 255, 190, 200 ],
+        rayo: [ 255, 200, 210 ],
+        aurora: [ [ 255, 70, 100 ], [ 255, 160, 190 ], [ 255, 210, 140 ] ]
+    }
+};
+
 const LEYENDA_CELESTIAL = {
     bai_suzhen: "Under the rain on the Broken Bridge, she came back for love…",
     hilo_rojo: "Tied between two souls by the Old Man under the Moon. It may stretch across oceans, but it never breaks…"
 };
+
+const BAYER4 = [ 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 ];
+
+function nubeTormenta(w, h, P, semilla) {
+    let r = semilla * 9301 + 49297;
+    const azar = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    const cv = document.createElement("canvas");
+    cv.width = w;
+    cv.height = h;
+    const g = cv.getContext("2d"), id = g.createImageData(w, h), d = id.data;
+    const n = Math.max(3, Math.round(w / 11)), bolas = [];
+    for (let i = 0; i < n; i++) {
+        const t = i / (n - 1), rr = h * (.32 + .3 * Math.sin(t * Math.PI)) * (.8 + azar() * .3);
+        bolas.push([ w * (.1 + .8 * t) + (azar() - .5) * 5, h - 3 - rr * .75, rr ]);
+    }
+    const dentro = (x, y) => y < h - 2 && bolas.some(([bx, by, br]) => (x - bx) ** 2 + ((y - by) * 1.15) ** 2 <= br * br);
+    const osc = P.nube.map(v => v * .55), luz = P.nube.map((v, i) => v + (P.acento[i] - v) * .38), borde = P.acento.map(v => Math.min(255, v + 30));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (!dentro(x, y)) continue;
+        const arriba = !dentro(x, y - 1), arriba2 = !dentro(x, y - 2) || !dentro(x - 1, y - 2);
+        const b = BAYER4[y % 4 * 4 + x % 4] / 16, abajo = y / h;
+        const c = arriba ? borde : arriba2 ? luz : abajo > .62 + b * .25 ? osc : P.nube;
+        const o = (y * w + x) * 4;
+        d[o] = c[0];
+        d[o + 1] = c[1];
+        d[o + 2] = c[2];
+        d[o + 3] = arriba ? 220 : 245;
+    }
+    g.putImageData(id, 0, 0);
+    return cv;
+}
+
+function siluetaPez(m, x, y, dir, largo, t, a, col = "16,46,66") {
+    const cola = Math.sin(t * 9) * 1.4;
+    const capa = (ex, al) => {
+        m.fillStyle = `rgba(${col},${al})`;
+        m.beginPath();
+        m.ellipse(x, y, largo / 2 + ex, largo * .19 + ex, 0, 0, Math.PI * 2);
+        m.fill();
+        const tx = x - dir * (largo / 2 + 1), ab = largo * .22;
+        m.beginPath();
+        m.moveTo(tx + dir * 2, y);
+        m.lineTo(tx - dir * (ab + 1 + ex), y - ab - ex + cola);
+        m.lineTo(tx - dir * (ab + 1 + ex), y + ab + ex + cola);
+        m.fill();
+    };
+    capa(1.5, a * .28);
+    capa(0, a * .6);
+}
 
 export const corazonPunto = t => {
     const s = Math.sin(t);
@@ -1929,8 +2019,10 @@ export function pasoPelea(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_PESCA
     }
     s.ancho = ancho;
     s.dentro = Math.abs(s.pez - s.red) <= medio;
-    if (s.dentro) s.captura += .3 * (1 - .35 * Math.min(1, F)) * dif.recoge * dt; else s.captura -= (.13 + .12 * F) * dif.tension * dt;
+    const fuerte = pez.rareza >= 5, lento = !fuerte ? .85 : pez.celestial ? .72 : pez.mitico ? .78 : .72;
+    if (s.dentro) s.captura += .3 * lento * (1 - .35 * Math.min(1, F)) * dif.recoge * dt; else s.captura -= (.13 + .12 * F) * dif.tension * 1.1 * dt;
     s.captura = Math.min(1, s.captura);
+    if (pez.mitico) s.captura = Math.max(.03, s.captura);
     s.dist = 1 - s.captura;
     s.tension = s.dentro ? 0 : 1 - s.captura;
     if (s.captura >= 1) return "atrapado";
@@ -1986,6 +2078,7 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
             };
             programarSalto(s, pez, azar);
         }
+        if (pez.mitico) s.dist = Math.min(1.15, s.dist);
         s.captura = Math.max(0, Math.min(1, 1 - s.dist));
         if (s.dist >= 1.3) return "escapo";
         return "sigue";
@@ -2016,15 +2109,28 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
         }
     }
     const tiron = s.fase === "tiron";
+    const fuerte = pez.rareza >= 5, lento = !fuerte ? .85 : pez.celestial ? .72 : pez.mitico ? .78 : .72;
     if (recogiendo) {
-        s.dist -= .32 * cana.carrete * dif.recoge * (tiron ? .2 : 1) * (1 - .3 * F) * dt;
+        s.dist -= .32 * cana.carrete * dif.recoge * lento * (tiron ? .2 : 1) * (1 - .3 * F) * dt;
         const aviso = tiron && s.t - s.desdeTiron < .18;
-        s.tension += (tiron ? aviso ? .15 : .85 + 1.3 * F : .16 + .3 * F) * dif.tension / cana.linea * dt;
+        s.tension += (tiron ? aviso ? .15 : .85 + 1.3 * F : .16 + .3 * F) * dif.tension * 1.25 / cana.linea * dt;
     } else {
         s.tension -= .95 * dt;
-        s.dist += (tiron ? .03 + .07 * F : .015) * dt;
+        s.dist += (tiron ? .03 + .07 * F : .015) * (fuerte ? 1.4 : 1.1) * dt;
     }
     s.tension = Math.max(0, s.tension);
+    if (pez.mitico) {
+        if (s.tension >= .999) {
+            s.tension = .999;
+            s.dist += .3 * dt;
+            if (!s.aviso || s.t - s.aviso.t > 1.6) s.aviso = {
+                texto: "It's taking line! · LET GO",
+                t: s.t,
+                bien: false
+            };
+        }
+        s.dist = Math.min(1.15, s.dist);
+    }
     s.captura = Math.max(0, Math.min(1, 1 - s.dist));
     if (s.tension >= 1) return "rompio";
     if (s.dist <= 0) return "atrapado";
@@ -3037,6 +3143,28 @@ export function iniciarPesca(contenedor, opts) {
         m.clearRect(0, 0, MW, MH);
         const f = fondoDe();
         if (E.listo(f)) m.drawImage(f, 0, 0);
+        {
+            const tt = ahora / 1e3, HOR = 64;
+            if (!st.brillosAgua) st.brillosAgua = Array.from({
+                length: 40
+            }, () => ({
+                x: Math.random() * 360,
+                y: HOR + 4 + Math.random() * 92,
+                f: Math.random() * 6.28,
+                v: 2 + Math.random() * 4,
+                w: 2 + Math.floor(Math.random() * 4)
+            }));
+            for (let i = 0; i < 6; i++) {
+                m.fillStyle = `rgba(255,255,255,${(noche ? .025 : .05) + .03 * Math.sin(tt + i)})`;
+                m.fillRect(0, Math.round(HOR + 2 + (tt * 6 + i * 16) % 96), MW, 1);
+            }
+            for (const b of st.brillosAgua) {
+                const a = Math.sin(tt * 1.6 + b.f);
+                if (a < .2) continue;
+                m.fillStyle = noche ? `rgba(190,200,240,${.5 * a})` : `rgba(235,250,255,${.75 * a})`;
+                m.fillRect(Math.round((b.x + tt * b.v) % 370 - 5), Math.round(b.y), b.w, 1);
+            }
+        }
         if (momento === "amanecer" || momento === "atardecer") {
             m.fillStyle = momento === "amanecer" ? "rgba(255,170,170,0.16)" : "rgba(255,140,60,0.2)";
             m.fillRect(0, 0, MW, MH);
@@ -3046,44 +3174,163 @@ export function iniciarPesca(contenedor, opts) {
             m.fillRect(0, 0, MW, MH);
         }
         if (st.pez && st.pez.mitico && (st.estado === "pica" || st.estado === "pelea")) {
+            const P = CIELO_MITICO[st.pez.id] || CIELO_MITICO.dragon_jade, HOR = 70, tt = ahora / 1e3;
             if (!st.tormenta) {
                 st.tormenta = ahora;
-                st.proxRayo = ahora + 300;
+                st.proxRayo = ahora + 450;
+                st.gotasM = Array.from({
+                    length: 90
+                }, () => ({
+                    x: Math.random() * (MW + 60),
+                    y: Math.random() * MH,
+                    v: 140 + Math.random() * 90
+                }));
+                st.nubesM = Array.from({
+                    length: 7
+                }, (_, i) => ({
+                    x: i * 60 + Math.random() * 30,
+                    y: 4 + Math.random() * 26,
+                    w: 40 + Math.random() * 40,
+                    v: 6 + Math.random() * 8
+                }));
+                st.estrellasM = Array.from({
+                    length: 40
+                }, () => ({
+                    x: Math.random() * MW,
+                    y: Math.random() * (HOR - 8),
+                    f: Math.random() * 6.28
+                }));
             }
-            const k = Math.min(1, (ahora - st.tormenta) / 900);
-            m.fillStyle = `rgba(16,20,40,${.45 * k})`;
-            m.fillRect(0, 0, MW, MH);
+            const k = Math.min(1, (ahora - st.tormenta) / 1400), pelea = st.estado === "pelea";
+            const rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+            const cielo = m.createLinearGradient(0, 0, 0, HOR + 6);
+            cielo.addColorStop(0, rgb(P.arriba, .86 * k));
+            cielo.addColorStop(1, rgb(P.horizonte, .7 * k));
+            m.fillStyle = cielo;
+            m.fillRect(0, 0, MW, HOR + 6);
+            m.fillStyle = rgb(P.agua, .5 * k);
+            m.fillRect(0, HOR + 6, MW, MH - HOR - 6);
+            if (P.celeste) {
+                for (const e of st.estrellasM) {
+                    m.fillStyle = `rgba(255,255,255,${k * (.35 + .4 * Math.abs(Math.sin(tt * 2 + e.f)))})`;
+                    m.fillRect(Math.round(e.x), Math.round(e.y), 1, 1);
+                }
+                for (let c = 0; c < 3; c++) {
+                    const col = P.aurora[c % P.aurora.length];
+                    for (let x = 0; x < MW; x += 2) {
+                        const y = 10 + c * 9 + Math.sin(x * .028 + tt * .9 + c * 2) * 7 + Math.sin(x * .07 - tt * 1.3) * 2;
+                        const a = k * (.16 + .1 * Math.sin(x * .05 + tt * 2 + c)) * (pelea ? 1.3 : 1);
+                        m.fillStyle = rgb(col, a);
+                        m.fillRect(x, Math.round(y), 2, 10);
+                        m.fillStyle = rgb(col, a * .5);
+                        m.fillRect(x, Math.round(y) + 10, 2, 6);
+                    }
+                }
+            } else {
+                if (!st.nubesM2 || st.nubesM2.id !== st.pez.id) {
+                    st.nubesM2 = {
+                        id: st.pez.id,
+                        lista: [ [ 120, 30, 6, 4 ], [ 90, 24, 150, 14 ], [ 140, 34, 250, 2 ], [ 70, 20, 330, 18 ], [ 100, 26, 40, 22 ] ].map(([w, h, x, y], i) => ({
+                            img: nubeTormenta(w, h, P, i + 1),
+                            x: x,
+                            y: y,
+                            v: i % 2 ? 7 : 4
+                        }))
+                    };
+                }
+                const flash = st.rayo && ahora - st.rayo.t0 < 300 ? 1 - (ahora - st.rayo.t0) / 300 : 0;
+                for (const n of st.nubesM2.lista) {
+                    n.x -= n.v / 60;
+                    if (n.x < -n.img.width) n.x = MW + 4;
+                    m.globalAlpha = k * .95;
+                    m.drawImage(n.img, Math.round(n.x), n.y);
+                    if (flash > 0) {
+                        m.globalCompositeOperation = "lighter";
+                        m.globalAlpha = flash * .45;
+                        m.drawImage(n.img, Math.round(n.x), n.y);
+                        m.globalCompositeOperation = "source-over";
+                    }
+                }
+                m.globalAlpha = 1;
+                for (let c = 1; c < 3; c++) {
+                    const yb = 14 + c * 17, an = 9 + c * 3;
+                    for (let x = 0; x < MW; x += 3) {
+                        const a = k * (.1 + .08 * Math.sin(x * .02 + tt * (.5 + c * .2) + c * 2)) * (1 - c * .15);
+                        if (a <= .02) continue;
+                        m.fillStyle = rgb(P.acento, a * .55);
+                        m.fillRect(x, Math.round(yb + Math.sin(x * .015 - tt * .4 + c) * 4), 3, an);
+                    }
+                }
+                if (!st.motasM) st.motasM = Array.from({
+                    length: 26
+                }, () => ({
+                    x: Math.random() * MW,
+                    y: HOR + Math.random() * (MH - HOR),
+                    v: 6 + Math.random() * 10,
+                    f: Math.random() * 6.28
+                }));
+                for (const q of st.motasM) {
+                    q.y -= q.v / 60;
+                    if (q.y < 4) {
+                        q.y = HOR + 10 + Math.random() * (MH - HOR - 10);
+                        q.x = Math.random() * MW;
+                    }
+                    const a = k * (.4 + .4 * Math.sin(tt * 3 + q.f));
+                    m.fillStyle = rgb(P.acento, a);
+                    m.fillRect(Math.round(q.x + Math.sin(tt + q.f) * 3), Math.round(q.y), 1, 1);
+                    if (a > .6) {
+                        m.fillStyle = rgb(P.acento, (a - .6) * .8);
+                        m.fillRect(Math.round(q.x + Math.sin(tt + q.f) * 3) - 1, Math.round(q.y), 3, 1);
+                    }
+                }
+            }
+            const late = .5 + .5 * Math.sin(tt * 3);
+            m.fillStyle = rgb(P.acento, (.35 + .3 * late) * k);
+            m.fillRect(0, HOR + 5, MW, 1);
+            m.fillStyle = rgb(P.acento, (.12 + .1 * late) * k);
+            m.fillRect(0, HOR + 2, MW, 3);
+            m.fillRect(0, HOR + 6, MW, 2);
+            m.fillStyle = rgb(P.lluvia, .5 * k);
+            const nG = pelea ? st.gotasM.length : st.gotasM.length * .6;
+            for (let i = 0; i < nG; i++) {
+                const g = st.gotasM[i];
+                g.y += g.v / 60;
+                g.x -= g.v / 60 * .35;
+                if (g.y > MH) {
+                    g.y = -6;
+                    g.x = Math.random() * (MW + 60);
+                }
+                m.fillRect(Math.round(g.x), Math.round(g.y), 1, 4);
+            }
             if (ahora >= st.proxRayo) {
                 st.rayo = {
                     t0: ahora,
-                    x: 160 + Math.random() * 180,
+                    x: 150 + Math.random() * 190,
                     semilla: Math.random() * 100
                 };
-                st.proxRayo = ahora + 1600 + Math.random() * 2200;
+                st.proxRayo = ahora + (pelea ? 1300 : 1800) + Math.random() * 2e3;
                 sonar("no");
                 vibrar([ 30, 40, 60 ]);
             }
-            if (st.rayo && ahora - st.rayo.t0 < 260) {
-                const f = 1 - (ahora - st.rayo.t0) / 260;
-                m.fillStyle = `rgba(230,240,255,${.35 * f})`;
+            if (st.rayo && ahora - st.rayo.t0 < 300) {
+                const f = 1 - (ahora - st.rayo.t0) / 300;
+                m.fillStyle = rgb(P.rayo, .32 * f);
                 m.fillRect(0, 0, MW, MH);
-                m.fillStyle = `rgba(250,252,255,${f})`;
+                m.fillStyle = rgb(P.rayo, f);
                 let rx = st.rayo.x;
-                for (let ry = 0; ry < 70; ry += 3) {
+                for (let ry = 0; ry < HOR; ry += 3) {
                     rx += Math.sin(ry * 1.7 + st.rayo.semilla) * 3;
                     m.fillRect(Math.round(rx), ry, 2, 3);
+                    if (ry % 12 === 6) m.fillRect(Math.round(rx) + 2, ry + 2, 3, 1);
                 }
+                m.fillStyle = rgb(P.rayo, .6 * f);
+                m.fillRect(Math.round(rx) - 6, HOR + 6, 14, 1);
             }
         } else if (st.tormenta) st.tormenta = null;
-        m.fillStyle = noche ? "rgba(10,14,40,0.55)" : "rgba(40,84,112,0.6)";
         for (const s of st.sombras) {
             s.x += s.dir * s.v / 60;
             if (s.x > 350 || s.x < 150) s.dir *= -1;
-            const x = Math.round(s.x);
-            const y = Math.round(s.y + Math.sin(ahora / 900 + s.v) * 2);
-            m.fillRect(x - 5, y - 1, 11, 3);
-            m.fillRect(x - 4, y - 2, 9, 5);
-            m.fillRect(s.dir > 0 ? x - 8 : x + 6, y - 1, 3, 3);
+            siluetaPez(m, s.x, s.y + Math.sin(ahora / 900 + s.v) * 2, s.dir, 10 + s.v * .5, ahora / 1e3 + s.v, noche ? .75 : .85, noche ? "6,10,30" : "16,46,66");
         }
         const respira = Math.floor(ahora / 800) % 2 && st.estado !== "pelea" ? 0 : -1;
         E.mascotaEn(m, {
@@ -3140,25 +3387,53 @@ export function iniciarPesca(contenedor, opts) {
                 const raro = st.pez ? st.pez.rareza : 0;
                 const dx = Math.sin(ahora / 160) * 3;
                 if (raro >= 4) {
-                    const oro = raro >= 5;
-                    const lat = .5 + .5 * Math.sin(ahora / 180);
-                    m.fillStyle = oro ? `rgba(255,214,90,${.25 + .25 * lat})` : `rgba(150,220,255,${.2 + .2 * lat})`;
-                    m.fillRect(Math.round(x - tam - 4 + dx), y + 1, Math.round(tam * 2 + 8), 7);
-                    m.fillRect(Math.round(x - tam - 1 + dx), y, Math.round(tam * 2 + 2), 9);
-                    for (let i = 0; i < (oro ? 7 : 4); i++) {
-                        const vida = (ahora / 900 + i * .37) % 1;
-                        const px = x + dx + Math.sin(i * 2.1 + ahora / 400) * (tam + 3);
-                        const py = y + 4 - vida * 22;
-                        m.fillStyle = oro ? i % 2 ? "rgb(255,250,210)" : "rgb(255,206,80)" : i % 2 ? "rgb(240,250,255)" : "rgb(160,220,255)";
-                        m.fillRect(Math.round(px), Math.round(py), 1, 1);
-                        if (vida < .5) {
-                            m.fillRect(Math.round(px) - 1, Math.round(py), 3, 1);
-                            m.fillRect(Math.round(px), Math.round(py) - 1, 1, 3);
+                    const acB = st.pez.mitico ? (CIELO_MITICO[st.pez.id] || CIELO_MITICO.dragon_jade).acento : raro >= 5 ? [ 255, 210, 110 ] : [ 150, 220, 255 ];
+                    const lat = .5 + .5 * Math.sin(ahora / 260), R = 14 + tam + lat * 3;
+                    m.globalCompositeOperation = "lighter";
+                    m.save();
+                    m.translate(x + dx, y + 4);
+                    m.scale(1, .38);
+                    const gl = m.createRadialGradient(0, 0, 0, 0, 0, R);
+                    gl.addColorStop(0, `rgba(${acB[0]},${acB[1]},${acB[2]},${.42 + .18 * lat})`);
+                    gl.addColorStop(.45, `rgba(${acB[0]},${acB[1]},${acB[2]},${.16 + .08 * lat})`);
+                    gl.addColorStop(1, `rgba(${acB[0]},${acB[1]},${acB[2]},0)`);
+                    m.fillStyle = gl;
+                    m.fillRect(-R, -R, R * 2, R * 2);
+                    m.restore();
+                    for (let i = 0; i < (raro >= 5 ? 6 : 4); i++) {
+                        const vida = (ahora / 1400 + i * .29) % 1, a = Math.sin(vida * Math.PI);
+                        const px = Math.round(x + dx + Math.sin(i * 2.3 + ahora / 700) * (tam + 6)), py = Math.round(y + 2 - vida * 18);
+                        m.fillStyle = `rgba(${acB[0]},${acB[1]},${acB[2]},${.9 * a})`;
+                        m.fillRect(px, py, 1, 1);
+                        if (a > .6) {
+                            m.fillStyle = `rgba(255,255,255,${(a - .6) * 2})`;
+                            m.fillRect(px - 2, py, 5, 1);
+                            m.fillRect(px, py - 2, 1, 5);
                         }
                     }
+                    m.globalCompositeOperation = "source-over";
                 }
-                m.fillStyle = raro >= 5 ? "rgba(120,80,10,0.6)" : noche ? "rgba(6,10,30,0.6)" : "rgba(30,60,80,0.55)";
-                m.fillRect(Math.round(x - tam + dx), y + 3, Math.round(tam * 2), 3);
+                {
+                    const tir = p.fase === "tiron", va = Math.cos(ahora / 160) > 0 ? 1 : -1, fz = tir ? 1 : .55;
+                    const esp = raro >= 5 ? "255,236,170" : raro >= 4 ? "200,236,255" : noche ? "200,210,240" : "240,250,255";
+                    for (let k = 1; k < 8; k++) {
+                        const al = (.55 - k * .06) * fz;
+                        m.fillStyle = `rgba(${esp},${al})`;
+                        const ex = Math.round(x + dx - va * k * 2.4), ab = k * (tir ? 1 : .7);
+                        m.fillRect(ex, Math.round(y + 3 - ab * .6), 2, 1);
+                        m.fillRect(ex, Math.round(y + 4 + ab * .6), 2, 1);
+                    }
+                    for (let i = 0; i < 2; i++) {
+                        const k = (ahora / (tir ? 500 : 900) + i / 2) % 1, r = 3 + k * (tam + 8);
+                        m.strokeStyle = `rgba(${esp},${.5 * (1 - k) * fz})`;
+                        m.lineWidth = 1;
+                        m.beginPath();
+                        m.ellipse(x + dx + .5, y + 3.5, r, r * .32, 0, 0, Math.PI * 2);
+                        m.stroke();
+                    }
+                    m.fillStyle = `rgba(${esp},${.7 * fz})`;
+                    for (let i = 0; i < (tir ? 6 : 3); i++) m.fillRect(Math.round(x + dx - 4 + (ahora / 50 + i * 41) % 9), y + 2 + i % 2, 1, 1);
+                }
                 if (p.fase === "tiron") {
                     m.fillStyle = "rgba(240,250,255,0.85)";
                     for (let i = 0; i < 6; i++) m.fillRect(x - 6 + (ahora / 40 + i * 37) % 13, y - 1 - i % 3, 1, 1);
@@ -3174,33 +3449,59 @@ export function iniciarPesca(contenedor, opts) {
                     const i = st.pez && !st.pez.mitico ? E.img(`pesca/pez_${st.pez.id}.png`) : null;
                     const fx = x, fy = Math.round(y - 6 - alto);
                     let rad = 10;
+                    const acS = st.pez && st.pez.mitico ? (CIELO_MITICO[st.pez.id] || CIELO_MITICO.dragon_jade).acento : st.pez && st.pez.rareza >= 5 ? [ 255, 214, 110 ] : [ 255, 255, 255 ];
+                    for (let j = 0; j < 14; j++) {
+                        const a = -Math.PI / 2 + (j / 13 - .5) * 2, vida = (k * 1.3 + j * .07) % 1, v = 10 + j % 4 * 4;
+                        m.fillStyle = `rgba(235,248,255,${.85 * (1 - vida)})`;
+                        m.fillRect(Math.round(x + Math.cos(a) * v * vida), Math.round(y + 1 + Math.sin(a) * v * vida + 14 * vida * vida), 1 + j % 2, 1);
+                    }
                     if (i && E.listo(i)) {
                         m.drawImage(i, Math.round(fx - i.naturalWidth / 2), Math.round(fy - i.naturalHeight / 2));
                         rad = Math.max(i.naturalWidth, i.naturalHeight) / 2 + 3;
                     } else {
-                        m.fillStyle = "rgba(10,20,16,0.85)";
+                        const col = m.createLinearGradient(0, y + 2, 0, fy - 14);
+                        col.addColorStop(0, "rgba(235,248,255,0.85)");
+                        col.addColorStop(1, "rgba(235,248,255,0)");
+                        m.fillStyle = col;
                         m.beginPath();
-                        m.ellipse(fx, fy, 16, 7, 0, 0, Math.PI * 2);
+                        m.moveTo(fx - 7, y + 2);
+                        m.quadraticCurveTo(fx - 3, fy, fx, fy - 14);
+                        m.quadraticCurveTo(fx + 3, fy, fx + 7, y + 2);
                         m.fill();
-                        rad = 19;
+                        m.globalCompositeOperation = "lighter";
+                        const gl = m.createRadialGradient(fx, fy, 0, fx, fy, 16);
+                        gl.addColorStop(0, `rgba(${acS[0]},${acS[1]},${acS[2]},0.55)`);
+                        gl.addColorStop(1, `rgba(${acS[0]},${acS[1]},${acS[2]},0)`);
+                        m.fillStyle = gl;
+                        m.fillRect(fx - 16, fy - 16, 32, 32);
+                        m.globalCompositeOperation = "source-over";
+                        for (let j = 0; j < 10; j++) {
+                            const a = j / 10 * Math.PI * 2 + k * 3;
+                            m.fillStyle = "rgba(245,252,255,0.9)";
+                            m.fillRect(Math.round(fx + Math.cos(a) * 9), Math.round(fy - 4 + Math.sin(a) * 5), 1, 1);
+                        }
+                        rad = 17;
                     }
-                    for (let j = 0; j < 6; j++) {
-                        m.fillStyle = "rgba(230,246,255,0.9)";
-                        m.fillRect(Math.round(x - 12 + j * 5), Math.round(y + 1 - j % 2 * 2 - alto * .15), 2, 2);
-                    }
-                    m.lineWidth = 1;
-                    m.strokeStyle = "rgba(40,24,28,0.9)";
+                    const err = Math.abs(p.t - (p.salto.t0 + p.salto.dur)), listo = err < .3 && k >= .5;
+                    const cR = listo ? [ 150, 255, 160 ] : [ 255, 222, 110 ];
+                    m.lineWidth = 3;
+                    m.strokeStyle = "rgba(255,255,255,0.14)";
                     m.beginPath();
                     m.arc(fx, fy, rad, 0, Math.PI * 2);
                     m.stroke();
-                    m.strokeStyle = "rgba(255,240,170,0.9)";
+                    m.lineWidth = 1;
+                    m.strokeStyle = "rgba(255,255,255,0.7)";
                     m.beginPath();
-                    m.arc(fx, fy, rad + .8, 0, Math.PI * 2);
+                    m.arc(fx, fy, rad, 0, Math.PI * 2);
                     m.stroke();
                     const ro = rad + 22 * Math.max(0, 1 - k);
-                    m.lineWidth = 2;
-                    const err = Math.abs(p.t - (p.salto.t0 + p.salto.dur));
-                    m.strokeStyle = err < .3 && k >= .5 ? "rgb(140,255,150)" : "rgb(255,220,90)";
+                    m.lineWidth = 4;
+                    m.strokeStyle = `rgba(${cR[0]},${cR[1]},${cR[2]},0.25)`;
+                    m.beginPath();
+                    m.arc(fx, fy, ro, 0, Math.PI * 2);
+                    m.stroke();
+                    m.lineWidth = 1.5;
+                    m.strokeStyle = `rgb(${cR[0]},${cR[1]},${cR[2]})`;
                     m.beginPath();
                     m.arc(fx, fy, ro, 0, Math.PI * 2);
                     m.stroke();
@@ -3212,34 +3513,46 @@ export function iniciarPesca(contenedor, opts) {
                     if (E.listo(i)) m.drawImage(i, Math.round(x - i.naturalWidth / 2), Math.round(y - 4 - Math.sin(Math.PI * k) * 16 - i.naturalHeight / 2));
                 }
             }
+            const tp = st.estado === "pica" ? (ahora - st.t) / 1e3 : -1, hundido = tp > .25;
             m.fillStyle = "rgb(226,58,58)";
-            m.fillRect(x - 1, y - 4, 3, 3);
-            m.fillStyle = "rgb(250,250,250)";
-            m.fillRect(x - 1, y - 1, 3, 2);
+            m.fillRect(x - 1, y - 4 + (hundido ? 3 : 0), 3, hundido ? 2 : 3);
+            if (!hundido) {
+                m.fillStyle = "rgb(250,250,250)";
+                m.fillRect(x - 1, y - 1, 3, 2);
+            }
             m.fillStyle = noche ? "rgba(170,180,230,0.7)" : "rgba(210,236,240,0.9)";
-            const onda = st.estado === "pica" ? 3 + Math.floor(ahora / 120) % 3 : 3;
-            m.fillRect(x - onda - 1, y + 1, onda * 2 + 3, 1);
+            m.fillRect(x - 4, y + 1, 9, 1);
             if (st.estado === "pica") {
                 const raro = st.pez ? st.pez.rareza : 0;
-                const triple = !!(st.pez && st.pez.mitico);
-                const doble = raro >= 4;
-                const bx = x - (triple ? 10 : doble ? 7 : 4);
-                const by = y - 17 + Math.floor(ahora / 150) % 2;
-                if (raro >= 5) {
-                    const k = ahora % 600 / 600;
-                    m.fillStyle = `rgba(255,214,90,${.8 * (1 - k)})`;
-                    const r = Math.round(4 + k * 14);
-                    m.fillRect(x - r, y + 1, r * 2 + 1, 1);
-                    m.fillRect(x - r + 3, y + 3, r * 2 - 5, 1);
+                const n = st.pez && st.pez.mitico ? 3 : raro >= 4 ? 2 : 1;
+                const ac = st.pez && st.pez.mitico ? (CIELO_MITICO[st.pez.id] || CIELO_MITICO.dragon_jade).acento : raro >= 5 ? [ 255, 214, 90 ] : [ 255, 255, 255 ];
+                m.lineWidth = 1;
+                for (let i = 0; i < 3; i++) {
+                    const k = (tp * .9 + i / 3) % 1;
+                    m.strokeStyle = `rgba(${ac[0]},${ac[1]},${ac[2]},${.7 * (1 - k)})`;
+                    m.beginPath();
+                    m.ellipse(x + .5, y + 2.5, 3 + k * 20, (3 + k * 20) * .32, 0, 0, Math.PI * 2);
+                    m.stroke();
                 }
-                m.fillStyle = "rgb(24,22,30)";
-                m.fillRect(bx - 1, by - 1, triple ? 22 : doble ? 16 : 10, 11);
-                m.fillStyle = triple ? "rgb(150,236,190)" : raro >= 5 ? "rgb(255,222,110)" : doble ? "rgb(214,236,255)" : "rgb(252,248,238)";
-                m.fillRect(bx, by, triple ? 20 : doble ? 14 : 8, 9);
-                m.fillStyle = triple ? "rgb(20,70,50)" : raro >= 5 ? "rgb(170,60,20)" : "rgb(214,70,64)";
-                for (const ox of triple ? [ 4, 9, 14 ] : doble ? [ 4, 8 ] : [ 3 ]) {
-                    m.fillRect(bx + ox, by + 1, 2, 5);
-                    m.fillRect(bx + ox, by + 7, 2, 1);
+                if (tp < .4) {
+                    const f = 1 - tp / .4;
+                    m.fillStyle = `rgba(255,255,240,${f})`;
+                    m.fillRect(x - 7, y, 15, 1);
+                    m.fillRect(x, y - 7, 1, 15);
+                    m.fillRect(x - 2, y - 2, 5, 5);
+                }
+                for (let i = 0; i < 3; i++) {
+                    const k = (tp * 1.4 + i / 3) % 1;
+                    m.globalAlpha = Math.max(0, k < .2 ? k / .2 : 1 - (k - .2) / .8);
+                    for (let q = 0; q < n; q++) {
+                        const ex = Math.round(x - 1 + (q - (n - 1) / 2) * 4 + Math.sin(k * 6 + i) * 2), ey = Math.round(y - 8 - k * 16);
+                        m.fillStyle = "rgb(36,26,34)";
+                        m.fillRect(ex - 1, ey - 1, 4, 10);
+                        m.fillStyle = "rgb(255,250,240)";
+                        m.fillRect(ex, ey, 2, 5);
+                        m.fillRect(ex, ey + 6, 2, 2);
+                    }
+                    m.globalAlpha = 1;
                 }
             }
         }
@@ -3365,7 +3678,7 @@ export function iniciarPesca(contenedor, opts) {
                 cambiar("pica", ahora);
                 vibrar(40);
                 sonar("encuentro");
-            } else if (st.estado === "pica" && ahora - st.t > D.ventana) {
+            } else if (st.estado === "pica" && ahora - st.t > D.ventana * (st.pez && st.pez.rareza >= 5 ? 1.8 : 1)) {
                 escapar(ahora, "Too slow! It got away…");
             } else if (st.estado === "pelea" && modo !== "red") {
                 const dt = Math.min(.05, Math.max(0, (ahora - st.ultimo) / 1e3));

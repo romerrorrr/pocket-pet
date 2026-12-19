@@ -71,21 +71,21 @@ export function iniciarFaroles(contenedor, opts) {
         proximo: 0,
         vivo: true,
         raf: 0,
-        deseos: [ ...DESEOS ].sort((() => Math.random() - .5))
+        deseos: [ ...DESEOS ].sort(() => Math.random() - .5)
     };
     const pausa = crearPausa(area, {
         activa: () => st.vivo && st.estado === "jugando"
     });
-    cablearVolver(contenedor, (() => {
+    cablearVolver(contenedor, () => {
         if (!st.vivo) return;
         if (st.estado === "eligiendo") alSalir(); else terminar(true);
-    }));
-    cablearDificultad(contenedor, CLAVE, (d => {
+    });
+    cablearDificultad(contenedor, CLAVE, d => {
         dif = d;
         D = DIFICULTADES_FAROLES[dif];
         $("far-record").textContent = `${dif.toUpperCase()} · BEST ${leerRecordFaroles(dif)}`;
         empezar();
-    }));
+    });
     function empezar() {
         L.medir();
         st.estado = "jugando";
@@ -104,12 +104,12 @@ export function iniciarFaroles(contenedor, opts) {
         st.fila = [];
         st.botes = Array.from({
             length: D.botes
-        }, ((_, i) => ({
+        }, (_, i) => ({
             x: L.W / D.botes * i + Math.random() * 40,
             y: 82 + i * (64 / D.botes) + Math.random() * 6,
             v: (i % 2 ? -1 : 1) * (14 + Math.random() * 8) * D.vel,
             w: 30
-        })));
+        }));
         for (let i = 0; i < 6; i++) soltarUno(true);
         sonar("tocar");
         aviso("Gather the loose lanterns ♥", 2600);
@@ -135,16 +135,16 @@ export function iniciarFaroles(contenedor, opts) {
         st.yo.ty = Math.max(AGUA_Y + 8, Math.min(ALTO - 4, y));
     };
     area.addEventListener("pointerdown", mover);
-    area.addEventListener("pointermove", (e => {
+    area.addEventListener("pointermove", e => {
         if (e.buttons || e.pointerType === "touch") mover(e);
-    }));
+    });
     function cartelito(id, texto, ms) {
         const el = $(id);
         if (!el) return;
         el.textContent = texto;
         el.classList.remove("oculto");
         clearTimeout(el._t);
-        el._t = setTimeout((() => el && el.classList.add("oculto")), ms);
+        el._t = setTimeout(() => el && el.classList.add("oculto"), ms);
     }
     const aviso = (t, ms = 1600) => cartelito("far-aviso", t, ms);
     const deseo = () => cartelito("far-deseo", st.deseos[st.juntados % st.deseos.length], 1800);
@@ -288,7 +288,7 @@ export function iniciarFaroles(contenedor, opts) {
                     if (!f.recien) f.vx = Math.sign(f.vx) * (3 + Math.random() * 5);
                 }
             }
-            st.sueltos = st.sueltos.filter((f => f.x > -20 && f.x < L.W + 20));
+            st.sueltos = st.sueltos.filter(f => f.x > -20 && f.x < L.W + 20);
             for (const f of st.sueltos) {
                 if (!f.recien && Math.hypot(f.x - yo.x, f.y - yo.y) < 13) {
                     f.juntado = true;
@@ -296,7 +296,7 @@ export function iniciarFaroles(contenedor, opts) {
                     for (let k = 0; k < (f.oro ? 3 : 1); k++) st.fila.push({
                         x: cola.x,
                         y: cola.y,
-                        oro: f.oro
+                        oro: f.oro && k === 0
                     });
                     st.juntados += 1;
                     st.mejorFila = Math.max(st.mejorFila, st.fila.length);
@@ -312,7 +312,7 @@ export function iniciarFaroles(contenedor, opts) {
                     if (f.oro) aviso("Golden lantern: +3!", 1300); else if (st.juntados % 4 === 1) deseo();
                 }
             }
-            st.sueltos = st.sueltos.filter((f => !f.juntado));
+            st.sueltos = st.sueltos.filter(f => !f.juntado);
             for (const b of st.botes) {
                 b.x += b.v * dt;
                 if (b.x < -b.w) b.x = L.W + b.w;
@@ -340,28 +340,28 @@ export function iniciarFaroles(contenedor, opts) {
         } else if (st.estado === "subiendo") {
             const k = (ahora - st.tFin) / 1e3;
             st.yo.y -= dt * 40 * Math.min(1, k);
-            st.fila.forEach(((f, i) => {
+            st.fila.forEach((f, i) => {
                 if (k > i * .05) f.y -= dt * (36 + i % 3 * 6);
                 f.x += Math.sin(ahora / 400 + i) * dt * 6;
-            }));
+            });
         }
         const tt = ahora;
-        const cosas = [ ...st.botes.map((b => ({
+        const cosas = [ ...st.botes.map(b => ({
             y: b.y + 4,
             f: () => bote(b, tt)
-        }))), ...st.sueltos.map((f => ({
+        })), ...st.sueltos.map(f => ({
             y: f.y,
             f: () => {
                 if (!f.recien || Math.floor(tt / 120) % 2) farol(f.x, f.y, tt, {
                     oro: f.oro
                 });
             }
-        }))), ...st.fila.map((f => ({
+        })), ...st.fila.map(f => ({
             y: f.y,
             f: () => farol(f.x, f.y, tt, {
                 oro: f.oro
             })
-        }))) ];
+        })) ];
         if (st.estado !== "eligiendo") cosas.push({
             y: st.yo.y,
             f: () => {
@@ -373,7 +373,7 @@ export function iniciarFaroles(contenedor, opts) {
                 const hx = Math.round(st.yo.x) - 2;
                 const hy = Math.round(st.yo.y) - 24 + Math.floor(tt / 400) % 2;
                 ctx.fillStyle = "rgb(246,150,180)";
-                [ [ 0, 0 ], [ 1, 0 ], [ 3, 0 ], [ 4, 0 ], [ 0, 1 ], [ 1, 1 ], [ 2, 1 ], [ 3, 1 ], [ 4, 1 ], [ 1, 2 ], [ 2, 2 ], [ 3, 2 ], [ 2, 3 ] ].forEach((([dx, dy]) => ctx.fillRect(hx + dx, hy + dy, 1, 1)));
+                [ [ 0, 0 ], [ 1, 0 ], [ 3, 0 ], [ 4, 0 ], [ 0, 1 ], [ 1, 1 ], [ 2, 1 ], [ 3, 1 ], [ 4, 1 ], [ 1, 2 ], [ 2, 2 ], [ 3, 2 ], [ 2, 3 ] ].forEach(([dx, dy]) => ctx.fillRect(hx + dx, hy + dy, 1, 1));
             }
         });
         if (st.fila.length) {
@@ -384,7 +384,7 @@ export function iniciarFaroles(contenedor, opts) {
             for (const f of st.fila) ctx.lineTo(Math.round(f.x) + .5, Math.round(f.y) - 5.5);
             ctx.stroke();
         }
-        cosas.sort(((a, b) => a.y - b.y)).forEach((c => c.f()));
+        cosas.sort((a, b) => a.y - b.y).forEach(c => c.f());
         for (const c of st.chispas) {
             c.x += c.vx * dt;
             c.y += c.vy * dt;
@@ -392,7 +392,7 @@ export function iniciarFaroles(contenedor, opts) {
             ctx.fillStyle = `rgba(255,220,140,${Math.max(0, c.vida * 1.6)})`;
             ctx.fillRect(Math.round(c.x), Math.round(c.y), 1, 1);
         }
-        st.chispas = st.chispas.filter((c => c.vida > 0));
+        st.chispas = st.chispas.filter(c => c.vida > 0);
     }
     st.raf = requestAnimationFrame(cuadro);
     function terminar(apurado = false) {
@@ -404,7 +404,7 @@ export function iniciarFaroles(contenedor, opts) {
         st.estado = "subiendo";
         st.tFin = pausa.ahora();
         if (puntos && !apurado) aviso(`${puntos} lantern${puntos === 1 ? "" : "s"} rise to the sky ♥`, 2400);
-        setTimeout((() => {
+        setTimeout(() => {
             if (!st.vivo) return;
             st.estado = "fin";
             alTerminar({
@@ -414,7 +414,7 @@ export function iniciarFaroles(contenedor, opts) {
                 nuevoRecord: nuevoRecord,
                 dificultad: dif
             });
-        }), apurado || !puntos ? 300 : 2600);
+        }, apurado || !puntos ? 300 : 2600);
     }
     return {
         destruir() {
@@ -431,11 +431,11 @@ export function iniciarFaroles(contenedor, opts) {
             sueltos: st.sueltos.length
         }),
         _irAlMasCercano() {
-            const f = st.sueltos.find((x => !x.recien));
+            const f = st.sueltos.find(x => !x.recien);
             if (!f) return false;
             st.yo.x = st.yo.tx = f.x;
             st.yo.y = st.yo.ty = f.y;
-            st.botes.forEach((b => b.y = -50));
+            st.botes.forEach(b => b.y = -50);
             return true;
         },
         _boteEnLaFila() {
