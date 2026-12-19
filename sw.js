@@ -1,4 +1,4 @@
-const VERSION = "baozi-1090054f84";
+const VERSION = "baozi-e27c11207c";
 
 const HASHES = {
     "./assets/pesca/pez_hilo_rojo.png": "a792469a365a",
@@ -1128,7 +1128,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "aa44560dd0b5",
+    "./css/style.css": "aea1ec132181",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "bcec71be91dd",
@@ -1177,7 +1177,7 @@ const HASHES = {
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "f2cd48548616",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/pesca.js": "af5725ae5362",
+    "./js/pesca.js": "8d058b3d1ebe",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d2f0e7dda534",
     "./js/pieza_datos.js": "bb4ebcf16e65",
