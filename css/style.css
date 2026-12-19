@@ -6837,3 +6837,7 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .nc:not(.editando) [data-nc="disenos"] { display: none; }
 .nc-aviso { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; font-family: "Press Start 2P", monospace; font-size: 9px; color: #fff3d0; background: rgba(30, 20, 30, .9); border: 2px solid #f0c860; padding: 8px 12px; pointer-events: none; }
 .nc-aviso.oculto { display: none; }
+
+.libro-pez img.libro-sellado { filter: none; opacity: 1; image-rendering: pixelated; width: 108px; height: auto; animation: sellado-brilla 2.4s ease-in-out infinite; }
+.libro-detalle-arte img.libro-sellado { filter: none; opacity: 1; image-rendering: pixelated; width: 240px; max-height: none; height: auto; animation: sellado-brilla 2.4s ease-in-out infinite; }
+@keyframes sellado-brilla { 50% { filter: drop-shadow(0 0 6px rgba(120, 230, 170, .7)); } }
