@@ -1,4 +1,4 @@
-const VERSION = "baozi-27e7e58846";
+const VERSION = "baozi-dd1beae110";
 
 const HASHES = {
     "./assets/pesca/pez_hilo_rojo.png": "a792469a365a",
@@ -1177,7 +1177,7 @@ const HASHES = {
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "f2cd48548616",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/pesca.js": "7c172a84a7c1",
+    "./js/pesca.js": "fbe263bed67a",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d2f0e7dda534",
     "./js/pieza_datos.js": "bb4ebcf16e65",
