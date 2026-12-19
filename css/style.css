@@ -6972,3 +6972,46 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .pesca-cine.en-prologo *, .pesca-cine.en-prologo *::before, .pesca-cine.en-prologo *::after { animation-play-state: paused !important; }
 .pesca-cine.en-prologo > :not(.cine-prologo) { visibility: hidden; }
 .cine-prologo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; }
+
+.juego-ambiente { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; image-rendering: pixelated; pointer-events: none; z-index: 0; }
+
+.libro-lista { position: relative; background-position: center 70%; background-size: cover; background-repeat: no-repeat; image-rendering: pixelated; }
+.libro-nuevos { margin-left: 6px; padding: 1px 4px; font-style: normal; font-size: 9px; color: #fff; background: #d8463c; box-shadow: 0 0 0 1px #7a1e1a; animation: libro-late 1.2s ease-in-out infinite; }
+@keyframes libro-late { 50% { transform: scale(1.08); } }
+.libro-pez.nuevo { position: relative; box-shadow: inset 0 0 0 2px #e0573f, 0 0 10px rgba(255, 140, 90, 0.45); }
+.libro-pez.nuevo::after { content: "NEW!"; position: absolute; top: 2px; right: 2px; padding: 1px 3px; font-size: 8px; color: #fff; background: #d8463c; transform: rotate(8deg); box-shadow: 1px 1px 0 #7a1e1a; }
+.libro-detalle-arte.con-escena { position: relative; align-self: stretch; margin: 8px 0; border: 3px solid var(--tinta); box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25), inset 0 0 0 2px rgba(255, 255, 255, 0.5); background-position: center 75%; background-size: cover; background-repeat: no-repeat; image-rendering: pixelated; overflow: hidden; }
+.libro-detalle-arte.con-escena::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(255, 255, 240, 0.35), transparent 60%); pointer-events: none; }
+.libro-detalle-arte.con-escena > img { position: relative; animation: libro-flota 3.2s ease-in-out infinite; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.18)); }
+.libro-detalle-arte.con-escena.sin > img:not(.libro-sellado) { animation: none; filter: brightness(0) opacity(0.45); }
+.libro-detalle-arte.con-escena > img.libro-sellado { filter: drop-shadow(0 0 8px rgba(255, 240, 200, 0.6)); }
+.libro-detalle .libro-volver { position: absolute; z-index: 4; background: var(--papel); }
+.libro-detalle-arte.con-escena.leyenda > img { filter: drop-shadow(2px 0 0 rgba(255, 214, 90, 0.95)) drop-shadow(-2px 0 0 rgba(255, 214, 90, 0.95)) drop-shadow(0 2px 0 rgba(255, 214, 90, 0.95)) drop-shadow(0 -2px 0 rgba(255, 214, 90, 0.95)); }
+@keyframes libro-flota { 50% { transform: translateY(-6px) rotate(-1.5deg); } }
+.libro-sello-nuevo { position: absolute; z-index: 3; top: 14px; left: 30%; padding: 4px 10px; font-family: var(--fuente-display); font-size: 16px; color: #d8463c; border: 3px solid #d8463c; background: rgba(255, 250, 240, 0.85); transform: rotate(-12deg); animation: libro-sello 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; pointer-events: none; }
+@keyframes libro-sello { from { opacity: 0; transform: rotate(-12deg) scale(2.4); } to { opacity: 1; transform: rotate(-12deg) scale(1); } }
+
+.pesca-salto { position: relative; display: grid; place-items: center; }
+.pesca-tarjeta.con-salto .pesca-salto img { animation: pesca-salta 0.62s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.pesca-tarjeta.con-salto.leyenda .pesca-salto img { animation: pesca-salta 0.62s cubic-bezier(0.2, 1.4, 0.4, 1) both, pesca-flota 1s steps(2) 0.7s infinite; }
+@keyframes pesca-salta { 0% { opacity: 0; transform: translateY(44px) scale(0.55) rotate(-24deg); } 45% { opacity: 1; transform: translateY(-10px) scale(1.08) rotate(8deg); } 75% { transform: translateY(2px) scale(0.98) rotate(-2deg); } 100% { transform: none; } }
+.pesca-gota { position: absolute; left: 50%; bottom: 10%; width: 4px; height: 4px; background: rgb(150, 210, 240); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7); opacity: 0; animation: pesca-gota 0.7s ease-out var(--d) both; }
+@keyframes pesca-gota { 0% { opacity: 1; transform: rotate(var(--a)) translateX(4px); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(46px) translateY(14px); } }
+.pesca-sello { position: absolute; z-index: 3; top: -10px; right: -12px; padding: 3px 7px; font-family: var(--fuente-display); font-size: 9px; letter-spacing: 0.04em; transform: rotate(9deg); animation: pesca-sello 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.35s both; box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3); white-space: nowrap; }
+.pesca-sello.nuevo { color: #fff; background: #d8463c; outline: 2px solid #7a1e1a; }
+.pesca-sello.record { color: rgb(110, 60, 0); background: linear-gradient(rgb(255, 236, 150), rgb(240, 186, 60)); outline: 2px solid rgb(150, 90, 10); }
+@keyframes pesca-sello { from { opacity: 0; transform: rotate(9deg) scale(2.2); } to { opacity: 1; transform: rotate(9deg) scale(1); } }
+.pesca-tarjeta.con-salto { position: absolute; }
+.pesca-tarjeta.raro .pesca-sello, .pesca-tarjeta.epico .pesca-sello, .pesca-tarjeta.leyenda .pesca-sello { top: auto; bottom: -12px; right: -14px; }
+
+.tarjeta-juego { animation: juego-entra 0.38s cubic-bezier(0.2, 1.4, 0.4, 1) calc(var(--i, 0) * 0.05s) both; transition: transform 0.12s; }
+@keyframes juego-entra { from { opacity: 0; transform: translateY(14px) scale(0.92); } to { opacity: 1; transform: none; } }
+.tarjeta-juego .juego-arte { position: relative; background-size: cover; background-position: center 70%; image-rendering: pixelated; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--tinta); overflow: hidden; }
+.tarjeta-juego .juego-arte::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, rgba(255, 250, 235, 0.55), rgba(255, 250, 235, 0.08) 70%); }
+.tarjeta-juego .juego-arte img { position: relative; animation: juego-mece 2.6s ease-in-out calc(var(--i, 0) * -0.37s) infinite; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25)); }
+@keyframes juego-mece { 50% { transform: translateY(-3px); } }
+@media (hover: hover) { .tarjeta-juego:hover { transform: translateY(-2px) rotate(-1deg); } .tarjeta-juego:hover .juego-arte img { animation: juego-salta 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); } }
+.tarjeta-juego:active .juego-arte img { animation: juego-salta 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes juego-salta { 40% { transform: translateY(-8px) scale(1.08); } 100% { transform: none; } }
+.juego-best.con-record { opacity: 1; padding: 0 6px; color: rgb(120, 70, 0); background: linear-gradient(rgb(255, 234, 150), rgb(244, 196, 80)); box-shadow: 0 0 0 1px rgb(150, 96, 20); }
+@media (prefers-reduced-motion: reduce) { .tarjeta-juego, .tarjeta-juego .juego-arte img { animation: none; } }
