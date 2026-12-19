@@ -1,4 +1,4 @@
-const VERSION = "baozi-02233da881";
+const VERSION = "baozi-2f1e7d922c";
 
 const HASHES = {
     "./assets/pesca/mitico_sellado.png": "0ef592bd99b6",
@@ -1120,7 +1120,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "6356fbd2597a",
+    "./css/style.css": "57e2d35101a8",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "bcec71be91dd",
@@ -1169,7 +1169,7 @@ const HASHES = {
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "f2cd48548616",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/pesca.js": "1334db5a6a46",
+    "./js/pesca.js": "372cfe820e9d",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d2f0e7dda534",
     "./js/pieza_datos.js": "bb4ebcf16e65",
@@ -1185,7 +1185,7 @@ const HASHES = {
     "./js/tejo.js": "44976aebc764",
     "./js/tele.js": "ae0d51aa5cd8",
     "./js/tele_canales.js": "4808183c56bd",
-    "./js/tienda.js": "56805c9baf2c",
+    "./js/tienda.js": "62e17ed6780d",
     "./js/torre.js": "afdebba22b1e",
     "./js/ventana.js": "be426db4c592",
     "./js/ventana_cuartos_datos.js": "6677a1fd61c0",
