@@ -54,7 +54,9 @@ import { Tienda, porId as productoTienda } from "./tienda.js";
 
 import { leerRecord } from "./juego.js";
 
-import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS } from "./pesca.js";
+import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto } from "./nuestroCuarto.js";
+
+import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -148,7 +150,8 @@ function guardarTodo() {
         preguntas: preguntasReg.aObjeto(),
         meses: mesesReg,
         restaurante: restauranteReg.aObjeto(),
-        fiestaCo: FiestaCo.aObjeto()
+        fiestaCo: FiestaCo.aObjeto(),
+        nuestroCuarto: nuestroReg.aObjeto()
     });
 }
 
@@ -249,6 +252,8 @@ let amigos = new RegistroAmigos;
 
 let tienda = new Tienda;
 
+let nuestroReg = new NuestroCuarto;
+
 let deseos = Deseos.desdeObjeto(null, DESEOS_PROPIOS);
 
 let jardin = new Jardin;
@@ -307,6 +312,49 @@ function cargarPesca(datos) {
     for (const [id, cm] of Object.entries(datos.grande || {})) if (pezPorId(id) && Number.isFinite(cm) && cm > 0) pescaReg.grande[id] = Math.round(cm);
     for (const [id, n] of Object.entries(datos.libro || {})) if (pezPorId(id) && Number.isFinite(n) && n > 0) pescaReg.libro[id] = Math.floor(n);
     pescaReg.pecera = (datos.pecera || []).filter(id => PECES_DE_PECERA.has(id)).slice(-4);
+    const d = datos.dia;
+    if (d && typeof d === "object" && typeof d.fecha === "string") {
+        pescaReg.dia = {
+            fecha: d.fecha
+        };
+        for (const l of [ "lago", "rio" ]) {
+            const x = d[l] || {};
+            pescaReg.dia[l] = {
+                prog: [ 0, 1, 2 ].map(i => Math.max(0, Math.floor(Number((x.prog || [])[i]) || 0))),
+                hecho: [ 0, 1, 2 ].map(i => !!(x.hecho || [])[i]),
+                pez: !!x.pez
+            };
+        }
+    }
+}
+
+function diaDePesca() {
+    const hoy = claveDelDia();
+    if (!pescaReg.dia || pescaReg.dia.fecha !== hoy) {
+        pescaReg.dia = {
+            fecha: hoy
+        };
+        for (const l of [ "lago", "rio" ]) pescaReg.dia[l] = {
+            prog: [ 0, 0, 0 ],
+            hecho: [ false, false, false ],
+            pez: false
+        };
+    }
+    return pescaReg.dia;
+}
+
+function delDiaPesca(lugar) {
+    const d = diaDePesca();
+    const x = d[lugar];
+    return {
+        pez: pezDelDia(d.fecha, lugar),
+        pagado: x.pez,
+        encargos: encargosDelDia(d.fecha, lugar).map((e, i) => ({
+            ...e,
+            prog: Math.min(e.n, x.prog[i]),
+            hecho: x.hecho[i]
+        }))
+    };
 }
 
 registrarAccesoriosExtra(() => tienda.accesorios());
@@ -746,6 +794,7 @@ function arrancar() {
         mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
         restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
         FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
+        nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
         if (restauranteReg.reembolso) {
             tienda.monedas += restauranteReg.reembolso;
             restauranteReg.reembolso = 0;
@@ -1067,6 +1116,7 @@ function renderVistaActual() {
             libro: PECES.map(p => ({
                 id: p.id,
                 hd: PECES_HD.has(p.id),
+                mitico: !!p.mitico,
                 nombre: p.nombre,
                 lugar: p.lugar,
                 rareza: p.rareza,
@@ -3946,6 +3996,7 @@ function abrirLibroPeces() {
     const datosLibro = PECES.map(p => ({
         id: p.id,
         hd: PECES_HD.has(p.id),
+        mitico: !!p.mitico,
         nombre: p.nombre,
         lugar: p.lugar,
         rareza: p.rareza,
@@ -5397,6 +5448,8 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
             mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
             restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
             FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
+            nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
+            nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
             mascota.actualizarTiempo(Date.now());
             mensaje(`Backup restored${nFotos ? ` (+${nFotos} ${nFotos === 1 ? "photo" : "photos"})` : ""}. Welcome back, Baozi!`, "ok");
             setTimeout(() => location.reload(), 1800);
@@ -5646,7 +5699,8 @@ function iniciarPescaJuego() {
         sonar: n => Sonido.sonar(n),
         vibrar: vibrar,
         alTerminar: terminarPesca,
-        alSalir: volverALaTele
+        alSalir: volverALaTele,
+        delDia: delDiaPesca
     });
 }
 
@@ -5663,7 +5717,29 @@ function terminarPesca(r = {}) {
     }
     mascota.resultadoMinijuego(buenos.length, Date.now());
     diario.anotarJuego(puntos);
-    const monedasPesca = tienda.ganarPorJuego("pesca", r).monedas + (nuevoRecord && puntos > 0 ? tienda.ganar("record") : 0);
+    const miticos = peces.map(pezPorId).filter(p => p && p.mitico);
+    const monedasMitico = miticos.reduce((n, p) => n + tienda.ganar("mitico", p.monedas || 0), 0);
+    let monedasDia = 0;
+    const hechos = [];
+    if (r.lugar === "lago" || r.lugar === "rio") {
+        const d = diaDePesca();
+        const x = d[r.lugar];
+        const pz = pezDelDia(d.fecha, r.lugar);
+        if (!x.pez && peces.includes(pz)) {
+            x.pez = true;
+            monedasDia += tienda.ganar("pez_dia", PREMIO_PEZ_DEL_DIA);
+        }
+        encargosDelDia(d.fecha, r.lugar).forEach((e, i) => {
+            if (x.hecho[i]) return;
+            for (const c of capturas) x.prog[i] += cuentaPara(e, c);
+            if (x.prog[i] >= e.n) {
+                x.hecho[i] = true;
+                monedasDia += tienda.ganar("encargo", e.premio);
+                hechos.push(e);
+            }
+        });
+    }
+    const monedasPesca = tienda.ganarPorJuego("pesca", r).monedas + (nuevoRecord && puntos > 0 ? tienda.ganar("record") : 0) + monedasMitico + monedasDia;
     eventoDeseo({
         tipo: "pesca",
         peces: peces,
@@ -5675,9 +5751,9 @@ function terminarPesca(r = {}) {
     vibrar(buenos.length ? [ 20, 40, 20 ] : 20);
     Sonido.sonar(buenos.length ? "hito" : "mimo");
     controller.vista = "feedback";
-    const titulo = nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : buenos.length ? `${buenos.length} fish!` : "No fish today…";
+    const titulo = miticos.length ? `${miticos[0].nombre}!!` : nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : buenos.length ? `${buenos.length} fish!` : "No fish today…";
     const nombres = nuevos.map(id => pezPorId(id).nombre.replace(/…$/, "")).join(", ");
-    const sub = nuevos.length ? `New in your fish book: ${nombres}` : `${puntos} points · best ${record}`;
+    const sub = nuevos.length ? `New in your fish book: ${nombres}` : hechos.length ? `Dock board: ${hechos.map(e => e.texto).join(" · ")} ✓` : `${puntos} points · best ${record}`;
     conTransicion(() => R.renderFeedback(screenEl, titulo, {
         especial: buenos.length ? "euforico" : "decepcionado",
         sub: sub
@@ -6010,6 +6086,8 @@ window.addEventListener("beforeunload", () => {
 });
 
 window.__mochi = {
+    nuestro: () => nuestroReg,
+    abrirNuestro: () => abrirNuestro(),
     get vista() {
         return controller.vista;
     },
@@ -6098,3 +6176,47 @@ window.__mochi = {
 };
 
 arrancar();
+
+let nuestroAbierto = null;
+
+function abrirNuestro() {
+    if (nuestroAbierto || !tienda.tiene("nuestro_cuarto")) return null;
+    const peces = PECES.filter(p => (pescaReg.libro[p.id] || 0) > 0 && p.rareza > 0);
+    const cat = catalogoNuestro({
+        cuartos: tienda.cuartos(),
+        decos: decosDelCuarto(),
+        peces: peces,
+        sellados: [ ...lugaresReg ? lugaresReg.desbloqueados : [] ],
+        muebles: [ "mueble_sofa", "mueble_librero", "mueble_lampara", "mueble_alfombra" ].filter(id => tienda.tiene(id))
+    });
+    const companero = mudanza && mudanza.estado === "vive" ? companeroId() : null;
+    Sonido.sonar("tocar");
+    nuestroAbierto = abrirNuestroCuarto({
+        arte: arte,
+        cuarto: nuestroReg,
+        catalogo: cat,
+        sonar: n => Sonido.sonar(n),
+        personajes: [ Personaje.actual(), companero ].filter(Boolean),
+        mascota: tienda.mascota || null,
+        alGuardar: () => guardarTodo(),
+        alUsar: id => setTimeout(() => tocarObjeto(id), 60),
+        alCerrar: () => {
+            nuestroAbierto = null;
+        }
+    });
+    return nuestroAbierto;
+}
+
+(() => {
+    const b = document.createElement("button");
+    b.className = "nc-puerta oculto";
+    b.type = "button";
+    b.setAttribute("aria-label", "Our Room");
+    b.textContent = "OUR ROOM";
+    b.addEventListener("click", () => abrirNuestro());
+    document.body.appendChild(b);
+    setInterval(() => {
+        const ver = !!mascota && controller.vista === "cara" && !nuestroAbierto && tienda.tiene("nuestro_cuarto") && !lenteAbierto && !finalOcupado();
+        b.classList.toggle("oculto", !ver);
+    }, 400);
+})();

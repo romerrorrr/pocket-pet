@@ -146,6 +146,46 @@ export const CATALOGO = [ {
     arte: "mascotas/gato_sentado.png",
     texto: "A little black cat. Naps a lot."
 }, {
+    id: "nuestro_cuarto",
+    tipo: "estudio",
+    nombre: "Our Room",
+    precio: 4e3,
+    semana: 0,
+    arte: "tienda/cuarto_nuestro.png",
+    texto: "An empty room that's all yours. Decorate it with everything you've collected ♥"
+}, {
+    id: "mueble_sofa",
+    tipo: "mueble",
+    nombre: "Velvet sofa",
+    precio: 500,
+    semana: 0,
+    arte: "cuarto2/mueble_sofa.png",
+    texto: "A soft pink sofa for two. For Our Room ♥"
+}, {
+    id: "mueble_librero",
+    tipo: "mueble",
+    nombre: "Bookshelf",
+    precio: 450,
+    semana: 0,
+    arte: "cuarto2/mueble_librero.png",
+    texto: "Books, a little plant and room for more. For Our Room."
+}, {
+    id: "mueble_lampara",
+    tipo: "mueble",
+    nombre: "Floor lamp",
+    precio: 300,
+    semana: 0,
+    arte: "cuarto2/mueble_lampara.png",
+    texto: "A warm lamp for cozy nights. For Our Room."
+}, {
+    id: "mueble_alfombra",
+    tipo: "mueble",
+    nombre: "Round rug",
+    precio: 250,
+    semana: 0,
+    arte: "cuarto2/mueble_alfombra.png",
+    texto: "A round woven rug. For Our Room."
+}, {
     id: "te",
     tipo: "cuarto",
     nombre: "Tea house",

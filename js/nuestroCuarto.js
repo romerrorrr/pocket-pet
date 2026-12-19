@@ -1,0 +1,929 @@
+import { mascotaEn } from "./fiesta_escena.js";
+
+export const W = 360, H = 160, PISO_Y = 118;
+
+export const ESTILOS = [ [ "depto", "Apartment" ], [ "te", "Tea house" ], [ "bote", "Houseboat" ], [ "cabana", "Cabin" ], [ "finca", "Finca" ], [ "guatape", "Guatapé" ], [ "cartagena", "Cartagena" ], [ "chunjie", "Festival" ] ];
+
+const NOMBRE_ESTILO = Object.fromEntries(ESTILOS);
+
+const MAX_PIEZAS = 80;
+
+const OBJETOS_CUARTO = [ [ "heladera", "Fridge", "Furniture", "piso" ], [ "tele", "TV", "Furniture", "piso" ], [ "mesita", "Low table", "Furniture", "piso" ], [ "radio", "Record player", "Furniture", "piso" ], [ "balde", "Basket", "Furniture", "piso" ], [ "farol", "Lamp", "Lights", "techo" ], [ "corcho", "Board", "Wall", "pared" ], [ "calendario", "Calendar", "Wall", "pared" ], [ "botiquin", "Little cabinet", "Wall", "pared" ], [ "camara", "Camera", "Wall", "pared" ] ];
+
+export const PESTANAS = [ "All", "Furniture", "Wall", "Lights", "Plants", "Fishing", "Souvenirs", "Decor" ];
+
+const MUEBLES_FONDO = {
+    depto: [ [ "ventana", "Window & sideboard", "Furniture", "piso" ] ],
+    te: [ [ "ventana", "Moon window", "Furniture", "piso" ], [ "biombo", "Folding screen", "Furniture", "piso" ], [ "persiana", "Bamboo blind", "Wall", "pared" ], [ "rollo", "Scroll", "Wall", "pared" ] ],
+    bote: [ [ "ventana", "Arch window & chest", "Furniture", "piso" ], [ "red", "Fishing net", "Wall", "pared" ], [ "remos", "Oars", "Furniture", "piso" ] ],
+    cabana: [ [ "ventana", "Window & firewood", "Furniture", "piso" ], [ "chimenea", "Fireplace", "Furniture", "piso" ], [ "pino", "Little pine", "Plants", "piso" ] ],
+    finca: [ [ "ventana", "Window & shelf", "Furniture", "piso" ], [ "tejido", "Woven wall & hat", "Wall", "pared" ], [ "sacos", "Coffee sacks", "Furniture", "piso" ] ],
+    guatape: [ [ "puerta", "Yellow door", "Furniture", "piso" ], [ "ventana", "Window & cabinet", "Furniture", "piso" ], [ "rosas", "Roses", "Plants", "piso" ] ],
+    cartagena: [ [ "ventana", "Mirror window & dresser", "Furniture", "piso" ], [ "fuente", "Courtyard window", "Wall", "pared" ], [ "silla", "Wicker chair", "Furniture", "piso" ] ],
+    chunjie: [ [ "ventana", "Moon window & altar", "Furniture", "piso" ], [ "puerta", "Red door", "Furniture", "piso" ], [ "leon", "Lion head", "Decor", "piso" ] ]
+};
+
+const FUNCIONAN = new Set([ "heladera", "tele", "mesita", "radio", "balde", "farol", "corcho", "calendario", "botiquin", "camara" ]);
+
+const LUCES = {
+    farol: [ 58, 1 ],
+    luces: [ 34, .7 ],
+    farolitos: [ 34, .7 ],
+    estufa: [ 40, .8 ],
+    chimenea: [ 70, 1 ],
+    tele: [ 30, .5 ]
+};
+
+const RECUERDOS = new Set([ "westlake", "longjing", "lingyin", "leifeng" ]);
+
+const DECOS_TECHO = new Set([ "luces", "farolitos", "banderin" ]);
+
+const DECOS_PARED = new Set([ "poster", "cuadro", "postal", "fu", "orquidea" ]);
+
+const DECOS_PLANTA = new Set([ "bonsai", "maceta", "orquidea" ]);
+
+export class NuestroCuarto {
+    constructor() {
+        this.piezas = [];
+        this.estilo = {
+            pared: "depto",
+            zocalo: "depto",
+            piso: "depto"
+        };
+        this.guardados = [ null, null, null ];
+        this.iniciado = false;
+    }
+    aObjeto() {
+        return {
+            piezas: this.piezas.map(p => ({
+                ...p
+            })),
+            estilo: {
+                ...this.estilo
+            },
+            guardados: this.guardados.map(g => g ? JSON.parse(JSON.stringify(g)) : null),
+            iniciado: this.iniciado
+        };
+    }
+    static desdeObjeto(o) {
+        const c = new NuestroCuarto;
+        if (!o || typeof o !== "object") return c;
+        if (Array.isArray(o.piezas)) c.piezas = o.piezas.filter(p => p && typeof p.id === "string" && Number.isFinite(p.x) && Number.isFinite(p.y)).slice(0, MAX_PIEZAS).map(p => ({
+            id: p.id,
+            x: Math.round(p.x),
+            y: Math.round(p.y),
+            f: !!p.f
+        }));
+        for (const k of [ "pared", "zocalo", "piso" ]) if (o.estilo && NOMBRE_ESTILO[o.estilo[k]]) c.estilo[k] = o.estilo[k];
+        c.iniciado = !!o.iniciado || c.piezas.length > 0;
+        if (Array.isArray(o.guardados)) c.guardados = [ 0, 1, 2 ].map(i => {
+            const g = o.guardados[i];
+            if (!g || typeof g !== "object") return null;
+            const d = NuestroCuarto.desdeObjeto({
+                piezas: g.piezas,
+                estilo: g.estilo
+            });
+            return {
+                piezas: d.piezas,
+                estilo: d.estilo
+            };
+        });
+        return c;
+    }
+}
+
+export const MUEBLES_TIENDA = [ [ "mueble_sofa", "Velvet sofa", "Furniture", "piso" ], [ "mueble_librero", "Bookshelf", "Furniture", "piso" ], [ "mueble_lampara", "Floor lamp", "Lights", "piso" ], [ "mueble_alfombra", "Round rug", "Decor", "alfombra" ] ];
+
+const ANIM = {
+    farolitos: [ 4, t => Math.floor(t / 450) % 4 ],
+    banderin: [ 4, t => Math.floor(t / 380) % 4 ],
+    orquidea: [ 4, t => Math.floor(t / 650) % 4 ],
+    bonsai: [ 2, t => t % 6100 < 700 ? 1 : 0 ],
+    maceta: [ 3, t => {
+        const r = t % 5300;
+        return r < 640 ? [ 1, 0, 2, 0 ][Math.floor(r / 160)] : 0;
+    } ],
+    ovni: [ 3, t => Math.floor(t / 500) % 3 ],
+    poster: [ 3, t => Math.floor(t / 800) % 3 ],
+    chiva: [ 2, t => {
+        const r = t % 9e3;
+        return r < 1500 ? Math.floor(r / 110) % 2 : 0;
+    } ],
+    peluche: [ 3, t => t % 9100 < 300 ? 2 : t % 4300 < 170 ? 1 : 0 ],
+    bola_nieve: [ 4, t => Math.floor(t / 600) % 4 ],
+    gato_suerte: [ 3, t => [ 0, 1, 2, 1 ][Math.floor(t / 260) % 4] ]
+};
+
+export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces = [], sellados: sellados = [], muebles: muebles = []}) {
+    const L = [];
+    const temas = [ "depto", ...cuartos.filter(t => NOMBRE_ESTILO[t] && t !== "depto") ];
+    for (const t of temas) {
+        for (const [a, nombre, pestana, donde] of MUEBLES_FONDO[t] || []) L.push({
+            id: `x:${t}_${a}`,
+            src: `cuarto2/${t}_${a}.png`,
+            nombre: nombre,
+            de: NOMBRE_ESTILO[t],
+            pestana: pestana,
+            donde: donde,
+            base: a
+        });
+        for (const [a, nombre, pestana, donde] of OBJETOS_CUARTO) L.push({
+            id: `${t}:${a}`,
+            src: t === "depto" ? `pieza/${a}.png` : `pieza/${t}/${a}.png`,
+            nombre: nombre,
+            de: NOMBRE_ESTILO[t],
+            pestana: pestana,
+            donde: donde,
+            base: a,
+            usa: FUNCIONAN.has(a)
+        });
+    }
+    L.push({
+        id: "x:monstera",
+        src: "cuarto2/monstera.png",
+        nombre: "Monstera",
+        de: "Apartment",
+        pestana: "Plants",
+        donde: "piso"
+    });
+    for (const [id, nombre, pestana, donde] of MUEBLES_TIENDA) if (muebles.includes(id)) L.push({
+        id: `m:${id}`,
+        src: `cuarto2/${id}.png`,
+        nombre: nombre,
+        de: "Shop",
+        pestana: pestana,
+        donde: donde,
+        base: id === "mueble_lampara" ? "farol" : id
+    });
+    for (const id of sellados) if (RECUERDOS.has(id)) L.push({
+        id: `r:${id}`,
+        src: `pieza/recuerdo_${id}.png`,
+        nombre: {
+            westlake: "West Lake",
+            longjing: "Longjing",
+            lingyin: "Lingyin",
+            leifeng: "Leifeng"
+        }[id],
+        de: "Souvenir",
+        pestana: "Souvenirs",
+        donde: "piso"
+    });
+    for (const d of decos) {
+        const donde = DECOS_TECHO.has(d.id) ? "techo" : DECOS_PARED.has(d.id) ? "pared" : "piso";
+        const an = ANIM[d.id] && d.arte && d.arte.replace("/deco_", "/anim_");
+        L.push({
+            id: `d:${d.id}`,
+            src: d.arte,
+            nombre: d.nombre,
+            de: "Decoration",
+            pestana: DECOS_PLANTA.has(d.id) ? "Plants" : DECOS_TECHO.has(d.id) ? "Lights" : "Decor",
+            donde: donde,
+            base: d.id,
+            anim: an ? {
+                src: an,
+                n: ANIM[d.id][0],
+                cuadro: ANIM[d.id][1]
+            } : null
+        });
+    }
+    for (const p of peces) L.push({
+        id: `p:${p.id}`,
+        src: `pesca/pez_${p.id}.png`,
+        nombre: p.nombre,
+        de: p.mitico ? "Mythic scroll" : "Fish trophy",
+        pestana: "Fishing",
+        donde: "pared",
+        placa: p.mitico ? "rollo" : "marco"
+    });
+    return L;
+}
+
+export function abrirNuestroCuarto(o) {
+    const cat = new Map(o.catalogo.map(c => [ c.id, c ]));
+    const cuarto = o.cuarto;
+    cuarto.piezas = cuarto.piezas.filter(p => cat.has(p.id));
+    cuarto.iniciado = true;
+    const sonar = n => {
+        try {
+            o.sonar && o.sonar(n);
+        } catch (e) {}
+    };
+    const imgs = new Map;
+    const img = src => {
+        if (!imgs.has(src)) {
+            const i = new Image;
+            i.onload = () => pintar();
+            i.src = o.arte(src);
+            imgs.set(src, i);
+        }
+        return imgs.get(src);
+    };
+    const listo = i => i && i.complete && i.naturalWidth > 0;
+    setTimeout(() => o.catalogo.forEach(c => img(c.src)), 0);
+    const placas = new Map;
+    function placa(src, tipo) {
+        if (placas.has(src)) return placas.get(src);
+        const p = img(src);
+        if (!listo(p)) return null;
+        if (tipo === "rollo") {
+            const w = Math.ceil(p.naturalWidth / 2) + 12, h = Math.ceil(p.naturalHeight / 2) + 16;
+            const c = document.createElement("canvas");
+            c.width = w + 4;
+            c.height = h + 6;
+            const x = c.getContext("2d");
+            x.imageSmoothingEnabled = false;
+            x.fillStyle = "#3a2a1a";
+            x.fillRect(2, 3, w, h);
+            x.fillStyle = "#f4ead2";
+            x.fillRect(3, 4, w - 2, h - 2);
+            x.fillStyle = "#e4d6b4";
+            x.fillRect(3, h - 2, w - 2, 1);
+            x.fillStyle = "#b0302c";
+            x.fillRect(w - 6, h - 8, 4, 4);
+            x.drawImage(p, 0, 0, p.naturalWidth, p.naturalHeight, 8, 9, Math.ceil(p.naturalWidth / 2), Math.ceil(p.naturalHeight / 2));
+            for (const y of [ 0, h + 2 ]) {
+                x.fillStyle = "#1e4a36";
+                x.fillRect(0, y, w + 4, 4);
+                x.fillStyle = "#5aa07a";
+                x.fillRect(1, y + 1, w + 2, 1);
+                x.fillStyle = "#d6b05c";
+                x.fillRect(0, y + 1, 1, 2);
+                x.fillRect(w + 3, y + 1, 1, 2);
+            }
+            x.fillStyle = "#6a4a2a";
+            x.fillRect((w >> 1) + 1, 0, 2, 1);
+            placas.set(src, c);
+            return c;
+        }
+        const w = p.naturalWidth + 8, h = p.naturalHeight + 8;
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h + 3;
+        const x = c.getContext("2d");
+        x.fillStyle = "#28180f";
+        x.fillRect(0, 0, w, h);
+        x.fillStyle = "#5c3a28";
+        x.fillRect(1, 1, w - 2, h - 2);
+        x.fillStyle = "#7a5036";
+        x.fillRect(2, 2, w - 4, h - 4);
+        x.fillStyle = "#9c6c48";
+        x.fillRect(2, 2, w - 4, 1);
+        x.drawImage(p, 4, 4);
+        x.fillStyle = "#785a28";
+        x.fillRect((w >> 1) - 4, h - 2, 8, 4);
+        x.fillStyle = "#d6b05c";
+        x.fillRect((w >> 1) - 3, h - 1, 6, 2);
+        placas.set(src, c);
+        return c;
+    }
+    const dibujo = id => {
+        const c = cat.get(id);
+        if (!c) return null;
+        if (c.placa) return placa(c.src, c.placa);
+        const i = img(c.src);
+        return listo(i) ? i : null;
+    };
+    const tam = id => {
+        const d = dibujo(id);
+        return d ? [ d.naturalWidth || d.width, d.naturalHeight || d.height ] : [ 16, 16 ];
+    };
+    const raiz = document.createElement("div");
+    raiz.className = "nc";
+    raiz.innerHTML = `\n      <div class="nc-escena"><canvas width="${W}" height="${H}"></canvas></div>\n      <div class="nc-arriba">\n        <button class="nc-btn" data-nc="cerrar" aria-label="Back">‹</button>\n        <span class="nc-titulo">✦ OUR ROOM ✦</span>\n        <span class="nc-barrita oculto">\n          <button class="nc-btn" data-nc="voltear">↔ Flip</button>\n          <button class="nc-btn" data-nc="adelante">▲ Front</button>\n          <button class="nc-btn" data-nc="atras">▼ Back</button>\n          <button class="nc-btn" data-nc="guardar">⌂ Put away</button>\n        </span>\n        <span class="nc-esp"></span>\n        <button class="nc-btn" data-nc="deshacer">↶ Undo</button>\n        <button class="nc-btn rosa" data-nc="estilo">✿ Style</button>\n        <button class="nc-btn" data-nc="disenos">▤ Layouts</button>\n        <button class="nc-btn verde" data-nc="editar">✎ Decorate</button>\n        <button class="nc-btn verde" data-nc="listo">✓ Done</button>\n      </div>\n      <div class="nc-cajon"></div>`;
+    document.body.appendChild(raiz);
+    const canvas = raiz.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    const cajon = raiz.querySelector(".nc-cajon");
+    const barrita = raiz.querySelector(".nc-barrita");
+    const st = {
+        editando: cuarto.piezas.length === 0,
+        sel: -1,
+        pestana: "All",
+        panel: "cosas",
+        historia: [],
+        arrastre: null
+    };
+    const foto = () => JSON.stringify(cuarto.aObjeto());
+    const recordar = () => {
+        st.historia.push(foto());
+        if (st.historia.length > 40) st.historia.shift();
+    };
+    function tejer(src, y0, y1) {
+        const t = img(src);
+        if (!listo(t)) return;
+        for (let x = 0; x < W; x += t.naturalWidth) for (let y = y0; y < y1; y += t.naturalHeight) {
+            const w = Math.min(t.naturalWidth, W - x), h = Math.min(t.naturalHeight, y1 - y);
+            ctx.drawImage(t, 0, 0, w, h, x, y, w, h);
+        }
+    }
+    function pintar() {
+        ctx.clearRect(0, 0, W, H);
+        tejer(`cuarto2/pared_${cuarto.estilo.pared}.png`, 6, 92);
+        tejer(`cuarto2/zocalo_${cuarto.estilo.zocalo}.png`, 92, PISO_Y);
+        tejer(`cuarto2/piso_${cuarto.estilo.piso}.png`, PISO_Y, H);
+        ctx.fillStyle = "#24170f";
+        ctx.fillRect(0, 0, W, 6);
+        ctx.fillStyle = "#4a2f22";
+        ctx.fillRect(0, 3, W, 1);
+        let g = ctx.createLinearGradient(0, 6, 0, 16);
+        g.addColorStop(0, "rgba(20,10,10,.35)");
+        g.addColorStop(1, "rgba(20,10,10,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 6, W, 10);
+        g = ctx.createLinearGradient(0, PISO_Y, 0, PISO_Y + 6);
+        g.addColorStop(0, "rgba(10,6,6,.45)");
+        g.addColorStop(1, "rgba(10,6,6,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, PISO_Y, W, 6);
+        if (st.editando) {
+            ctx.fillStyle = "rgba(255,255,255,.16)";
+            for (let x = 4; x < W; x += 8) for (let y = 10; y < H; y += 8) ctx.fillRect(x, y, 1, 1);
+        }
+        const cosas = cuarto.piezas.map((p, i) => {
+            const c = cat.get(p.id);
+            const h = tam(p.id)[1];
+            return {
+                k: c && c.donde === "piso" ? p.y + h : c && c.donde === "alfombra" ? 0 : c && c.donde === "techo" ? 999 : -1,
+                i: i,
+                p: p
+            };
+        });
+        if (!st.editando) for (const a of actores) cosas.push({
+            k: a.pie,
+            a: a
+        });
+        cosas.sort((u, v) => u.k === -1 && v.k === -1 ? u.i - v.i : u.k - v.k || (u.i || 0) - (v.i || 0));
+        for (const c of cosas) {
+            if (c.a) {
+                dibujarActor(c.a);
+                continue;
+            }
+            const p = c.p, i = c.i;
+            const d = dibujo(p.id);
+            if (!d) continue;
+            const [w, h] = tam(p.id);
+            if (cat.get(p.id).donde === "piso" && p.y + h > PISO_Y + 1) {
+                ctx.fillStyle = "rgba(10,6,6,.28)";
+                ctx.fillRect(p.x + 2, p.y + h - 1, w - 4, 2);
+            }
+            const ci = cat.get(p.id);
+            let dd = d, sx = 0, fw = w, fh = h, ox = 0, oy = 0;
+            if (ci.base === "ventana" && nocheAhora()) {
+                const v = img(ci.src.replace(".png", nocheAhora() === 1 ? "_noche.png" : "_atardecer.png"));
+                if (listo(v)) dd = v;
+            }
+            if (ci.anim) {
+                const a = img(ci.anim.src);
+                if (listo(a)) {
+                    dd = a;
+                    fw = Math.floor(a.naturalWidth / ci.anim.n);
+                    fh = a.naturalHeight;
+                    sx = ci.anim.cuadro(performance.now()) * fw;
+                    ox = Math.round((w - fw) / 2);
+                    oy = h - fh;
+                }
+            }
+            ctx.save();
+            if (p.f) {
+                ctx.translate(p.x + w, p.y);
+                ctx.scale(-1, 1);
+            } else ctx.translate(p.x, p.y);
+            ctx.drawImage(dd, sx, 0, fw, fh, ox, oy, fw, fh);
+            if (ci.base === "chimenea") llamas(18, 66, 101);
+            ctx.restore();
+            if (st.editando && i === st.sel) {
+                ctx.strokeStyle = st.arrastre ? libre(p) ? "#7ce07c" : "#ff6060" : "#f0c860";
+                ctx.setLineDash([ 2, 2 ]);
+                ctx.lineWidth = 1;
+                ctx.strokeRect(p.x - 1.5, p.y - 1.5, w + 3, h + 3);
+                ctx.setLineDash([]);
+            }
+        }
+        if (!st.editando) noche();
+        for (const c of corazones) {
+            const t = (performance.now() - c.t0) / 1e3;
+            if (t > 1.2) continue;
+            ctx.globalAlpha = 1 - t / 1.2;
+            ctx.fillStyle = "#ff6f94";
+            const x = Math.round(c.x), y = Math.round(c.y - t * 16);
+            ctx.fillRect(x - 2, y, 2, 2);
+            ctx.fillRect(x + 1, y, 2, 2);
+            ctx.fillRect(x - 3, y + 1, 7, 2);
+            ctx.fillRect(x - 2, y + 3, 5, 1);
+            ctx.fillRect(x - 1, y + 4, 3, 1);
+            ctx.fillRect(x, y + 5, 1, 1);
+            ctx.globalAlpha = 1;
+        }
+    }
+    function llamas(x0, x1, base) {
+        const ahora = performance.now();
+        const n = Math.floor((x1 - x0 - 8) / 5);
+        for (let i = 0; i <= n; i++) {
+            const cx = x0 + 6 + i * 5;
+            const centro = 1 - Math.abs(i - n / 2) / (n / 2 + 1);
+            const t = ahora / 140 + i * 2.3;
+            const alto = Math.max(2, Math.round((7 + 9 * centro) * (.75 + .25 * Math.sin(t) + .12 * Math.sin(t * 2.7))));
+            for (let k = 0; k < alto; k++) {
+                const ancho = Math.max(0, Math.round(2.4 * (1 - k / alto)));
+                const dx = Math.round(Math.sin(t * 1.3 + k * .5) * (k / alto) * 1.5);
+                for (let xx = cx - ancho; xx <= cx + ancho; xx++) {
+                    const borde = Math.abs(xx - cx) >= ancho;
+                    ctx.fillStyle = k < 2 || !borde ? k > alto * .6 ? "rgb(255,170,70)" : "rgb(255,226,140)" : "rgb(236,104,48)";
+                    ctx.fillRect(xx + dx, base - k, 1, 1);
+                }
+            }
+        }
+        for (let i = 0; i < 3; i++) {
+            const t = (ahora / 1100 + i * .37) % 1;
+            const x = x0 + 12 + (i * 17 + Math.floor(ahora / 1100) * 7) % (x1 - x0 - 20);
+            ctx.fillStyle = `rgba(255,200,110,${(1 - t).toFixed(2)})`;
+            ctx.fillRect(Math.round(x + Math.sin(t * 9) * 2), Math.round(base - 18 - t * 20), 1, 1);
+        }
+    }
+    const corazones = [];
+    const actores = [];
+    let x0 = 150;
+    for (const q of o.personajes || []) {
+        actores.push({
+            tipo: "personaje",
+            quien: q,
+            x: x0,
+            pie: 150,
+            meta: x0,
+            paso: -1,
+            espejo: false,
+            espera: 2 + Math.random() * 3
+        });
+        x0 += 70;
+    }
+    if (o.mascota) actores.push({
+        tipo: "mascota",
+        quien: o.mascota,
+        x: 90,
+        pie: 146,
+        meta: 90,
+        paso: -1,
+        espejo: false,
+        espera: 4
+    });
+    const nocheAhora = () => {
+        const h = (new Date).getHours();
+        return h >= 19 || h < 6 ? 1 : h >= 17 ? .45 : 0;
+    };
+    function dibujarActor(a) {
+        if (a.tipo === "personaje") {
+            const dormido = nocheAhora() === 1 && a.paso < 0 && (new Date).getHours() >= 22;
+            try {
+                mascotaEn(ctx, {
+                    quien: a.quien,
+                    cara: a.cara || "feliz",
+                    x: a.x,
+                    pie: a.pie,
+                    pose: a.paso >= 0 ? "parado" : "sentado",
+                    paso: a.paso,
+                    espejo: a.espejo
+                });
+            } catch (e) {}
+            a.alto = 62;
+            return dormido;
+        }
+        const camina = a.paso >= 0;
+        const parpadea = !camina && performance.now() % 4200 < 160;
+        const fr = camina ? [ "", "_b", "_c", "_d" ][Math.floor(a.paso) % 4] : "";
+        const i = img(`mascotas/${a.quien}_${camina ? "camina" + fr : parpadea ? "parpadeo" : "sentado"}.png`);
+        const i2 = listo(i) ? i : img(`mascotas/${a.quien}_sentado.png`);
+        if (!listo(i2)) return;
+        const w = i2.naturalWidth, h = i2.naturalHeight;
+        a.alto = h;
+        ctx.fillStyle = "rgba(0,0,0,.25)";
+        ctx.fillRect(Math.round(a.x - w / 2 + 3), a.pie, w - 6, 1);
+        ctx.save();
+        if (a.espejo) {
+            ctx.translate(Math.round(a.x + w / 2), 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(i2, 0, a.pie - h);
+        } else ctx.drawImage(i2, Math.round(a.x - w / 2), a.pie - h);
+        ctx.restore();
+    }
+    function moverActores(dt) {
+        for (const a of actores) {
+            if (a.paso >= 0) {
+                const d = a.meta - a.x, v = a.tipo === "mascota" ? 22 : 18;
+                if (Math.abs(d) < 1) {
+                    a.paso = -1;
+                    a.espera = 3 + Math.random() * 6;
+                } else {
+                    a.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
+                    a.paso += dt * 6;
+                    a.espejo = d > 0 ? a.tipo === "personaje" : a.tipo !== "personaje";
+                }
+            } else if ((a.espera -= dt) <= 0) {
+                a.meta = 40 + Math.random() * 280;
+                a.pie = a.tipo === "mascota" ? 140 + Math.round(Math.random() * 10) : 146 + Math.round(Math.random() * 8);
+                a.paso = 0;
+            }
+        }
+    }
+    const oscuro = document.createElement("canvas");
+    oscuro.width = W;
+    oscuro.height = H;
+    function noche() {
+        const n = nocheAhora();
+        if (!n) return;
+        const g = oscuro.getContext("2d");
+        g.globalCompositeOperation = "source-over";
+        g.clearRect(0, 0, W, H);
+        g.fillStyle = `rgba(14,12,40,${.62 * n})`;
+        g.fillRect(0, 0, W, H);
+        g.globalCompositeOperation = "destination-out";
+        const focos = [];
+        for (const p of cuarto.piezas) {
+            const c = cat.get(p.id);
+            const l = c && LUCES[c.base];
+            if (!l) continue;
+            const [w, h] = tam(p.id);
+            focos.push([ p.x + w / 2, p.y + (c.id === "m:mueble_lampara" ? 8 : c.base === "farol" ? h * .7 : h / 2), l[0], l[1] ]);
+        }
+        for (const [x, y, r, k] of focos) {
+            const gr = g.createRadialGradient(x, y, 2, x, y, r);
+            gr.addColorStop(0, `rgba(0,0,0,${k})`);
+            gr.addColorStop(1, "rgba(0,0,0,0)");
+            g.fillStyle = gr;
+            g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        ctx.drawImage(oscuro, 0, 0);
+        ctx.globalCompositeOperation = "lighter";
+        for (const [x, y, r, k] of focos) {
+            const gr = ctx.createRadialGradient(x, y, 1, x, y, r * .8);
+            gr.addColorStop(0, `rgba(255,190,110,${.22 * k * n})`);
+            gr.addColorStop(1, "rgba(255,190,110,0)");
+            ctx.fillStyle = gr;
+            ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        ctx.globalCompositeOperation = "source-over";
+    }
+    let ultimo = performance.now(), vivo = true;
+    function bucle(t) {
+        if (!vivo) return;
+        const dt = Math.min(.1, (t - ultimo) / 1e3);
+        ultimo = t;
+        if (!st.editando) {
+            moverActores(dt);
+            pintar();
+        }
+        requestAnimationFrame(bucle);
+    }
+    requestAnimationFrame(bucle);
+    function acomodar(p) {
+        const [w, h] = tam(p.id);
+        const donde = (cat.get(p.id) || {}).donde || "piso";
+        p.x = Math.max(0, Math.min(W - w, Math.round(p.x)));
+        if (donde === "alfombra") p.y = Math.max(PISO_Y + 2, Math.min(H - h, Math.round(p.y))); else if (donde === "techo") p.y = Math.max(0, Math.min(PISO_Y - h - 4, Math.round(p.y))); else if (donde === "pared") p.y = Math.max(7, Math.min(PISO_Y - 2 - h, Math.round(p.y))); else p.y = Math.max(PISO_Y - h - 2, Math.min(H - h + 2, Math.round(p.y)));
+        if (donde === "techo" && p.y < 4) p.y = 0;
+    }
+    function ordenar() {
+        const sel = cuarto.piezas[st.sel];
+        const capa = p => ({
+            piso: 2,
+            alfombra: 1,
+            techo: 3
+        }[(cat.get(p.id) || {}).donde] || 0);
+        cuarto.piezas.sort((a, b) => capa(a) - capa(b) || (capa(a) === 2 ? a.y + tam(a.id)[1] - (b.y + tam(b.id)[1]) : 0));
+        st.sel = sel ? cuarto.piezas.indexOf(sel) : -1;
+    }
+    function pintarUI() {
+        raiz.classList.toggle("editando", st.editando);
+        barrita.classList.toggle("oculto", !(st.editando && st.sel >= 0));
+        if (!st.editando) {
+            cajon.innerHTML = "";
+            pintar();
+            return;
+        }
+        if (st.panel === "disenos") {
+            cajon.innerHTML = `<div class="nc-disenos">${[ 0, 1, 2 ].map(i => {
+                const g = cuarto.guardados[i];
+                return `<div class="nc-diseno"><b>Layout ${i + 1}</b><small>${g ? `${g.piezas.length} things` : "empty"}</small><span><button class="nc-btn" data-guardar-diseno="${i}">Save here</button>${g ? `<button class="nc-btn verde" data-usar-diseno="${i}">Use</button>` : ""}</span></div>`;
+            }).join("")}</div>`;
+        } else if (st.panel === "estilo") {
+            const fila = k => `<div class="nc-fila-estilo"><b>${k === "pared" ? "WALL" : k === "zocalo" ? "TRIM" : "FLOOR"}</b>${ESTILOS.map(([id, n]) => `<button class="nc-sw ${cuarto.estilo[k] === id ? "on" : ""}" data-sw="${k}:${id}"><img src="${o.arte(`cuarto2/${k}_${id}.png`)}" alt=""><span>${n}</span></button>`).join("")}</div>`;
+            cajon.innerHTML = fila("pared") + fila("zocalo") + fila("piso");
+        } else {
+            const usados = new Map;
+            for (const p of cuarto.piezas) usados.set(p.id, (usados.get(p.id) || 0) + 1);
+            const lista = o.catalogo.filter(c => st.pestana === "All" || c.pestana === st.pestana);
+            cajon.innerHTML = `<div class="nc-tabs">${PESTANAS.map(t => `<button class="nc-tab ${t === st.pestana ? "on" : ""}" data-tab="${t}">${t}</button>`).join("")}</div>\n              <div class="nc-items">${lista.length ? lista.map(c => `<button class="nc-item ${c.placa ? "placa" : ""}" data-poner="${c.id}">${usados.get(c.id) ? `<i>×${usados.get(c.id)}</i>` : ""}<span class="nc-pic"><img src="${o.arte(c.src)}" alt=""></span><b>${c.nombre}</b><small>${c.de}</small></button>`).join("") : `<span class="nc-vacio">${st.pestana === "Fishing" ? "Catch fish to hang them here ♥" : "Nothing here yet"}</span>`}</div>`;
+        }
+        pintar();
+    }
+    function choca(p, q) {
+        const cp = cat.get(p.id) || {}, cq = cat.get(q.id) || {};
+        const dp = cp.donde, dq = cq.donde;
+        if (dp === "alfombra" || dq === "alfombra") return dp === dq && cajasSeTocan(p, q, 0);
+        const [pw, ph] = tam(p.id), [qw, qh] = tam(q.id);
+        const ap = pw * ph, aq = qw * qh;
+        if (Math.min(ap, aq) <= 1e3 && Math.min(ap, aq) < .3 * Math.max(ap, aq)) {
+            const [chico, grande] = ap < aq ? [ p, q ] : [ q, p ];
+            const [cw, ch] = tam(chico.id), [gw, gh] = tam(grande.id);
+            if (chico.x >= grande.x - 2 && chico.x + cw <= grande.x + gw + 2 && chico.y >= grande.y - ch && chico.y + ch <= grande.y + gh + 2) return false;
+        }
+        if (dp === "piso" && dq === "piso") {
+            const bp = p.y + ph, bq = q.y + qh;
+            return p.x < q.x + qw + 1 && q.x < p.x + pw + 1 && Math.abs(bp - bq) < Math.max(9, .6 * Math.min(ph, qh));
+        }
+        if (dp === "piso" || dq === "piso") {
+            const m = dp === "piso" ? p : q, mh = dp === "piso" ? ph : qh;
+            const otro = dp === "piso" ? cq.donde : cp.donde;
+            if (otro === "techo") return false;
+            if (m.y + mh > PISO_Y + 10) return false;
+        }
+        return cajasSeTocan(p, q, 1);
+    }
+    function cajasSeTocan(p, q, m) {
+        const [pw, ph] = tam(p.id), [qw, qh] = tam(q.id);
+        return p.x < q.x + qw + m && q.x < p.x + pw + m && p.y < q.y + qh + m && q.y < p.y + ph + m;
+    }
+    const libre = (p, sin = p) => !cuarto.piezas.some(q => q !== sin && q !== p && choca(p, q));
+    function buscarLibre(p) {
+        const x0 = p.x, y0 = p.y;
+        const donde = (cat.get(p.id) || {}).donde;
+        const alto = tam(p.id)[1] > 46;
+        const dys = donde === "piso" && alto ? [ 0, 3 ] : donde === "piso" || donde === "alfombra" ? [ 0, 4, -4, 8, -8, 12, -12, 16, 20, 24, 30, 36 ] : donde === "techo" ? [ 0 ] : [ 0, -6, 6, -12, 12, -18, 18, -24, 24 ];
+        const cand = [];
+        for (let d = 0; d <= W; d += 2) for (const dy of dys) for (const sgn of d ? [ 1, -1 ] : [ 1 ]) cand.push([ sgn * d, dy, d + Math.abs(dy) * 6 ]);
+        cand.sort((a, b) => a[2] - b[2]);
+        for (const [dx, dy] of cand) {
+            p.x = x0 + dx;
+            p.y = y0 + dy;
+            acomodar(p);
+            if (Math.abs(p.x - (x0 + dx)) > 1) continue;
+            if (libre(p)) return true;
+        }
+        p.x = x0;
+        p.y = y0;
+        acomodar(p);
+        return false;
+    }
+    function cargado(id) {
+        const c = cat.get(id);
+        const i = img(c.src);
+        if (listo(i)) return Promise.resolve();
+        return new Promise(r => {
+            i.addEventListener("load", r, {
+                once: true
+            });
+            i.addEventListener("error", r, {
+                once: true
+            });
+        });
+    }
+    async function poner(id) {
+        if (cuarto.piezas.length >= MAX_PIEZAS) {
+            sonar("no");
+            return;
+        }
+        await cargado(id);
+        recordar();
+        const [w, h] = tam(id);
+        const donde = cat.get(id).donde;
+        const p = {
+            id: id,
+            x: Math.round(W / 2 - w / 2),
+            y: donde === "piso" ? PISO_Y + 6 - h : donde === "alfombra" ? H - h - 8 : donde === "techo" ? 0 : 44 - h / 2,
+            f: false
+        };
+        acomodar(p);
+        cuarto.piezas.push(p);
+        if (!buscarLibre(p)) {
+            cuarto.piezas.pop();
+            st.historia.pop();
+            avisar("No room for it. Put something away first ♥");
+            sonar("no");
+            return;
+        }
+        st.sel = cuarto.piezas.length - 1;
+        ordenar();
+        sonar("tocar");
+        pintarUI();
+    }
+    function avisar(t) {
+        let a = raiz.querySelector(".nc-aviso");
+        if (!a) {
+            a = document.createElement("div");
+            a.className = "nc-aviso";
+            raiz.appendChild(a);
+        }
+        a.textContent = t;
+        a.classList.remove("oculto");
+        clearTimeout(avisar._t);
+        avisar._t = setTimeout(() => a.classList.add("oculto"), 1800);
+    }
+    function aMundo(e) {
+        const r = canvas.getBoundingClientRect();
+        const k = Math.min(r.width / W, r.height / H);
+        const ox = r.left + (r.width - W * k) / 2, oy = r.top + (r.height - H * k) / 2;
+        return [ (e.clientX - ox) / k, (e.clientY - oy) / k ];
+    }
+    function tocada(mx, my) {
+        for (let i = cuarto.piezas.length - 1; i >= 0; i--) {
+            const p = cuarto.piezas[i];
+            const [w, h] = tam(p.id);
+            if (mx >= p.x - 2 && mx <= p.x + w + 2 && my >= p.y - 2 && my <= p.y + h + 2) return i;
+        }
+        return -1;
+    }
+    canvas.addEventListener("pointerdown", e => {
+        if (!st.editando) {
+            const [mx, my] = aMundo(e);
+            for (const ac of actores) if (Math.abs(mx - ac.x) < 16 && my > ac.pie - (ac.alto || 40) && my < ac.pie + 3) {
+                corazones.push({
+                    x: ac.x,
+                    y: ac.pie - (ac.alto || 40) + 4,
+                    t0: performance.now()
+                });
+                sonar("mimo");
+                if (ac.tipo === "personaje") ac.cara = "enamorado", setTimeout(() => ac.cara = null, 1400);
+                return;
+            }
+            const i = tocada(mx, my);
+            const c = i >= 0 && cat.get(cuarto.piezas[i].id);
+            if (c && c.usa && o.alUsar) {
+                vivo = false;
+                o.alGuardar(cuarto);
+                raiz.remove();
+                o.alCerrar && o.alCerrar();
+                o.alUsar(c.base);
+            }
+            return;
+        }
+        const [mx, my] = aMundo(e);
+        const i = tocada(mx, my);
+        st.sel = i;
+        if (i >= 0) {
+            const p = cuarto.piezas[i];
+            st.arrastre = {
+                dx: mx - p.x,
+                dy: my - p.y,
+                antes: foto(),
+                movio: false
+            };
+            canvas.setPointerCapture(e.pointerId);
+            sonar("tecla");
+        }
+        pintarUI();
+    });
+    canvas.addEventListener("pointermove", e => {
+        if (!st.arrastre || st.sel < 0) return;
+        const [mx, my] = aMundo(e);
+        const p = cuarto.piezas[st.sel];
+        p.x = mx - st.arrastre.dx;
+        p.y = my - st.arrastre.dy;
+        acomodar(p);
+        st.arrastre.movio = true;
+        pintar();
+    });
+    const soltar = () => {
+        if (!st.arrastre) return;
+        if (st.arrastre.movio) {
+            const p = cuarto.piezas[st.sel];
+            if (p && !libre(p) && !buscarLibre(p)) {
+                const antes = NuestroCuarto.desdeObjeto(JSON.parse(st.arrastre.antes));
+                cuarto.piezas = antes.piezas;
+                st.sel = -1;
+                avisar("It doesn't fit there");
+                sonar("no");
+            } else {
+                st.historia.push(st.arrastre.antes);
+                ordenar();
+                sonar("hoja");
+            }
+        }
+        st.arrastre = null;
+        pintarUI();
+    };
+    canvas.addEventListener("pointerup", soltar);
+    canvas.addEventListener("pointercancel", soltar);
+    raiz.addEventListener("click", e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.tab) {
+            st.pestana = b.dataset.tab;
+            sonar("tecla");
+            return pintarUI();
+        }
+        if (b.dataset.poner) return poner(b.dataset.poner);
+        if (b.dataset.guardarDiseno) {
+            cuarto.guardados[+b.dataset.guardarDiseno] = JSON.parse(JSON.stringify({
+                piezas: cuarto.piezas,
+                estilo: cuarto.estilo
+            }));
+            o.alGuardar(cuarto);
+            sonar("guardado");
+            return pintarUI();
+        }
+        if (b.dataset.usarDiseno) {
+            const g = cuarto.guardados[+b.dataset.usarDiseno];
+            if (!g) return;
+            recordar();
+            cuarto.piezas = JSON.parse(JSON.stringify(g.piezas)).filter(p => cat.has(p.id));
+            cuarto.estilo = {
+                ...g.estilo
+            };
+            st.sel = -1;
+            sonar("tocar");
+            return pintarUI();
+        }
+        if (b.dataset.sw) {
+            const [k, id] = b.dataset.sw.split(":");
+            recordar();
+            cuarto.estilo[k] = id;
+            sonar("tocar");
+            return pintarUI();
+        }
+        const p = cuarto.piezas[st.sel];
+        switch (b.dataset.nc) {
+          case "cerrar":
+            vivo = false;
+            o.alGuardar(cuarto);
+            raiz.remove();
+            o.alCerrar && o.alCerrar();
+            return;
+
+          case "editar":
+            st.editando = true;
+            st.panel = "cosas";
+            sonar("tocar");
+            break;
+
+          case "listo":
+            st.editando = false;
+            st.sel = -1;
+            o.alGuardar(cuarto);
+            sonar("guardado");
+            break;
+
+          case "disenos":
+            st.panel = st.panel === "disenos" ? "cosas" : "disenos";
+            st.sel = -1;
+            sonar("tecla");
+            break;
+
+          case "estilo":
+            st.panel = st.panel === "estilo" ? "cosas" : "estilo";
+            st.sel = -1;
+            sonar("tecla");
+            break;
+
+          case "deshacer":
+            if (!st.historia.length) {
+                sonar("no");
+                return;
+            }
+            {
+                const d = NuestroCuarto.desdeObjeto(JSON.parse(st.historia.pop()));
+                cuarto.piezas = d.piezas;
+                cuarto.estilo = d.estilo;
+            }
+            st.sel = -1;
+            sonar("tecla");
+            break;
+
+          case "voltear":
+            if (!p) return;
+            recordar();
+            p.f = !p.f;
+            break;
+
+          case "adelante":
+          case "atras":
+            {
+                if (!p) return;
+                recordar();
+                const i = st.sel, j = b.dataset.nc === "adelante" ? Math.min(cuarto.piezas.length - 1, i + 1) : Math.max(0, i - 1);
+                cuarto.piezas.splice(i, 1);
+                cuarto.piezas.splice(j, 0, p);
+                st.sel = j;
+                break;
+            }
+
+          case "guardar":
+            if (!p) return;
+            recordar();
+            cuarto.piezas.splice(st.sel, 1);
+            st.sel = -1;
+            sonar("hoja");
+            break;
+        }
+        pintarUI();
+    });
+    pintarUI();
+    return {
+        raiz: raiz,
+        estado: () => ({
+            editando: st.editando,
+            sel: st.sel,
+            piezas: cuarto.piezas.length,
+            panel: st.panel
+        })
+    };
+}
