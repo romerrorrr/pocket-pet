@@ -7032,13 +7032,28 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 
 .tienda-nota-casa, .tienda-nota-nuestro { margin: 2px 0 8px; padding: 7px 10px; font-size: 13px; line-height: 1.3; color: var(--tinta); background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .12); }
 .tienda-nota-nuestro { background: #fcebf1; box-shadow: inset 0 0 0 2px #e8a8bd; }
-.tienda-filtros { position: sticky; top: 0; z-index: 2; margin: 6px 0 4px; padding: 6px 0 4px; background: var(--papel); }
-.tienda-filtros .fila-elegir { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 4px; }
-.tienda-filtros .chip-elegir { flex: none; }
-.tienda-filtros .chip-elegir small { opacity: .6; font-size: 10px; }
-.chip-tema.tema-china.puesto { background: #b23a34; color: #fff; }
-.chip-tema.tema-colombia.puesto { background: #e0b030; }
-.chip-tema.tema-cozy.puesto { background: #6fa58a; color: #fff; }
+
+.tienda-filtros { position: sticky; top: 0; z-index: 2; display: grid; gap: 7px; margin: 8px 0 6px; padding: 8px 2px 9px; background: rgb(252, 248, 236); border-bottom: 2px dashed rgba(60, 40, 40, .25); }
+.nf-fila { display: grid; grid-template-columns: 50px 1fr; align-items: start; gap: 6px; }
+.nf-rotulo { padding-top: 7px; font-family: var(--fuente-display); font-size: 9px; letter-spacing: .04em; text-transform: uppercase; color: rgba(60, 40, 40, .55); }
+.nf-secciones { display: flex; flex-wrap: wrap; gap: 5px; }
+.nf-sec { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 3px 8px 3px 9px; border: 2px solid var(--tinta); font-family: var(--fuente-cuerpo); font-size: 12px; font-weight: 600; color: var(--tinta); background: rgb(255, 253, 247); cursor: pointer; }
+.nf-sec small { min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 15px; text-align: center; color: rgba(60, 40, 40, .7); background: rgba(60, 40, 40, .1); }
+.nf-sec.puesto { color: #fff; background: #b84a68; border-color: #7a2c44; }
+.nf-sec.puesto small { color: #fff; background: rgba(255, 255, 255, .25); }
+.nf-temas { display: inline-flex; flex-wrap: wrap; justify-self: start; border: 2px solid var(--tinta); background: rgb(255, 253, 247); }
+.nf-tema { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 10px; border: 0; border-left: 2px solid rgba(60, 40, 40, .2); font-family: var(--fuente-cuerpo); font-size: 12px; font-weight: 600; color: var(--tinta); background: transparent; cursor: pointer; }
+.nf-tema:first-child { border-left: 0; }
+.nf-tema i { width: 8px; height: 8px; background: currentColor; }
+.nf-tema.tema-china i { background: #b23a34; }
+.nf-tema.tema-colombia i { background: #e0b030; }
+.nf-tema.tema-cozy i { background: #6fa58a; }
+.nf-tema.puesto { color: #fff; background: #4a3a3e; }
+.nf-tema.tema-china.puesto { background: #b23a34; }
+.nf-tema.tema-colombia.puesto { background: #c8961c; }
+.nf-tema.tema-cozy.puesto { background: #5a9078; }
+.nf-tema.puesto i { background: #fff; }
+.nf-sec:focus-visible, .nf-tema:focus-visible { outline: 2px solid rgb(232, 170, 52); outline-offset: 2px; }
 .seccion-nuestro { margin-top: 10px; }
 .vista-estilo { display: block; width: 92px; height: 52px; background-size: 48px auto; background-repeat: repeat; image-rendering: pixelated; box-shadow: 0 0 0 2px var(--tinta); }
 .vista-estilo.piso { background-size: 40px auto; }
