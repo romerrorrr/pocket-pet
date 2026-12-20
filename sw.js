@@ -1,4 +1,4 @@
-const VERSION = "baozi-0693507795";
+const VERSION = "baozi-67f2ac87ae";
 
 const HASHES = {
     "./js/nuestroCatalogo.js": "780fd95d528a",
@@ -1250,7 +1250,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "66ce5fb1e4a9",
+    "./css/style.css": "239005a16b30",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "bcec71be91dd",
@@ -1306,7 +1306,7 @@ const HASHES = {
     "./js/pixelar.js": "783661a7613b",
     "./js/pregunta.js": "75865efc6a8d",
     "./js/preguntas.js": "d05d83bc165f",
-    "./js/render.js": "9a5e7bc189c9",
+    "./js/render.js": "24dd62fd91ca",
     "./js/restaurante.js": "a8e0765f83f8",
     "./js/ritmo.js": "47781708a6f9",
     "./js/sensores.js": "15eacf4f7fb2",
