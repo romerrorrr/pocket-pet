@@ -1,5 +1,7 @@
 import { mascotaEn } from "./fiesta_escena.js";
 
+import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
+
 export const W = 360, H = 160, PISO_Y = 118;
 
 export const ESTILOS = [ [ "depto", "Apartment" ], [ "te", "Tea house" ], [ "bote", "Houseboat" ], [ "cabana", "Cabin" ], [ "finca", "Finca" ], [ "guatape", "Guatapé" ], [ "cartagena", "Cartagena" ], [ "chunjie", "Festival" ] ];
@@ -10,7 +12,42 @@ const MAX_PIEZAS = 80;
 
 const OBJETOS_CUARTO = [ [ "heladera", "Fridge", "Furniture", "piso" ], [ "tele", "TV", "Furniture", "piso" ], [ "mesita", "Low table", "Furniture", "piso" ], [ "radio", "Record player", "Furniture", "piso" ], [ "balde", "Basket", "Furniture", "piso" ], [ "farol", "Lamp", "Lights", "techo" ], [ "corcho", "Board", "Wall", "pared" ], [ "calendario", "Calendar", "Wall", "pared" ], [ "botiquin", "Little cabinet", "Wall", "pared" ], [ "camara", "Camera", "Wall", "pared" ] ];
 
-export const PESTANAS = [ "All", "Furniture", "Wall", "Lights", "Plants", "Fishing", "Souvenirs", "Decor" ];
+export const PESTANAS = [ "All", "Furniture", "Seating", "Lights", "Plants", "Wall", "Windows", "Rugs", "Decor", "Fishing", "Souvenirs" ];
+
+export const TEMAS_FILTRO = [ [ "todos", "All styles" ], [ "china", "West Lake" ], [ "colombia", "Colombia" ], [ "cozy", "Cozy" ], [ "cuartos", "From your rooms" ] ];
+
+const VARIANTES = {
+    heladera: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie" ],
+    tele: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie" ],
+    mesita: [ "depto", "te", "cabana", "finca", "guatape", "chunjie" ],
+    radio: [ "depto", "finca", "guatape", "chunjie" ],
+    balde: [ "depto", "te", "bote", "finca", "guatape" ],
+    farol: [ "depto", "te", "bote", "cabana", "finca", "guatape" ],
+    corcho: [ "depto", "te", "cabana", "guatape", "chunjie" ],
+    calendario: [ "depto", "guatape" ],
+    botiquin: [ "depto", "te", "bote", "guatape", "chunjie" ],
+    camara: [ "depto" ]
+};
+
+const PARECIDO = {
+    cartagena: "guatape",
+    chunjie: "te",
+    bote: "te",
+    cabana: "finca",
+    finca: "cabana",
+    te: "depto",
+    guatape: "depto"
+};
+
+export function aliasPieza(id) {
+    const m = /^([a-z]+):([a-z]+)$/.exec(id);
+    if (!m || !VARIANTES[m[2]] || VARIANTES[m[2]].includes(m[1])) return id;
+    let t = m[1];
+    for (let i = 0; i < 4 && !VARIANTES[m[2]].includes(t); i++) t = PARECIDO[t] || "depto";
+    return `${VARIANTES[m[2]].includes(t) ? t : "depto"}:${m[2]}`;
+}
+
+const NC_ESTILO_NOMBRE = Object.fromEntries(NC_ESTILOS.map(([, id, n]) => [ id, n ]));
 
 const MUEBLES_FONDO = {
     depto: [ [ "ventana", "Window & sideboard", "Furniture", "piso" ] ],
@@ -74,7 +111,11 @@ export class NuestroCuarto {
             y: Math.round(p.y),
             f: !!p.f
         }));
-        for (const k of [ "pared", "zocalo", "piso" ]) if (o.estilo && NOMBRE_ESTILO[o.estilo[k]]) c.estilo[k] = o.estilo[k];
+        for (const k of [ "pared", "zocalo", "piso" ]) if (o.estilo && (NOMBRE_ESTILO[o.estilo[k]] || NC_ESTILO_NOMBRE[o.estilo[k]])) c.estilo[k] = o.estilo[k];
+        c.piezas = c.piezas.map(p => ({
+            ...p,
+            id: aliasPieza(p.id)
+        }));
         c.iniciado = !!o.iniciado || c.piezas.length > 0;
         if (Array.isArray(o.guardados)) c.guardados = [ 0, 1, 2 ].map(i => {
             const g = o.guardados[i];
@@ -92,7 +133,17 @@ export class NuestroCuarto {
     }
 }
 
-export const MUEBLES_TIENDA = [ [ "mueble_sofa", "Velvet sofa", "Furniture", "piso" ], [ "mueble_librero", "Bookshelf", "Furniture", "piso" ], [ "mueble_lampara", "Floor lamp", "Lights", "piso" ], [ "mueble_alfombra", "Round rug", "Decor", "alfombra" ], [ "mueble_mesa_te", "Tea table", "Furniture", "piso" ], [ "mueble_farol_pie", "Paper lantern", "Lights", "piso" ], [ "mueble_biombo_lago", "West Lake screen", "Furniture", "piso" ], [ "mueble_hamaca", "Hammock", "Furniture", "piso" ], [ "mueble_mochila", "Wayuu mochila", "Decor", "pared" ], [ "mueble_cafeto", "Coffee plant", "Decor", "piso" ], [ "mueble_cuadro_leifeng", "Leifeng at sunset", "Decor", "pared" ] ];
+const TEMA_V122 = {
+    mueble_mesa_te: "china",
+    mueble_farol_pie: "china",
+    mueble_biombo_lago: "china",
+    mueble_cuadro_leifeng: "china",
+    mueble_hamaca: "colombia",
+    mueble_mochila: "colombia",
+    mueble_cafeto: "colombia"
+};
+
+export const MUEBLES_TIENDA = [ [ "mueble_sofa", "Velvet sofa", "Seating", "piso" ], [ "mueble_librero", "Bookshelf", "Furniture", "piso" ], [ "mueble_lampara", "Floor lamp", "Lights", "piso" ], [ "mueble_alfombra", "Round rug", "Rugs", "alfombra" ], [ "mueble_mesa_te", "Tea table", "Furniture", "piso" ], [ "mueble_farol_pie", "Paper lantern", "Lights", "piso" ], [ "mueble_biombo_lago", "West Lake screen", "Furniture", "piso" ], [ "mueble_hamaca", "Hammock", "Seating", "piso" ], [ "mueble_mochila", "Wayuu mochila", "Wall", "pared" ], [ "mueble_cafeto", "Coffee plant", "Plants", "piso" ], [ "mueble_cuadro_leifeng", "Leifeng at sunset", "Wall", "pared" ] ];
 
 const ANIM = {
     farolitos: [ 4, t => Math.floor(t / 450) % 4 ],
@@ -114,7 +165,7 @@ const ANIM = {
     gato_suerte: [ 3, t => [ 0, 1, 2, 1 ][Math.floor(t / 260) % 4] ]
 };
 
-export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces = [], sellados: sellados = [], muebles: muebles = []}) {
+export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces = [], sellados: sellados = [], muebles: muebles = [], estilos: estilos = []}) {
     const L = [];
     const temas = [ "depto", ...cuartos.filter(t => NOMBRE_ESTILO[t] && t !== "depto") ];
     for (const t of temas) {
@@ -125,9 +176,10 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
             de: NOMBRE_ESTILO[t],
             pestana: pestana,
             donde: donde,
-            base: a
+            base: a,
+            tema: "cuartos"
         });
-        for (const [a, nombre, pestana, donde] of OBJETOS_CUARTO) L.push({
+        for (const [a, nombre, pestana, donde] of OBJETOS_CUARTO) if (!VARIANTES[a] || VARIANTES[a].includes(t)) L.push({
             id: `${t}:${a}`,
             src: t === "depto" ? `pieza/${a}.png` : `pieza/${t}/${a}.png`,
             nombre: nombre,
@@ -135,7 +187,8 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
             pestana: pestana,
             donde: donde,
             base: a,
-            usa: FUNCIONAN.has(a)
+            usa: FUNCIONAN.has(a),
+            tema: "cuartos"
         });
     }
     L.push({
@@ -144,7 +197,8 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
         nombre: "Monstera",
         de: "Apartment",
         pestana: "Plants",
-        donde: "piso"
+        donde: "piso",
+        tema: "cozy"
     });
     for (const [id, nombre, pestana, donde] of MUEBLES_TIENDA) if (muebles.includes(id)) L.push({
         id: `m:${id}`,
@@ -153,7 +207,25 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
         de: "Shop",
         pestana: pestana,
         donde: donde,
-        base: id === "mueble_lampara" || id === "mueble_farol_pie" ? "farol" : id
+        base: id === "mueble_lampara" || id === "mueble_farol_pie" ? "farol" : id,
+        tema: TEMA_V122[id] || "cozy"
+    });
+    for (const [id, nombre, pestana, donde, , tema, luz] of NC_ITEMS) if (muebles.includes(id)) L.push({
+        id: `m:${id}`,
+        src: `cuarto2/${id}.png`,
+        nombre: nombre,
+        de: {
+            china: "West Lake",
+            colombia: "Colombia",
+            cozy: "Cozy",
+            ventana: "Window"
+        }[tema],
+        pestana: pestana,
+        donde: donde,
+        base: id,
+        tema: tema === "ventana" ? "todos" : tema,
+        luz: luz,
+        deNoche: tema === "ventana"
     });
     for (const id of sellados) if (RECUERDOS.has(id)) L.push({
         id: `r:${id}`,
@@ -166,12 +238,14 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
         }[id],
         de: "Souvenir",
         pestana: "Souvenirs",
-        donde: "piso"
+        donde: "piso",
+        tema: "cuartos"
     });
     for (const d of decos) {
         const donde = DECOS_TECHO.has(d.id) ? "techo" : DECOS_PARED.has(d.id) ? "pared" : "piso";
         const an = ANIM[d.id] && d.arte && d.arte.replace("/deco_", "/anim_");
         L.push({
+            tema: "cuartos",
             id: `d:${d.id}`,
             src: d.arte,
             nombre: d.nombre,
@@ -193,15 +267,20 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
         de: p.mitico ? "Mythic scroll" : "Fish trophy",
         pestana: "Fishing",
         donde: "pared",
-        placa: p.mitico ? "rollo" : "marco"
+        placa: p.mitico ? "rollo" : "marco",
+        tema: "cuartos"
     });
+    L.estilos = estilos;
     return L;
 }
 
 export function abrirNuestroCuarto(o) {
     const cat = new Map(o.catalogo.map(c => [ c.id, c ]));
     const cuarto = o.cuarto;
-    cuarto.piezas = cuarto.piezas.filter(p => cat.has(p.id));
+    cuarto.piezas = cuarto.piezas.map(p => ({
+        ...p,
+        id: aliasPieza(p.id)
+    })).filter(p => cat.has(p.id));
     cuarto.iniciado = true;
     const sonar = n => {
         try {
@@ -300,6 +379,7 @@ export function abrirNuestroCuarto(o) {
         editando: cuarto.piezas.length === 0,
         sel: -1,
         pestana: "All",
+        tema: "todos",
         panel: "cosas",
         historia: [],
         arrastre: null
@@ -369,7 +449,7 @@ export function abrirNuestroCuarto(o) {
             }
             const ci = cat.get(p.id);
             let dd = d, sx = 0, fw = w, fh = h, ox = 0, oy = 0;
-            if (ci.base === "ventana" && nocheAhora()) {
+            if ((ci.base === "ventana" || ci.deNoche) && nocheAhora()) {
                 const v = img(ci.src.replace(".png", nocheAhora() === 1 ? "_noche.png" : "_atardecer.png"));
                 if (listo(v)) dd = v;
             }
@@ -540,9 +620,13 @@ export function abrirNuestroCuarto(o) {
         const focos = [];
         for (const p of cuarto.piezas) {
             const c = cat.get(p.id);
-            const l = c && LUCES[c.base];
+            const l = c && (c.luz || LUCES[c.base]);
             if (!l) continue;
             const [w, h] = tam(p.id);
+            if (c.luz) {
+                focos.push([ p.x + w / 2, p.y + c.luz[2], c.luz[0], c.luz[1] ]);
+                continue;
+            }
             focos.push([ p.x + w / 2, p.y + (c.id === "m:mueble_lampara" ? 8 : c.id === "m:mueble_farol_pie" ? 15 : c.base === "farol" ? h * .7 : h / 2), l[0], l[1] ]);
         }
         for (const [x, y, r, k] of focos) {
@@ -606,13 +690,27 @@ export function abrirNuestroCuarto(o) {
                 return `<div class="nc-diseno"><b>Layout ${i + 1}</b><small>${g ? `${g.piezas.length} things` : "empty"}</small><span><button class="nc-btn" data-guardar-diseno="${i}">Save here</button>${g ? `<button class="nc-btn verde" data-usar-diseno="${i}">Use</button>` : ""}</span></div>`;
             }).join("")}</div>`;
         } else if (st.panel === "estilo") {
-            const fila = k => `<div class="nc-fila-estilo"><b>${k === "pared" ? "WALL" : k === "zocalo" ? "TRIM" : "FLOOR"}</b>${ESTILOS.map(([id, n]) => `<button class="nc-sw ${cuarto.estilo[k] === id ? "on" : ""}" data-sw="${k}:${id}"><img src="${o.arte(`cuarto2/${k}_${id}.png`)}" alt=""><span>${n}</span></button>`).join("")}</div>`;
+            const tengo = new Set(o.catalogo.estilos || []);
+            const fila = k => {
+                const propios = NC_ESTILOS.filter(([t, id]) => t === k && tengo.has(id)).map(([, id, n]) => [ id, n ]);
+                const sw = ([id, n]) => `<button class="nc-sw ${cuarto.estilo[k] === id ? "on" : ""}" data-sw="${k}:${id}"><img src="${o.arte(`cuarto2/${k}_${id}.png`)}" alt=""><span>${n}</span></button>`;
+                return `<div class="nc-fila-estilo"><b>${k === "pared" ? "WALL" : k === "zocalo" ? "TRIM" : "FLOOR"}</b>${propios.length ? `<em class="nc-sw-grupo">Shop</em>${propios.map(sw).join("")}<em class="nc-sw-grupo">Rooms</em>` : ""}${ESTILOS.map(sw).join("")}${propios.length ? "" : `<em class="nc-sw-mas">More in the shop ♥</em>`}</div>`;
+            };
             cajon.innerHTML = fila("pared") + fila("zocalo") + fila("piso");
         } else {
             const usados = new Map;
             for (const p of cuarto.piezas) usados.set(p.id, (usados.get(p.id) || 0) + 1);
-            const lista = o.catalogo.filter(c => st.pestana === "All" || c.pestana === st.pestana);
-            cajon.innerHTML = `<div class="nc-tabs">${PESTANAS.map(t => `<button class="nc-tab ${t === st.pestana ? "on" : ""}" data-tab="${t}">${t}</button>`).join("")}</div>\n              <div class="nc-items">${lista.length ? lista.map(c => `<button class="nc-item ${c.placa ? "placa" : ""}" data-poner="${c.id}">${usados.get(c.id) ? `<i>×${usados.get(c.id)}</i>` : ""}<span class="nc-pic"><img src="${o.arte(c.src)}" alt=""></span><b>${c.nombre}</b><small>${c.de}</small></button>`).join("") : `<span class="nc-vacio">${st.pestana === "Fishing" ? "Catch fish to hang them here ♥" : "Nothing here yet"}</span>`}</div>`;
+            const enTema = c => st.tema === "todos" || c.tema === st.tema || c.tema === "todos";
+            const ORDEN_TEMA = {
+                china: 0,
+                colombia: 1,
+                cozy: 2,
+                todos: 3,
+                cuartos: 4
+            };
+            const lista = o.catalogo.filter(c => (st.pestana === "All" || c.pestana === st.pestana) && enTema(c)).sort((a, b) => (ORDEN_TEMA[a.tema] ?? 5) - (ORDEN_TEMA[b.tema] ?? 5));
+            const cuantos = t => o.catalogo.filter(c => (t === "All" || c.pestana === t) && enTema(c)).length;
+            cajon.innerHTML = `<div class="nc-tabs">${PESTANAS.filter(t => t === "All" || t === st.pestana || cuantos(t)).map(t => `<button class="nc-tab ${t === st.pestana ? "on" : ""}" data-tab="${t}">${t}<small>${cuantos(t)}</small></button>`).join("")}</div>\n              <div class="nc-temas">${TEMAS_FILTRO.map(([id, n]) => `<button class="nc-tema ${id === st.tema ? "on" : ""} tema-${id}" data-tema="${id}">${n}</button>`).join("")}</div>\n              <div class="nc-items">${lista.length ? lista.map(c => `<button class="nc-item ${c.placa ? "placa" : ""}" data-poner="${c.id}">${usados.get(c.id) ? `<i>×${usados.get(c.id)}</i>` : ""}<span class="nc-pic"><img src="${o.arte(c.src)}" alt=""></span><b>${c.nombre}</b><small class="tema-${c.tema}">${c.de}</small></button>`).join("") : `<span class="nc-vacio">${st.pestana === "Fishing" ? "Catch fish to hang them here ♥" : "Nothing here yet"}</span>`}</div>`;
         }
         pintar();
     }
@@ -808,6 +906,11 @@ export function abrirNuestroCuarto(o) {
         if (!b) return;
         if (b.dataset.tab) {
             st.pestana = b.dataset.tab;
+            sonar("tecla");
+            return pintarUI();
+        }
+        if (b.dataset.tema) {
+            st.tema = b.dataset.tema;
             sonar("tecla");
             return pintarUI();
         }

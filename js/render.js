@@ -820,8 +820,9 @@ function vistaAcc(rutaArte, id) {
 function vistaTienda(c, peluche) {
     if (c.tipo === "accesorio") return vistaAcc(c.arte, c.acc || c.id);
     if (c.tipo === "comida" || c.tipo === "semilla") return `<span class="vista-tienda vista-comida"><img src="${arte(c.arte)}" alt="" draggable="false" /></span>`;
+    if (c.tipo === "estilo") return `<span class="vista-tienda"><span class="vista-estilo ${c.parte}" style="background-image:url('${arte(c.arte)}')"></span></span>`;
     const src = c.id === "peluche" ? `tienda/deco_peluche_${peluche}.png` : c.arte;
-    const [w, h] = TAM_ARTE_TIENDA[c.id] || [ 16, 16 ];
+    const [w, h] = c.tam || TAM_ARTE_TIENDA[c.id] || [ 16, 16 ];
     const k = Math.max(1, Math.min(Math.floor(92 / w), Math.floor(52 / h)));
     return `<span class="vista-tienda"><img src="${arte(src)}" alt="" draggable="false" style="width:${w * k}px;height:${h * k}px" /></span>`;
 }
@@ -835,6 +836,7 @@ function estadoTienda(c, tienda, puesto) {
     if (c.tipo === "cuarto") return "Yours ✓";
     if (c.tipo === "estudio") return "Yours ✓ · the door in your room";
     if (c.tipo === "mueble") return "In Our Room's drawer ✓";
+    if (c.tipo === "estilo") return "Yours ✓ · in Our Room's ✿ Style";
     if (c.tipo === "mascota") return "Yours ✓";
     if (c.tipo === "cana") return "For fishing ✓";
     return tienda.estaPuesta(c.id) ? "In your room ✓" : "In storage";
@@ -904,7 +906,11 @@ export const CATEGORIAS_TIENDA = [ {
 }, {
     id: "casa",
     nombre: "Home",
-    tipos: [ "estudio", "mueble", "cuarto", "decoracion" ]
+    tipos: [ "cuarto", "decoracion" ]
+}, {
+    id: "nuestro",
+    nombre: "Our Room",
+    tipos: [ "estudio", "mueble", "estilo" ]
 }, {
     id: "mascotas",
     nombre: "Pets",
@@ -918,6 +924,47 @@ export const CATEGORIAS_TIENDA = [ {
     nombre: "Garden & fishing",
     tipos: [ "semilla", "cana" ]
 } ];
+
+const SECCIONES_NUESTRO = [ "Furniture", "Seating", "Lights", "Plants", "Wall", "Windows", "Rugs", "Decor", "Styles" ];
+
+const TEMAS_TIENDA = [ [ "todos", "All styles" ], [ "china", "West Lake" ], [ "colombia", "Colombia" ], [ "cozy", "Cozy" ] ];
+
+const ORDEN_TEMA_TIENDA = {
+    china: 0,
+    colombia: 1,
+    cozy: 2,
+    ventana: 3,
+    estilo: 4
+};
+
+function cuerpoNuestro(lista, tienda, o, grilla, tieneYa) {
+    const estudio = lista.find(c => c.tipo === "estudio");
+    const tieneCuarto = tienda.tiene("nuestro_cuarto");
+    const sub = SECCIONES_NUESTRO.includes(o.sub) ? o.sub : "All";
+    const tema = TEMAS_TIENDA.some(([id]) => id === o.temaTienda) ? o.temaTienda : "todos";
+    const cosas = lista.filter(c => c.tipo !== "estudio");
+    const deTema = c => tema === "todos" || c.tema === tema || ![ "china", "colombia", "cozy" ].includes(c.tema);
+    const pasa = c => (sub === "All" || c.seccion === sub) && deTema(c);
+    const enSeccion = n => cosas.filter(c => c.seccion === n && deTema(c));
+    const ordenar = l => l.slice().sort((a, b) => (ORDEN_TEMA_TIENDA[a.tema] ?? 9) - (ORDEN_TEMA_TIENDA[b.tema] ?? 9) || a.precio - b.precio);
+    const chips = `<div class="tienda-filtros"><div class="fila-elegir tienda-secciones" role="group" aria-label="Sections">${[ "All", ...SECCIONES_NUESTRO ].filter(n => n === "All" || enSeccion(n).length).map(n => `<button class="chip-elegir ${n === sub ? "puesto" : ""}" data-sub-tienda="${n}">${n}${n === "All" ? "" : ` <small>${enSeccion(n).filter(c => !tieneYa(c)).length}</small>`}</button>`).join("")}</div>\n      <div class="fila-elegir tienda-temas" role="group" aria-label="Styles">${TEMAS_TIENDA.map(([id, n]) => `<button class="chip-elegir chip-tema tema-${id} ${id === tema ? "puesto" : ""}" data-tema-tienda="${id}">${n}</button>`).join("")}</div></div>`;
+    const cabeza = `<div class="tienda-nota-nuestro">${tieneCuarto ? "Everything here goes into <b>Our Room</b>'s drawer. Place it with <b>✎ Decorate</b>." : "First get <b>Our Room</b>, an empty room just for you two. Everything else here is for decorating it ♥"}</div>`;
+    const arribaEstudio = estudio && !tieneYa(estudio) ? grilla([ estudio ]) : "";
+    const visibles = cosas.filter(pasa);
+    let bloques = "";
+    if (sub === "All") {
+        for (const n of SECCIONES_NUESTRO) {
+            const l = ordenar(visibles.filter(c => c.seccion === n && !tieneYa(c)));
+            if (l.length) bloques += `<div class="subtitulo-lista seccion-nuestro">${n}</div>${grilla(l)}`;
+        }
+    } else {
+        const l = ordenar(visibles.filter(c => !tieneYa(c)));
+        if (l.length) bloques = grilla(l);
+    }
+    if (!bloques) bloques = `<div class="vacio-suave">${visibles.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`;
+    const mias = ordenar(visibles.filter(tieneYa));
+    return `${cabeza}${arribaEstudio}${chips}${bloques}${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}${estudio && tieneYa(estudio) ? `<div class="subtitulo-lista">The room</div>${grilla([ estudio ])}` : ""}`;
+}
 
 export function renderTienda(container, tienda, opts = {}) {
     const o = {
@@ -948,8 +995,10 @@ export function renderTienda(container, tienda, opts = {}) {
     let arriba = "";
     if (cat.id === "casa") arriba = elegirCasa(tienda, "cuarto") + elegirDecos(o.decos);
     if (cat.id === "mascotas") arriba = elegirCasa(tienda, "mascota");
+    if (cat.id === "casa") arriba = `<div class="tienda-nota-casa">For <b>your room</b>, the one Baozi lives in. Things for Our Room are in their own tab →</div>` + arriba;
     const titulo = cat.id === "nuevo" ? "New this week" : arriba ? "To buy" : "";
-    const cuerpo = `${arriba}\n      ${porComprar.length ? `${titulo ? `<div class="subtitulo-lista">${titulo}</div>` : ""}${grilla(porComprar)}` : `<div class="vacio-suave">${lista.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`}\n      ${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}`;
+    let cuerpo = `${arriba}\n      ${porComprar.length ? `${titulo ? `<div class="subtitulo-lista">${titulo}</div>` : ""}${grilla(porComprar)}` : `<div class="vacio-suave">${lista.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`}\n      ${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}`;
+    if (cat.id === "nuestro") cuerpo = cuerpoNuestro(lista, tienda, o, grilla, tieneYa);
     container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-cabeza">\n        <div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>\n        <div class="tienda-ayuda">Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n      </div>\n      ${pestanas}\n      ${cuerpo}\n      ${faltan ? `<div class="vacio-suave">New things arrive every week ♥</div>` : ""}\n    </div>`;
 }
 

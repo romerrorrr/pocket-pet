@@ -1,3 +1,5 @@
+import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
+
 export const SEMANA_MS = 7 * 864e5;
 
 export const CATALOGO = [ {
@@ -936,6 +938,81 @@ export const CATALOGO = [ {
     stickers: [ "cabrita", "hongbao" ],
     texto: "A little goat and a red envelope (红包)."
 } ];
+
+export const TEMAS_NUESTRO = {
+    china: "West Lake",
+    colombia: "Colombia",
+    cozy: "Cozy",
+    ventana: "Window",
+    estilo: "Style"
+};
+
+const TEXTO_TEMA = {
+    china: "West Lake style, for Our Room.",
+    colombia: "Colombian style, for Our Room.",
+    cozy: "Cozy and modern, for Our Room.",
+    ventana: "A window with a view, for Our Room's wall."
+};
+
+const MUEBLES_V122 = {
+    mueble_sofa: [ "Seating", "cozy" ],
+    mueble_librero: [ "Furniture", "cozy" ],
+    mueble_lampara: [ "Lights", "cozy" ],
+    mueble_alfombra: [ "Rugs", "cozy" ],
+    mueble_mesa_te: [ "Furniture", "china" ],
+    mueble_farol_pie: [ "Lights", "china" ],
+    mueble_biombo_lago: [ "Furniture", "china" ],
+    mueble_hamaca: [ "Seating", "colombia" ],
+    mueble_mochila: [ "Wall", "colombia" ],
+    mueble_cafeto: [ "Plants", "colombia" ],
+    mueble_cuadro_leifeng: [ "Wall", "china" ]
+};
+
+const TAM_V122 = {
+    mueble_sofa: [ 68, 38 ],
+    mueble_librero: [ 44, 72 ],
+    mueble_lampara: [ 22, 72 ],
+    mueble_alfombra: [ 96, 24 ],
+    mueble_mesa_te: [ 50, 28 ],
+    mueble_farol_pie: [ 20, 52 ],
+    mueble_biombo_lago: [ 48, 62 ],
+    mueble_hamaca: [ 78, 42 ],
+    mueble_mochila: [ 20, 30 ],
+    mueble_cafeto: [ 30, 48 ],
+    mueble_cuadro_leifeng: [ 36, 28 ]
+};
+
+for (const c of CATALOGO) if (MUEBLES_V122[c.id]) {
+    [c.seccion, c.tema] = MUEBLES_V122[c.id];
+    c.tam = TAM_V122[c.id];
+}
+
+for (const [id, nombre, seccion, , precio, tema, , tam] of NC_ITEMS) CATALOGO.push({
+    id: id,
+    tipo: "mueble",
+    nombre: nombre,
+    precio: precio,
+    semana: 0,
+    arte: `cuarto2/${id}.png`,
+    tam: tam,
+    seccion: seccion,
+    tema: tema,
+    texto: TEXTO_TEMA[tema] || "For Our Room."
+});
+
+for (const [parte, id, nombre, precio] of NC_ESTILOS) CATALOGO.push({
+    id: `estilo_${parte}_${id}`,
+    tipo: "estilo",
+    parte: parte,
+    estilo: id,
+    nombre: nombre,
+    precio: precio,
+    semana: 0,
+    arte: `cuarto2/${parte}_${id}.png`,
+    seccion: "Styles",
+    tema: "estilo",
+    texto: parte === "pared" ? "A new wall for Our Room." : parte === "piso" ? "A new floor for Our Room." : "A new trim for Our Room."
+});
 
 export const ULTIMA_SEMANA = Math.max(...CATALOGO.filter(c => !c.noSeVende && !c.fecha).map(c => c.semana));
 

@@ -56,6 +56,8 @@ import { leerRecord } from "./juego.js";
 
 import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES_TIENDA } from "./nuestroCuarto.js";
 
+import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
+
 import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
@@ -3814,6 +3816,7 @@ function renderConsulta() {
         if (!estadoTiendaUI.nuevas) {
             estadoTiendaUI.nuevas = new Set(tienda.nuevas().map(c => c.id));
             if (estadoTiendaUI.nuevas.size) catTienda = "nuevo";
+            if ([ ...estadoTiendaUI.nuevas ].some(id => /^(nc_|estilo_)/.test(id))) catTienda = "nuestro";
         }
         tienda.marcarVistas();
         R.renderTienda(tmp, tienda, {
@@ -4121,6 +4124,16 @@ function wireTienda() {
             const tabs = screenEl.querySelector(".tabs-tienda");
             const scroll = screenEl.querySelector(".cuaderno-contenido");
             if (tabs && scroll) scroll.scrollTop = Math.max(0, tabs.offsetTop - 12);
+        });
+    }
+    for (const b of screenEl.querySelectorAll("[data-sub-tienda], [data-tema-tienda]")) {
+        b.addEventListener("click", () => {
+            Sonido.sonar("tecla");
+            repintar(b.dataset.subTienda ? {
+                sub: b.dataset.subTienda
+            } : {
+                temaTienda: b.dataset.temaTienda
+            });
         });
     }
     for (const b of screenEl.querySelectorAll("[data-comprar]")) {
@@ -6224,7 +6237,8 @@ function abrirNuestro() {
         decos: decosDelCuarto(),
         peces: peces,
         sellados: [ ...lugaresReg ? lugaresReg.desbloqueados : [] ],
-        muebles: MUEBLES_TIENDA.map(m => m[0]).filter(id => tienda.tiene(id))
+        muebles: [ ...MUEBLES_TIENDA.map(m => m[0]), ...NC_ITEMS.map(m => m[0]) ].filter(id => tienda.tiene(id)),
+        estilos: NC_ESTILOS.filter(([t, id]) => tienda.tiene(`estilo_${t}_${id}`)).map(([, id]) => id)
     });
     const companero = mudanza && mudanza.estado === "vive" ? companeroId() : null;
     Sonido.sonar("tocar");
