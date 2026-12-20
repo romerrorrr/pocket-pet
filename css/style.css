@@ -7015,3 +7015,31 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 @keyframes juego-salta { 40% { transform: translateY(-8px) scale(1.08); } 100% { transform: none; } }
 .juego-best.con-record { opacity: 1; padding: 0 6px; color: rgb(120, 70, 0); background: linear-gradient(rgb(255, 234, 150), rgb(244, 196, 80)); box-shadow: 0 0 0 1px rgb(150, 96, 20); }
 @media (prefers-reduced-motion: reduce) { .tarjeta-juego, .tarjeta-juego .juego-arte img { animation: none; } }
+
+.nc-tab small { margin-left: 4px; font-size: 7px; opacity: .6; }
+.nc-temas { display: flex; gap: 5px; margin: -2px 0 7px; overflow-x: auto; scrollbar-width: none; }
+.nc-tema { flex: none; font-family: "Pixelify Sans", sans-serif; font-size: 12px; padding: 3px 9px; border: 2px solid #2e181c; border-radius: 12px; background: #fffaf0; color: #342828; }
+.nc-tema.on { color: #fff; background: #4a3a40; }
+.nc-tema.tema-china.on { background: #b23a34; }
+.nc-tema.tema-colombia.on { background: #d6a020; color: #2e181c; }
+.nc-tema.tema-cozy.on { background: #6fa58a; }
+.nc-tema.tema-cuartos.on { background: #6a7ab8; }
+.nc-item small.tema-china { color: #b23a34; }
+.nc-item small.tema-colombia { color: #a07010; }
+.nc-item small.tema-cozy { color: #3f7d61; }
+.nc-sw-grupo { flex: none; font-style: normal; font-family: "Press Start 2P", monospace; font-size: 7px; color: #8a6e66; writing-mode: vertical-rl; transform: rotate(180deg); }
+.nc-sw-mas { flex: none; font-style: normal; font-size: 11px; color: #8a6e66; padding: 0 8px; }
+
+.tienda-nota-casa, .tienda-nota-nuestro { margin: 2px 0 8px; padding: 7px 10px; font-size: 13px; line-height: 1.3; color: var(--tinta); background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .12); }
+.tienda-nota-nuestro { background: #fcebf1; box-shadow: inset 0 0 0 2px #e8a8bd; }
+.tienda-filtros { position: sticky; top: 0; z-index: 2; margin: 6px 0 4px; padding: 6px 0 4px; background: var(--papel); }
+.tienda-filtros .fila-elegir { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 4px; }
+.tienda-filtros .chip-elegir { flex: none; }
+.tienda-filtros .chip-elegir small { opacity: .6; font-size: 10px; }
+.chip-tema.tema-china.puesto { background: #b23a34; color: #fff; }
+.chip-tema.tema-colombia.puesto { background: #e0b030; }
+.chip-tema.tema-cozy.puesto { background: #6fa58a; color: #fff; }
+.seccion-nuestro { margin-top: 10px; }
+.vista-estilo { display: block; width: 92px; height: 52px; background-size: 48px auto; background-repeat: repeat; image-rendering: pixelated; box-shadow: 0 0 0 2px var(--tinta); }
+.vista-estilo.piso { background-size: 40px auto; }
+.vista-estilo.zocalo { background-size: 52px auto; height: 26px; margin: 13px 0; }
