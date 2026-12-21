@@ -7200,4 +7200,18 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .libro-lista .libro-pez.mitico::before, .libro-lista .libro-pez.mitico::after, .libro-lista .libro-pez.celestial img { animation: none; }
 }
+/* Nombres largos: hasta dos lineas en vez de cortarse */
+.libro-lista .libro-pez { height: auto; min-height: 66px; }
+.libro-lista .libro-pez span { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; line-height: 1.05; text-align: center; }
+.libro-lista .libro-pez.leyenda span, .libro-lista .libro-pez.mitico span { line-height: 1.35; padding: 0 6px; }
+/* Pagina de album: papel de cuaderno, cartas con cinta y huecos punteados */
+.libro-lista[data-libro-pagina] { background-image: repeating-linear-gradient(rgba(206,216,230,0) 0 17px, rgba(206,216,230,.55) 17px 18px), linear-gradient(rgb(250,244,230), rgb(244,236,218)) !important; background-size: auto !important; background-position: 0 0 !important; }
+.libro-lista .libro-pez:not(.leyenda):not(.mitico) { position: relative; background-color: rgb(255,252,244); box-shadow: 2px 2px 0 rgba(70,44,30,.18), inset 0 0 0 1px rgba(22,20,22,.14); }
+.libro-lista .libro-pez.sin:not(.leyenda):not(.mitico) { background-color: transparent; box-shadow: none; }
+.libro-lista .libro-pez.sin:not(.leyenda):not(.mitico):not(.epico):not(:has(> .estrellas.r2)):not(:has(> .estrellas.r3)) { outline: 2px dashed rgba(22,20,22,.22); outline-offset: -4px; }
+.libro-lista .libro-pez:not(.sin):not(.leyenda):not(.mitico)::before { content: ""; position: absolute; top: -2px; left: 50%; width: 26px; height: 8px; margin-left: -13px; background: rgba(246,170,196,.8); pointer-events: none; }
+.libro-lista .libro-pez:not(.sin):not(.leyenda):not(.mitico):nth-child(4n+2)::before { background: rgba(150,196,236,.8); }
+.libro-lista .libro-pez:not(.sin):not(.leyenda):not(.mitico):nth-child(4n+3)::before { background: rgba(250,214,110,.8); }
+.libro-lista .libro-pez:not(.sin):not(.leyenda):not(.mitico):nth-child(4n)::before { background: rgba(150,206,150,.8); }
+.libro-lista .libro-pez.leyenda:not(.sin) { box-shadow: 3px 3px 0 rgba(70,44,30,.2); }
 /* ===== fin marcos v2 ===== */
