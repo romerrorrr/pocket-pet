@@ -3,7 +3,7 @@
    <link rel="stylesheet" href="css/fondos.css" />  */
 
 /* Visita en la ventana: el amigo queda afuera, detras del alfeizar, a la misma escala de pixel
-   que el fondo. Arte: assets/encuentro/{cuarto}_{momento}.png (260x130).
+   que el fondo. Arte: assets/encuentro/{cuarto}_{momento}.png (260x130), dibujado nuevo; alfeizar en la fila 76.
    --alf = fila del alfeizar en ese arte; --e = pixeles de pantalla por pixel de arte (igual que cover). */
 .pantalla-encuentro {
   --vista: url("../assets/encuentro/depto_dia.png");
@@ -45,31 +45,31 @@
 html[data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/depto_amanecer.png"); }
 html[data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/depto_atardecer.png"); }
 html[data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/depto_noche.png"); }
-html[data-cuarto="te"] .pantalla-encuentro { --vista: url("../assets/encuentro/te_dia.png"); --alf: 73; }
+html[data-cuarto="te"] .pantalla-encuentro { --vista: url("../assets/encuentro/te_dia.png"); --alf: 76; }
 html[data-cuarto="te"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/te_amanecer.png"); }
 html[data-cuarto="te"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/te_atardecer.png"); }
 html[data-cuarto="te"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/te_noche.png"); }
-html[data-cuarto="bote"] .pantalla-encuentro { --vista: url("../assets/encuentro/bote_dia.png"); --alf: 73; }
+html[data-cuarto="bote"] .pantalla-encuentro { --vista: url("../assets/encuentro/bote_dia.png"); --alf: 76; }
 html[data-cuarto="bote"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/bote_amanecer.png"); }
 html[data-cuarto="bote"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/bote_atardecer.png"); }
 html[data-cuarto="bote"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/bote_noche.png"); }
-html[data-cuarto="cabana"] .pantalla-encuentro { --vista: url("../assets/encuentro/cabana_dia.png"); --alf: 73; }
+html[data-cuarto="cabana"] .pantalla-encuentro { --vista: url("../assets/encuentro/cabana_dia.png"); --alf: 76; }
 html[data-cuarto="cabana"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/cabana_amanecer.png"); }
 html[data-cuarto="cabana"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/cabana_atardecer.png"); }
 html[data-cuarto="cabana"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/cabana_noche.png"); }
-html[data-cuarto="finca"] .pantalla-encuentro { --vista: url("../assets/encuentro/finca_dia.png"); --alf: 73; }
+html[data-cuarto="finca"] .pantalla-encuentro { --vista: url("../assets/encuentro/finca_dia.png"); --alf: 76; }
 html[data-cuarto="finca"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/finca_amanecer.png"); }
 html[data-cuarto="finca"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/finca_atardecer.png"); }
 html[data-cuarto="finca"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/finca_noche.png"); }
-html[data-cuarto="guatape"] .pantalla-encuentro { --vista: url("../assets/encuentro/guatape_dia.png"); --alf: 83; }
+html[data-cuarto="guatape"] .pantalla-encuentro { --vista: url("../assets/encuentro/guatape_dia.png"); --alf: 76; }
 html[data-cuarto="guatape"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/guatape_amanecer.png"); }
 html[data-cuarto="guatape"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/guatape_atardecer.png"); }
 html[data-cuarto="guatape"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/guatape_noche.png"); }
-html[data-cuarto="cartagena"] .pantalla-encuentro { --vista: url("../assets/encuentro/cartagena_dia.png"); --alf: 74; }
+html[data-cuarto="cartagena"] .pantalla-encuentro { --vista: url("../assets/encuentro/cartagena_dia.png"); --alf: 76; }
 html[data-cuarto="cartagena"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/cartagena_amanecer.png"); }
 html[data-cuarto="cartagena"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/cartagena_atardecer.png"); }
 html[data-cuarto="cartagena"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/cartagena_noche.png"); }
-html[data-cuarto="chunjie"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_dia.png"); --alf: 73; }
+html[data-cuarto="chunjie"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_dia.png"); --alf: 76; }
 html[data-cuarto="chunjie"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_amanecer.png"); }
 html[data-cuarto="chunjie"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_atardecer.png"); }
 html[data-cuarto="chunjie"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_noche.png"); }
