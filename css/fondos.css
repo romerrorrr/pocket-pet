@@ -1,0 +1,94 @@
+/* fondos.css — fondos de la visita de amigos y puerta de Our Room.
+   Va despues de style.css en index.html. Si una subida reemplaza index.html, vuelve a poner:
+   <link rel="stylesheet" href="css/fondos.css" />  */
+
+/* Visita en la ventana: el amigo queda afuera, detras del alfeizar, a la misma escala de pixel
+   que el fondo. Arte: assets/encuentro/{cuarto}_{momento}.png (260x130).
+   --alf = fila del alfeizar en ese arte; --e = pixeles de pantalla por pixel de arte (igual que cover). */
+.pantalla-encuentro {
+  --vista: url("../assets/encuentro/depto_dia.png");
+  --alf: 76;
+  --e: max(calc(100vw / 260), calc(100vh / 130));
+  background: rgb(62, 41, 31) var(--vista) center bottom / cover no-repeat !important;
+  image-rendering: pixelated;
+}
+@supports (height: 100dvh) {
+  .pantalla-encuentro { --e: max(calc(100vw / 260), calc(100dvh / 130)); }
+}
+.pantalla-encuentro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--vista) center bottom / cover no-repeat;
+  image-rendering: pixelated;
+  clip-path: inset(calc(100% - (130 - var(--alf)) * var(--e)) 0 0 0);
+}
+.pantalla-encuentro::before { z-index: 3; pointer-events: none; background: linear-gradient(to top, rgba(14, 10, 12, 0.6), transparent 45%); }
+.pantalla-encuentro .escenario-npc {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: calc((130 - var(--alf) - 14) * var(--e));
+  z-index: 1;
+  flex: none;
+}
+.pantalla-encuentro .npc-grande,
+.pantalla-encuentro.con-regalo .npc-grande { width: calc(80 * var(--e)); height: calc(80 * var(--e)); max-height: none; }
+.pantalla-encuentro .franja-lugar {
+  z-index: 4;
+  background: linear-gradient(180deg, rgba(22, 20, 22, 0) 0, rgba(22, 20, 22, 0.7) 28px, rgba(22, 20, 22, 0.85) 100%);
+}
+
+html[data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/depto_amanecer.png"); }
+html[data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/depto_atardecer.png"); }
+html[data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/depto_noche.png"); }
+html[data-cuarto="te"] .pantalla-encuentro { --vista: url("../assets/encuentro/te_dia.png"); --alf: 73; }
+html[data-cuarto="te"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/te_amanecer.png"); }
+html[data-cuarto="te"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/te_atardecer.png"); }
+html[data-cuarto="te"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/te_noche.png"); }
+html[data-cuarto="bote"] .pantalla-encuentro { --vista: url("../assets/encuentro/bote_dia.png"); --alf: 73; }
+html[data-cuarto="bote"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/bote_amanecer.png"); }
+html[data-cuarto="bote"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/bote_atardecer.png"); }
+html[data-cuarto="bote"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/bote_noche.png"); }
+html[data-cuarto="cabana"] .pantalla-encuentro { --vista: url("../assets/encuentro/cabana_dia.png"); --alf: 73; }
+html[data-cuarto="cabana"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/cabana_amanecer.png"); }
+html[data-cuarto="cabana"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/cabana_atardecer.png"); }
+html[data-cuarto="cabana"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/cabana_noche.png"); }
+html[data-cuarto="finca"] .pantalla-encuentro { --vista: url("../assets/encuentro/finca_dia.png"); --alf: 73; }
+html[data-cuarto="finca"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/finca_amanecer.png"); }
+html[data-cuarto="finca"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/finca_atardecer.png"); }
+html[data-cuarto="finca"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/finca_noche.png"); }
+html[data-cuarto="guatape"] .pantalla-encuentro { --vista: url("../assets/encuentro/guatape_dia.png"); --alf: 83; }
+html[data-cuarto="guatape"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/guatape_amanecer.png"); }
+html[data-cuarto="guatape"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/guatape_atardecer.png"); }
+html[data-cuarto="guatape"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/guatape_noche.png"); }
+html[data-cuarto="cartagena"] .pantalla-encuentro { --vista: url("../assets/encuentro/cartagena_dia.png"); --alf: 74; }
+html[data-cuarto="cartagena"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/cartagena_amanecer.png"); }
+html[data-cuarto="cartagena"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/cartagena_atardecer.png"); }
+html[data-cuarto="cartagena"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/cartagena_noche.png"); }
+html[data-cuarto="chunjie"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_dia.png"); --alf: 73; }
+html[data-cuarto="chunjie"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_amanecer.png"); }
+html[data-cuarto="chunjie"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_atardecer.png"); }
+html[data-cuarto="chunjie"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_noche.png"); }
+
+/* Puerta de Our Room: chiquita arriba a la derecha, sin texto (el nombre queda en aria-label). */
+.nc-puerta {
+  top: max(8px, env(safe-area-inset-top));
+  bottom: auto;
+  right: max(10px, env(safe-area-inset-right));
+  width: 30px;
+  height: 37.5px;
+  padding: 0;
+  border: 0;
+  background: url("../assets/ui/puerta_nuestro.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  box-shadow: none;
+  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.35));
+  font-size: 0;
+  color: transparent;
+}
+.nc-puerta::before { content: ""; position: absolute; inset: -7px; width: auto; height: auto; background: none; border: 0; }
+.nc-puerta:active { transform: translateY(1px); filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.35)); }
