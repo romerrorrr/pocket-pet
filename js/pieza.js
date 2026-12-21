@@ -1,5 +1,7 @@
 import { crearFiestaPieza } from "./fiesta_pieza.js";
 
+import { DECOS_SEMANALES, ANIM_SEMANALES } from "./semanal.js";
+
 import { arte } from "./arte.js";
 
 import { PIEZA } from "./pieza_datos.js";
@@ -599,6 +601,12 @@ const ANIM_DECO = {
         cuadro: t => [ 0, 1, 2, 1 ][Math.floor(t / 260) % 4]
     }
 };
+
+Object.assign(DECORACIONES, DECOS_SEMANALES);
+
+for (const id of Object.keys(DECOS_SEMANALES)) DECOS_TIENDA.add(id);
+
+Object.assign(ANIM_DECO, ANIM_SEMANALES);
 
 const srcAnim = (id, e) => srcDeco(id, e).replace("/deco_", "/anim_");
 

@@ -1,5 +1,7 @@
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
+import { CATALOGO_SEMANAL } from "./semanal.js";
+
 export const SEMANA_MS = 7 * 864e5;
 
 export const CATALOGO = [ {
@@ -938,6 +940,8 @@ export const CATALOGO = [ {
     stickers: [ "cabrita", "hongbao" ],
     texto: "A little goat and a red envelope (红包)."
 } ];
+
+CATALOGO.push(...CATALOGO_SEMANAL);
 
 export const TEMAS_NUESTRO = {
     china: "West Lake",

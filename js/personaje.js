@@ -2,6 +2,8 @@ import { FIGURAS } from "./personajes_datos.js";
 
 import { ACCESORIOS_TIENDA } from "./tienda.js";
 
+import { ACC_MANTOU_SEMANALES } from "./semanal.js";
+
 const CLAVE = "baozi_personaje";
 
 export const IDS = [ "baozi", "mantou" ];
@@ -29,6 +31,8 @@ const PARECIDAS = {
 const ACC_MANTOU = {
     bufanda: "tienda/acc_bufanda_mantou.png"
 };
+
+Object.assign(ACC_MANTOU, ACC_MANTOU_SEMANALES);
 
 let id = "baozi";
 

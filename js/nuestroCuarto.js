@@ -1,5 +1,7 @@
 import { mascotaEn } from "./fiesta_escena.js";
 
+import { ANIM_SEMANALES, DONDE_SEMANALES } from "./semanal.js";
+
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
 export const W = 360, H = 160, PISO_Y = 118;
@@ -164,6 +166,10 @@ const ANIM = {
     bola_nieve: [ 4, t => Math.floor(t / 600) % 4 ],
     gato_suerte: [ 3, t => [ 0, 1, 2, 1 ][Math.floor(t / 260) % 4] ]
 };
+
+for (const [id, a] of Object.entries(ANIM_SEMANALES)) ANIM[id] = [ a.n, a.cuadro ];
+
+for (const [id, donde] of Object.entries(DONDE_SEMANALES)) if (donde === "techo") DECOS_TECHO.add(id); else if (donde === "pared") DECOS_PARED.add(id);
 
 export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces = [], sellados: sellados = [], muebles: muebles = [], estilos: estilos = []}) {
     const L = [];

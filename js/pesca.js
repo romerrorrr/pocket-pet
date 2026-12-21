@@ -1,5 +1,7 @@
 import * as E from "./fiesta_escena.js";
 
+import { PECES_SEMANALES, PECES_HD_SEMANALES, NOTAS_PECES_SEMANALES } from "./semanal.js";
+
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
 
 const DURACION_MS = 8e4;
@@ -1229,6 +1231,10 @@ export const PECES = [ {
 
 export const PECES_HD = new Set([ "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo", "gancho", "canjo", "dormilon", "pez_hielo", "huagu", "gan", "caracol", "rana_arroz", "lata_te", "remo", "picuda", "vizcaina", "barbudo", "liso", "agujeta", "pacora", "iguana", "sardinata", "tinto", "guacharaca" ]);
 
+PECES.push(...PECES_SEMANALES);
+
+for (const id of PECES_HD_SEMANALES) PECES_HD.add(id);
+
 export const PROB_MITICO = 1 / 300;
 
 export const PROB_CELESTIAL = 1 / 400;
@@ -1745,6 +1751,8 @@ const NOTAS_ESPECIALES = {
     lata_te: "Smells like Longjing ♥",
     pez_hielo: "Clear as winter glass"
 };
+
+Object.assign(NOTAS_ESPECIALES, NOTAS_PECES_SEMANALES);
 
 export const NOTAS_BOTELLA = [ "“You're my favorite catch.”", "“Meet me by the lake?”", "“Dumplings later? ♥”", "“The lake says hi.”", "“Found you!”", "“I ♥ fishing with you.”" ];
 

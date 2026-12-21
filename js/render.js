@@ -1,5 +1,7 @@
 import { arte } from "./arte.js";
 
+import { TAM_SEMANALES, VISTA_ACC_SEMANALES } from "./semanal.js";
+
 import * as Personaje from "./personaje.js";
 
 import { TRAITS, TRAIT_NOMBRES, PESO_HISTORICO, PESO_RECIENTE, FELICIDAD_A_BOCA } from "./petState.js";
@@ -811,6 +813,10 @@ const DESPLAZAR_ACC_VISTA = {
     gafasfiesta: -29,
     orejeras: -16
 };
+
+Object.assign(TAM_ARTE_TIENDA, TAM_SEMANALES);
+
+Object.assign(DESPLAZAR_ACC_VISTA, VISTA_ACC_SEMANALES);
 
 function vistaAcc(rutaArte, id) {
     const top = DESPLAZAR_ACC_VISTA[id];
