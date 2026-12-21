@@ -7202,6 +7202,7 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 }
 /* Nombres largos: hasta dos lineas en vez de cortarse */
 .libro-lista .libro-pez { height: auto; min-height: 66px; }
+.libro-lista .libro-pez.leyenda, .libro-lista .libro-pez.mitico { min-height: 138px; }
 .libro-lista .libro-pez span { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; line-height: 1.05; text-align: center; }
 .libro-lista .libro-pez.leyenda span, .libro-lista .libro-pez.mitico span { line-height: 1.35; padding: 0 6px; }
 /* Libro como coleccion: secciones por rareza (js/libroColeccion.js las crea) */

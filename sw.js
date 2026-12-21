@@ -1,4 +1,4 @@
-const VERSION = "baozi-5a8b75c0e9";
+const VERSION = "baozi-ec12b32996";
 
 const HASHES = {
     "./js/libroColeccion.js": "9c5308319448",
@@ -1299,7 +1299,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "6aac1304328a",
+    "./css/style.css": "bca7f5d873fd",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "b3e7ed6e566d",
