@@ -74,11 +74,11 @@ html[data-cuarto="chunjie"][data-momento="amanecer"] .pantalla-encuentro { --vis
 html[data-cuarto="chunjie"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_atardecer.png"); }
 html[data-cuarto="chunjie"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/chunjie_noche.png"); }
 
-/* Puerta de Our Room: chiquita arriba a la derecha, sin texto (el nombre queda en aria-label). */
+/* Puerta de Our Room: la misma esquina de abajo, pero solo un icono chico (el nombre queda en aria-label). */
 .nc-puerta {
-  top: max(8px, env(safe-area-inset-top));
-  bottom: auto;
-  right: max(10px, env(safe-area-inset-right));
+  top: auto;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
   width: 30px;
   height: 37.5px;
   padding: 0;

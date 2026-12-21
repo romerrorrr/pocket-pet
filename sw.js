@@ -1,7 +1,7 @@
-const VERSION = "baozi-9139d3cf53";
+const VERSION = "baozi-f93d182300";
 
 const HASHES = {
-    "./css/fondos.css": "9aaba171f9a1",
+    "./css/fondos.css": "52aa23a5f137",
     "./assets/ui/puerta_nuestro.png": "76e38250dd9d",
     "./assets/encuentro/bote_amanecer.png": "9b683c195c8d",
     "./assets/encuentro/bote_atardecer.png": "1dea829027e1",
