@@ -1,4 +1,4 @@
-const VERSION = "baozi-69051870d9";
+const VERSION = "baozi-62942512e7";
 
 const HASHES = {
     "./css/fondos.css": "a050249ee210",
@@ -1298,7 +1298,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "e10ae8778c0b",
+    "./css/style.css": "58aaf8d68185",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "5f43c415d470",
