@@ -1,4 +1,4 @@
-const VERSION = "baozi-b57d73fdd0";
+const VERSION = "baozi-1494d0c3ae";
 
 const HASHES = {
     "./css/fondos.css": "a050249ee210",
@@ -19,10 +19,10 @@ const HASHES = {
     "./assets/encuentro/chunjie_atardecer.png": "b92808b76067",
     "./assets/encuentro/chunjie_dia.png": "d83851ae8857",
     "./assets/encuentro/chunjie_noche.png": "f2b11107e108",
-    "./assets/encuentro/depto_amanecer.png": "304df3942e69",
-    "./assets/encuentro/depto_atardecer.png": "2ca7e9710b3d",
-    "./assets/encuentro/depto_dia.png": "f81d4b149543",
-    "./assets/encuentro/depto_noche.png": "b09073ef5209",
+    "./assets/encuentro/depto_amanecer.png": "a4cf21109727",
+    "./assets/encuentro/depto_atardecer.png": "a1dc80be7459",
+    "./assets/encuentro/depto_dia.png": "62fa6dd55696",
+    "./assets/encuentro/depto_noche.png": "72f8e453aef0",
     "./assets/encuentro/finca_amanecer.png": "2143205536e9",
     "./assets/encuentro/finca_atardecer.png": "d72ecbbeb83e",
     "./assets/encuentro/finca_dia.png": "51eb7b2ff6ac",
