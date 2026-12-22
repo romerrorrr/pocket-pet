@@ -7067,9 +7067,6 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .vista-estilo.piso { background-size: 40px auto; }
 .vista-estilo.zocalo { background-size: 52px auto; height: 26px; margin: 13px 0; }
 
-/* ===== Libro de peces: marcos por rareza v2 (2026-12) =====
-   Uncommon < Rare < Super rare < Legendary < Mythic < Celestial.
-   Only this block changed; it overrides the older .libro-pez rarity rules above. */
 .libro-lista .libro-pez:has(> .estrellas.r2), .libro-lista .libro-pez:has(> .estrellas.r3), .libro-lista .libro-pez.epico { box-shadow: none; background: var(--lp-marco), var(--lp-fondo, rgba(0,0,0,.04)); image-rendering: pixelated; }
 .libro-lista .libro-pez:has(> .estrellas.r2) { --lp-marco: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAJ0lEQVR42mNMaoj4z4AEWBgYGBgkJMQY2jImMTIwMDAwoKtgYkADACFaBkFpjOGHAAAAAElFTkSuQmCC") left top no-repeat,
     url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAJElEQVR42mNMaoj4z4AEGGGMqhl5/1+8eMWAApIaIv4zMaABAIVvCbCg0HrYAAAAAElFTkSuQmCC") right top no-repeat,
@@ -7208,12 +7205,12 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .libro-lista .libro-pez.mitico::before, .libro-lista .libro-pez.mitico::after, .libro-lista .libro-pez.celestial img { animation: none; }
 }
-/* Nombres largos: hasta dos lineas en vez de cortarse */
+
 .libro-lista .libro-pez { height: auto; min-height: 66px; }
 .libro-lista .libro-pez.leyenda, .libro-lista .libro-pez.mitico { min-height: 138px; }
 .libro-lista .libro-pez span { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: break-word; line-height: 1.05; text-align: center; }
 .libro-lista .libro-pez.leyenda span, .libro-lista .libro-pez.mitico span { line-height: 1.35; padding: 0 6px; }
-/* Libro como coleccion: secciones por rareza (js/libroColeccion.js las crea) */
+
 .libro-lista.en-coleccion { grid-auto-flow: row; }
 .libro-seccion { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; height: 20px; margin-top: 6px; padding: 0 6px; font-family: var(--fuente-display); font-size: 8px; color: var(--tinta); background: rgba(255,252,244,.75); box-shadow: inset 0 -2px 0 rgba(22,20,22,.12); --lp-tono: rgb(150,140,130); }
 .libro-seccion:first-child { margin-top: 0; }
@@ -7228,4 +7225,32 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .libro-seccion[data-tier="r0"] { --lp-tono: rgb(170,150,120); }
 .libro-seccion[data-tier="leyendas"] { --lp-tono: rgb(240,200,96); color: rgb(255,240,190); background: linear-gradient(90deg, rgba(34,26,80,.92), rgba(24,74,60,.92), rgba(150,96,26,.92)); box-shadow: none; }
 .libro-seccion[data-tier="leyendas"] .ls-barra { background: rgba(255,255,255,.2); }
-/* ===== fin marcos v2 ===== */
+
+.libro-filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin: -2px 0 7px; }
+.lf-grupo { display: inline-flex; flex-wrap: wrap; border: 2px solid var(--tinta); background: rgb(255, 253, 247); }
+.lf-chip { min-height: 24px; padding: 2px 7px; border: 0; border-left: 2px solid rgba(60, 40, 40, .18); font-family: var(--fuente-cuerpo); font-size: 11px; font-weight: 600; color: var(--tinta); background: transparent; cursor: pointer; white-space: nowrap; }
+.lf-grupo .lf-chip:first-child { border-left: 0; }
+.lf-grupo[data-grupo="r"] .lf-chip:not(:first-child) { color: rgb(200, 140, 30); font-size: 10px; letter-spacing: -.5px; }
+.lf-chip.puesto { color: #fff !important; background: #4a3a3e; }
+.lf-chip[data-lf-c="ahora"] { color: rgb(40, 120, 80); }
+.lf-chip[data-lf-c="ahora"].puesto { background: rgb(60, 140, 100); }
+.lf-falta { border: 2px solid var(--tinta); }
+.lf-falta.puesto { background: #b84a68; border-color: #7a2c44; }
+.lf-chip:focus-visible, .lf-flecha:focus-visible { outline: 2px solid rgb(232, 170, 52); outline-offset: 2px; }
+.libro-pez.oculto { display: none; }
+.libro-filtros ~ .libro-lista { max-height: calc(100vh - 170px); }
+.libro-vacio { padding: 24px 0; text-align: center; font-size: 13px; opacity: .7; }
+.libro-vacio.oculto { display: none; }
+.libro-paginas { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 7px; font-family: var(--fuente-display); font-size: 11px; }
+.lf-flecha { width: 30px; height: 24px; border: 2px solid var(--tinta); font: inherit; font-size: 16px; line-height: 1; color: var(--tinta); background: rgb(255, 253, 247); cursor: pointer; }
+.lf-flecha:disabled { opacity: .3; cursor: default; }
+.libro-filtros ~ .libro-lista { gap: 5px 8px; }
+.libro-filtros { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.lf-grupo { flex: none; flex-wrap: nowrap; }
+.lf-chip { flex: none; padding: 2px 6px; }
+.lf-grupo[data-grupo="r"] .lf-chip:not(:first-child) { letter-spacing: 0; }
+.libro-paginas { margin-top: 5px; }
+.libro-seccion.oculto { display: none; }
+.libro-lista .libro-seccion:not(.oculto) { margin-top: 0; }
+.libro-filtros ~ .libro-lista .libro-pez:not(.leyenda):not(.mitico) { min-height: 64px; padding: 3px 2px; gap: 1px; }
+.libro-filtros ~ .libro-lista .libro-pez:not(.leyenda):not(.mitico) img { max-height: 28px; }
