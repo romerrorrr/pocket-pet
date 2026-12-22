@@ -842,7 +842,7 @@ button.look.vacio:disabled { opacity: .45; }
 .mv-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; }
 .mv button { border: none; font-family: var(--fuente-cuerpo); color: var(--tinta); }
 .mv-arriba { position: absolute; left: max(12px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); display: flex; align-items: stretch; gap: 10px; }
-.mv-salir { width: 44px; min-height: 44px; font: 700 24px/1 var(--fuente-cuerpo); background: var(--papel); box-shadow: 0 0 0 2px var(--tinta), 0 3px 0 2px rgba(0, 0, 0, .3); }
+.mv-salir { display: grid; place-items: center; width: 44px; min-height: 44px; background: var(--papel); box-shadow: 0 0 0 2px var(--tinta), 0 3px 0 2px rgba(0, 0, 0, .3); }
 .mv-placa { display: flex; align-items: center; min-height: 44px; background: var(--papel); box-shadow: 0 0 0 2px var(--tinta), 0 3px 0 2px rgba(0, 0, 0, .3); }
 .mv-quien { display: grid; gap: 5px; padding: 6px 12px; min-width: 104px; }
 .mv-quien b { font-family: var(--fuente-display); font-weight: 400; font-size: 10px; line-height: 1.2; white-space: nowrap; }
