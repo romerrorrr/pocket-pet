@@ -5,10 +5,11 @@ const T = (id, nombre) => ({
 
 export const MASCOTAS = {
     gato: {
+        zancada: [ 20, 34 ],
         especie: "Cat",
         w: 22,
         vel: 20,
-        comidas: [ "pescado", "leche", "bao" ],
+        comidas: [ "pescado", "huevo", "bao" ],
         bola: "ovillo",
         vara: "pluma",
         truco: "voltereta",
@@ -16,6 +17,7 @@ export const MASCOTAS = {
         pieles: [ T("negro", "Midnight"), T("atigrado", "Ginger"), T("gris", "Blue gray"), T("siames", "Siamese"), T("calico", "Calico"), T("blanco", "Snow") ]
     },
     perro: {
+        zancada: [ 22, 38 ],
         especie: "Dog",
         w: 22,
         vel: 26,
@@ -27,6 +29,7 @@ export const MASCOTAS = {
         pieles: [ T("shiba", "Shiba"), T("negro", "Black & tan"), T("crema", "Cream"), T("husky", "Husky"), T("chocolate", "Cocoa"), T("dalmata", "Dalmatian") ]
     },
     serpiente: {
+        zancada: [ 26, 30 ],
         especie: "Snake",
         w: 32,
         vel: 8,
@@ -38,6 +41,7 @@ export const MASCOTAS = {
         pieles: [ T("blanca", "White snake"), T("verde", "Green snake"), T("coral", "Coral"), T("maiz", "Sunset"), T("lavanda", "Lavender"), T("dorada", "Golden") ]
     },
     panda: {
+        zancada: [ 17, 30 ],
         especie: "Panda",
         w: 24,
         vel: 12,
@@ -49,6 +53,7 @@ export const MASCOTAS = {
         pieles: [ T("clasico", "Classic"), T("qinling", "Qinling"), T("rojo", "Red panda"), T("tinta", "Ink blue"), T("sakura", "Sakura"), T("bambu", "Bamboo") ]
     },
     dragon: {
+        zancada: [ 20, 34 ],
         especie: "Baby dragon",
         w: 30,
         vel: 20,
@@ -218,6 +223,14 @@ export class Mascotas {
         return m;
     }
 }
+
+export const ANCLAS = {
+    gato: [ [ -2, 11, -3, 21 ], [ -2, 11, -3, 21 ], [ -2, 11, -3, 21 ], [ -2, 11, -3, 21 ], [ 2, 0, 1, 10 ], [ 2, -1, 1, 9 ], [ 11, 11, 1, 17 ], [ 11, 11, 1, 17 ], [ 11, 11, 1, 17 ], [ 11, 11, 1, 17 ] ],
+    perro: [ [ -2, 11, -3, 21 ], [ -2, 11, -3, 21 ], [ -2, 11, -3, 21 ], [ -2, 11, -3, 21 ], [ 2, -2, 1, 8 ], [ 1, -3, 0, 7 ], [ 11, 11, 2, 17 ], [ 11, 11, 2, 17 ], [ 11, 11, 2, 17 ], [ 11, 11, 2, 17 ] ],
+    serpiente: [ [ 8, 16, 2, 20 ], [ 8, 17, 2, 21 ], [ 8, 16, 2, 20 ], [ 10, 15, 2, 20 ], [ 10, 11, 2, 14 ], [ 10, 11, 2, 14 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ] ],
+    panda: [ [ 0, 9, -1, 22 ], [ 0, 8, -1, 21 ], [ 0, 9, -1, 22 ], [ 0, 9, -1, 22 ], [ 2, 0, 1, 13 ], [ 2, 0, 1, 13 ], [ 12, 11, 5, 19 ], [ 12, 10, 5, 18 ], [ 12, 11, 5, 19 ], [ 12, 10, 5, 18 ] ],
+    dragon: [ [ -2, 9, -3, 25 ], [ -2, 8, -3, 24 ], [ -2, 9, -3, 25 ], [ -2, 9, -3, 25 ], [ 3, -3, 2, 13 ], [ 1, -3, 0, 13 ], [ 15, 12, 5, 22 ], [ 15, 11, 5, 21 ], [ 15, 12, 5, 22 ], [ 15, 11, 5, 21 ] ]
+};
 
 const tiras = new Map, cuadros = new Map;
 

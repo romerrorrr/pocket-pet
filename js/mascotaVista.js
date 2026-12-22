@@ -1,4 +1,4 @@
-import { MASCOTAS, COSITAS, NOMBRE_COSITA, PRECIO_PIEL, cuadroDe, cuadroPiel, tira, vistaMascota } from "./mascotas.js";
+import { MASCOTAS, COSITAS, NOMBRE_COSITA, PRECIO_PIEL, ANCLAS, tira, cuadroPiel, vistaMascota } from "./mascotas.js";
 
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({
     "&": "&amp;",
@@ -11,10 +11,13 @@ const uno = l => l[Math.floor(Math.random() * l.length)];
 
 const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 
+const az = (a, b) => a + Math.random() * (b - a);
+
 const LUZ = {
     dia: null,
-    tarde: [ 255, 232, 214 ],
-    noche: [ 184, 188, 232 ]
+    atardecer: [ 255, 222, 206 ],
+    noche: [ 150, 160, 218 ],
+    amanecer: [ 252, 236, 244 ]
 };
 
 const HERRAMIENTAS = [ [ "mimo", "mano", "Pet" ], [ "comida", "", "Feed" ], [ "bano", "esponja", "Bath" ], [ "juego", "", "Play" ], [ "truco", "truco", "Trick" ], [ "moda", "moda", "Looks" ] ];
@@ -27,9 +30,15 @@ const AYUDA = {
     vara: "Move your finger around"
 };
 
-const G = 150;
+const G = 420;
 
-const CORAZON = [ "0110110", "1211111", "1111111", "0111110", "0011100", "0001000" ];
+const CORAZON = [ ".oo.oo.", "ollooro", "olrrrro", "orrrrro", ".orrro.", "..oro..", "...o..." ];
+
+const COL_CORAZON = {
+    o: "#5c1430",
+    r: "#f0486c",
+    l: "#ffc4d0"
+};
 
 const imagenes = new Map;
 
@@ -44,7 +53,9 @@ const imagen = r => {
 
 const listo = i => i && i.complete && i.naturalWidth > 0;
 
-export const momentoDe = (h = (new Date).getHours()) => h >= 19 || h < 5 ? "noche" : h >= 17 || h < 7 ? "tarde" : "dia";
+const COSAS = "assets/mascotas/cositas.png";
+
+export const momentoDe = (h = (new Date).getHours()) => h >= 19 || h < 5 ? "noche" : h >= 17 ? "atardecer" : h < 8 ? "amanecer" : "dia";
 
 export const cosita = (n, k = 2) => `<i class="mv-cosita" style="width:${16 * k}px;height:${16 * k}px;background-position:${-16 * k * COSITAS.indexOf(n)}px 0;background-size:${16 * k * COSITAS.length}px ${16 * k}px" aria-hidden="true"></i>`;
 
@@ -56,60 +67,62 @@ export function abrirMascota(o) {
     raiz.className = "mv";
     raiz.setAttribute("role", "dialog");
     raiz.setAttribute("aria-label", "Pet garden");
-    raiz.innerHTML = `\n      <canvas class="mv-lienzo"></canvas>\n      <div class="mv-arriba"><button class="mv-salir" data-mv="salir" aria-label="Back">‹</button><div class="mv-placa"></div></div>\n      <div class="mv-dice" role="status"></div>\n      <div class="mv-lado"></div>\n      <div class="mv-bandeja"></div>\n      <div class="mv-panel papel" hidden></div>`;
+    raiz.innerHTML = `\n      <canvas class="mv-lienzo"></canvas>\n      <div class="mv-arriba"><button class="mv-salir" data-mv="salir" aria-label="Back"><i class="glifo g-atras" aria-hidden="true"></i></button><div class="mv-placa"></div></div>\n      <div class="mv-dice" role="status"></div>\n      <div class="mv-lado"></div>\n      <div class="mv-bandeja"></div>\n      <div class="mv-panel papel" hidden></div>`;
     document.body.appendChild(raiz);
     const q = s => raiz.querySelector(s);
     const lienzo = q(".mv-lienzo"), pantalla = lienzo.getContext("2d");
     const C = document.createElement("canvas"), c = C.getContext("2d");
-    let W = 200, H = 96, SUELO = 82, S = 4, vivo = true, antes = performance.now();
-    let herr = "mimo", dedo = null, prueba = null, ultimaAccion = performance.now(), avisoHasta = 0;
-    let cosa = null, vara = null, juguete = "bola", tina = 0, espuma = [], lavado = 0, enjuaga = false, cuenta = 0, pila = 0, frote = 0, mimoAcum = 0;
+    const mordida = document.createElement("canvas");
+    mordida.width = mordida.height = 16;
+    let W = 360, H = 167, SUELO = 135, S = 2.3, esc_ = 7, vivo = true, antes = performance.now(), reloj = 0;
+    let herr = "mimo", juguete = "bola", dedo = null, prueba = null, ultimaAccion = 0, sinPensar = 0;
+    let comida = null, bola = null, vara = null, tina = null, cuenta = 0, espuma = [], enjuaga = false, frote = 0, goteo = 0, mimoAcum = 0;
     const motas = [];
     const P = {
-        x: 100,
+        x: 0,
         alt: 0,
+        v: 0,
         vy: 0,
         dir: 1,
-        modo: "libre",
-        meta: null,
-        luego: null,
-        feliz: 0,
-        prox: 0,
-        giro: 0,
-        t0: 0,
-        parpadeo: 2e3,
-        duerme: false,
-        x0: 100
+        pose: "sienta",
+        t: 0,
+        paso: 0,
+        cuadro: 0,
+        parpadeo: 3,
+        mimado: -9,
+        guion: null,
+        libre: true,
+        dormida: false,
+        giro: 0
     };
     const ambiente = Array.from({
-        length: 12
+        length: momento === "noche" ? 16 : 14
     }, () => ({
-        x: Math.random() * 240,
-        y: Math.random() * 90,
+        x: Math.random() * 400,
+        y: Math.random() * 170,
         f: Math.random() * 6,
-        v: 3 + Math.random() * 5
+        v: az(7, 15)
     }));
     const nombre = () => reg.nombre(id);
     const piel = () => prueba || reg.piel(id);
-    const ancho = () => D.w;
-    const vuela = () => id === "dragon";
+    const panelAbierto = () => raiz.classList.contains("con-panel");
+    const casa = () => Math.round(W * .45);
+    const MIN = 46, MAX = () => W - 78;
     function medir() {
         const r = raiz.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
         const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
-        const s = Math.max(1, Math.ceil(Math.max(h / 100, w / 240)));
-        S = s / dpr;
-        W = Math.ceil(w / s);
-        H = Math.ceil(h / s);
+        esc_ = Math.max(1, Math.ceil(Math.max(h / 170, w / 440)));
+        S = esc_ / dpr;
+        W = Math.ceil(w / esc_);
+        H = Math.ceil(h / esc_);
         lienzo.width = w;
         lienzo.height = h;
         C.width = W;
         C.height = H;
-        SUELO = H - 16;
-        lienzo.dataset.s = s;
-        P.x = lim(P.x, 24, W - 40);
+        SUELO = H - 32;
     }
     medir();
-    P.x = P.x0 = Math.round(W * .46);
+    P.x = MIN;
     window.addEventListener("resize", medir);
     let relojDice = 0;
     function decir(t, ms = 2600) {
@@ -120,21 +133,19 @@ export function abrirMascota(o) {
         if (t && ms) relojDice = setTimeout(() => vivo && ayuda(), ms);
     }
     function ayuda() {
-        const t = herr === "juego" ? juguete === "vara" ? AYUDA.vara : AYUDA.juego : herr === "bano" && enjuaga ? "Now rinse it off ♥" : AYUDA[herr] || "";
-        const d = q(".mv-dice");
-        d.textContent = t;
-        d.classList.toggle("ve", !!t && !q(".mv-panel").offsetParent);
+        const d = q(".mv-dice"), t = panelAbierto() ? "" : herr === "juego" ? juguete === "vara" ? AYUDA.vara : AYUDA.juego : herr === "bano" && enjuaga ? "Now rinse it off ♥" : AYUDA[herr] || "";
+        if (t) d.textContent = t;
+        d.classList.toggle("ve", !!t);
     }
     function placa() {
         const n = reg.nivel(id), mias = o.mias();
-        q(".mv-placa").innerHTML = `${mias.length > 1 ? `<button class="mv-otra" data-mv="antes" aria-label="Previous pet">‹</button>` : ""}<div class="mv-quien"><b>${esc(nombre())}</b><span class="mv-corazones" aria-label="Friendship ${n} of 5">${[ 1, 2, 3, 4, 5 ].map(k => `<i class="${k <= n ? "si" : ""}">${k === n + 1 ? `<em style="width:${Math.round(reg.avance(id) * 100)}%"></em>` : ""}</i>`).join("")}</span></div>${mias.length > 1 ? `<button class="mv-otra" data-mv="despues" aria-label="Next pet">›</button>` : ""}`;
+        q(".mv-placa").innerHTML = `${mias.length > 1 ? `<button class="mv-otra" data-mv="antes" aria-label="Previous pet"><i class="glifo g-izq" aria-hidden="true"></i></button>` : ""}<div class="mv-quien"><b>${esc(nombre())}</b><span class="mv-corazones" aria-label="Friendship ${n} of 5">${[ 1, 2, 3, 4, 5 ].map(k => `<i class="${k <= n ? "si" : ""}">${k === n + 1 ? `<em style="width:${Math.round(reg.avance(id) * 100)}%"></em>` : ""}</i>`).join("")}</span></div>${mias.length > 1 ? `<button class="mv-otra" data-mv="despues" aria-label="Next pet"><i class="glifo g-der" aria-hidden="true"></i></button>` : ""}`;
     }
     function lado() {
         const icono = {
             comida: D.comidas[0],
             juego: D[juguete === "vara" ? "vara" : "bola"]
-        };
-        const deseo = reg.deseo(id);
+        }, deseo = reg.deseo(id);
         q(".mv-lado").innerHTML = HERRAMIENTAS.map(([h, i, t]) => {
             const cerrado = h === "truco" && reg.nivel(id) < 2;
             return `<button class="mv-h ${h === herr ? "puesta" : ""} ${cerrado ? "cerrado" : ""} ${deseo === h ? "deseo" : ""}" data-h="${h}" aria-label="${t}">${cosita(i || icono[h], 2)}<span>${cerrado ? "♥ 2" : t}</span></button>`;
@@ -179,11 +190,11 @@ export function abrirMascota(o) {
             guardar();
             sonar("guardado");
             placa();
-            feliz(1600, 3);
+            corazones(3);
         });
     }
     function mota(k, x, y, m = {}) {
-        if (motas.length < 160) motas.push({
+        if (motas.length < 220) motas.push({
             k: k,
             x: x,
             y: y,
@@ -195,36 +206,29 @@ export function abrirMascota(o) {
             ...m
         });
     }
-    const cabeza = () => SUELO - P.alt - (listo(tira(id, piel())) ? altura() : 20);
-    const ALTOS = {
-        gato: 21,
-        perro: 21,
-        serpiente: 20,
-        capibara: 18,
-        cabra: 20,
-        panda: 22,
-        dragon: 25
-    };
-    const altura = () => P.duerme ? 11 : ALTOS[id] || 20;
-    function feliz(ms = 1500, corazones = 1) {
-        P.feliz = performance.now() + ms;
-        for (let i = 0; i < corazones; i++) mota("corazon", P.x + (Math.random() - .5) * 18, cabeza() + 2 - Math.random() * 5, {
-            vy: -12 - Math.random() * 6,
-            vx: (Math.random() - .5) * 8,
-            dura: 1.3 + Math.random() * .5,
-            t: -i * .12
+    function corazones(n) {
+        const [hx, hy] = ancla(2);
+        for (let i = 0; i < n; i++) mota("corazon", hx + az(-16, 16), hy - 2 + az(-6, 4), {
+            vy: az(-26, -16),
+            vx: az(-6, 6),
+            dura: az(1.2, 1.8),
+            t: -i * .13,
+            f: Math.random() * 6
         });
     }
+    const brillos = (n, x, y, r) => {
+        for (let i = 0; i < n; i++) mota("brillo", x + az(-r, r), y + az(-r, r) * .8, {
+            dura: az(.5, 1.2),
+            t: -Math.random() * .4
+        });
+    };
     function cuidado(que) {
         const r = reg.cuidar(id, que);
         if (r.deseado) {
             const n = o.ganar ? o.ganar(5) : 0;
             decir(`Just what ${nombre()} wanted! ♥${n ? ` +${n} coins` : ""}`, 3200);
             sonar("hito");
-            for (let i = 0; i < 10; i++) mota("brillo", P.x + (Math.random() - .5) * 34, SUELO - P.alt - Math.random() * 30, {
-                vy: -8,
-                dura: 1 + Math.random()
-            });
+            brillos(14, P.x, SUELO - P.alt - 26, 30);
             lado();
         }
         if (r.subio) subir(r.subio);
@@ -234,7 +238,7 @@ export function abrirMascota(o) {
     }
     function subir(n) {
         const nom = nombre();
-        let t = {
+        const t = {
             1: `You and ${nom} are friends now ♥`,
             2: `${nom} learned a trick: ${D.trucoNombre}!`,
             3: `${nom} trusts you so much ♥ +20 coins`,
@@ -247,7 +251,7 @@ export function abrirMascota(o) {
             if (!vivo) return;
             q(".mv-dice").classList.remove("ve");
             sonar("descubrimiento");
-            feliz(3e3, 8);
+            corazones(8);
             lado();
             const b = document.createElement("div");
             b.className = "mv-sube";
@@ -256,473 +260,788 @@ export function abrirMascota(o) {
             setTimeout(() => b.remove(), 3400);
         }, 700);
     }
-    function irA(x, luego = null, prisa = 1.6) {
-        P.meta = lim(x, 18, W - 34);
-        P.luego = luego;
-        P.prisa = prisa;
-        P.duerme = false;
-    }
-    function despertar() {
-        ultimaAccion = performance.now();
-        if (P.duerme) {
-            P.duerme = false;
-            P.modo = "libre";
-            P.prox = performance.now() + 4e3;
+    const K = 2;
+    function pon(pose, reinicia = false) {
+        if (P.pose !== pose || reinicia) {
+            P.pose = pose;
+            P.t = 0;
         }
     }
-    function mover(dt, ahora) {
-        if (P.alt > 0 || P.vy) {
-            if (!(vuela() && P.modo === "vuela")) {
-                P.vy -= G * dt;
-                P.alt += P.vy * dt;
-                if (P.alt <= 0) {
-                    P.alt = 0;
-                    P.vy = 0;
-                    if (P.modo === "salto") P.modo = "libre";
+    function aspecto() {
+        const pasos = id === "serpiente" ? 6 : 4, vaiven = ms => Math.floor(P.t * 1e3 / ms);
+        const anda = z => 6 + (Math.floor(P.paso / z * pasos) % pasos + pasos) % pasos;
+        switch (P.pose) {
+          case "camina":
+            return {
+                n: anda(D.zancada[0])
+            };
+
+          case "corre":
+            {
+                const f = (P.paso / D.zancada[1] % 1 + 1) % 1;
+                return {
+                    n: anda(D.zancada[1]),
+                    inc: Math.round(Math.sin(f * Math.PI * 2) * 1.2),
+                    baja: id === "serpiente" ? 0 : f < .5 ? -1 : 0
+                };
+            }
+
+          case "pie":
+            return {
+                n: 7
+            };
+
+          case "salto":
+            return P.cuadro === 0 ? {
+                n: 7,
+                baja: 2,
+                inc: 1
+            } : P.cuadro === 1 ? {
+                n: 6,
+                inc: -4
+            } : {
+                n: 8,
+                inc: 3
+            };
+
+          case "come":
+            return {
+                n: 7,
+                inc: Math.round([ 3, 6, 5, 3, 6 ][P.cuadro] * (id === "serpiente" ? .6 : 1))
+            };
+
+          case "duerme":
+            return {
+                n: 4 + vaiven(1100) % 2
+            };
+
+          case "feliz":
+            return {
+                n: 3,
+                baja: vaiven(170) % 2 ? -1 : 0
+            };
+
+          case "mimo":
+            return {
+                n: vaiven(520) % 4 === 3 ? 2 : 3,
+                baja: vaiven(260) % 2
+            };
+
+          case "baile":
+            return {
+                n: vaiven(180) % 2 ? 1 : 3,
+                baja: [ 0, -1, -2, -1 ][vaiven(90) % 4]
+            };
+
+          case "rueda":
+            return {
+                n: 3,
+                rot: vaiven(110) % 4
+            };
+        }
+        if (P.parpadeo < .13) return {
+            n: 2
+        };
+        const otro = {
+            perro: vaiven(260) % 2,
+            serpiente: vaiven(1500) % 2,
+            panda: vaiven(900) % 4 === 0,
+            dragon: vaiven(800) % 3 === 0
+        }[id];
+        return {
+            n: (otro === undefined ? vaiven(700) % 4 === 0 : otro) ? 1 : 0
+        };
+    }
+    const doblez = (x, w, inc) => Math.round(inc * lim((x / w - .42) / .58, 0, 1));
+    function ancla(j, s = aspecto()) {
+        const a = ANCLAS[id][s.n], w = D.w, d = doblez(a[j] + w / 2, w, s.inc || 0) + (s.baja || 0);
+        return [ P.x + a[j] * K * P.dir, SUELO - P.alt - (a[j + 1] - d) * K ];
+    }
+    const bocaComiendo = () => ANCLAS[id][7][0] * K - 2;
+    function* espera(s, pose) {
+        if (pose) pon(pose);
+        for (let t = 0; t < s; ) t += (yield);
+    }
+    function* hasta(fn, pose, tope = 6) {
+        if (pose) pon(pose);
+        for (let t = 0; t < tope && !fn(); ) t += (yield);
+    }
+    function mira(x) {
+        if (Math.abs(x - P.x) > 5) P.dir = x < P.x ? -1 : 1;
+    }
+    function* ir(a, corre = false, cerca = 1) {
+        const meta = () => lim(typeof a === "function" ? a() : a, MIN - 30, W + 60);
+        const vmax = corre ? 118 : 44, ac = corre ? 420 : 200;
+        if (Math.abs(meta() - P.x) <= cerca) return;
+        if ([ "sienta", "feliz", "mimo", "duerme" ].includes(P.pose)) yield* espera(.09, "pie");
+        if (Math.sign(meta() - P.x) !== P.dir) {
+            yield* espera(.05, "pie");
+            mira(meta());
+            yield* espera(.05);
+        }
+        P.v = Math.abs(P.v) * P.dir;
+        for (let g = 0; g < 9; ) {
+            const dt = yield;
+            g += dt;
+            const d = meta() - P.x, s = Math.sign(d) || 1;
+            if (Math.abs(d) <= cerca) break;
+            if (s !== P.dir) {
+                if (Math.abs(d) < 5) break;
+                P.dir = s;
+                P.v = 0;
+            }
+            const freno = Math.sqrt(2 * ac * Math.abs(d)) * .9;
+            P.v = s * Math.min(vmax, freno, Math.abs(P.v) + ac * dt);
+            const m = Math.min(Math.abs(d), Math.max(9, Math.abs(P.v)) * dt);
+            P.x += s * m;
+            P.paso += m;
+            pon(Math.abs(P.v) > 66 ? "corre" : "camina");
+            if (P.pose === "corre" && Math.random() < dt * 9) mota("polvo", P.x - P.dir * 22, SUELO - 1, {
+                vx: -P.dir * 9,
+                vy: -7,
+                dura: .45
+            });
+        }
+        P.v = 0;
+        yield* espera(.07, "pie");
+    }
+    function* saltar(xf, alto, base = 0, alCaer = null) {
+        pon("salto");
+        P.cuadro = 0;
+        yield* espera(.12);
+        sonar("paso");
+        const x0 = P.x, a0 = P.alt, vy = Math.sqrt(2 * G * Math.max(alto - a0, 4)), T = (vy + Math.sqrt(Math.max(0, vy * vy - 2 * G * (base - a0)))) / G;
+        for (let t = 0; t < T; ) {
+            t = Math.min(T, t + (yield));
+            P.x = x0 + (xf - x0) * (t / T);
+            P.alt = a0 + vy * t - G * t * t / 2;
+            P.cuadro = vy - G * t > -20 ? 1 : 2;
+            if (alCaer && alCaer(t / T)) break;
+        }
+        while (P.alt > base) {
+            P.vy = (P.vy || 0) - G * (yield) * 1;
+            P.alt = Math.max(base, P.alt + P.vy * .016);
+            P.cuadro = 2;
+        }
+        P.vy = 0;
+        P.alt = base;
+        P.cuadro = 0;
+        for (let i = 0; i < 4 && !base; i++) mota("polvo", P.x + az(-14, 14), SUELO - 1, {
+            vx: az(-14, 14),
+            vy: -8,
+            dura: .4
+        });
+        yield* espera(.11);
+    }
+    function* contento(s = 1.1, n = 2) {
+        pon("feliz");
+        corazones(n);
+        yield* espera(s);
+    }
+    function* ocio() {
+        P.libre = true;
+        pon("sienta");
+        for (;;) {
+            yield* espera(az(3.5, 7), "sienta");
+            if (dedo || panelAbierto() || herr === "juego" || herr === "comida") continue;
+            if (reloj - ultimaAccion > 40) {
+                P.dormida = true;
+                pon("duerme");
+                for (;;) {
+                    yield* espera(1.5);
+                    const [x, y] = ancla(2);
+                    mota("zeta", x + 4 * P.dir, y, {
+                        vy: -11,
+                        vx: 5 * P.dir,
+                        dura: 2
+                    });
                 }
             }
+            if (reloj - ultimaAccion > 5 && Math.random() < .55) yield* ir(az(MIN, MAX()));
         }
-        if (P.meta != null) {
-            const d = P.meta - P.x, v = (18 + D.vel) * P.prisa * dt;
-            if (Math.abs(d) > .5) P.dir = d < 0 ? -1 : 1;
-            if (Math.abs(d) <= v) {
-                P.x = P.meta;
-                P.meta = null;
-                const f = P.luego;
-                P.luego = null;
-                if (f) f();
-            } else P.x += Math.sign(d) * v;
-        } else if (P.modo === "libre" && !P.duerme && P.alt === 0 && !cosa && herr !== "bano" && !dedo && !raiz.classList.contains("con-panel")) {
-            if (ahora > P.prox) {
-                P.prox = ahora + 5e3 + Math.random() * 6e3;
-                if (ahora - ultimaAccion > 45e3) {
-                    P.duerme = true;
-                    P.modo = "duerme";
-                } else if (ahora - ultimaAccion > 4e3 && Math.random() < .6) irA(30 + Math.random() * (W - 90), null, .7);
+    }
+    let pendiente = null;
+    const lista = () => P.libre || P.corta && P.alt === 0;
+    function empieza(g, corta = false) {
+        P.corta = corta;
+        P.guion = g;
+        P.libre = false;
+        P.dormida = false;
+        P.v = 0;
+        P.cuadro = 0;
+        ultimaAccion = reloj;
+    }
+    const descansa = () => {
+        P.guion = ocio();
+        P.libre = true;
+    };
+    function dar(n) {
+        if (comida || !lista()) return void (pendiente = {
+            fn: () => dar(n),
+            h: herr,
+            hasta: reloj + 7
+        });
+        const boca = bocaComiendo(), dir = P.x < W * .42 ? 1 : -1, x = lim(P.x + dir * (boca + 34), 60, W - 96);
+        comida = {
+            n: n,
+            x: W * .45,
+            y0: 0,
+            alt: -26,
+            vx: 0,
+            vy: 0,
+            bocados: 0,
+            giro: 0,
+            quieta: false,
+            meta: x
+        };
+        const T = .85;
+        comida.vx = (x - comida.x) / T;
+        comida.vy = (26 + G * T * T / 2) / T;
+        sonar("tocar");
+        empieza(comer());
+    }
+    function* comer() {
+        mira(comida.meta);
+        yield* hasta(() => comida.quieta, "feliz", 3);
+        yield* espera(.12, "sienta");
+        const s = comida.x > P.x ? 1 : -1;
+        yield* ir(comida.x - s * bocaComiendo());
+        P.dir = s;
+        pon("come");
+        P.cuadro = 0;
+        yield* espera(.14);
+        const fav = comida.n === D.comidas[0];
+        for (let i = 0; i < 4; i++) {
+            P.cuadro = 1;
+            yield* espera(.17);
+            comida.bocados = i + 1;
+            comida.lado = -s;
+            sonar("comer");
+            const [bx, by] = ancla(0);
+            for (let k = 0; k < 6; k++) mota("miga", bx + az(-3, 3), by + 2, {
+                vx: az(-26, 26),
+                vy: az(-55, -25),
+                g: 260,
+                dura: .55,
+                c: uno([ "#fff3dc", "#e8b46c", "#c87848" ]),
+                piso: 1
+            });
+            for (let k = 0; k < 2; k++) {
+                P.cuadro = 2;
+                yield* espera(.12);
+                P.cuadro = 4;
+                yield* espera(.12);
             }
         }
-        if (P.duerme && Math.random() < dt * .8) mota("zeta", P.x + 8 * P.dir, SUELO - 13, {
-            vy: -7,
-            vx: 4,
-            dura: 1.8
-        });
-        moverCosa(dt, ahora);
-        moverVara(dt, ahora);
-        moverTruco(ahora);
-        if (reg.brilla(id) && Math.random() < dt * .9) mota("brillo", P.x + (Math.random() - .5) * 24, SUELO - P.alt - 3 - Math.random() * 18, {
-            dura: .7
-        });
-    }
-    function dar(x) {
-        if (cosa || P.modo === "truco") return;
-        despertar();
-        const lugar = lim(P.x + (P.x < W * .45 ? 26 : -26), 22, W - 46);
-        cosa = {
-            que: "comida",
-            n: x,
-            x: lugar,
-            alt: 70,
-            vy: 0,
-            vx: 0,
-            bocados: 0,
-            r: 7
-        };
-        sonar("tocar");
-        irA(lugar - Math.sign(lugar - P.x) * (ancho() / 2 + 4), () => {
-            P.modo = "come";
-            P.dir = Math.sign(lugar - P.x) || 1;
-            P.t0 = performance.now() + 250;
-        }, 1.3);
-    }
-    function comer(ahora) {
-        if (P.modo !== "come" || !cosa) return;
-        if (ahora < P.t0) return;
-        P.t0 = ahora + 430;
-        cosa.bocados++;
-        sonar("comer");
-        for (let i = 0; i < 5; i++) mota("miga", cosa.x + (Math.random() - .5) * 8, SUELO - 4, {
-            vx: (Math.random() - .5) * 30,
-            vy: -20 - Math.random() * 20,
-            g: 110,
-            dura: .6,
-            c: uno([ "#fff3dc", "#e8b46c", "#c87848" ])
-        });
-        if (cosa.bocados < 4) return;
-        const fav = cosa.n === D.comidas[0];
-        cosa = null;
-        P.modo = "libre";
-        P.prox = ahora + 5e3;
-        feliz(2200, fav ? 5 : 2);
+        comida = null;
+        P.cuadro = 3;
+        yield* espera(.22);
+        P.cuadro = 0;
+        yield* espera(.12);
+        yield* espera(.1, "pie");
         sonar("mimo");
         const r = cuidado("comida");
         if (!r.deseado) decir(fav ? `${NOMBRE_COSITA[D.comidas[0]]}! The favorite ♥` : uno([ "Yum!", "So good ♥", "All gone!" ]));
+        P.corta = true;
+        yield* contento(1.6, fav ? 5 : 2);
+        descansa();
+    }
+    const R_BOLA = 6;
+    function sacarBola() {
+        bola = {
+            n: D.bola,
+            x: casa() + 34,
+            alt: 60,
+            vx: 0,
+            vy: 0,
+            giro: 0,
+            en: "suelo"
+        };
+    }
+    function fisica(b, dt) {
+        b.vy -= G * dt;
+        b.alt += b.vy * dt;
+        b.x += b.vx * dt;
+        b.giro = (b.giro || 0) + b.vx * dt / 7;
+        if (b.x < 14 || b.x > W - 40) {
+            b.vx *= -.55;
+            b.x = lim(b.x, 14, W - 40);
+        }
+        if (b.alt <= 0) {
+            b.alt = 0;
+            if (b.vy < -70) {
+                if (b.suena) sonar("ficha");
+                b.vy *= -.48;
+            } else b.vy = 0;
+            b.vx *= b.vy ? .74 : Math.pow(.04, dt);
+            if (Math.abs(b.vx) < 5) b.vx = 0;
+        }
+        return b.alt === 0 && !b.vx && !b.vy;
     }
     function lanzar(x, y) {
-        if (cosa || P.modo === "truco") return;
-        despertar();
-        const de = W * .5, t = .95;
-        cosa = {
-            que: "bola",
-            n: D.bola,
-            x: de,
+        if (!bola) return;
+        if (bola.en !== "suelo" || !lista()) {
+            if (bola.en === "suelo" || P.pose === "come") pendiente = {
+                fn: () => lanzar(x, y),
+                h: herr,
+                hasta: reloj + 1.2
+            };
+            return;
+        }
+        const alto = lim(SUELO - y, 34, SUELO - 16), vy = Math.sqrt(2 * G * alto), T = 2 * vy / G;
+        const xf = lim(x, 34, W - 60);
+        Object.assign(bola, {
+            en: "aire",
+            vx: (xf - bola.x) / (T * 1.35),
+            vy: vy,
             alt: 2,
-            r: 5,
-            vx: (lim(x, 16, W - 40) - de) / t,
-            vy: G * t / 2 + lim((SUELO - y) * .35, 0, 26),
-            golpes: 0,
-            giro: 0
+            suena: 1
+        });
+        const s = {
+            ...bola,
+            suena: 0
         };
-        P.modo = "corre";
+        for (let k = 0; k < 900 && !fisica(s, 1 / 120); k++) ;
+        bola.fin = s.x;
         sonar("paso");
+        empieza(traer());
     }
-    function moverCosa(dt, ahora) {
-        if (P.modo === "come") return comer(ahora);
-        if (!cosa) return;
-        if (cosa.enBoca) {
-            cosa.x = P.x + P.dir * (ancho() / 2 - 1);
-            cosa.alt = P.alt + (id === "dragon" ? 9 : 6);
-            return;
+    function* traer() {
+        const agarre = bocaComiendo() + 4;
+        mira(bola.fin);
+        pon("salto");
+        P.cuadro = 0;
+        yield* espera(.24);
+        const lado = bola.fin > P.x ? 1 : -1;
+        const listaYa = () => bola.alt < 10 && Math.abs(bola.vx) < 40;
+        if (id === "gato" && Math.abs(bola.fin - P.x) > 84) {
+            yield* ir(() => bola.fin - lado * 58, true, 4);
+            P.dir = lado;
+            pon("salto");
+            P.cuadro = 0;
+            yield* hasta(listaYa, null, 3);
+            yield* espera(.18);
+            yield* saltar(bola.x - lado * (agarre - 4), 30);
+        } else {
+            yield* ir(() => bola.fin - lado * (agarre + 12), true, 4);
+            P.dir = lado;
+            yield* hasta(listaYa, "pie", 3);
+            yield* ir(() => bola.x - lado * agarre, false, 2);
         }
-        cosa.vy -= G * dt;
-        cosa.alt += cosa.vy * dt;
-        cosa.x += cosa.vx * dt;
-        cosa.giro = (cosa.giro || 0) + cosa.vx * dt * .12;
-        if (cosa.x < 8 || cosa.x > W - 8) {
-            cosa.vx *= -.6;
-            cosa.x = lim(cosa.x, 8, W - 8);
-        }
-        if (cosa.alt < 0) {
-            cosa.alt = 0;
-            if (cosa.vy < -24 && cosa.que === "bola") sonar("ficha");
-            cosa.vy = cosa.vy < -22 ? -cosa.vy * .5 : 0;
-            cosa.vx *= .72;
-        }
-        if (cosa.que !== "bola" || P.modo !== "corre") return;
-        const d = cosa.x - P.x, v = (30 + D.vel * 1.9) * dt;
-        if (Math.abs(d) > 4) {
-            P.dir = d < 0 ? -1 : 1;
-            P.x = lim(P.x + Math.sign(d) * Math.min(Math.abs(d), v), 14, W - 14);
-        }
-        P.corre = Math.abs(d) > 4;
-        if (vuela()) P.alt += (lim(cosa.alt - 6, 0, 60) - P.alt) * Math.min(1, dt * 5);
-        if (Math.abs(d) < ancho() / 2 + 3 && cosa.alt - P.alt < 14 && cosa.vy <= 0) atrapar();
-    }
-    function acierto(n = 2) {
-        cuenta++;
-        feliz(1400, n);
-        const r = cuidado("juego");
-        if (!r.deseado && !r.subio) decir(cuenta > 1 ? `×${cuenta}!` : uno([ "Got it!", "Good catch ♥" ]), 1300);
-    }
-    function atrapar() {
+        P.dir = lado;
+        pon("come");
+        P.cuadro = 0;
+        yield* espera(.09);
+        P.cuadro = 1;
+        bola.vx = bola.vy = 0;
+        yield* espera(.12);
         sonar("atrapar");
-        if (id === "capibara") {
-            cosa = null;
-            P.modo = "libre";
-            pila++;
-            acierto();
-            if (pila > 5) {
-                for (let i = 0; i < 5; i++) mota("cosa", P.x + 5 * P.dir, cabeza() - i * 6, {
-                    n: "yuzu",
-                    vx: (Math.random() - .5) * 70,
-                    vy: -30 - Math.random() * 30,
-                    g: 150,
-                    dura: 1.6
-                });
-                pila = 0;
-                decir("Five on the head! A new record ♥", 2600);
-                sonar("hito");
+        bola.en = id === "serpiente" ? "nariz" : "boca";
+        corazones(1);
+        yield* espera(.1);
+        if (id === "panda") {
+            const x0 = P.x, d = P.x > W * .5 ? -1 : 1;
+            pon("rueda");
+            P.dir = d;
+            for (let t = 0; t < .88; ) {
+                t += (yield);
+                P.x = lim(x0 + d * 52 * Math.min(1, t / .88), MIN, MAX());
+                P.t = Math.min(t, .87);
             }
-            return;
         }
-        if ([ "gato", "serpiente", "cabra" ].includes(id) && cosa.golpes < 2) {
-            cosa.golpes++;
-            const alto = id === "cabra";
-            cosa.vy = alto ? 95 : 48;
-            cosa.vx = (alto ? 14 : 52) * (cosa.x > W * .75 ? -1 : cosa.x < W * .25 ? 1 : P.dir);
-            if (id !== "serpiente") {
-                P.alt = Math.max(P.alt, .1);
-                P.vy = 34;
-            }
-            feliz(500, 1);
-            return;
-        }
-        if (id === "perro" || id === "dragon") {
-            cosa.enBoca = true;
-            P.modo = "trae";
-            irA(W * .5, () => {
-                cosa = null;
-                P.modo = "libre";
-                P.alt = 0;
-                acierto(3);
-            }, 1.5);
-            return;
-        }
-        cosa = null;
-        P.modo = "libre";
-        acierto(3);
-        if (id === "panda") hacerTruco(true);
+        yield* ir(casa(), id !== "serpiente" && id !== "panda", 2);
+        mira(W * .5 + 40);
+        P.dir = 1;
+        pon("come");
+        P.cuadro = 0;
+        yield* espera(.12);
+        const [bx, by] = ancla(0);
+        Object.assign(bola, {
+            en: "suelo",
+            x: bx + 5,
+            alt: Math.max(0, SUELO - by - R_BOLA),
+            vx: 16,
+            vy: 0,
+            suena: 0
+        });
+        yield* espera(.1, "pie");
+        cuenta++;
+        const r = cuidado("juego");
+        if (!r.deseado && !r.subio) decir(cuenta > 1 ? `×${cuenta}! Again!` : "Good catch! Again?", 1600);
+        sonar("mimo");
+        P.corta = true;
+        yield* contento(1, 3);
+        descansa();
     }
-    function moverVara(dt, ahora) {
-        if (herr !== "juego" || juguete !== "vara") {
-            vara = null;
-            return;
-        }
-        if (!vara) vara = {
-            x: W * .6,
-            y: SUELO - 40,
-            huye: 0
+    function* perseguir() {
+        const alcance = () => {
+            const [x, y] = ancla(0);
+            return Math.hypot(x - vara.x, y - vara.y);
         };
-        const tx = dedo ? dedo.x : W * .47 + Math.sin(ahora / 1500) * W * .25, ty = dedo ? Math.min(dedo.y, SUELO - 6) : SUELO - 34 + Math.sin(ahora / 640) * 14;
-        const k = Math.min(1, dt * (ahora < vara.huye ? 2 : dedo ? 14 : 3));
-        vara.x += (tx - vara.x) * k;
-        vara.y += ((ahora < vara.huye ? 12 : ty) - vara.y) * k;
-        if (P.modo === "truco") return;
-        despertar();
-        const d = vara.x - P.x, v = (26 + D.vel * 1.6) * dt, alto = SUELO - vara.y;
-        P.corre = Math.abs(d) > 5 && ahora > vara.huye;
-        if (P.corre) {
-            P.dir = d < 0 ? -1 : 1;
-            P.x = lim(P.x + Math.sign(d) * Math.min(Math.abs(d), v), 14, W - 14);
-        }
-        if (vuela()) {
-            P.modo = "vuela";
-            P.alt += (lim(alto - 14, 4, H - 30) - P.alt) * Math.min(1, dt * 2.6);
-            if (Math.random() < dt * 9) mota("nubecita", P.x - P.dir * 12, SUELO - P.alt - 6, {
-                dura: .8,
-                vx: -P.dir * 5
-            });
-        } else if (P.alt === 0 && Math.abs(d) < 12 && alto > 20 && alto < 62 && ahora > vara.huye && ahora > (P.salto || 0)) {
-            P.vy = Math.sqrt(2 * G * Math.max(6, alto - 15));
-            P.alt = .1;
-            P.salto = ahora + 1100;
-            sonar("paso");
-        }
-        if (ahora > vara.huye && Math.hypot(d, SUELO - P.alt - 12 - vara.y) < 13) {
-            vara.huye = ahora + 1100;
+        let descanso = 0;
+        const pesca = function*() {
             sonar("atrapar");
-            for (let i = 0; i < 6; i++) mota("brillo", vara.x + (Math.random() - .5) * 14, vara.y + (Math.random() - .5) * 14, {
-                dura: .7
-            });
-            acierto();
+            brillos(8, vara.x, vara.y, 10);
+            vara.huye = reloj + 1.7;
+            cuenta++;
+            const r = cuidado("juego");
+            if (!r.deseado && !r.subio) decir(cuenta > 1 ? `×${cuenta}!` : "Got it!", 1200);
+            corazones(2);
+        };
+        if (id === "dragon") {
+            let vx = 0, vy = 0, girado = 0;
+            for (;;) {
+                const dt = yield, lejos = reloj < vara.huye;
+                const tx = lejos ? P.x + vx * .4 : vara.x - P.dir * 18, ty = lim(SUELO - vara.y - 26, 4, H - 74);
+                vx += ((tx - P.x) * 9 - vx * 4.2) * dt;
+                vy += ((lejos ? 22 : ty) - P.alt) * 11 * dt - vy * 4.6 * dt;
+                vx = lim(vx, -130, 130);
+                P.x = lim(P.x + vx * dt, MIN, MAX());
+                P.alt = Math.max(0, P.alt + vy * dt);
+                girado += dt;
+                const s = vara.x > P.x ? 1 : -1;
+                if (!lejos && s !== P.dir && Math.abs(vara.x - P.x) > 16 && girado > .45) {
+                    P.dir = s;
+                    girado = 0;
+                }
+                P.paso += Math.max(26, Math.abs(vx)) * dt;
+                pon("corre");
+                if (Math.random() < dt * 7) mota("nube", P.x - P.dir * 24, SUELO - P.alt - 8, {
+                    vx: -P.dir * 8,
+                    dura: .9,
+                    r: az(2.4, 4)
+                });
+                if (!lejos && alcance() < 13) yield* pesca();
+            }
+        }
+        for (;;) {
+            const dt = yield;
+            descanso -= dt;
+            if (reloj < vara.huye) {
+                mira(vara.x);
+                yield* espera(.9, "feliz");
+                continue;
+            }
+            const alto = SUELO - vara.y, d = vara.x - P.x, boca = 14;
+            if (Math.abs(d) > 40) {
+                const s = Math.sign(d);
+                yield* ir(() => vara.x - s * 20, Math.abs(d) > 96, 9);
+                continue;
+            }
+            mira(vara.x);
+            if (descanso <= 0 && Math.abs(vara.vx) < 160 && alto < 112) {
+                pon("salto");
+                P.cuadro = 0;
+                yield* espera(id === "gato" ? .3 : .16);
+                if (reloj < vara.huye) continue;
+                mira(vara.x);
+                const h = lim(SUELO - vara.y - 34, 7, 74), x = lim(vara.x - P.dir * boca, MIN - 10, MAX() + 14);
+                let logro = false;
+                yield* saltar(P.x + lim(x - P.x, -52, 52), h, 0, () => {
+                    if (!logro && alcance() < 20) logro = true;
+                    return false;
+                });
+                if (logro) yield* pesca();
+                descanso = logro ? .4 : .55;
+                continue;
+            }
+            pon(alto > 112 ? "sienta" : "pie");
         }
     }
-    function frotar(x, y, dist) {
-        const dx = (x - P.x) * P.dir, dy = SUELO - y;
-        if (Math.abs(dx) > ancho() / 2 + 5 || dy < -4 || dy > altura() + 8) return;
+    function moverVara(dt) {
+        if (!vara) return;
+        const x0 = vara.x, huye = reloj < vara.huye;
+        const tx = huye ? vara.x + Math.sin(reloj * 3) * 30 : dedo ? dedo.x : W * .44 + Math.sin(reloj * .55) * W * .22;
+        const ty = huye ? 26 : dedo ? lim(dedo.y, 16, SUELO - 8) : SUELO - 62 + Math.sin(reloj * 1.7) * 18;
+        const k = 1 - Math.exp(-dt * (huye ? 2.4 : dedo ? 13 : 2.2));
+        vara.x += (tx - vara.x) * k;
+        vara.y += (ty - vara.y) * k;
+        vara.vx = (vara.x - x0) / Math.max(dt, .001);
+    }
+    const EN_TINA = 7;
+    function* alBano() {
+        const x = casa();
+        yield* ir(x - 62, false, 2);
+        P.dir = 1;
+        tina = {
+            x: x,
+            t: 0
+        };
+        sonar("verter");
+        yield* espera(.45, "sienta");
+        yield* saltar(x - 3, 40, EN_TINA);
+        salpica(16);
+        sonar("verter");
+        tina.lista = true;
+        for (;;) {
+            pon(reloj - P.mimado < .5 ? "mimo" : "sienta");
+            yield;
+        }
+    }
+    const salpica = n => {
+        for (let i = 0; i < n; i++) mota("gota", tina.x + az(-24, 24), SUELO - 16, {
+            vx: az(-50, 50),
+            vy: az(-110, -50),
+            g: 300,
+            dura: .8
+        });
+    };
+    function* salirDelBano() {
+        yield* espera(.25, "feliz");
+        yield* saltar(tina.x + 64, 44);
+        tina.va = reloj;
+        pon("pie");
+        sonar("agitar");
+        for (let t = 0; t < .75; ) {
+            t += (yield);
+            P.giro = Math.floor(t * 22) % 2 ? 1.6 : -1.6;
+            if (Math.random() < .7) mota("gota", P.x + az(-20, 20), SUELO - az(14, 44), {
+                vx: az(-90, 90),
+                vy: az(-60, 10),
+                g: 240,
+                dura: .6
+            });
+        }
+        P.giro = 0;
+        tina = null;
+        sonar("cristal");
+        brillos(20, P.x, SUELO - 28, 30);
+        const r = cuidado("bano");
+        if (!r.deseado) decir(`${nombre()} is squeaky clean ♥`);
+        cambiarHerr("mimo");
+        P.corta = true;
+        yield* contento(1.8, 5);
+        descansa();
+    }
+    const enCuerpo = p => Math.abs(p.x - P.x) < D.w + 8 && p.y > SUELO - P.alt - 56 && p.y < SUELO - P.alt + 6;
+    function frotar(p, dist) {
+        if (!tina || !tina.lista || enjuaga || !enCuerpo({
+            x: p.x,
+            y: p.y
+        })) return;
         frote += dist;
-        P.feliz = performance.now() + 500;
-        if (!enjuaga) {
-            if (frote > 7) {
-                frote = 0;
-                espuma.push({
-                    dx: lim(dx + (Math.random() - .5) * 7, -ancho() / 2 + 2, ancho() / 2 - 2),
-                    dy: lim(dy + (Math.random() - .5) * 6, 2, altura() - 1),
-                    r: 2 + Math.floor(Math.random() * 3),
-                    f: Math.random() * 6
-                });
-                if (espuma.length % 4 === 1) sonar("limpiar");
-                if (Math.random() < .5) mota("burbuja", x, y, {
-                    vy: -14,
-                    vx: (Math.random() - .5) * 10,
-                    dura: 1.6,
-                    r: 1 + Math.floor(Math.random() * 3)
-                });
-                if (espuma.length >= 24) {
-                    enjuaga = true;
-                    decir("So foamy! Now rinse it off ♥", 0);
-                    sonar("poder");
-                }
-            }
+        P.mimado = reloj;
+        if (frote < 11) return;
+        frote = 0;
+        espuma.push({
+            dx: lim((p.x - P.x) * P.dir + az(-8, 8), 4 - D.w, D.w - 4),
+            dy: lim(SUELO - P.alt - p.y + az(-7, 7), 8, 42),
+            r: az(2.6, 5),
+            f: Math.random() * 6
+        });
+        if (espuma.length % 4 === 1) sonar("limpiar");
+        if (Math.random() < .5) mota("burbuja", p.x + az(-6, 6), p.y, {
+            vy: az(-26, -14),
+            vx: az(-8, 8),
+            dura: az(1.2, 2.2),
+            r: az(1.5, 3.4)
+        });
+        if (espuma.length >= 26) {
+            enjuaga = true;
+            decir("So foamy! Now rinse it off ♥", 0);
+            sonar("poder");
         }
     }
     function enjuagar(dt) {
-        if (!enjuaga || !dedo) return;
-        for (let i = 0; i < 3; i++) mota("gota", dedo.x - 5 + Math.random() * 10, dedo.y + 6, {
-            vy: 60 + Math.random() * 30,
-            vx: (Math.random() - .5) * 6,
-            g: 60,
-            dura: .7
+        if (!enjuaga || !dedo || !tina) return;
+        for (let i = 0; i < 3; i++) mota("gota", dedo.x + az(-8, 8), dedo.y + 9, {
+            vy: az(120, 170),
+            vx: az(-8, 8),
+            g: 90,
+            dura: .6
         });
-        lavado += dt;
-        if (lavado > .045 && Math.abs(dedo.x - P.x) < ancho() / 2 + 8 && dedo.y < SUELO - 6) {
-            lavado = 0;
-            let k = -1, m = 1e9;
-            espuma.forEach((e, i) => {
-                const d = Math.abs(P.x + e.dx * P.dir - dedo.x) - e.dy * .4;
-                if (d < m) m = d, k = i;
-            });
-            if (k >= 0) {
-                const e = espuma.splice(k, 1)[0];
-                mota("burbuja", P.x + e.dx * P.dir, SUELO - e.dy, {
-                    vy: 16,
-                    dura: .5,
-                    r: 1
-                });
-                if (espuma.length % 5 === 0) sonar("beber");
-            }
-            if (!espuma.length) {
-                enjuaga = false;
-                P.modo = "sacude";
-                P.t0 = performance.now();
-                sonar("agitar");
-                setTimeout(() => {
-                    if (!vivo) return;
-                    P.modo = "libre";
-                    tina = 0;
-                    feliz(2600, 5);
-                    sonar("cristal");
-                    for (let i = 0; i < 14; i++) mota("brillo", P.x + (Math.random() - .5) * 36, SUELO - Math.random() * 28, {
-                        dura: .6 + Math.random() * 1.2,
-                        t: -Math.random() * .6
-                    });
-                    const r = cuidado("bano");
-                    if (!r.deseado) decir(`${nombre()} is squeaky clean ♥`);
-                    elegir("mimo", true);
-                }, 900);
-            }
+        goteo += dt;
+        if (goteo < .042 || Math.abs(dedo.x - P.x) > 38 || dedo.y > SUELO - 18) return;
+        goteo = 0;
+        P.mimado = reloj;
+        let k = 0, m = 1e9;
+        espuma.forEach((e, i) => {
+            const d = Math.abs(P.x + e.dx * P.dir - dedo.x) - e.dy * .5;
+            if (d < m) m = d, k = i;
+        });
+        const e = espuma.splice(k, 1)[0];
+        if (e) mota("burbuja", P.x + e.dx * P.dir, SUELO - P.alt - e.dy, {
+            vy: 34,
+            dura: .5,
+            r: 2
+        });
+        if (espuma.length % 6 === 0) sonar("beber");
+        if (!espuma.length) {
+            enjuaga = false;
+            tina.lista = false;
+            empieza(salirDelBano());
         }
     }
-    function hacerTruco(gratis = false) {
-        if (P.modo === "truco" || cosa) return;
-        despertar();
-        P.meta = null;
-        P.modo = "truco";
-        P.t0 = performance.now();
-        P.xt = P.x;
-        if (!gratis) sonar(D.truco === "zen" ? "campana" : D.truco === "nube" ? "poder" : "perfecto4");
-    }
-    function moverTruco(ahora) {
-        if (P.modo !== "truco") return;
-        const t = (ahora - P.t0) / 1e3, k = D.truco;
-        const dur = {
-            voltereta: .9,
-            rodar: 1.3,
-            baile: 2.6,
-            zen: 3,
-            salto: 1.7,
-            nube: 3
-        }[k];
-        const u = Math.min(1, t / dur);
-        P.giro = 0;
+    function* truco() {
+        const k = D.truco, x0 = P.x;
+        yield* espera(.1, "pie");
         if (k === "voltereta") {
-            P.alt = Math.sin(u * Math.PI) * 30;
-            P.giro = -P.dir * u * Math.PI * 2;
-        } else if (k === "rodar") {
-            P.giro = P.dir * u * Math.PI * 4;
-            P.x = lim(P.xt + P.dir * Math.sin(u * Math.PI) * 34, 18, W - 34);
-            P.alt = 2;
-        } else if (k === "baile") {
-            P.alt = Math.abs(Math.sin(t * 7)) * 3;
-            P.dir = Math.floor(t * 2.4) % 2 ? 1 : -1;
-            if (Math.random() < .06) mota("nota", P.x + (Math.random() - .5) * 26, SUELO - 24, {
-                vy: -12,
-                dura: 1.2
-            });
-        } else if (k === "zen") {
-            P.alt = Math.sin(u * Math.PI) * 14;
-            if (Math.random() < .12) mota("petalo", P.x + (Math.random() - .5) * 50, SUELO - 46, {
-                vy: 14,
-                vx: 6,
-                dura: 2
-            });
-        } else if (k === "salto") {
-            P.alt = Math.abs(Math.sin(u * Math.PI * 2)) * (u < .5 ? 24 : 46);
-            P.x = lim(P.xt + P.dir * Math.sin(u * Math.PI) * 20, 18, W - 34);
-        } else {
-            const a = u * Math.PI * 4;
-            P.alt = 26 * Math.sin(u * Math.PI) + 9 * Math.sin(a) * Math.sin(u * Math.PI);
-            const nx = lim(P.xt + Math.sin(a) * 40, 18, W - 34);
-            if (Math.abs(nx - P.x) > .05) P.dir = nx > P.x ? 1 : -1;
-            P.x = nx;
-            if (Math.random() < .3) mota("nubecita", P.x - P.dir * 10, SUELO - P.alt - 5, {
-                dura: 1.1
-            });
-        }
-        P.feliz = ahora + 200;
-        if (u >= 1) {
-            P.giro = 0;
+            pon("salto");
+            P.cuadro = 0;
+            yield* espera(.2);
+            sonar("perfecto4");
+            const T = .8, d = P.x > W * .5 ? -1 : 1;
+            P.dir = d;
+            pon("rueda", true);
+            for (let t = 0; t < T; ) {
+                t = Math.min(T, t + (yield));
+                P.alt = Math.sin(t / T * Math.PI) * 52;
+                P.t = t / T * .88 - 1e-4;
+            }
             P.alt = 0;
-            P.vy = 0;
-            P.modo = "libre";
-            P.prox = ahora + 4e3;
-            feliz(1500, 4);
-            sonar("mimo");
+        } else if (k === "rodar") {
+            const d = P.x > W * .45 ? -1 : 1, T = 1.76;
+            P.dir = d;
+            sonar("perfecto4");
+            pon("rueda", true);
+            for (let t = 0; t < T; ) {
+                t = Math.min(T, t + (yield));
+                P.x = lim(x0 + d * 92 * (t / T), MIN, MAX());
+                P.t = t;
+            }
+        } else if (k === "baile") {
+            sonar("campana");
+            pon("baile", true);
+            for (let t = 0; t < 2.8; ) {
+                const dt = yield;
+                t += dt;
+                P.dir = Math.floor(t / .7) % 2 ? -1 : 1;
+                if (Math.random() < dt * 5) mota("nota", P.x + az(-26, 26), SUELO - az(40, 60), {
+                    vy: -18,
+                    vx: az(-6, 6),
+                    dura: 1.3
+                });
+            }
+        } else {
+            sonar("poder");
+            const T = 3.2, cx = lim(x0, 110, W - 150);
+            let x = P.x;
+            for (let t = 0; t < T; ) {
+                const dt = yield;
+                t = Math.min(T, t + dt);
+                const u = t / T, a = u * Math.PI * 4, env = Math.sin(Math.min(1, u * 1.25) * Math.PI * .5) * Math.sin(Math.min(1, (1 - u) * 4) * Math.PI * .5);
+                const nx = cx + (x0 - cx) * Math.max(0, 1 - u * 4) + Math.sin(a) * 64 * env;
+                if (Math.abs(nx - x) > .12) P.dir = nx > x ? 1 : -1;
+                x = P.x = lim(nx, MIN, MAX());
+                P.alt = Math.max(0, (46 - Math.cos(a * 2) * 16) * env);
+                P.paso += 90 * dt;
+                pon("corre");
+                if (Math.random() < dt * 16) mota("nube", P.x - P.dir * 22, SUELO - P.alt - 8, {
+                    dura: 1.2,
+                    r: az(2.6, 5)
+                });
+            }
+            P.alt = 0;
         }
-    }
-    const tenidos = new Map;
-    function conLuz(sp, k) {
-        const l = LUZ[momento];
-        if (!l) return sp;
-        if (!tenidos.has(k)) {
-            const t = document.createElement("canvas");
-            t.width = sp.width;
-            t.height = sp.height;
-            const x = t.getContext("2d");
-            x.drawImage(sp, 0, 0);
-            x.globalCompositeOperation = "multiply";
-            x.fillStyle = `rgb(${l.join(",")})`;
-            x.fillRect(0, 0, t.width, t.height);
-            x.globalCompositeOperation = "destination-in";
-            x.drawImage(sp, 0, 0);
-            tenidos.set(k, t);
-        }
-        return tenidos.get(k);
-    }
-    function cos(n, x, y, giro = 0, escala = 1, corte = 0) {
-        const i = imagen("assets/mascotas/cositas.png"), k = COSITAS.indexOf(n);
-        if (!listo(i) || k < 0) return;
-        c.save();
-        c.translate(Math.round(x), Math.round(y));
-        if (giro) c.rotate(Math.round(giro / (Math.PI / 4)) * Math.PI / 4);
-        const w = 16 - corte;
-        if (w > 0) c.drawImage(i, k * 16 + (P.dir > 0 ? corte : 0), 0, w, 16, (P.dir > 0 ? corte : 0) - 8, -8, w * escala, 16 * escala);
-        c.restore();
+        yield* espera(.08, "pie");
+        sonar("mimo");
+        P.corta = true;
+        yield* contento(1.4, 4);
+        descansa();
     }
     const px = (x, y, w, h, k) => {
         c.fillStyle = k;
         c.fillRect(Math.round(x), Math.round(y), w, h);
     };
-    function dibujarMascota(ahora) {
-        const anda = P.meta != null || P.corre && (P.modo === "corre" || vara) || P.modo === "vuela" || P.modo === "truco" && (D.truco === "nube" || D.truco === "salto" || id === "perro");
-        if (ahora > P.parpadeo + 150) P.parpadeo = ahora + 2200 + Math.random() * 3e3;
-        let pose = "sienta";
-        if (P.duerme) pose = "duerme"; else if (anda) pose = "camina"; else if (P.modo === "truco" && D.truco === "baile") pose = Math.floor(ahora / 160) % 2 ? "otro" : "sienta"; else if (P.modo === "come") pose = Math.floor(ahora / 215) % 2 ? "contento" : "parpadeo"; else if (ahora < P.feliz) pose = "contento"; else if (ahora > P.parpadeo) pose = "parpadeo"; else if (id === "perro" ? Math.floor(ahora / 240) % 2 : Math.floor(ahora / 700) % 4 === 0) pose = "otro";
-        const n = cuadroDe(id, pose, ahora), sp0 = cuadroPiel(id, piel(), n) || cuadroPiel(id, reg.piel(id), n);
-        const x = Math.round(P.x) + (P.modo === "sacude" ? Math.floor(ahora / 45) % 2 * 2 - 1 : 0), y = Math.round(SUELO - P.alt);
-        const rs = Math.max(4, Math.round(ancho() * .42 - P.alt * .08));
-        c.fillStyle = "rgba(20,24,40,.28)";
-        c.fillRect(Math.round(P.x) - rs, SUELO, rs * 2, 2);
-        c.fillRect(Math.round(P.x) - rs + 2, SUELO + 2, rs * 2 - 4, 1);
-        if (!sp0) return;
-        const sp = conLuz(sp0, `${id}_${piel()}_${n}`);
-        const bob = P.modo === "come" && Math.floor(ahora / 215) % 2 ? 1 : 0;
+    function dib(filas, cols, x, y) {
+        x = Math.round(x);
+        y = Math.round(y);
+        for (let j = 0; j < filas.length; j++) for (let i = 0; i < filas[j].length; i++) {
+            const k = cols[filas[j][i]];
+            if (k) c.fillStyle = k, c.fillRect(x + i, y + j, 1, 1);
+        }
+    }
+    function sombra(x, r, a = .3) {
+        c.fillStyle = `rgba(24,34,30,${a})`;
+        x = Math.round(x);
+        r = Math.round(r);
+        c.fillRect(x - r + 3, SUELO - 1, r * 2 - 6, 1);
+        c.fillRect(x - r, SUELO, r * 2, 2);
+        c.fillRect(x - r + 3, SUELO + 2, r * 2 - 6, 1);
+    }
+    function cos(n, x, y, giro = 0) {
+        const i = imagen(COSAS);
+        if (!listo(i)) return;
         c.save();
-        c.translate(x, y + 1 + bob);
-        if (P.giro) {
-            c.translate(0, -altura() / 2);
-            c.rotate(Math.round(P.giro / (Math.PI / 4)) * Math.PI / 4);
-            c.translate(0, altura() / 2);
-        }
-        c.scale(P.dir, 1);
-        c.drawImage(sp, -Math.floor(sp.width / 2), -sp.height);
-        for (let i = 0; i < pila; i++) {
-            c.save();
-            c.scale(P.dir, 1);
-            const alt = id === "capibara" ? pose === "camina" ? 20 : 19 : 20;
-            cosEn("yuzu", 5 * P.dir + Math.round(Math.sin(ahora / 300 + i) * i * .5), -alt - 3 - i * 8 - (reg.piel(id) === "yuzu" ? 3 : 0));
-            c.restore();
-        }
+        c.translate(Math.round(x), Math.round(y));
+        if (giro) c.rotate(Math.round(giro / (Math.PI / 4)) * Math.PI / 4);
+        c.drawImage(i, COSITAS.indexOf(n) * 16, 0, 16, 16, -8, -8, 16, 16);
         c.restore();
     }
-    function cosEn(n, x, y) {
-        const i = imagen("assets/mascotas/cositas.png");
-        if (listo(i)) c.drawImage(i, COSITAS.indexOf(n) * 16, 0, 16, 16, Math.round(x - 8), Math.round(y - 8), 16, 16);
-    }
-    function bola(x, y, r) {
-        for (let j = -r; j <= r; j++) {
-            const w = Math.floor(Math.sqrt(r * r - j * j) + .4);
-            px(x - w, y + j, w * 2 + 1, 1, j < 0 ? "#ffffff" : j < r * .6 ? "#e6f4fc" : "#bcdcf0");
+    function dibujarComida() {
+        const i = imagen(COSAS), f = comida;
+        if (!listo(i)) return;
+        const g = mordida.getContext("2d");
+        g.globalCompositeOperation = "source-over";
+        g.clearRect(0, 0, 16, 16);
+        g.drawImage(i, COSITAS.indexOf(f.n) * 16, 0, 16, 16, 0, 0, 16, 16);
+        if (f.bocados) {
+            g.globalCompositeOperation = "destination-out";
+            const s = f.lado > 0 ? 1 : 0;
+            for (let k = 0; k < f.bocados; k++) for (const dy of [ 2, 6.5, 11, 15 ]) {
+                g.beginPath();
+                g.arc(s ? 16 - k * 4.4 - 1 : k * 4.4 + 1, dy, 3.4, 0, 7);
+                g.fill();
+            }
         }
+        if (f.alt >= 0) sombra(f.x, 7, .22);
+        c.drawImage(mordida, Math.round(f.x - 8), Math.round(SUELO - f.alt - 13));
+    }
+    function espumita(x, y, r) {
+        r = Math.max(1, Math.round(r));
+        for (let j = -r; j <= r; j++) {
+            const w = Math.round(Math.sqrt(r * r - j * j));
+            px(x - w, y + j, w * 2 + 1, 1, j < -r * .1 ? "#ffffff" : j < r * .6 ? "#e8f4fc" : "#bcd8ec");
+        }
+        if (r > 2) px(x - r + 2, y - 1, 1, 1, "#d0e6f4");
+    }
+    function burbuja(x, y, r) {
+        r = Math.max(1, Math.round(r));
+        for (let a = 0; a < 16; a++) px(x + Math.round(Math.cos(a / 8 * Math.PI) * r), y + Math.round(Math.sin(a / 8 * Math.PI) * r), 1, 1, a > 9 || a < 2 ? "#ffffff" : "#a4d4f0");
+        if (r > 1) px(x - Math.floor(r / 2), y - Math.floor(r / 2), 1, 1, "#ffffff");
+    }
+    const conLuz = new Map;
+    function cuadroLuz(n) {
+        const pz = piel(), sp = cuadroPiel(id, pz, n) || cuadroPiel(id, reg.piel(id), n), luz = LUZ[momento];
+        if (!sp || !luz) return sp;
+        const k = `${id}_${pz}_${n}`;
+        if (!conLuz.has(k)) {
+            const t = document.createElement("canvas"), g = t.getContext("2d");
+            t.width = sp.width;
+            t.height = sp.height;
+            g.drawImage(sp, 0, 0);
+            g.globalCompositeOperation = "multiply";
+            g.fillStyle = `rgb(${luz.join(",")})`;
+            g.fillRect(0, 0, t.width, t.height);
+            g.globalCompositeOperation = "destination-in";
+            g.drawImage(sp, 0, 0);
+            conLuz.set(k, t);
+        }
+        return conLuz.get(k);
+    }
+    function dibujarMascota() {
+        const s = aspecto(), sp = cuadroLuz(s.n), w = D.w;
+        if (!tina || !tina.lista) sombra(P.x, Math.max(8, w * .84 - P.alt * .12), Math.max(.12, .3 - P.alt * .0022));
+        if (!sp) return;
+        const h = sp.height, x0 = -Math.floor(w / 2) * K, inc = s.inc || 0, baja = s.baja || 0, aire = P.alt > 0 && !tina;
+        c.save();
+        c.translate(Math.round(P.x + P.giro), Math.round(SUELO + 1 - P.alt));
+        c.scale(P.dir, 1);
+        if (s.rot) {
+            const m = ANCLAS[id][s.n][3] * K / 2;
+            c.translate(0, -m);
+            c.rotate(s.rot * Math.PI / 2);
+            c.translate(0, m);
+        }
+        if (!inc && !baja) c.drawImage(sp, x0, -h * K, w * K, h * K); else for (let x = 0; x < w; ) {
+            const d = doblez(x, w, inc) + baja;
+            let x2 = x + 1;
+            while (x2 < w && doblez(x2, w, inc) + baja === d) x2++;
+            const corte = d > 0 && !aire ? d : 0;
+            c.drawImage(sp, x, 0, x2 - x, h - corte, x0 + x * K, (d - h) * K, (x2 - x) * K, (h - corte) * K);
+            x = x2;
+        }
+        c.restore();
     }
     function dibujarMotas(dt) {
         for (let i = motas.length - 1; i >= 0; i--) {
@@ -736,118 +1055,222 @@ export function abrirMascota(o) {
             m.vy += m.g * dt;
             m.x += m.vx * dt;
             m.y += m.vy * dt;
+            if (m.piso && m.y > SUELO) m.y = SUELO, m.vx *= .8, m.vy = 0;
             const u = m.t / m.dura, x = Math.round(m.x), y = Math.round(m.y);
-            if (m.k === "corazon") {
-                if (u > .75 && Math.floor(m.t * 14) % 2) continue;
-                CORAZON.forEach((f, j) => {
-                    for (let k = 0; k < 7; k++) if (f[k] !== "0") px(x - 3 + k, y + j, 1, 1, f[k] === "2" ? "#ffd6e0" : "#e84060");
-                });
-            } else if (m.k === "brillo") {
-                const g = u < .3 || u > .7 ? 0 : 1;
-                px(x, y - g, 1, 1 + g * 2, "#fff6c0");
-                px(x - g, y, 1 + g * 2, 1, "#ffffff");
-            } else if (m.k === "gota") px(x, y, 1, 2, "#a8e0f8"); else if (m.k === "miga") px(x, y, 1, 1, m.c); else if (m.k === "burbuja") {
-                const r = m.r;
-                px(x - r, y, 1, 1, "#d8f0fc");
-                px(x + r, y, 1, 1, "#a8d4ec");
-                px(x, y - r, 1, 1, "#ffffff");
-                px(x, y + r, 1, 1, "#a8d4ec");
-                if (r > 1) px(x - r + 1, y - r + 1, 1, 1, "#ffffff");
-            } else if (m.k === "zeta") {
-                px(x, y, 3, 1, "#fff");
-                px(x + 1, y + 1, 1, 1, "#fff");
-                px(x, y + 2, 3, 1, "#fff");
-            } else if (m.k === "nota") {
-                px(x + 2, y - 4, 1, 5, "#fff3c0");
-                px(x, y, 2, 2, "#fff3c0");
-                px(x + 3, y - 4, 1, 2, "#fff3c0");
-            } else if (m.k === "petalo") px(x + Math.sin(m.t * 5) * 2, y, 2, 1, "#f8b0c4"); else if (m.k === "nubecita") {
-                const r = u < .5 ? 3 : 2;
-                bola(x, y, r - (u > .8 ? 1 : 0));
-            } else if (m.k === "cosa") cosEn(m.n, x, y);
+            switch (m.k) {
+              case "corazon":
+                if (u > .78 && Math.floor(m.t * 16) % 2) break;
+                dib(CORAZON, COL_CORAZON, x - 3 + Math.sin(m.t * 5 + (m.f || 0)) * 2, y);
+                break;
+
+              case "brillo":
+                {
+                    const r = u < .25 || u > .75 ? 0 : u < .4 || u > .6 ? 1 : 2;
+                    px(x, y - r, 1, 1 + r * 2, "#fff6c0");
+                    px(x - r, y, 1 + r * 2, 1, "#ffffff");
+                    break;
+                }
+
+              case "gota":
+                if (tina && m.vy > 0 && y > SUELO - 17 && Math.abs(x - tina.x) < 33) {
+                    motas.splice(i, 1);
+                    break;
+                }
+                px(x, y, 1, 3, "#8cd0f4");
+                px(x, y, 1, 1, "#ffffff");
+                break;
+
+              case "miga":
+                px(x, y, 2, 1, m.c);
+                break;
+
+              case "polvo":
+                {
+                    c.globalAlpha = .5 * (1 - u);
+                    const r = 1 + Math.round(u * 3);
+                    px(x - r, y - r, r * 2, r + 1, "#f0ecd0");
+                    c.globalAlpha = 1;
+                    break;
+                }
+
+              case "burbuja":
+                burbuja(x, y, m.r);
+                break;
+
+              case "nube":
+                espumita(x, y, m.r * (u < .3 ? u / .3 : 1 - (u - .3) / .8));
+                break;
+
+              case "zeta":
+                {
+                    const r = 3 + Math.round(u * 2);
+                    for (const [q, k] of [ [ 1, "#2c2440" ], [ 0, "#ffffff" ] ]) {
+                        px(x + q, y + q, r, 1, k);
+                        px(x + q, y + r - 1 + q, r, 1, k);
+                        for (let j = 1; j < r - 1; j++) px(x + r - 1 - j + q, y + j + q, 1, 1, k);
+                    }
+                    break;
+                }
+
+              case "nota":
+                dib([ "..oooo.", "..offfo", "..ofoo.", "..of...", ".oof...", "offfo..", ".ooo..." ].map(s => s.slice(0, 7)), {
+                    o: "#3a2440",
+                    f: "#ffe48c"
+                }, x - 3, y - 3);
+                break;
+            }
         }
     }
-    function dibujar(ahora, dt) {
+    function pensar(n) {
+        const [hx, hy] = ancla(2), s = hx > W * .62 ? -1 : 1;
+        const x = Math.round(hx + s * 27), y = Math.round(hy - 9 + Math.sin(reloj * 2) * 1.5);
+        const nubeP = (x0, y0, w, h) => {
+            px(x0 + 2, y0 - 1, w - 4, h + 2, "#3a2a34");
+            px(x0 - 1, y0 + 2, w + 2, h - 4, "#3a2a34");
+            px(x0, y0 + 1, w, h - 2, "#3a2a34");
+            px(x0 + 1, y0, w - 2, h, "#3a2a34");
+            px(x0 + 2, y0, w - 4, h, "#fffaf0");
+            px(x0, y0 + 2, w, h - 4, "#fffaf0");
+            px(x0 + 1, y0 + 1, w - 2, h - 2, "#fffaf0");
+            px(x0 + 2, y0 + h - 2, w - 4, 1, "#e8dcd0");
+        };
+        nubeP(x - s * 13 - 2, y + 14, 5, 5);
+        nubeP(x - 12, y - 11, 25, 22);
+        cos(n, x + 1, y);
+    }
+    function dibujar(dt) {
         c.imageSmoothingEnabled = false;
-        const f = imagen(`assets/mascotas/jardin_${momento}.png`);
-        c.fillStyle = "#3c6a58";
+        c.fillStyle = "#5f9446";
         c.fillRect(0, 0, W, H);
-        if (listo(f)) c.drawImage(f, Math.round((W - 240) / 2), H - 100);
+        const f = imagen(`assets/mascotas/prado_${momento}.png`);
+        if (listo(f)) c.drawImage(f, Math.round((W - 440) / 2), H - 170);
         for (const a of ambiente) {
             a.f += dt;
             if (momento === "noche") {
-                a.x += Math.sin(a.f * .7) * dt * 5;
-                if (Math.sin(a.f * 2.2) > 0) px(a.x % W, 38 + a.y * .5, 1, 1, "#f4f8a0");
+                a.x += Math.sin(a.f * .7) * dt * 9;
+                a.y += Math.cos(a.f * .9) * dt * 6;
+                const b = Math.sin(a.f * 2.2);
+                if (b > 0) {
+                    const x = (a.x % W + W) % W, y = 60 + (a.y % 90 + 90) % 90;
+                    c.globalAlpha = .22 * b;
+                    px(x - 1, y - 1, 3, 3, "#e4f47c");
+                    c.globalAlpha = 1;
+                    px(x, y, 1, 1, "#fbffc4");
+                }
             } else {
                 a.y += a.v * dt;
-                a.x -= a.v * .8 * dt;
-                if (a.y > H - 8) a.y = -4, a.x = 60 + Math.random() * W;
-                px(a.x + Math.sin(a.f * 2) * 2, a.y, Math.sin(a.f * 4) > 0 ? 2 : 1, 1, "#f8bccc");
+                a.x -= a.v * .9 * dt;
+                if (a.y > H + 4) a.y = -6, a.x = az(80, W + 90);
+                const w = Math.sin(a.f * 4) > 0;
+                px(a.x + Math.sin(a.f * 2) * 4, a.y, w ? 3 : 2, 1, "#f8b8cc");
+                px(a.x + Math.sin(a.f * 2) * 4 + (w ? 1 : 0), a.y + 1, 2, 1, "#e898b4");
             }
         }
-        if (tina > 0) tinaAtras();
-        if (cosa && cosa.que === "comida") {
-            px(cosa.x - 5, SUELO + 1, 10, 1, "rgba(20,24,40,.25)");
-            cos(cosa.n, cosa.x, SUELO - 6 - cosa.alt, 0, 1, cosa.bocados * 4);
+        if (tina) {
+            const y = SUELO + 9 - 36 + (tina.va ? 0 : Math.max(0, 1 - (tina.t += dt) / .25) * -10), v = tina.va ? 1 - (reloj - tina.va) / .5 : 1;
+            c.globalAlpha = lim(v, 0, 1);
+            sombra(tina.x, 34, .28);
+            const a = imagen("assets/mascotas/tina_atras.png");
+            if (listo(a)) c.drawImage(a, tina.x - 39, Math.round(y));
+            c.globalAlpha = 1;
         }
-        dibujarMascota(ahora);
-        for (const e of espuma) bola(Math.round(P.x + e.dx * P.dir + Math.sin(ahora / 500 + e.f) * .6), Math.round(SUELO - e.dy), e.r);
-        if (tina > 0) tinaFrente();
-        if (cosa && cosa.que === "bola") {
-            if (!cosa.enBoca) px(cosa.x - 4, SUELO + 1, 8, 1, "rgba(20,24,40,.25)");
-            cos(cosa.n, cosa.x, SUELO - 5 - cosa.alt, cosa.enBoca ? 0 : cosa.giro);
+        if (bola && bola.en === "suelo") dibujarBola();
+        dibujarMascota();
+        for (const e of espuma) espumita(Math.round(P.x + e.dx * P.dir + Math.sin(reloj * 2 + e.f) * .7), Math.round(SUELO - P.alt - e.dy), e.r);
+        if (tina) {
+            c.globalAlpha = lim(tina.va ? 1 - (reloj - tina.va) / .5 : 1, 0, 1);
+            const y = SUELO + 9 - 36 + (tina.va ? 0 : Math.max(0, 1 - tina.t / .25) * -10), a = imagen("assets/mascotas/tina_frente.png");
+            if (listo(a)) c.drawImage(a, tina.x - 39, Math.round(y));
+            c.globalAlpha = 1;
         }
-        if (vara && vara.x) {
+        if (comida) dibujarComida();
+        if (bola && bola.en !== "suelo") dibujarBola();
+        if (vara) {
+            if (reloj >= vara.huye) sombra(vara.x, 5, .14);
             if (D.vara === "mariposa") {
                 c.save();
                 c.translate(Math.round(vara.x), Math.round(vara.y));
-                c.scale(Math.floor(ahora / 110) % 2 ? 1 : .55, 1);
-                cosEn("mariposa", 0, 0);
+                c.scale([ 1, .7, .35, .7 ][Math.floor(reloj * 16) % 4], 1);
+                cos("mariposa", 0, 0);
                 c.restore();
-            } else cosEn(D.vara, vara.x, vara.y + (D.vara === "pluma" ? 3 : 0));
+            } else {
+                if (D.vara === "perla") {
+                    c.globalAlpha = .2 + .08 * Math.sin(reloj * 5);
+                    espumita(Math.round(vara.x), Math.round(vara.y), 10);
+                    c.globalAlpha = 1;
+                }
+                cos(D.vara, vara.x, vara.y + (D.vara === "pluma" ? 3 : 0));
+            }
         }
         dibujarMotas(dt);
-        if (dedo && herr === "bano" && P.meta == null && tina) cosEn(enjuaga ? "ducha" : "esponja", dedo.x, dedo.y);
-        if (dedo && herr === "mimo" && dedo.sobre) cosEn("mano", dedo.x + 2, dedo.y + 4);
+        if (dedo && herr === "bano" && tina && tina.lista) cos(enjuaga ? "ducha" : "esponja", dedo.x, dedo.y);
+        if (dedo && herr === "mimo" && dedo.sobre && lista()) cos("mano", dedo.x + 2, dedo.y + 3);
         const d = reg.deseo(id);
-        if (d && !P.duerme && P.modo === "libre" && P.meta == null && !cosa && !vara && !tina && !dedo && ahora > avisoHasta && !raiz.classList.contains("con-panel")) pensar(d === "comida" ? D.comidas[0] : d === "bano" ? "esponja" : d === "juego" ? D.bola : "mano", ahora);
+        if (d && P.libre && !P.dormida && [ "sienta", "feliz" ].includes(P.pose) && !vara && !dedo && reloj > sinPensar && !panelAbierto()) pensar(d === "comida" ? D.comidas[0] : d === "bano" ? "esponja" : d === "juego" ? D.bola : "mano");
         pantalla.imageSmoothingEnabled = false;
-        const s = +lienzo.dataset.s;
-        pantalla.drawImage(C, 0, lienzo.height - H * s, W * s, H * s);
+        pantalla.drawImage(C, 0, lienzo.height - H * esc_, W * esc_, H * esc_);
     }
-    function pensar(n, ahora) {
-        const x = Math.round(P.x + ancho() / 2 + 8), y = Math.round(cabeza() - 10 + Math.sin(ahora / 500));
-        px(x - 8, y + 12, 2, 2, "#fffaf0");
-        px(x - 6, y + 9, 3, 3, "#fffaf0");
-        px(x - 9, y - 10, 21, 18, "#fffaf0");
-        px(x - 11, y - 8, 25, 14, "#fffaf0");
-        cosEn(n, x + 1, y - 1);
-    }
-    const mediaTina = () => Math.round(ancho() / 2) + 5;
-    function tinaAtras() {
-        const r = mediaTina();
-        px(P.x - r, SUELO - 7, r * 2, 2, "#5c3a28");
-        px(P.x - r + 1, SUELO - 6, r * 2 - 2, 4, "#7cc4e4");
-    }
-    function tinaFrente() {
-        const r = mediaTina(), x0 = Math.round(P.x) - r;
-        px(x0 + 1, SUELO - 4, r * 2 - 2, 1, "#d0f0fc");
-        px(x0, SUELO - 3, r * 2, 8, "#a86c40");
-        for (let i = 0; i < r * 2; i += 5) px(x0 + i, SUELO - 3, 1, 8, "#7a4a2c");
-        px(x0, SUELO - 3, r * 2, 1, "#d09a64");
-        px(x0, SUELO + 1, r * 2, 1, "#e0b450");
-        px(x0 + 1, SUELO + 5, r * 2 - 2, 1, "#5c3a28");
-        px(x0 - 1, SUELO - 3, 1, 7, "#3a2418");
-        px(x0 + r * 2, SUELO - 3, 1, 7, "#3a2418");
+    function dibujarBola() {
+        if (bola.en === "boca") {
+            const [x, y] = ancla(0);
+            cos(bola.n, x + P.dir * 3, y + 1);
+        } else {
+            sombra(bola.x, Math.max(4, 7 - bola.alt * .03), .24);
+            cos(bola.n, bola.x, SUELO - bola.alt - R_BOLA, bola.giro);
+        }
     }
     function cuadro(ahora) {
         if (!vivo) return;
-        const dt = Math.min(.05, (ahora - antes) / 1e3);
+        const dt = Math.min(.05, Math.max(0, (ahora - antes) / 1e3));
         antes = ahora;
-        mover(dt, ahora);
-        enjuagar(dt);
-        dibujar(ahora, dt);
+        tic(dt);
+        dibujar(dt);
         requestAnimationFrame(cuadro);
+    }
+    function tic(dt) {
+        reloj += dt;
+        P.t += dt;
+        P.parpadeo -= dt;
+        if (P.parpadeo < 0) P.parpadeo = az(2.4, 5);
+        if (comida && !comida.quieta) {
+            if (comida.alt > 0 || comida.vy > 0) {
+                comida.vy -= G * dt;
+                comida.alt += comida.vy * dt;
+                comida.x += comida.vx * dt;
+                if (comida.alt <= 0 && comida.vy < 0) {
+                    comida.alt = 0;
+                    sonar("ficha");
+                    if (comida.vy < -110) comida.vy *= -.3, comida.vx *= .2; else comida.vy = 0, comida.vx = 0, 
+                    comida.quieta = true;
+                }
+            }
+        }
+        if (bola) {
+            if (bola.en === "suelo" || bola.en === "aire") {
+                const quieta = fisica(bola, dt);
+                if (quieta && bola.en === "aire" && P.libre) bola.en = "suelo";
+            } else if (bola.en === "nariz") {
+                const x0 = bola.x;
+                bola.x += (P.x + P.dir * (bocaComiendo() + 6) - bola.x) * Math.min(1, dt * 14);
+                bola.alt = 0;
+                bola.giro += (bola.x - x0) / 7;
+            }
+        }
+        moverVara(dt);
+        if (P.guion) {
+            const r = P.guion.next(dt);
+            if (r.done && P.guion) descansa();
+        }
+        enjuagar(dt);
+        if (pendiente && (reloj > pendiente.hasta || pendiente.h !== herr)) pendiente = null;
+        if (pendiente && !comida && lista()) {
+            const f = pendiente.fn;
+            pendiente = null;
+            f();
+        }
+        if (reg.brilla(id) && Math.random() < dt * 1.1) mota("brillo", P.x + az(-24, 24), SUELO - P.alt - az(6, 50), {
+            dura: .8
+        });
     }
     const punto = e => {
         const r = lienzo.getBoundingClientRect();
@@ -856,7 +1279,30 @@ export function abrirMascota(o) {
             y: H - (r.bottom - e.clientY) / S
         };
     };
-    const sobre = p => Math.abs(p.x - P.x) < ancho() / 2 + 5 && p.y > cabeza() - 6 && p.y < SUELO - P.alt + 5;
+    function* gozar() {
+        yield* espera(.07, "sienta");
+        while (reloj - P.mimado < .7) {
+            pon("mimo");
+            yield;
+        }
+        yield* espera(.8, "feliz");
+        descansa();
+    }
+    function mimar(primera) {
+        P.mimado = reloj;
+        ultimaAccion = reloj;
+        if (lista() && P.pose !== "mimo") {
+            P.guion = gozar();
+            P.libre = true;
+            P.dormida = false;
+        }
+        if (!primera && mimoAcum < 70) return;
+        mimoAcum = 0;
+        sonar("mimo");
+        if (o.vibrar) o.vibrar(8);
+        corazones(1);
+        cuidado("mimo");
+    }
     lienzo.addEventListener("pointerdown", e => {
         e.preventDefault();
         try {
@@ -865,16 +1311,12 @@ export function abrirMascota(o) {
         const p = punto(e);
         dedo = {
             ...p,
-            sobre: sobre(p),
-            ini: performance.now(),
+            sobre: enCuerpo(p),
             rec: 0
         };
-        despertar();
-        if (raiz.classList.contains("con-panel")) return;
-        if (herr === "juego" && juguete === "bola") lanzar(p.x, p.y); else if (herr === "mimo" && dedo.sobre) {
-            P.meta = null;
-            P.feliz = performance.now() + 700;
-        }
+        ultimaAccion = reloj;
+        if (panelAbierto()) return;
+        if (herr === "juego" && juguete === "bola") lanzar(p.x, p.y);
     });
     lienzo.addEventListener("pointermove", e => {
         if (!dedo) return;
@@ -882,123 +1324,154 @@ export function abrirMascota(o) {
         dedo.x = p.x;
         dedo.y = p.y;
         dedo.rec += d;
-        dedo.sobre = sobre(p);
-        ultimaAccion = performance.now();
-        if (herr === "bano" && tina) frotar(p.x, p.y, d);
-        if (herr === "mimo" && dedo.sobre && P.modo === "libre") {
-            P.meta = null;
-            P.feliz = performance.now() + 700;
+        dedo.sobre = enCuerpo(p);
+        ultimaAccion = reloj;
+        if (herr === "bano") frotar(p, d);
+        if (herr === "mimo" && dedo.sobre && lista() && !panelAbierto()) {
             mimoAcum += d;
-            if (mimoAcum > 42) mimar();
+            mimar(false);
         }
     });
     const soltar = () => {
-        if (dedo && herr === "mimo" && dedo.rec < 5 && P.modo === "libre" && !raiz.classList.contains("con-panel")) {
-            if (dedo.sobre) {
-                P.alt = .1;
-                P.vy = 36;
-                mimar();
-            } else if (dedo.y > SUELO - 40) irA(dedo.x);
+        if (dedo && herr === "mimo" && dedo.rec < 6 && lista() && !panelAbierto()) {
+            if (dedo.sobre) mimar(true); else if (dedo.y > SUELO - 50) {
+                const x = lim(dedo.x, MIN, MAX());
+                P.dormida = false;
+                P.guion = function*() {
+                    yield* ir(x);
+                    descansa();
+                }();
+            }
         }
         dedo = null;
-        if (vuela() && P.modo === "vuela" && herr !== "juego") P.modo = "libre";
     };
     lienzo.addEventListener("pointerup", soltar);
     lienzo.addEventListener("pointercancel", soltar);
-    function mimar() {
-        mimoAcum = 0;
-        sonar("mimo");
-        if (o.vibrar) o.vibrar(8);
-        feliz(1200, 1);
-        cuidado("mimo");
+    function* aterriza() {
+        while (P.alt > 0) {
+            P.vy -= G * .7 * (yield);
+            P.alt = Math.max(0, P.alt + P.vy * .016);
+            pon("salto");
+            P.cuadro = 2;
+        }
+        P.vy = 0;
+        yield* espera(.1, "pie");
+        descansa();
     }
-    function elegir(h, callado = false) {
+    function cambiarHerr(h) {
+        herr = h;
+        if (h !== "bano") {
+            if (tina && !tina.va) tina = null;
+            espuma = [];
+            enjuaga = false;
+        }
+        if (h !== "juego") {
+            bola = null;
+            vara = null;
+            cuenta = 0;
+        }
+        sinPensar = reloj + 1.5;
+        lado();
+        bandeja();
+        ayuda();
+    }
+    function elegir(h) {
         if (h === "truco") {
             if (reg.nivel(id) < 2) {
                 sonar("no");
                 return decir("Reach 2 hearts and you'll learn a trick together ♥");
             }
-            return hacerTruco();
+            if (herr === "bano" || !lista() && !vara) return;
+            if (vara || bola) cambiarHerr("mimo");
+            P.alt = 0;
+            return empieza(truco());
         }
         if (h === "moda") {
             sonar("ropa");
-            if (herr !== "mimo") elegir("mimo", true);
-            irA(W * .3);
+            comida = null;
+            cambiarHerr("mimo");
             panel(true);
-            return ayuda();
-        }
-        if (h === herr && !callado) return;
-        if (P.modo === "sacude" && !callado) return;
-        herr = h;
-        if (vuela() && P.modo === "vuela") P.modo = "libre";
-        P.corre = false;
-        if (h !== "juego") {
-            cuenta = 0;
-            pila = 0;
-            if (cosa && cosa.que === "bola") {
-                cosa = null;
-                P.meta = null;
-                P.luego = null;
-                P.modo = "libre";
-            }
-        }
-        if (h !== "bano") {
-            tina = 0;
-            espuma = [];
-            enjuaga = false;
-        } else {
-            espuma = [];
-            enjuaga = false;
-            cosa = null;
-            P.modo = "libre";
-            irA(W * .46, () => {
-                if (herr !== "bano") return;
-                tina = 1;
+            ayuda();
+            P.alt = 0;
+            P.giro = 0;
+            return empieza(function*() {
+                yield* ir(W * .27);
                 P.dir = 1;
-                sonar("verter");
-                for (let i = 0; i < 12; i++) mota("gota", P.x + (Math.random() - .5) * 34, SUELO - 6, {
-                    vy: -30 - Math.random() * 25,
-                    vx: (Math.random() - .5) * 30,
-                    g: 130,
-                    dura: .7
-                });
-            }, 1.8);
+                descansa();
+            }(), true);
         }
-        if (!callado) sonar("tecla");
-        despertar();
-        avisoHasta = performance.now() + 1500;
+        if (h === herr) return;
+        if (comida || tina && !tina.lista) return;
+        const jugando = herr === "juego", banando = herr === "bano";
+        cambiarHerr(h);
+        sonar("tecla");
+        if (jugando || banando) {
+            P.giro = 0;
+            empieza(aterriza(), true);
+        }
+        if (h === "bano") {
+            P.alt = 0;
+            empieza(alBano());
+        }
+        if (h === "juego") {
+            juguete = "bola";
+            sacarBola();
+            lado();
+            bandeja();
+        }
+    }
+    function elegirJuguete(j) {
+        if (juguete === j && (j === "vara" ? vara : bola)) return;
+        juguete = j;
+        cuenta = 0;
+        sonar("tecla");
+        if (j === "vara") {
+            bola = null;
+            vara = {
+                x: W * .6,
+                y: 30,
+                vx: 0,
+                huye: 0
+            };
+            P.alt = 0;
+            empieza(perseguir());
+        } else {
+            vara = null;
+            sacarBola();
+            empieza(aterriza(), true);
+        }
         lado();
         bandeja();
-        if (!callado) ayuda();
+        ayuda();
     }
     function cambiar(d) {
         const L = o.mias(), k = L.indexOf(id);
         id = L[(k + d + L.length) % L.length];
         D = MASCOTAS[id];
         prueba = null;
-        cosa = null;
-        herr = "mimo";
+        comida = null;
+        pendiente = null;
+        tina = null;
+        cambiarHerr("mimo");
         juguete = "bola";
-        vara = null;
-        tina = 0;
-        espuma = [];
-        enjuaga = false;
-        pila = 0;
-        cuenta = 0;
         Object.assign(P, {
-            modo: "libre",
-            meta: null,
-            luego: null,
             alt: 0,
+            v: 0,
             vy: 0,
             giro: 0,
-            duerme: false,
-            x: d > 0 ? W - 34 : 18
+            x: d > 0 ? W - 70 : MIN - 10,
+            dir: d > 0 ? -1 : 1,
+            mimado: -9
         });
-        irA(W * .46);
         tira(id, reg.piel(id));
         sonar("hoja");
-        if (raiz.classList.contains("con-panel")) panel(true);
+        empieza(function*() {
+            yield* ir(panelAbierto() ? W * .27 : casa());
+            P.dir = 1;
+            yield* contento(.9, 1);
+            descansa();
+        }(), true);
+        if (panelAbierto()) panel(true);
         pintarTodo();
     }
     raiz.addEventListener("click", e => {
@@ -1006,17 +1479,7 @@ export function abrirMascota(o) {
         if (!b) return;
         if (b.dataset.h) return elegir(b.dataset.h);
         if (b.dataset.comida) return dar(b.dataset.comida);
-        if (b.dataset.juguete) {
-            juguete = b.dataset.juguete;
-            cosa = null;
-            if (P.modo !== "truco") P.modo = "libre";
-            P.meta = null;
-            P.corre = false;
-            sonar("tecla");
-            lado();
-            bandeja();
-            return ayuda();
-        }
+        if (b.dataset.juguete) return elegirJuguete(b.dataset.juguete);
         if (b.dataset.piel) {
             const x = b.dataset.piel;
             if (reg.tienePiel(id, x)) {
@@ -1024,14 +1487,13 @@ export function abrirMascota(o) {
                 prueba = null;
                 guardar();
                 sonar("ropa");
-                feliz(1200, 2);
+                corazones(2);
             } else {
                 prueba = x;
                 sonar("tecla");
             }
-            for (let i = 0; i < 8; i++) mota("brillo", P.x + (Math.random() - .5) * 30, SUELO - Math.random() * 24, {
-                dura: .7
-            });
+            tira(id, x);
+            brillos(12, P.x, SUELO - 28, 28);
             return panel(true);
         }
         switch (b.dataset.mv) {
@@ -1053,7 +1515,7 @@ export function abrirMascota(o) {
             if (!o.comprarPiel(id, prueba)) return sonar("no");
             prueba = null;
             sonar("compra");
-            feliz(2e3, 5);
+            corazones(5);
             return panel(true);
         }
     });
@@ -1068,12 +1530,14 @@ export function abrirMascota(o) {
         if (o.alCerrar) o.alCerrar();
     }
     tira(id, reg.piel(id));
-    imagen("assets/mascotas/cositas.png");
+    for (const r of [ COSAS, "assets/mascotas/tina_atras.png", "assets/mascotas/tina_frente.png" ]) imagen(r);
     pintarTodo();
-    irA(W * .46);
-    P.x = 20;
-    decir(uno([ `${nombre()} is happy to see you ♥`, `Hi! ${nombre()} was waiting for you ♥` ]), 2600);
-    setTimeout(() => vivo && feliz(1400, 2), 1100);
+    decir(uno([ `${nombre()} is happy to see you ♥`, `Hi! ${nombre()} was waiting for you ♥` ]), 2800);
+    empieza(function*() {
+        yield* ir(casa());
+        yield* contento(1.2, 2);
+        descansa();
+    }(), true);
     requestAnimationFrame(cuadro);
     return {
         cerrar: cerrar,
@@ -1086,12 +1550,23 @@ export function abrirMascota(o) {
             espuma: espuma.length,
             enjuaga: enjuaga,
             cuenta: cuenta,
-            pila: pila,
-            cosa: cosa,
+            comida: comida && {
+                ...comida
+            },
+            bola: bola && {
+                ...bola
+            },
+            vara: vara && {
+                ...vara
+            },
+            tina: !!(tina && tina.lista),
             W: W,
             H: H,
             S: S,
-            SUELO: SUELO
+            SUELO: SUELO,
+            cuadro: aspecto().n,
+            boca: ancla(0),
+            reloj: reloj
         })
     };
 }
