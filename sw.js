@@ -1,4 +1,4 @@
-const VERSION = "baozi-40cd29fd7c";
+const VERSION = "baozi-789336e7cd";
 
 const HASHES = {
     "./js/torreCielo.js": "f406726ce8a8",
@@ -73,7 +73,7 @@ const HASHES = {
     "./js/climaAfuera.js": "63d3f8b0d6ac",
     "./js/lecciones.js": "bfe0b6c87cb9",
     "./js/guiones.js": "22915089d0ea",
-    "./css/lugares.css": "7d629993e964",
+    "./css/lugares.css": "25dfd9421935",
     "./assets/encuentro/depto_vidrio.png": "8d6087eaa6b9",
     "./assets/encuentro/bote_vidrio.png": "f12438d2cd06",
     "./assets/encuentro/cabana_vidrio.png": "24c0a828c0e0",
