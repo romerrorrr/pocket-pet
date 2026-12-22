@@ -799,6 +799,7 @@ button.look.vacio:disabled { opacity: .45; }
 
 .cuaderno-hoja { isolation: isolate; }
 .cuaderno-pestanas { position: relative; z-index: 1; }
+.cuaderno-cerrar { z-index: 2; }
 .cuaderno[data-pestana="shop"] .cuaderno-hoja::before { right: 0; }
 .am-lado { grid-template-columns: minmax(0, 1fr); }
 .am-lado .relacion-amigo { max-width: 100%; box-sizing: border-box; white-space: normal; text-align: center; }
