@@ -22,6 +22,9 @@ export function floresXiaohan(ahora = Date.now()) {
 export const SEMANAS = [ {
     fecha: "2026-12-21",
     tema: "Dongzhi"
+}, {
+    fecha: "2026-12-22",
+    tema: "Nochebuena"
 } ];
 
 // ---------------------------------------------------------------- fish
@@ -30,7 +33,7 @@ export const PECES_SEMANALES = [ {
     nombre: "Hook-snout carp",
     lugar: "lago",
     puntos: 3,
-    peso: 11,
+    peso: 9,
     rareza: 2,
     cm: [ 10, 20 ],
     fuerza: .3,
@@ -40,7 +43,7 @@ export const PECES_SEMANALES = [ {
     nombre: "Capitán de la sabana",
     lugar: "rio",
     puntos: 6,
-    peso: 6,
+    peso: 4.5,
     rareza: 3,
     cm: [ 15, 35 ],
     fuerza: .45,
@@ -53,7 +56,7 @@ export const PECES_SEMANALES = [ {
     nombre: "Tangyuan pair",
     lugar: "lago",
     puntos: 12,
-    peso: 3,
+    peso: 2.5,
     rareza: 4,
     cm: [ 4, 7 ],
     fuerza: .5,
@@ -61,14 +64,56 @@ export const PECES_SEMANALES = [ {
     cuando: {
         estacion: "invierno"
     }
+}, {
+    id: "huangshan",
+    nombre: "Swamp eel",
+    lugar: "lago",
+    puntos: 3,
+    peso: 9,
+    rareza: 2,
+    cm: [ 25, 60 ],
+    fuerza: .4,
+    estilo: "tirones",
+    cuando: {
+        lluvia: true
+    }
+}, {
+    id: "natilla",
+    nombre: "Natilla fish",
+    lugar: "rio",
+    puntos: 12,
+    peso: 2,
+    rareza: 4,
+    cm: [ 8, 14 ],
+    fuerza: .45,
+    estilo: "saltarin",
+    cuando: {
+        estacion: "invierno"
+    }
+}, {
+    id: "koi_santan",
+    nombre: "Three Pools Moon Koi",
+    lugar: "lago",
+    puntos: 25,
+    peso: .7,
+    rareza: 5,
+    cm: [ 70, 110 ],
+    fuerza: .9,
+    estilo: "tirones",
+    cuando: {
+        hora: [ "noche" ]
+    }
 } ];
 
-export const PECES_HD_SEMANALES = [ "makou", "capitan", "tangyuan" ];
+export const PECES_HD_SEMANALES = [ "makou", "capitan", "tangyuan", "huangshan", "natilla", "koi_santan" ];
 
 export const NOTAS_PECES_SEMANALES = {
     makou: "马口鱼 · All dressed up in blue and orange",
     capitan: "Bogotá's very own catfish",
-    tangyuan: "汤圆 · Round like a reunion ♥"
+    tangyuan: "汤圆 · Round like a reunion ♥",
+    huangshan: "It only comes out when it rains",
+    natilla: "Still warm from the novena ♥",
+    koi_santan: "三潭印月 · It carries the moon of West Lake"
 };
 
 // ---------------------------------------------------------------- shop
@@ -126,6 +171,60 @@ export const CATALOGO_SEMANAL = [ {
     semana: 99,
     arte: "tienda/acc_aguadeno.png",
     texto: "The white hat with the black band, woven in Aguadas, Caldas."
+}, {
+    id: "grullas",
+    tipo: "decoracion",
+    nombre: "Paper crane mobile",
+    precio: 130,
+    fecha: "2026-12-22",
+    semana: 99,
+    arte: "tienda/deco_grullas.png",
+    texto: "千纸鹤 · Folded paper cranes, one wish each. They sway when the window is open."
+}, {
+    id: "regalos",
+    tipo: "decoracion",
+    nombre: "Nochebuena gifts",
+    precio: 150,
+    fecha: "2026-12-22",
+    semana: 99,
+    arte: "tienda/deco_regalos.png",
+    texto: "Presents waiting for midnight on the 24th. No peeking!"
+}, {
+    id: "kumquat",
+    tipo: "decoracion",
+    nombre: "Kumquat tree",
+    precio: 160,
+    fecha: "2026-12-22",
+    semana: 99,
+    arte: "tienda/deco_kumquat.png",
+    texto: "金桔 · A little golden-fruit tree. Its name sounds like gold and good luck."
+}, {
+    id: "chef",
+    tipo: "accesorio",
+    nombre: "Chef hat",
+    precio: 100,
+    fecha: "2026-12-22",
+    semana: 99,
+    arte: "tienda/acc_chef.png",
+    texto: "A tall puffy chef hat, for the restaurant days."
+}, {
+    id: "corbatin",
+    tipo: "accesorio",
+    nombre: "Bow tie",
+    precio: 90,
+    fecha: "2026-12-22",
+    semana: 99,
+    arte: "tienda/acc_corbatin.png",
+    texto: "A blue polka-dot bow tie. Very dapper."
+}, {
+    id: "gafascorazon",
+    tipo: "accesorio",
+    nombre: "Heart glasses",
+    precio: 90,
+    fecha: "2026-12-22",
+    semana: 99,
+    arte: "tienda/acc_gafascorazon.png",
+    texto: "Pink heart-shaped glasses. Everything looks lovelier."
 } ];
 
 // ---------------------------------------------------------------- room (pieza.js)
@@ -133,7 +232,10 @@ export const CATALOGO_SEMANAL = [ {
 export const DECOS_SEMANALES = {
     yuanyang: [ 212, 45 ],
     xiaohan: [ 41, 86 ],
-    bebedero: [ 123, 41 ]
+    bebedero: [ 123, 41 ],
+    grullas: [ 151, 4 ],
+    regalos: [ 31, 124 ],
+    kumquat: [ 247, 123 ]
 };
 
 // Same shape as ANIM_DECO in pieza.js: n frames in tienda/anim_<id>.png.
@@ -157,6 +259,18 @@ export const ANIM_SEMANALES = {
             if (r < 7100) return 1;
             return 2 + Math.floor(t / 70) % 2;
         }
+    },
+    grullas: {
+        n: 4,
+        cuadro: t => Math.floor(t / 700) % 4
+    },
+    regalos: {
+        n: 2,
+        cuadro: t => t % 4200 < 350 ? 1 : 0
+    },
+    kumquat: {
+        n: 2,
+        cuadro: t => t % 5600 < 400 ? 1 : 0
     }
 };
 
@@ -164,20 +278,29 @@ export const ANIM_SEMANALES = {
 export const DONDE_SEMANALES = {
     yuanyang: "piso",
     xiaohan: "pared",
-    bebedero: "techo"
+    bebedero: "techo",
+    grullas: "techo",
+    regalos: "piso",
+    kumquat: "piso"
 };
 
 // ---------------------------------------------------------------- shop previews (render.js) + closet
 export const TAM_SEMANALES = {
     yuanyang: [ 22, 12 ],
     xiaohan: [ 15, 19 ],
-    bebedero: [ 20, 24 ]
+    bebedero: [ 20, 24 ],
+    grullas: [ 15, 27 ],
+    regalos: [ 30, 22 ],
+    kumquat: [ 18, 25 ]
 };
 
 export const VISTA_ACC_SEMANALES = {
-    cascabel: -57
+    cascabel: -57,
+    corbatin: -57,
+    gafascorazon: -29
 };
 
 export const ACC_MANTOU_SEMANALES = {
-    cascabel: "tienda/acc_cascabel_mantou.png"
+    cascabel: "tienda/acc_cascabel_mantou.png",
+    corbatin: "tienda/acc_corbatin_mantou.png"
 };
