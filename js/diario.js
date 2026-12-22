@@ -2,7 +2,7 @@ import { LUGARES, NPCS } from "./mundo.js";
 
 import { limpiarEstilo } from "./estiloDiario.js";
 
-const MAX_ENTRADAS = 400;
+const MAX_ENTRADAS = 1500;
 
 export function claveDelDia(fecha = new Date) {
     const y = fecha.getFullYear();
@@ -115,13 +115,6 @@ export class Diario {
         for (const e of porFecha) {
             if (sobran <= 0) break;
             if (e !== nueva && !escrita(e)) {
-                fuera.add(e);
-                sobran -= 1;
-            }
-        }
-        for (const e of porFecha) {
-            if (sobran <= 0) break;
-            if (e !== nueva && !fuera.has(e)) {
                 fuera.add(e);
                 sobran -= 1;
             }

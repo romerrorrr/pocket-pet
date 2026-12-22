@@ -646,7 +646,7 @@ function estadoMisionHtml(npc, amigos, ctx) {
     const prog = ctx.progreso ? ctx.progreso(npc.id) : "";
     if (est === "activa" && m) return `<span class="am-mision">${glifo("libro")} <span>${esc(m.resumen)}${prog ? ` <small>${esc(prog)}</small>` : ""}</span></span>`;
     if (est === "lista") return `<span class="am-mision lista">${glifo("estrella")} <span>Done! ${esc(npc.nombre)} will bring you a gift</span></span>`;
-    if (!m) return `<span class="am-mision lista">${glifo("check")} <span>All missions done ♥</span></span>`;
+    if (m && m.favor) return `<span class="am-mision lista">${glifo("corazon")} <span>Story complete ♥ Small favors now and then</span></span>`;
     return `<span class="am-mision tenue">${glifo("nota")} <span>New mission next time ${esc(npc.nombre)} visits</span></span>`;
 }
 
@@ -668,7 +668,7 @@ export function renderNpcs(container, npcsReg, amigos = null, ctx = {}) {
         let marcas = "";
         for (let i = 0; i < MAX_CORAZONES; i++) marcas += glifo("corazon", `corazon-vinculo ${i < llenos ? "lleno" : ""}`);
         const total = amigos && AMIGOS[npc.id] ? AMIGOS[npc.id].misiones.length : 0;
-        const hechas = amigos ? amigos.misiones[npc.id].n : 0;
+        const hechas = amigos ? Math.min(total, amigos.misiones[npc.id].n) : 0;
         return `\n      <button class="am-tarjeta" type="button" data-amigo="${npc.id}" style="--color-am:${COLOR_AMIGO[npc.id] || "#eee"}">\n        <span class="am-avatar"><img src="${arte("npcs/npc_" + npc.id + ".png")}" alt="" draggable="false" /></span>\n        <span class="am-datos">\n          <span class="am-cabeza"><span class="am-nombre">${esc(npc.nombre)}</span><span class="pips">${marcas}</span></span>\n          ${relacionAmigo(npc.id, npcsReg)}\n          ${amigos ? estadoMisionHtml(npc, amigos, ctx) : ""}\n          ${total ? `<span class="am-pie">${puntitosMisiones(total, hechas)}<small>${hechas}/${total}</small></span>` : ""}\n        </span>\n      </button>`;
     }).join("");
     container.innerHTML = `\n    ${encabezado("Friends", "btn-volver-consulta")}\n    <div class="lista-journal am-pagina">\n      <div class="am-grid">${tarjetas}</div>\n    </div>`;
@@ -676,7 +676,7 @@ export function renderNpcs(container, npcsReg, amigos = null, ctx = {}) {
 
 function renderAmigo(container, npc, npcsReg, amigos, ctx) {
     const a = AMIGOS[npc.id];
-    const hechas = amigos.misiones[npc.id].n;
+    const van = amigos.misiones[npc.id].n, hechas = Math.min(a.misiones.length, van), favores = van - hechas;
     const est = amigos.estado(npc.id);
     const llenos = amigos.corazones(npc.id, npcsReg);
     let marcas = "";
@@ -691,44 +691,52 @@ function renderAmigo(container, npc, npcsReg, amigos, ctx) {
         }
         return `<li class="am-fila futura">${glifo("candado")}<span class="am-texto">???<small>${i === hechas ? `Next time ${esc(npc.nombre)} visits` : "Later"}</small></span>${premio}</li>`;
     }).join("");
+    const mAhora = amigos.misionActual(npc.id), favor = mAhora && mAhora.favor;
+    const filaFavor = favor ? `<div class="subtitulo-lista">Little favors${favores ? ` · ${favores} done` : ""}</div><ol class="am-filas"><li class="am-fila ${est === "ninguna" ? "futura" : "ahora"}">${glifo(est === "lista" ? "estrella" : "corazon")}<span class="am-texto">${est === "ninguna" ? "Something small" : esc(mAhora.resumen)}<small>${est === "lista" ? "Done! Gift on the way" : est === "ninguna" ? `Next time ${esc(npc.nombre)} visits` : ctx.progreso && ctx.progreso(npc.id) || "In progress"}</small></span></li></ol>` : "";
+    const [tg, tp] = amigos.tejo[npc.id] || [ 0, 0 ];
+    const tejo = tg + tp ? `<span class="am-tejo">Tejo · you ${tg} – ${tp} ${esc(npc.nombre)}</span>` : "";
     const secretos = a.secretos.map(sx => {
         const l = LUGARES.find(x => x.id === sx.lugar) || {};
         return amigos.revelados.has(sx.lugar) ? `<span class="am-secreto">${glifo("pin")} ${esc(l.nombre || "")}</span>` : `<span class="am-secreto cerrado">${glifo("candado")} ${sx.corazones} ${glifo("corazon")}</span>`;
     }).join("");
     const dice = amigos.lineaPara(npc.id, npcsReg, ctx.progreso ? ctx.progreso(npc.id) : "");
-    container.innerHTML = `\n    ${encabezado(npc.nombre, "btn-volver-consulta")}\n    <div class="lista-journal am-pagina am-detalle" style="--color-am:${COLOR_AMIGO[npc.id] || "#eee"}">\n      <div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-amigos-volver" type="button">${glifo("atras")} Friends</button></div>\n      <div class="am-perfil">\n        <div class="am-lado">\n          <span class="am-avatar grande"><img src="${arte("npcs/npc_" + npc.id + ".png")}" alt="" draggable="false" /></span>\n          <span class="am-nombre">${esc(npc.nombre)}</span>\n          <span class="pips">${marcas}</span>\n          ${relacionAmigo(npc.id, npcsReg)}\n          <span class="am-globo">“${esc(dice)}”</span>\n        </div>\n        <div class="am-lista">\n          <div class="subtitulo-lista">Missions · ${hechas}/${a.misiones.length}</div>\n          <ol class="am-filas">${filas}</ol>\n          <div class="subtitulo-lista">Secret places</div>\n          <div class="am-secretos">${secretos}</div>\n        </div>\n      </div>\n    </div>`;
+    container.innerHTML = `\n    ${encabezado(npc.nombre, "btn-volver-consulta")}\n    <div class="lista-journal am-pagina am-detalle" style="--color-am:${COLOR_AMIGO[npc.id] || "#eee"}">\n      <div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-amigos-volver" type="button">${glifo("atras")} Friends</button></div>\n      <div class="am-perfil">\n        <div class="am-lado">\n          <span class="am-avatar grande"><img src="${arte("npcs/npc_" + npc.id + ".png")}" alt="" draggable="false" /></span>\n          <span class="am-nombre">${esc(npc.nombre)}</span>\n          <span class="pips">${marcas}</span>\n          ${relacionAmigo(npc.id, npcsReg)}\n          ${tejo}\n          <span class="am-globo">“${esc(dice)}”</span>\n        </div>\n        <div class="am-lista">\n          ${filaFavor}<div class="subtitulo-lista">Missions · ${hechas}/${a.misiones.length}</div>\n          <ol class="am-filas">${filas}</ol>\n          <div class="subtitulo-lista">Secret places</div>\n          <div class="am-secretos">${secretos}</div>\n        </div>\n      </div>\n    </div>`;
 }
 
-export function renderBaozi(container, mascota, opts, amigos, accTienda = []) {
+export function renderBaozi(container, mascota, opts, amigos, accTienda = [], {quien: quien = Personaje.actual(), dos: dos = false, zona: zona = "todo"} = {}) {
     const tmp = document.createElement("div");
     renderStats(tmp, mascota, {
         ...opts,
         palabras: null
     });
     const stats = tmp.querySelector(".lista-journal");
-    const acc = amigos.accesorios();
-    const nombreDe = id => (REGALOS[`acc:${id}`] || {}).nombre || (CATALOGO.find(x => x.tipo === "accesorio" && (x.acc || x.id) === id) || {}).nombre || "";
-    const tile = (id, rutaArte, nombre) => {
-        const puesto = amigos.puesto === id;
-        return `<button class="prenda-baozi ${puesto ? "puesto" : ""}" type="button" data-accesorio="${id}" aria-pressed="${puesto}"><span class="prenda-caja">${vistaAcc(rutaArte, id)}</span><span class="prenda-nombre">${esc(nombre)}</span></button>`;
+    const deTienda = id => CATALOGO.find(x => x.tipo === "accesorio" && (x.acc || x.id) === id);
+    const nombreDe = id => (REGALOS[`acc:${id}`] || {}).nombre || (deTienda(id) || {}).nombre || "";
+    const arteDe = id => (REGALOS[`acc:${id}`] || {}).arte || (deTienda(id) || {}).arte;
+    const mias = [ ...accTienda.filter(deTienda), ...amigos.accesorios() ];
+    const Z = Personaje.ZONAS.map(([z, n]) => [ z, n, mias.filter(a => Personaje.zonaDe(a) === z).length ]).filter(([, , n]) => n).reverse();
+    const sel = Z.some(([z]) => z === zona) ? zona : "todo";
+    const tile = id => {
+        const puesto = amigos.lleva(id, quien);
+        return `<button class="prenda-baozi ${puesto ? "puesto" : ""}" type="button" data-accesorio="${id}" aria-pressed="${puesto}"><span class="prenda-caja">${vistaAcc(arteDe(id), id)}</span><span class="prenda-nombre">${esc(nombreDe(id))}</span></button>`;
     };
-    const regalos = [ "orejas", "antenas", "boina", "corona" ].map(id => {
-        const r = REGALOS[`acc:${id}`];
-        if (!acc.includes(id)) {
-            const de = Object.keys(AMIGOS).find(n => AMIGOS[n].misiones.some(m => m.regalo === `acc:${id}`));
-            const nombreDeAmigo = (NPCS.find(n => n.id === de) || {}).nombre || "a friend";
-            return `<div class="prenda-baozi bloqueada" title="A gift from ${esc(nombreDeAmigo)}"><span class="prenda-caja">${glifo("candado")}</span><span class="prenda-nombre">${esc(nombreDeAmigo)}</span></div>`;
-        }
-        return tile(id, r.arte, r.nombre);
-    });
-    const compradas = accTienda.map(id => {
-        const c = CATALOGO.find(x => x.tipo === "accesorio" && (x.acc || x.id) === id);
-        return c ? tile(id, c.arte, c.nombre) : "";
-    });
+    const orden = Z.map(([z]) => z);
+    const tiles = mias.filter(a => sel === "todo" || Personaje.zonaDe(a) === sel).sort((a, b) => orden.indexOf(Personaje.zonaDe(a)) - orden.indexOf(Personaje.zonaDe(b))).map(tile);
+    if (sel === "todo" || sel === "cabeza") for (const id of [ "orejas", "antenas", "boina", "corona" ]) if (!amigos.accesorios().includes(id)) {
+        const de = Object.keys(AMIGOS).find(n => AMIGOS[n].misiones.some(m => m.regalo === `acc:${id}`));
+        const nombre = (NPCS.find(n => n.id === de) || {}).nombre || "a friend";
+        tiles.push(`<div class="prenda-baozi bloqueada" title="A gift from ${esc(nombre)}"><span class="prenda-caja">${glifo("candado")}</span><span class="prenda-nombre">${esc(nombre)}</span></div>`);
+    }
     const otros = [ ...amigos.premios ].filter(k => REGALOS[k] && [ "sticker", "decoracion", "tienda" ].includes(REGALOS[k].tipo));
     const lista = otros.length ? otros.map(k => `<div class="fila-regalo"><img src="${arteDeRegalo(k)}" alt="" draggable="false" /><span>${esc(REGALOS[k].nombre)}</span><small class="tenue">${REGALOS[k].tipo === "sticker" ? "in your camera" : "in your room"}</small></div>`).join("") : `<div class="vacio-suave">Help your friends with their missions and they'll send you gifts.</div>`;
-    const lleva = amigos.puesto ? nombreDe(amigos.puesto) : "";
-    container.innerHTML = `\n    ${encabezado(Personaje.nombre(), "btn-volver-consulta")}\n    <div class="lista-journal pestana-baozi">\n      <div class="baozi-arriba">\n        <div class="baozi-figura"><div class="closet-figura espejo">${spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div><div class="baozi-lleva">${lleva ? `Wearing: ${esc(lleva)}` : "Nothing on · tap something below"}</div></div>\n        <div class="baozi-stats">${stats ? stats.innerHTML : ""}</div>\n      </div>\n      <div class="subtitulo-lista">Clothes · tap to wear</div>\n      <div class="ropa-baozi">${[ ...compradas, ...regalos ].join("")}</div>\n      <div class="subtitulo-lista">Gifts for your room</div>\n      ${lista}\n    </div>`;
+    const lleva = amigos.puestos(quien).map(nombreDe).filter(Boolean);
+    const algo = lleva.length > 0;
+    const looks = amigos.looks.map((l, i) => l ? `<span class="look"><button type="button" class="look-ver" data-look="${i}" aria-label="Wear look ${i + 1}">${Personaje.conRopa(l, quien, () => spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png", false, "", {
+        quien: quien
+    }))}</button><button type="button" class="look-x" data-borrar-look="${i}" aria-label="Forget look ${i + 1}">✕</button></span>` : `<button type="button" class="look vacio" data-look="${i}" ${algo ? "" : "disabled"}>+<small>Save look</small></button>`).join("");
+    container.innerHTML = `\n    ${encabezado(Personaje.nombre(), "btn-volver-consulta")}\n    <div class="lista-journal pestana-baozi">\n      <div class="baozi-arriba">\n        <div class="baozi-figura"><div class="closet-figura espejo">${spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png", false, "", {
+        quien: quien
+    })}</div>${dos ? `<div class="vestir-a" role="group" aria-label="Who are we dressing?">${Personaje.IDS.map(q => `<button type="button" data-vestir-a="${q}" class="${q === quien ? "puesto" : ""}" aria-pressed="${q === quien}">${Personaje.nombre(q)}</button>`).join("")}</div>` : ""}<div class="baozi-lleva">${algo ? `Wearing: ${esc(lleva.join(", "))}` : "Nothing on · tap something below"}</div></div>\n        <div class="baozi-resto">\n        <div class="baozi-stats">${stats ? stats.innerHTML : ""}</div>\n      <div class="subtitulo-lista">Clothes · mix and match</div>\n      <div class="ropa-barra"><span class="ropa-zonas" role="group" aria-label="Kind of clothes"><button type="button" data-zona-ropa="todo" class="${sel === "todo" ? "puesto" : ""}">All</button>${Z.map(([z, n, c]) => `<button type="button" data-zona-ropa="${z}" class="${sel === z ? "puesto" : ""}">${n}<small>${c}</small></button>`).join("")}</span>${mias.length > 1 ? `<button type="button" class="boton chico ropa-azar" data-sorpresa>Surprise me!</button>` : ""}${algo ? `<button type="button" class="boton chico boton-fantasma ropa-nada" data-desvestir>Take off</button>` : ""}</div>\n      <div class="ropa-baozi">${tiles.join("")}</div>\n      ${mias.length > 1 ? `<div class="subtitulo-lista">Our looks</div><div class="looks">${looks}</div>` : ""}\n      <div class="subtitulo-lista">Gifts for your room</div>\n      ${lista}\n      </div></div>\n    </div>`;
 }
 
 export function renderColecciones(container, cartas) {
@@ -740,29 +748,6 @@ export function renderColecciones(container, cartas) {
 
 export function renderPalabrasLista(container, palabras, total, voz) {
     container.innerHTML = `\n    ${encabezado("Baozi's words", "btn-volver-consulta")}\n    <div class="lista-journal">\n      <div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-col-volver" type="button">${glifo("atras")} Collections</button></div>\n      ${palabras && palabras.length ? htmlDiccionario(palabras, total, voz) : `<div class="subtitulo-lista">Baozi's words · 0 of ${total}</div><div class="vacio-suave">Tap the calendar in the room to learn today's word ♥</div>`}\n    </div>`;
-}
-
-export function renderCloset(container, amigos, accTienda = []) {
-    const acc = amigos.accesorios();
-    const tarjetasAcc = [ "orejas", "antenas", "boina", "corona" ].map(id => {
-        const clave = `acc:${id}`;
-        const r = REGALOS[clave];
-        const de = Object.keys(AMIGOS).find(n => AMIGOS[n].misiones.some(m => m.regalo === clave));
-        const nombreDe = (NPCS.find(n => n.id === de) || {}).nombre || "";
-        if (!acc.includes(id)) {
-            return `<div class="tarjeta-regalo bloqueada"><span class="candado-regalo">${glifo("candado")}</span><span class="nombre-regalo">???</span><small>A gift from ${esc(nombreDe)}</small></div>`;
-        }
-        const puesto = amigos.puesto === id;
-        return `\n      <button class="tarjeta-regalo ${puesto ? "puesto" : ""}" data-accesorio="${id}" aria-pressed="${puesto}">\n        ${vistaAcc(r.arte, id)}\n        <span class="nombre-regalo">${esc(r.nombre)}</span>\n        <small>${puesto ? "Wearing it · tap to take off" : "Tap to wear"}</small>\n      </button>`;
-    }).join("") + accTienda.map(id => {
-        const c = CATALOGO.find(x => x.tipo === "accesorio" && (x.acc || x.id) === id);
-        if (!c) return "";
-        const puesto = amigos.puesto === id;
-        return `\n      <button class="tarjeta-regalo ${puesto ? "puesto" : ""}" data-accesorio="${id}" aria-pressed="${puesto}">\n        ${vistaAcc(c.arte, id)}\n        <span class="nombre-regalo">${esc(c.nombre)}</span>\n        <small>${puesto ? "Wearing it · tap to take off" : "Tap to wear"}</small>\n      </button>`;
-    }).join("");
-    const otros = [ ...amigos.premios ].filter(k => REGALOS[k] && [ "sticker", "decoracion", "tienda" ].includes(REGALOS[k].tipo));
-    const lista = otros.length ? otros.map(k => `<div class="fila-regalo"><img src="${arteDeRegalo(k)}" alt="" draggable="false" /><span>${esc(REGALOS[k].nombre)}</span><small class="tenue">${REGALOS[k].tipo === "sticker" ? "in your camera" : "in your room"}</small></div>`).join("") : `<div class="vacio-suave">Help your friends with their missions and they'll send you gifts.</div>`;
-    container.innerHTML = `\n    ${encabezado("Closet", "btn-volver-consulta")}\n    <div class="lista-journal">\n      <div class="closet-figura">${spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      <div class="subtitulo-lista">To wear</div>\n      <div class="grilla-regalos">${tarjetasAcc}</div>\n      <div class="subtitulo-lista">Stickers and things for your room</div>\n      ${lista}\n    </div>\n  `;
 }
 
 const TAM_ARTE_TIENDA = {
@@ -838,11 +823,11 @@ function vistaTienda(c, peluche) {
     return `<span class="vista-tienda"><img src="${arte(src)}" alt="" draggable="false" style="width:${w * k}px;height:${h * k}px" /></span>`;
 }
 
-function estadoTienda(c, tienda, puesto) {
+function estadoTienda(c, tienda, puestos) {
     if (c.tipo === "comida") return tienda.cantidadComida(c.id) ? `×${tienda.cantidadComida(c.id)} in the fridge` : "";
     if (c.tipo === "semilla") return tienda.cantidadSemillas(c.planta) ? `×${tienda.cantidadSemillas(c.planta)} for the garden` : "";
     if (!tienda.tiene(c.id)) return "";
-    if (c.tipo === "accesorio") return puesto === (c.acc || c.id) ? "Wearing it ✓" : "In your closet ✓";
+    if (c.tipo === "accesorio") return puestos.includes(c.acc || c.id) ? "Wearing it ✓" : "In your closet ✓";
     if (c.tipo === "sticker") return "In your camera ✓";
     if (c.tipo === "cuarto") return "Yours ✓";
     if (c.tipo === "estudio") return "Yours ✓ · the door in your room";
@@ -853,9 +838,9 @@ function estadoTienda(c, tienda, puesto) {
     return tienda.estaPuesta(c.id) ? "In your room ✓" : "In storage";
 }
 
-function tarjetaTienda(c, tienda, {nuevas: nuevas, confirmar: confirmar, recien: recien, puesto: puesto, peluche: peluche, falta: falta}) {
+function tarjetaTienda(c, tienda, {nuevas: nuevas, confirmar: confirmar, recien: recien, puestos: puestos, peluche: peluche, falta: falta}) {
     const tiene = c.tipo !== "comida" && c.tipo !== "semilla" && tienda.tiene(c.id);
-    const estado = estadoTienda(c, tienda, puesto);
+    const estado = estadoTienda(c, tienda, puestos);
     const moneda = `<img class="moneda-mini" src="${arte("tienda/moneda.png")}" alt="coins" draggable="false" />`;
     let pie;
     if (tiene && c.tipo === "decoracion") {
@@ -864,10 +849,10 @@ function tarjetaTienda(c, tienda, {nuevas: nuevas, confirmar: confirmar, recien:
     } else if (tiene) {
         pie = `<span class="estado-tienda">${esc(estado)}</span>`;
     } else {
-        const caro = tienda.monedas < c.precio;
-        pie = `<button class="precio-tienda ${caro ? "caro" : ""}" data-comprar="${esc(c.id)}" aria-label="See ${esc(c.nombre)}, ${c.precio} coins">${moneda}${c.precio}</button>\n      ${estado ? `<span class="estado-tienda">${esc(estado)}</span>` : ""}\n      ${falta === c.id ? `<span class="falta-tienda">You need ${c.precio - tienda.monedas} more</span>` : ""}`;
+        const precio = tienda.precioDe(c), caro = tienda.monedas < precio;
+        pie = `<button class="precio-tienda ${caro ? "caro" : ""}" data-comprar="${esc(c.id)}" aria-label="See ${esc(c.nombre)}, ${precio} coins">${moneda}${precio < c.precio ? `<s>${c.precio}</s>` : ""}${precio}</button>\n      ${estado ? `<span class="estado-tienda">${esc(estado)}</span>` : ""}\n      ${falta === c.id ? `<span class="falta-tienda">You need ${c.precio - tienda.monedas} more</span>` : ""}`;
     }
-    return `\n    <div class="tarjeta-tienda ${tiene ? "tengo" : ""} ${recien === c.id ? "recien" : ""}" data-producto="${esc(c.id)}">\n      ${nuevas.has(c.id) ? `<span class="nuevo-tienda">NEW</span>` : ""}\n      <button class="ver-tienda" type="button" data-previa="${esc(c.id)}" aria-label="Preview ${esc(c.nombre)}">${vistaTienda(c, peluche)}<i class="lupa-tienda" aria-hidden="true"></i></button>\n      <span class="nombre-tienda">${esc(c.nombre)}</span>\n      <span class="texto-tienda">${esc(c.texto)}</span>\n      ${recien === c.id ? `<span class="recien-tienda">${c.tipo === "comida" ? "In the fridge! ♥" : c.tipo === "semilla" ? "Plant it on the balcony! ♥" : "It's yours! ♥"}</span>` : ""}\n      ${pie}\n    </div>`;
+    return `\n    <div class="tarjeta-tienda ${tiene ? "tengo" : ""} ${recien === c.id ? "recien" : ""}" data-producto="${esc(c.id)}">\n      ${!tiene && tienda.precioDe(c) < c.precio ? `<span class="nuevo-tienda rebaja">-30%</span>` : nuevas.has(c.id) ? `<span class="nuevo-tienda">NEW</span>` : ""}\n      <button class="ver-tienda" type="button" data-previa="${esc(c.id)}" aria-label="Preview ${esc(c.nombre)}">${vistaTienda(c, peluche)}<i class="lupa-tienda" aria-hidden="true"></i></button>\n      <span class="nombre-tienda">${esc(c.nombre)}</span>\n      <span class="texto-tienda">${esc(c.texto)}</span>\n      ${recien === c.id ? `<span class="recien-tienda">${c.tipo === "comida" ? "In the fridge! ♥" : c.tipo === "semilla" ? "Plant it on the balcony! ♥" : "It's yours! ♥"}</span>` : ""}\n      ${pie}\n    </div>`;
 }
 
 const NOMBRE_DEPTO = "Apartment";
@@ -983,7 +968,7 @@ export function renderTienda(container, tienda, opts = {}) {
         confirmar: null,
         recien: null,
         falta: null,
-        puesto: null,
+        puestos: [],
         peluche: "baozi",
         ...opts
     };
@@ -992,7 +977,7 @@ export function renderTienda(container, tienda, opts = {}) {
     const semana = tienda.deEstaSemana(ahora).filter(c => todas.includes(c));
     const faltan = tienda.quedanPorLlegar(ahora);
     const items = cat => cat.id === "nuevo" ? semana : todas.filter(c => cat.tipos.includes(c.tipo));
-    const cats = CATEGORIAS_TIENDA.filter(cat => items(cat).length || cat.id === "casa" && tienda.cuartos().length || cat.id === "mascotas" && tienda.mascotas().length);
+    const cats = CATEGORIAS_TIENDA.filter(cat => items(cat).length || cat.id === "nuevo" && tienda.ofertas(ahora).length || cat.id === "casa" && tienda.cuartos().length || cat.id === "mascotas" && tienda.mascotas().length);
     let cat = cats.find(c => c.id === o.cat) || cats.find(c => c.id === (semana.length ? "nuevo" : "comida")) || cats[0];
     const tieneYa = c => c.tipo !== "comida" && c.tipo !== "semilla" && tienda.tiene(c.id) && c.id !== o.recien;
     const lista = items(cat);
@@ -1009,6 +994,10 @@ export function renderTienda(container, tienda, opts = {}) {
     if (cat.id === "casa") arriba = `<div class="tienda-nota-casa">For <b>your room</b>, the one Baozi lives in. For Our Room, look in its own tab.</div>` + arriba;
     const titulo = cat.id === "nuevo" ? "New this week" : arriba ? "To buy" : "";
     let cuerpo = `${arriba}\n      ${porComprar.length ? `${titulo ? `<div class="subtitulo-lista">${titulo}</div>` : ""}${grilla(porComprar)}` : `<div class="vacio-suave">${lista.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`}\n      ${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}`;
+    const ofertas = tienda.ofertas(ahora);
+    if (cat.id === "nuevo" && ofertas.length) cuerpo = `<div class="subtitulo-lista">Today only · 30% off</div>${grilla(ofertas)}${semana.length ? `<div class="subtitulo-lista">New this week</div>${grilla(semana)}` : ""}`;
+    const cMeta = tienda.meta && CATALOGO.find(c => c.id === tienda.meta), pMeta = cMeta && tienda.precioDe(cMeta);
+    if (cMeta) cuerpo = `<button type="button" class="tienda-meta" data-previa="${esc(cMeta.id)}"><span class="tm-arte">${vistaTienda(cMeta, o.peluche)}</span><span class="tm-datos"><b>Saving for: ${esc(cMeta.nombre)}</b><span class="tm-barra"><i style="width:${Math.min(100, Math.round(tienda.monedas / pMeta * 100))}%"></i></span><small>${tienda.monedas >= pMeta ? "You have enough! ♥" : `${tienda.monedas} / ${pMeta} · ${pMeta - tienda.monedas} to go`}</small></span></button>${cuerpo}`;
     if (cat.id === "nuestro") cuerpo = cuerpoNuestro(lista, tienda, o, grilla, tieneYa);
     container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-barra">\n        <div class="tb-linea"><div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>${pestanas}</div>\n        ${cat.id === "nuestro" ? o.filtros || "" : ""}\n      </div>\n      ${cuerpo}\n      <div class="tienda-ayuda">${faltan ? "New things arrive every week ♥ " : ""}Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n    </div>`;
 }
@@ -1356,7 +1345,7 @@ export function renderMudanza(container, {quien: quien = "baozi", texto: texto =
     })}</div>\n        <img class="mudanza-valija" src="${arte("tienda/valija.png")}" alt="" draggable="false" />\n      </div>\n      <div class="pp-texto deseo-hoja papel">\n        <div class="pp-titulo">Knock knock…</div>\n        <div class="deseo-grande" data-sin-nombre>“${esc(texto)}”</div>\n        <div class="fila-botones"><button class="boton" id="btn-mudanza-si">${glifo("corazon")} Yes ♥</button></div>\n      </div>\n    </div>`;
 }
 
-export function renderJuegos(container, {recordSnack: recordSnack = 0, recordPesca: recordPesca = 0, recordTorre: recordTorre = 0, recordTejo: recordTejo = 0, recordRana: recordRana = 0, recordFaroles: recordFaroles = 0, cocteles: cocteles = "", libro: libro = [], primeras: primeras = {}} = {}) {
+export function renderJuegos(container, {recordSnack: recordSnack = 0, recordPesca: recordPesca = 0, recordTorre: recordTorre = 0, recordTejo: recordTejo = 0, recordRana: recordRana = 0, recordFaroles: recordFaroles = 0, cocteles: cocteles = "", retos: retos = [], libro: libro = [], primeras: primeras = {}} = {}) {
     const pescados = libro.filter(p => p.n > 0).length;
     const moneda = j => primeras[j] ? `<span class="juego-moneda" title="First game today: coins for your score"><img src="${arte("tienda/moneda.png")}" alt="coins today" draggable="false" /></span>` : "";
     const ESCENA = {
@@ -1369,8 +1358,8 @@ export function renderJuegos(container, {recordSnack: recordSnack = 0, recordPes
         faroles: "pesca/fondo_noche.png"
     };
     let nTarjeta = 0;
-    const tarjeta = (id, juego, icono, nombre, best) => `\n        <button class="tarjeta-juego" id="${id}" style="--i:${nTarjeta++}">\n          ${juego ? moneda(juego) : ""}\n          <span class="juego-arte" style="background-image:url('${arte(ESCENA[juego] || "juegos/fondo_snack.png")}')"><img src="${arte(`juegos/${icono}.png`)}" alt="" draggable="false" /></span>\n          <span class="juego-nombre">${nombre}</span>\n          <span class="juego-best ${/^Best [1-9]/.test(best) ? "con-record" : ""}">${/^Best [1-9]/.test(best) ? `★ ${best.replace("Best ", "")}` : best}</span>\n        </button>`;
-    container.innerHTML = `\n    <div class="pantalla-juegos con-cuarto">\n      <button class="boton-volver volver-flotante" id="btn-volver-juegos" aria-label="Back">${glifo("atras")}</button>\n      <div class="juegos-titulo">What shall we play?</div>\n      <div class="juegos-grilla">${tarjeta("btn-juego-snack", "snack", "icono_snack", "Snack Rain", `Best ${recordSnack}`)}${tarjeta("btn-juego-pesca", "pesca", "icono_pesca", "Fishing", `Best ${recordPesca}`)}${tarjeta("btn-juego-torre", "torre", "icono_torre", "Steamer Stack", `Best ${recordTorre}`)}${tarjeta("btn-juego-bar", "bar", "icono_bar", "Cocktail Bar", cocteles || "Learn!")}${tarjeta("btn-juego-tejo", "tejo", "icono_tejo", "Tejo", `Best ${recordTejo}`)}${tarjeta("btn-juego-rana", "rana", "icono_rana", "Rana", `Best ${recordRana}`)}${tarjeta("btn-juego-faroles", "faroles", "icono_faroles", "Lanterns", `Best ${recordFaroles}`)}\n      </div>\n    </div>`;
+    const tarjeta = (id, juego, icono, nombre, best) => `\n        <button class="tarjeta-juego ${retos.some(r => r.juego === juego && !r.hecho) ? "con-reto" : ""}" id="${id}" style="--i:${nTarjeta++}">\n          ${juego ? moneda(juego) : ""}\n          <span class="juego-arte" style="background-image:url('${arte(ESCENA[juego] || "juegos/fondo_snack.png")}')"><img src="${arte(`juegos/${icono}.png`)}" alt="" draggable="false" /></span>\n          <span class="juego-nombre">${nombre}</span>\n          <span class="juego-best ${/^Best [1-9]/.test(best) ? "con-record" : ""}">${/^Best [1-9]/.test(best) ? `★ ${best.replace("Best ", "")}` : best}</span>\n        </button>`;
+    container.innerHTML = `\n    <div class="pantalla-juegos con-cuarto">\n      <button class="boton-volver volver-flotante" id="btn-volver-juegos" aria-label="Back">${glifo("atras")}</button>\n      <div class="juegos-titulo">What shall we play?</div>\n      ${retos.length ? `<div class="retos ${retos.every(r => r.hecho) ? "todos" : ""}"><b>${retos.every(r => r.hecho) ? "ALL DONE! ♥" : "TODAY"}</b>${retos.map(r => `<button type="button" class="reto ${r.hecho ? "hecho" : ""}" data-reto="${r.juego}"><i></i><span>${esc(r.texto)}</span></button>`).join("")}<small>${retos.every(r => r.hecho) ? "" : `<img src="${arte("tienda/moneda.png")}" alt="" />5 each · all 3: +15`}</small></div>` : ""}\n      <div class="juegos-grilla">${tarjeta("btn-juego-snack", "snack", "icono_snack", "Snack Rain", `Best ${recordSnack}`)}${tarjeta("btn-juego-pesca", "pesca", "icono_pesca", "Fishing", `Best ${recordPesca}`)}${tarjeta("btn-juego-torre", "torre", "icono_torre", "Steamer Stack", `Best ${recordTorre}`)}${tarjeta("btn-juego-bar", "bar", "icono_bar", "Cocktail Bar", cocteles || "Learn!")}${tarjeta("btn-juego-tejo", "tejo", "icono_tejo", "Tejo", `Best ${recordTejo}`)}${tarjeta("btn-juego-rana", "rana", "icono_rana", "Rana", `Best ${recordRana}`)}${tarjeta("btn-juego-faroles", "faroles", "icono_faroles", "Lanterns", `Best ${recordFaroles}`)}\n      </div>\n    </div>`;
 }
 
 export function htmlLibroPeces(libro = []) {

@@ -187,7 +187,7 @@ export function iniciarRana(contenedor, opts) {
     const {sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}} = opts;
     let dif = leerDificultadDe(CLAVE);
     let D = DIFICULTADES_RANA[dif];
-    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-tejo pantalla-rana" id="area-rana">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip tejo-chip-tejos" id="rana-fichas"></span>\n        <span class="juego-chip" id="rana-puntos">0 pts</span>\n      </div>\n      <div class="juego-record" id="rana-record">RANA</div>\n      <div class="juego-cielo" id="rana-capa"></div>\n      <div class="pista-minijuego" id="rana-pista">Drag down to swing, sideways to aim, let go to toss · the frog's mouth is worth 100!</div>\n      ${htmlDificultad("RANA", CLAVE, dif, " pts")}\n    </div>`;
+    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-tejo pantalla-rana" id="area-rana">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip tejo-chip-tejos" id="rana-fichas"></span>\n        <span class="juego-chip" id="rana-puntos">0 pts</span>\n        <span class="rana-racha" id="rana-racha"></span>\n      </div>\n      <div class="juego-record" id="rana-record">RANA</div>\n      <div class="juego-cielo" id="rana-capa"></div>\n      <div class="pista-minijuego" id="rana-pista">The frog's mouth is worth 100 · the shining hole pays ×3 · 3 in a row make the frog hungry!</div>\n      ${htmlDificultad("RANA", CLAVE, dif, " pts")}\n    </div>`;
     const $ = id => contenedor.querySelector(`#${id}`);
     const area = $("area-rana");
     blindarToques(area);
@@ -207,6 +207,10 @@ export function iniciarRana(contenedor, opts) {
         saltoRana: -1e9,
         giro: 0,
         giroVel: .004,
+        dorado: -1,
+        doradas: 0,
+        racha: 0,
+        hambre: false,
         vivo: true
     };
     const pausa = crearPausa(area, {
@@ -218,10 +222,16 @@ export function iniciarRana(contenedor, opts) {
     function hud() {
         $("rana-fichas").innerHTML = `${'<i class="tejo-ficha rana-ficha"></i>'.repeat(Math.max(0, st.quedan))}`;
         $("rana-puntos").textContent = `${st.puntos} pts`;
+        $("rana-racha").innerHTML = st.hambre ? "<b>HUNGRY FROG!</b>" : [ 1, 2, 3 ].map(k => `<i class="${k <= st.racha ? "on" : ""}"></i>`).join("");
     }
     function nuevoTiro() {
         st.estado = "apuntando";
         st.quietas = st.quietas.slice(-3);
+        {
+            const l = HUECOS.map((h, i) => i).filter(i => i !== st.dorado && HUECOS[i][3] <= 30);
+            st.dorado = l[Math.floor(Math.random() * l.length)];
+        }
+        if (st.quedan === 1) flotante(capa, "LAST DISC · DOUBLE!", 50, 24, "oro");
         caraPj = "feliz";
         hud();
     }
@@ -312,8 +322,8 @@ export function iniciarRana(contenedor, opts) {
         const {hasta: hasta} = st.vuelo;
         const t = reloj();
         const res = resolver(hasta.x, hasta.y, {
-            boca: D.boca,
-            bocaAbierta: !D.abreCierra || bocaAbiertaEn(t)
+            boca: D.boca * (st.hambre ? 2 : 1),
+            bocaAbierta: st.hambre || !D.abreCierra || bocaAbiertaEn(t)
         });
         st.vuelo = null;
         st.anim = {
@@ -335,7 +345,21 @@ export function iniciarRana(contenedor, opts) {
         const fin = res.camino[res.camino.length - 1];
         const xPct = (W / 2 + fin[0]) / W * 100;
         const yPct = (res.tipo === "rana" ? BOCA.pantallaY : fin[1]) / ALTO * 100;
+        const oro = res.hueco >= 0 && res.hueco === st.dorado, doble = st.quedan === 0;
+        res.puntos *= (oro ? 3 : 1) * (doble ? 2 : 1);
+        if (oro) st.doradas += 1;
         st.puntos += res.puntos;
+        if (st.hambre) {
+            st.hambre = false;
+            st.racha = 0;
+        } else if (res.puntos) {
+            st.racha += 1;
+            if (st.racha >= 3) {
+                st.hambre = true;
+                st.saltoRana = t;
+                sonar("poder");
+            }
+        } else st.racha = 0;
         if (res.tipo === "rana") st.ranas += 1;
         if (res.hueco >= 0) {
             st.enHuecos += 1;
@@ -352,10 +376,10 @@ export function iniciarRana(contenedor, opts) {
             t0: t
         });
         const textos = {
-            rana: "+100 ¡RANA!",
-            molinillo: "+50 Molinillo!",
-            puente: "+30 Puente!",
-            hueco: `+${res.puntos}`,
+            rana: `+${res.puntos} ¡RANA!`,
+            molinillo: `+${res.puntos} Molinillo!`,
+            puente: `+${res.puntos} Puente!`,
+            hueco: oro ? `+${res.puntos} SHINY!` : `+${res.puntos}`,
             mesa: "On the table",
             fuera: "Off the table!"
         };
@@ -415,6 +439,28 @@ export function iniciarRana(contenedor, opts) {
         const MANO = manoDe(W);
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.drawImage(fondo(W), 0, 0);
+        if (st.dorado >= 0 && st.estado !== "eligiendo" && !(st.anim || st.estado === "viendo" && !st.vuelo)) {
+            const [hx, hy, r] = HUECOS[st.dorado], p = 1.5 + Math.sin(t / 170);
+            g.strokeStyle = "rgba(255,226,110,.95)";
+            g.lineWidth = 1;
+            g.beginPath();
+            g.ellipse(cx + hx, hy, r + p, r * .55 + p * .7, 0, 0, Math.PI * 2);
+            g.stroke();
+            g.fillStyle = "rgba(255,216,90,.4)";
+            g.beginPath();
+            g.ellipse(cx + hx, hy, r + 1, r * .55 + .6, 0, 0, Math.PI * 2);
+            g.fill();
+            g.fillStyle = "rgb(255,250,220)";
+            const q = t / 260 + hx;
+            g.fillRect(Math.round(cx + hx + Math.cos(q) * (r + 3)), Math.round(hy + Math.sin(q) * (r * .55 + 3)), 1, 1);
+            const X = Math.round(cx + hx) - 4, Y = Math.round(hy - r * .55 - 9 - Math.floor(t / 300) % 2);
+            for (const [a, b] of [ [ 0, 2 ], [ 2, 2 ], [ 1, 3 ], [ 0, 4 ], [ 2, 4 ], [ 5, 0 ], [ 6, 0 ], [ 7, 0 ], [ 8, 1 ], [ 6, 2 ], [ 7, 2 ], [ 8, 3 ], [ 5, 4 ], [ 6, 4 ], [ 7, 4 ] ]) {
+                g.fillStyle = "rgb(70,34,10)";
+                g.fillRect(X + a + 1, Y + b + 1, 1, 1);
+                g.fillStyle = "rgb(255,232,130)";
+                g.fillRect(X + a, Y + b, 1, 1);
+            }
+        }
         if (st.brillo && t - st.brillo.t0 < 900) {
             const [hx, hy, r] = HUECOS[st.brillo.hueco];
             const a = 1 - (t - st.brillo.t0) / 900;
@@ -440,10 +486,22 @@ export function iniciarRana(contenedor, opts) {
             g.fillRect(mx, my - 1, 1, 2);
         }
         {
-            const abierta = !D.abreCierra || st.estado === "eligiendo" || bocaAbiertaEn(t);
+            const abierta = st.hambre || !D.abreCierra || st.estado === "eligiendo" || bocaAbiertaEn(t);
             const ds = t - st.saltoRana;
             const salto = ds >= 0 && ds < 500 ? Math.round(Math.sin(Math.PI * ds / 500) * 5) : 0;
+            if (st.hambre) {
+                g.strokeStyle = `rgba(255,120,150,${(.55 + .4 * Math.sin(t / 130)).toFixed(2)})`;
+                g.beginPath();
+                g.ellipse(cx + BOCA.x, BOCA.y, D.boca * 2 + 1, D.boca * 1.5 + 1, 0, 0, Math.PI * 2);
+                g.stroke();
+            }
             E.poner(g, abierta ? "juegos/rana_rana.png" : "juegos/rana_rana_cerrada.png", cx + RANA.img.x, RANA.img.y - salto);
+            if (st.hambre) {
+                g.fillStyle = `rgba(255,90,130,${(.35 + .25 * Math.sin(t / 130)).toFixed(2)})`;
+                g.beginPath();
+                g.ellipse(cx + BOCA.x, BOCA.y, D.boca * 2, D.boca * 1.5, 0, 0, Math.PI * 2);
+                g.fill();
+            }
             if (salto) {
                 g.fillStyle = "rgba(255,240,170,0.5)";
                 g.beginPath();
@@ -549,6 +607,8 @@ export function iniciarRana(contenedor, opts) {
             puntos: st.puntos,
             ranas: st.ranas,
             huecos: st.enHuecos,
+            doradas: st.doradas,
+            completo: st.quedan <= 0,
             record: Math.max(record, st.puntos),
             nuevoRecord: nuevoRecord,
             dificultad: dif

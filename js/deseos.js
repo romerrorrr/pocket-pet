@@ -268,23 +268,28 @@ export const DESEOS = [ {
 }, {
     id: "usar_ruana",
     texto: "Wear the ruana today — it's chilly!",
-    cumple: ev => ev.tipo === "estado" && ev.puesto === "ruana"
+    cumple: ev => ev.tipo === "estado" && (ev.ropa || []).includes("ruana")
 }, {
     id: "usar_mochila",
     texto: "Carry the Wayuu bag today ♥",
-    cumple: ev => ev.tipo === "estado" && ev.puesto === "mochila"
+    cumple: ev => ev.tipo === "estado" && (ev.ropa || []).includes("mochila")
 }, {
     id: "usar_lentes",
     texto: "Put on the round glasses — so smart!",
-    cumple: ev => ev.tipo === "estado" && ev.puesto === "lentes"
+    cumple: ev => ev.tipo === "estado" && (ev.ropa || []).includes("lentes")
 }, {
     id: "usar_sombrero",
     texto: "Wear the rice hat today.",
-    cumple: ev => ev.tipo === "estado" && ev.puesto === "sombrero"
+    cumple: ev => ev.tipo === "estado" && (ev.ropa || []).includes("sombrero")
 }, {
     id: "usar_vueltiao",
     texto: "The sombrero vueltiao, just for today?",
-    cumple: ev => ev.tipo === "estado" && ev.puesto === "vueltiao"
+    cumple: ev => ev.tipo === "estado" && (ev.ropa || []).includes("vueltiao")
+}, {
+    id: "usar_dos",
+    texto: "Dress me up! At least three things at once ♥",
+    cumple: ev => ev.tipo === "estado" && (ev.ropa || []).length >= 3,
+    puede: c => c.muchaRopa
 }, {
     id: "foto_loto",
     texto: "A photo with the lotus stickers!",

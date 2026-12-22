@@ -42,6 +42,33 @@ export const DIFICULTADES = {
 
 const BUENAS = [ "comida/comida_manzana.png", "comida/comida_naranja.png", "comida/comida_bao.png", "comida/comida_onigiri.png", "comida/comida_dumpling.png", "comida/comida_grillo1.png" ];
 
+const PODERES = {
+    iman: {
+        src: "juegos/poder_iman.png",
+        ms: 6e3,
+        texto: "MAGNET!"
+    },
+    reloj: {
+        src: "juegos/poder_reloj.png",
+        ms: 0,
+        texto: "+5 SECONDS!"
+    },
+    sombrilla: {
+        src: "juegos/poder_sombrilla.png",
+        ms: 0,
+        texto: "UMBRELLA!"
+    },
+    doble: {
+        src: "juegos/poder_doble.png",
+        ms: 8e3,
+        texto: "DOUBLE!"
+    }
+};
+
+const TORMENTA_MS = 8e3;
+
+const PEDIDO_PREMIO = 10;
+
 const DORADO = "comida/juego_bao_dorado.png";
 
 const CHILE = "comida/juego_chile.png";
@@ -81,7 +108,7 @@ export function iniciarJuego(contenedor, opts) {
     let dif = leerDificultad();
     let D = DIFICULTADES[dif];
     let record = leerRecord(dif);
-    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-snack con-cuarto" id="area-minijuego">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip" id="juego-puntos">0</span>\n        <span class="juego-chip juego-combo oculto" id="juego-combo">x2</span>\n        <span class="juego-corazones" id="juego-corazones">${"<i></i>".repeat(CORAZONES)}</span>\n        <span class="juego-chip" id="minijuego-tiempo">40</span>\n      </div>\n      <div class="juego-record" id="juego-record">BEST ${record}</div>\n      <div class="juego-cielo" id="juego-cielo"></div>\n      <div class="juego-personaje" id="caja-cara-minijuego">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      ${opts.bannerMotion || ""}\n      <div class="pista-minijuego" id="juego-pista">Drag or tilt to move · catch the snacks · avoid the chili!</div>\n      <div class="juego-cuenta oculto" id="juego-cuenta">3</div>\n      <div class="juego-dificultad" id="juego-dificultad">\n        <div class="juego-dificultad-titulo">SNACK RAIN</div>\n        <div class="juego-dificultad-botones">\n          ${Object.entries(DIFICULTADES).map(([id, d]) => `<button class="boton ${id === dif ? "" : "boton-fantasma"}" data-dificultad="${id}">${d.nombre}<small>best ${leerRecord(id)}</small></button>`).join("")}\n        </div>\n      </div>\n    </div>`;
+    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-snack con-cuarto" id="area-minijuego">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip" id="juego-puntos">0</span>\n        <span class="juego-chip juego-combo oculto" id="juego-combo">x2</span>\n        <span class="juego-corazones" id="juego-corazones">${"<i></i>".repeat(CORAZONES)}</span>\n        <span class="juego-chip" id="minijuego-tiempo">40</span>\n      </div>\n      <div class="juego-record" id="juego-record">BEST ${record}</div>\n      <div class="snack-pedido oculto" id="juego-pedido"></div>\n      <div class="snack-poderes" id="juego-poderes"></div>\n      <div class="juego-cielo" id="juego-cielo"></div>\n      <div class="juego-personaje" id="caja-cara-minijuego">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      ${opts.bannerMotion || ""}\n      <div class="pista-minijuego" id="juego-pista">Drag or tilt · catch the snacks, not the chili · fill the order for +10</div>\n      <div class="juego-cuenta oculto" id="juego-cuenta">3</div>\n      <div class="juego-dificultad" id="juego-dificultad">\n        <div class="juego-dificultad-titulo">SNACK RAIN</div>\n        <div class="juego-dificultad-botones">\n          ${Object.entries(DIFICULTADES).map(([id, d]) => `<button class="boton ${id === dif ? "" : "boton-fantasma"}" data-dificultad="${id}">${d.nombre}<small>best ${leerRecord(id)}</small></button>`).join("")}\n        </div>\n      </div>\n    </div>`;
     crearAmbiente(contenedor.querySelector("#area-minijuego"), "snack", opts.arte);
     const area = contenedor.querySelector("#area-minijuego");
     blindarToques(area);
@@ -101,7 +128,17 @@ export function iniciarJuego(contenedor, opts) {
         proximo: 0,
         vivo: true,
         terminado: false,
-        caraHasta: 0
+        caraHasta: 0,
+        extra: 0,
+        poder: {},
+        escudo: false,
+        proxPoder: 0,
+        pedido: [],
+        pedidos: 0,
+        picantes: 0,
+        poderes: 0,
+        mejorCombo: 0,
+        tormenta: false
     };
     let contando = false;
     const pausa = crearPausa(area, {
@@ -110,6 +147,8 @@ export function iniciarJuego(contenedor, opts) {
             if (st.empezo) {
                 st.empezo += ms;
                 st.proximo += ms;
+                st.proxPoder += ms;
+                for (const k of Object.keys(st.poder)) st.poder[k] += ms;
             }
             if (st.caraHasta) st.caraHasta += ms;
             st.ultimo = 0;
@@ -154,8 +193,18 @@ export function iniciarJuego(contenedor, opts) {
     function nuevoItem(t) {
         const avance = Math.min(1, (t - st.empezo) / DURACION_MS);
         const r = Math.random();
-        const tipo = r < D.ch0 + avance * D.dch ? "chile" : r < D.ch0 + .07 + avance * D.dch ? "dorado" : "buena";
-        const src = tipo === "chile" ? CHILE : tipo === "dorado" ? DORADO : BUENAS[Math.floor(Math.random() * BUENAS.length)];
+        let tipo = r < D.ch0 + avance * D.dch ? "chile" : r < D.ch0 + .07 + avance * D.dch ? "dorado" : "buena";
+        if (st.tormenta && tipo === "chile") tipo = "buena";
+        let poder = null;
+        if (!st.tormenta && t > st.proxPoder) {
+            const l = [ "iman", "reloj", "doble", ...st.escudo ? [] : [ "sombrilla" ] ].filter(k => k !== st.ultimoPoder);
+            poder = st.ultimoPoder = l[Math.floor(Math.random() * l.length)];
+            tipo = "poder";
+            st.proxPoder = t + 8e3 + Math.random() * 4e3;
+        }
+        const falta = st.pedido.filter(p => !p.ya);
+        const que = falta.length && Math.random() < .42 ? falta[Math.floor(Math.random() * falta.length)].src : BUENAS[Math.floor(Math.random() * BUENAS.length)];
+        const src = poder ? PODERES[poder].src : tipo === "chile" ? CHILE : tipo === "dorado" ? DORADO : que;
         const el = document.createElement("img");
         el.className = `juego-item ${tipo}`;
         el.src = arte(src);
@@ -164,6 +213,8 @@ export function iniciarJuego(contenedor, opts) {
         const item = {
             el: el,
             tipo: tipo,
+            poder: poder,
+            src: src,
             x: .08 + Math.random() * .84,
             y: -.12,
             v: D.v0 + avance * D.dv + Math.random() * .08,
@@ -189,7 +240,28 @@ export function iniciarJuego(contenedor, opts) {
     }
     function atrapar(item) {
         if (!st.vivo || st.terminado) return;
+        if (item.tipo === "chile" && st.escudo) {
+            st.escudo = false;
+            sonar("tejo");
+            flotante("Phew!", item.x, "oro");
+            quitar(item, "comido");
+            pintarPoderes();
+            return;
+        }
+        if (item.tipo === "poder") {
+            const p = PODERES[item.poder];
+            st.poderes += 1;
+            if (item.poder === "reloj") st.extra += 5e3; else if (item.poder === "sombrilla") st.escudo = true; else st.poder[item.poder] = performance.now() + p.ms;
+            sonar("poder");
+            vibrar([ 15, 25, 15 ]);
+            cara("ojo_especial_euforico.png", "boca_especial_euforico.png", 600);
+            flotante(p.texto, item.x, "oro");
+            quitar(item, "comido");
+            pintarPoderes();
+            return;
+        }
         if (item.tipo === "chile") {
+            st.picantes += 1;
             st.corazones -= 1;
             st.combo = 0;
             sonar("no");
@@ -206,7 +278,8 @@ export function iniciarJuego(contenedor, opts) {
         }
         st.combo += 1;
         const base = item.tipo === "dorado" ? 5 : 1;
-        const gana = base * multiplicador(st.combo);
+        st.mejorCombo = Math.max(st.mejorCombo, st.combo);
+        const gana = base * multiplicador(st.combo) * (st.poder.doble ? 2 : 1);
         st.puntos += gana;
         st.atrapadas += 1;
         sonar("atrapar");
@@ -214,7 +287,46 @@ export function iniciarJuego(contenedor, opts) {
         cara("ojo_base_energia_alta.png", "boca_especial_sorprendido.png", 260);
         flotante(`+${gana}`, item.x, item.tipo === "dorado" ? "oro" : "");
         quitar(item, "comido");
+        servirPedido(item);
         pintarHud();
+    }
+    function nuevoPedido() {
+        const l = BUENAS.slice().sort(() => Math.random() - .5).slice(0, 3);
+        st.pedido = l.map(src => ({
+            src: src,
+            ya: false
+        }));
+        const c = $("juego-pedido");
+        c.classList.remove("oculto", "listo");
+        c.innerHTML = `<small>ORDER</small>${l.map(s => `<span><img src="${arte(s)}" alt="" draggable="false" /></span>`).join("")}<b>+${PEDIDO_PREMIO}</b>`;
+    }
+    function servirPedido(item) {
+        if (item.tipo !== "buena" || !st.pedido.length) return;
+        const i = st.pedido.findIndex(p => p.src === item.src && !p.ya);
+        if (i < 0) return;
+        st.pedido[i].ya = true;
+        const c = $("juego-pedido");
+        c.querySelectorAll("span")[i].classList.add("ya");
+        if (st.pedido.some(p => !p.ya)) return;
+        st.pedido = [];
+        st.pedidos += 1;
+        st.puntos += PEDIDO_PREMIO;
+        c.classList.add("listo");
+        sonar("guardado");
+        flotante(`ORDER! +${PEDIDO_PREMIO}`, st.x, "oro");
+        setTimeout(() => st.vivo && !st.terminado && !st.tormenta && nuevoPedido(), 900);
+    }
+    function pintarPoderes() {
+        const c = $("juego-poderes"), t = performance.now();
+        const l = Object.keys(st.poder).map(k => [ k, Math.max(0, (st.poder[k] - t) / PODERES[k].ms) ]);
+        if (st.escudo) l.push([ "sombrilla", 1 ]);
+        const clave = l.map(([k]) => k).join();
+        if (c.dataset.clave !== clave) {
+            c.dataset.clave = clave;
+            c.innerHTML = l.map(([k]) => `<span data-p="${k}"><img src="${arte(PODERES[k].src)}" alt="" /><i></i></span>`).join("");
+        }
+        for (const [k, f] of l) c.querySelector(`[data-p="${k}"] i`).style.transform = `scaleX(${f.toFixed(2)})`;
+        pj.classList.toggle("con-sombrilla", st.escudo);
     }
     function inclinar(objetivo) {
         if (performance.now() < dedoHasta || !Number.isFinite(objetivo)) return;
@@ -240,7 +352,22 @@ export function iniciarJuego(contenedor, opts) {
         const dt = Math.min(50, t - (st.ultimo || t)) / 1e3;
         st.ultimo = t;
         if (st.terminado) return;
-        const restante = Math.max(0, DURACION_MS - (t - st.empezo));
+        const restante = Math.max(0, DURACION_MS + st.extra - (t - st.empezo));
+        for (const k of Object.keys(st.poder)) if (t > st.poder[k]) delete st.poder[k];
+        pintarPoderes();
+        if (!st.tormenta && restante < TORMENTA_MS) {
+            st.tormenta = true;
+            st.pedido = [];
+            $("juego-pedido").classList.add("oculto");
+            area.classList.add("tormenta");
+            sonar("tormenta");
+            vibrar([ 30, 30, 30, 30, 60 ]);
+            const b = document.createElement("div");
+            b.className = "snack-cartel";
+            b.textContent = "SNACK STORM!";
+            area.appendChild(b);
+            setTimeout(() => b.remove(), 1800);
+        }
         $("minijuego-tiempo").textContent = String(Math.ceil(restante / 1e3));
         if (restante <= 0) {
             terminar();
@@ -256,17 +383,21 @@ export function iniciarJuego(contenedor, opts) {
         if (t > st.proximo) {
             nuevoItem(t);
             const avance = Math.min(1, (t - st.empezo) / DURACION_MS);
-            st.proximo = t + D.cada0 - avance * (D.cada0 - D.cada1) + Math.random() * 200;
+            st.proximo = t + (D.cada0 - avance * (D.cada0 - D.cada1) + Math.random() * 200) * (st.tormenta ? .42 : 1);
         }
         for (const it of [ ...st.items ]) {
             it.y += it.v * dt;
+            if (st.poder.iman && it.tipo !== "chile" && it.y > .1) {
+                const d = st.x - it.x;
+                if (Math.abs(d) < .42) it.x += Math.sign(d) * Math.min(Math.abs(d), dt * .75);
+            }
             it.el.style.transform = `translate(-50%, -50%) rotate(${it.giro * it.y}deg)`;
             it.el.style.left = `${it.x * 100}%`;
             it.el.style.top = `${it.y * 100}%`;
             if (it.y > .7 && it.y < .88 && Math.abs(it.x - st.x) < .08) {
                 atrapar(it);
             } else if (it.y > 1.12) {
-                if (it.tipo !== "chile") st.combo = 0;
+                if (it.tipo !== "chile" && it.tipo !== "poder" && !st.tormenta) st.combo = 0;
                 quitar(it);
                 pintarHud();
             }
@@ -285,6 +416,10 @@ export function iniciarJuego(contenedor, opts) {
             alTerminar({
                 puntos: st.puntos,
                 atrapadas: st.atrapadas,
+                pedidos: st.pedidos,
+                picantes: st.picantes,
+                poderes: st.poderes,
+                combo: st.mejorCombo,
                 record: Math.max(record, st.puntos),
                 nuevoRecord: nuevoRecord,
                 dificultad: dif
@@ -316,6 +451,8 @@ export function iniciarJuego(contenedor, opts) {
                 setTimeout(() => cuenta.remove(), 500);
                 st.empezo = performance.now();
                 st.proximo = st.empezo + 200;
+                st.proxPoder = st.empezo + 5e3;
+                nuevoPedido();
                 if (opts.alEmpezar) opts.alEmpezar();
                 const pista = $("juego-pista");
                 if (pista) setTimeout(() => pista.classList.add("oculto"), 3500);

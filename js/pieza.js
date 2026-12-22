@@ -2010,7 +2010,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const capas = Personaje.capas(ojo, boca, pose, c.quien);
         compX.clearRect(0, 0, 96, 96);
         for (const capa of capas) {
-            if (capa.tipo === "accesorio" && !Personaje.accesorioDeFiesta()) continue;
             const i = img(capa.src);
             if (listo(i)) compX.drawImage(i, 0, 0);
         }

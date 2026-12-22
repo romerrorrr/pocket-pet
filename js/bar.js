@@ -740,7 +740,7 @@ export function iniciarBar(contenedor, opts) {
                         mala(k, [ c.v ]);
                         return fallo(`Not the ${VASOS[k].n.toLowerCase()}. It's ${VASOS[k].t.split(",")[0]}.`);
                     }
-                    sonar("ficha");
+                    sonar("cristal");
                     mix.vaso = c.v;
                     paso();
                 });
@@ -894,7 +894,7 @@ export function iniciarBar(contenedor, opts) {
                 return fallo(enReceta.includes(k) ? `${ING[k].n} goes in at another moment.` : `No ${min(ING[k].n)} in a ${c.n}.`);
             }
             mix.estante = mix.estante.filter(q => q !== k);
-            sonar("tecla");
+            sonar([ "champan", "prosecco" ].includes(k) ? "descorchar" : "cristal");
             if (x[2]) contar(x, p); else verter(x, p);
         });
     }
@@ -1051,7 +1051,7 @@ export function iniciarBar(contenedor, opts) {
             if (g.t === "hielo") {
                 g.n += 1;
                 mix.nHielo = g.n / g.meta;
-                sonar("ficha");
+                sonar("hielo");
                 vibrar(12);
                 for (let k = 0; k < 4; k++) mix.chispas.push({
                     x: L.W * mix.px + (Math.random() - .5) * 30,
@@ -1065,7 +1065,7 @@ export function iniciarBar(contenedor, opts) {
             } else if (g.t === "majar") {
                 g.n += 1;
                 g.y = 1;
-                sonar("tecla");
+                sonar("majar");
                 vibrar(10);
                 if (g.n >= g.meta) hecho();
             }
@@ -1081,7 +1081,7 @@ export function iniciarBar(contenedor, opts) {
                 if (d !== g.dir) {
                     g.dir = d;
                     g.v = Math.min(1, g.v + .045);
-                    sonar("ficha");
+                    sonar("agitar");
                     vibrar(8);
                 }
                 mix.dy = Math.max(-16, Math.min(16, mix.dy + dy / L.escala * .8));
@@ -1103,7 +1103,7 @@ export function iniciarBar(contenedor, opts) {
                 g.a += da;
                 const antes = Math.floor(g.v * g.meta * 2);
                 g.v = Math.min(1, g.v + Math.abs(da) / (Math.PI * 2 * g.meta));
-                if (Math.floor(g.v * g.meta * 2) !== antes) sonar("tecla");
+                if (Math.floor(g.v * g.meta * 2) !== antes) sonar("hielo");
                 mix.mezcla = Math.max(mix.mezcla, mix.c.hunde ? 0 : g.v);
                 ult = [ e.clientX, e.clientY ];
                 if (g.v >= 1) hecho();
@@ -1126,7 +1126,7 @@ export function iniciarBar(contenedor, opts) {
         mix.mezcla = 1;
         quitarOpciones();
         destellos(18);
-        sonar("hito");
+        sonar("brindis");
         vibrar([ 20, 40, 20 ]);
         cara(AMOR);
         avanza();
@@ -1309,9 +1309,9 @@ export function iniciarBar(contenedor, opts) {
             if (mix.sosten && v.fin < 2) {
                 v.v = Math.min(v.max === 75 ? 25 : 58, v.v + dt * (v.max === 75 ? 42 : 90));
                 v.ml = Math.min(v.max, v.ml + Math.max(5, v.v) * dt);
-                if (Math.floor(v.ml / 10) !== v.tic) {
-                    v.tic = Math.floor(v.ml / 10);
-                    sonar("tecla");
+                if (Math.floor(v.ml / (v.max === 75 ? 3 : 7)) !== v.tic) {
+                    v.tic = Math.floor(v.ml / (v.max === 75 ? 3 : 7));
+                    sonar("verter");
                 }
                 if (v.ml >= v.max) {
                     mix.sosten = false;
@@ -1334,7 +1334,7 @@ export function iniciarBar(contenedor, opts) {
                 mix.dx = Math.round(Math.sin(t / 18));
                 if (Math.floor(t / 120) !== g.tic) {
                     g.tic = Math.floor(t / 120);
-                    sonar("tecla");
+                    sonar("licuadora");
                 }
             } else mix.dx = 0;
             if (g.v >= 1) {

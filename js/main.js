@@ -72,6 +72,8 @@ import { iniciarBar, resumenBar, Escuela } from "./bar.js";
 
 import { abrirPrevia } from "./previa.js";
 
+import { Retos } from "./retos.js";
+
 import { iniciarTejo, leerRecordTejo } from "./tejo.js";
 
 import { iniciarRana, leerRecordRana } from "./rana.js";
@@ -157,6 +159,7 @@ function guardarTodo() {
         meses: mesesReg,
         restaurante: restauranteReg.aObjeto(),
         bar: escuelaBar.aObjeto(),
+        retos: retos.aObjeto(),
         fiestaCo: FiestaCo.aObjeto(),
         nuestroCuarto: nuestroReg.aObjeto()
     });
@@ -276,6 +279,8 @@ let preguntaAbierta = null;
 let restauranteReg = new Restaurante;
 
 let escuelaBar = new Escuela;
+
+let retos = new Retos;
 
 let restaurante = null;
 
@@ -815,6 +820,7 @@ function arrancar() {
         mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
         restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
         escuelaBar = Escuela.desdeObjeto(guardado.extras && guardado.extras.bar);
+        retos = Retos.desdeObjeto(guardado.extras && guardado.extras.retos);
         FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
         nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
         if (restauranteReg.reembolso) {
@@ -1135,6 +1141,7 @@ function renderVistaActual() {
             recordRana: leerRecordRana(),
             recordFaroles: leerRecordFaroles(),
             cocteles: resumenBar(escuelaBar),
+            retos: retos.deHoy(claveDelDia()),
             libro: PECES.map(p => ({
                 id: p.id,
                 hd: PECES_HD.has(p.id),
@@ -1155,6 +1162,7 @@ function renderVistaActual() {
         document.getElementById("btn-juego-tejo").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("tejo")));
         document.getElementById("btn-juego-rana").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("rana")));
         document.getElementById("btn-juego-faroles").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("faroles")));
+        for (const b of screenEl.querySelectorAll("[data-reto]")) b.addEventListener("click", () => document.getElementById(`btn-juego-${b.dataset.reto}`).click());
         document.getElementById("btn-volver-juegos").addEventListener("click", () => conTransicion(irACasa));
         break;
 
@@ -1530,6 +1538,7 @@ function fotoDelCuarto() {
 }
 
 function mostrarMonedas(n) {
+    pintarReto();
     if (!n) return;
     const app = document.getElementById("app");
     if (!app) return;
@@ -1566,6 +1575,7 @@ function contextoDeseos(ahora = new Date) {
         hora: ahora.getHours(),
         finDeSemana: ahora.getDay() === 0 || ahora.getDay() === 6,
         tieneRopa: amigos.accesorios().length + tienda.accesorios().length > 0,
+        muchaRopa: new Set([ ...amigos.accesorios(), ...tienda.accesorios() ].map(a => Personaje.zonaDe(a))).size > 2,
         quedanLugares: !!lugaresReg && lugaresReg.pendientes().length > 0,
         tienePlantas: jardin.hayPlantas()
     };
@@ -1899,7 +1909,7 @@ function talVezAvisarTienda() {
 
 function cargarAmigos(datos) {
     amigos = RegistroAmigos.desdeObjeto(datos);
-    Personaje.ponerAccesorio(amigos.puesto);
+    Personaje.vestir(amigos.ropa);
 }
 
 function contextoAmigos() {
@@ -3829,11 +3839,15 @@ function renderConsulta() {
                 meta: d.meta || 0
             } : null,
             hayVoz: hayVoz()
-        }, amigos, tienda.accesorios());
+        }, amigos, tienda.accesorios(), {
+            quien: vistiendoA(),
+            dos: hayDosParaVestir(),
+            zona: zonaRopa
+        });
     } else if (tipo === "traits") R.renderTraits(tmp, mascota); else if (tipo === "npcs") R.renderNpcs(tmp, npcsReg, amigos, {
         progreso: id => amigos.progresoTexto(id, contextoAmigos()),
         verAmigo: amigoVisto
-    }); else if (tipo === "closet") R.renderCloset(tmp, amigos, tienda.accesorios()); else if (tipo === "shop") {
+    }); else if (tipo === "shop") {
         if (!estadoTiendaUI.nuevas) {
             estadoTiendaUI.nuevas = new Set(tienda.nuevas().map(c => c.id));
             if (estadoTiendaUI.nuevas.size) catTienda = "nuevo";
@@ -3843,7 +3857,7 @@ function renderConsulta() {
         R.renderTienda(tmp, tienda, {
             ...estadoTiendaUI,
             cat: catTienda,
-            puesto: amigos.puesto,
+            puestos: amigos.puestos(Personaje.actual()),
             peluche: Personaje.IDS.find(q => q !== Personaje.actual()) || "baozi",
             decos: decosDelCuarto()
         });
@@ -3961,15 +3975,62 @@ function renderConsulta() {
         for (const o of screenEl.querySelectorAll("[data-oir]")) o.addEventListener("click", () => oirPalabra(PALABRAS[Number(o.dataset.oir)], o.dataset.idioma));
     }
     if (tipo === "stats") {
-        for (const b of screenEl.querySelectorAll("[data-accesorio]")) {
-            b.addEventListener("click", () => {
-                amigos.poner(amigos.puesto === b.dataset.accesorio ? null : b.dataset.accesorio);
-                Personaje.ponerAccesorio(amigos.puesto);
-                guardarTodo();
-                Sonido.sonar(amigos.puesto ? "guardado" : "tocar");
-                renderConsulta();
-            });
-        }
+        const quien = vistiendoA();
+        const cambio = (son = "guardado") => {
+            Personaje.vestir(amigos.ropa);
+            {
+                const ropa = amigos.puestos(quien);
+                if (ropa.length) eventoDeseo({
+                    tipo: "estado",
+                    puesto: ropa[0],
+                    ropa: ropa
+                });
+            }
+            guardarTodo();
+            Sonido.sonar(son);
+            const s = screenEl.querySelector(".cuaderno-contenido"), y = s ? s.scrollTop : 0;
+            renderConsulta();
+            const s2 = screenEl.querySelector(".cuaderno-contenido");
+            if (s2) s2.scrollTop = y;
+        };
+        for (const b of screenEl.querySelectorAll("[data-accesorio]")) b.addEventListener("click", () => {
+            const id = b.dataset.accesorio, llevaba = amigos.lleva(id, quien);
+            if (llevaba) amigos.quitar(id, quien); else amigos.poner(id, quien);
+            cambio(llevaba ? "tocar" : "ropa");
+        });
+        for (const b of screenEl.querySelectorAll("[data-vestir-a]")) b.addEventListener("click", () => {
+            vestirA = b.dataset.vestirA;
+            cambio("tecla");
+        });
+        for (const b of screenEl.querySelectorAll("[data-zona-ropa]")) b.addEventListener("click", () => {
+            zonaRopa = b.dataset.zonaRopa;
+            cambio("tecla");
+        });
+        for (const b of screenEl.querySelectorAll("[data-look]")) b.addEventListener("click", () => {
+            const i = Number(b.dataset.look);
+            if (amigos.looks[i]) amigos.usarLook(i, quien); else amigos.guardarLook(i, quien);
+            cambio();
+        });
+        for (const b of screenEl.querySelectorAll("[data-borrar-look]")) b.addEventListener("click", () => {
+            amigos.looks[Number(b.dataset.borrarLook)] = null;
+            cambio("hoja");
+        });
+        const nada = screenEl.querySelector("[data-desvestir]");
+        if (nada) nada.addEventListener("click", () => {
+            amigos.desvestir(quien);
+            cambio("tocar");
+        });
+        const azar = screenEl.querySelector("[data-sorpresa]");
+        if (azar) azar.addEventListener("click", () => {
+            const mia = [ ...amigos.accesorios(), ...tienda.accesorios() ];
+            amigos.desvestir(quien);
+            for (const [z] of Personaje.ZONAS) {
+                const l = mia.filter(a => Personaje.zonaDe(a) === z);
+                if (l.length && Math.random() < (z === "cuerpo" || z === "cabeza" ? .85 : .5)) amigos.poner(l[Math.floor(Math.random() * l.length)], quien);
+            }
+            if (!amigos.puestos(quien).length && mia.length) amigos.poner(mia[Math.floor(Math.random() * mia.length)], quien);
+            cambio("hallazgo");
+        });
     }
     if (tipo === "ajustes" || tipo === "backup") {
         wireBackup();
@@ -4222,6 +4283,14 @@ function wireColecciones() {
     for (const o of screenEl.querySelectorAll("[data-oir]")) o.addEventListener("click", () => oirPalabra(PALABRAS[Number(o.dataset.oir)], o.dataset.idioma));
 }
 
+let vestirA = null;
+
+let zonaRopa = "todo";
+
+const hayDosParaVestir = () => !!mudanza && mudanza.estado === "vive";
+
+const vistiendoA = () => hayDosParaVestir() && Personaje.IDS.includes(vestirA) ? vestirA : Personaje.actual();
+
 let estadoTiendaUI = {};
 
 const cajaAcc = new Map;
@@ -4352,8 +4421,8 @@ let previaAbierta = null;
 function comprarEnTienda(c) {
     if (!c || tienda.comprar(c.id) !== "ok") return false;
     if (c.tipo === "accesorio") {
-        amigos.poner(c.acc || c.id);
-        Personaje.ponerAccesorio(amigos.puesto);
+        amigos.poner(c.acc || c.id, Personaje.actual());
+        Personaje.vestir(amigos.ropa);
     }
     if (c.tipo === "cuarto") {
         tienda.ponerCuarto(c.id);
@@ -4420,6 +4489,10 @@ function verPrevia(id, repintar = () => {}) {
             return f.length ? f[f.length - 1].dataUrl : null;
         },
         comprar: comprarEnTienda,
+        meta: id => {
+            tienda.ponerMeta(id);
+            guardarTodo();
+        },
         alCerrar: comprado => {
             previaAbierta = null;
             aplicarCuarto();
@@ -5687,6 +5760,7 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
             mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
             restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
             escuelaBar = Escuela.desdeObjeto(guardado.extras && guardado.extras.bar);
+            retos = Retos.desdeObjeto(guardado.extras && guardado.extras.retos);
             FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
             nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
             nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
@@ -5855,7 +5929,11 @@ function seguirEncuentro() {
         encuentro.entregado = amigos.entregar(npc.id);
         if (encuentro.entregado) ganarMonedas("mision");
         if (encuentro.entregado) darRegaloDeAmigo(encuentro.entregado.regalo);
-        Personaje.ponerAccesorio(amigos.puesto);
+        {
+            const g = encuentro.entregado && encuentro.entregado.regalo;
+            if (g && g.tipo === "accesorio") amigos.poner(g.id, Personaje.actual());
+        }
+        Personaje.vestir(amigos.ropa);
         if (pieza) pieza.refrescar();
         diario.anotarHito(`${npc.nombre}: ${encuentro.entregado.regalo.nombre}`);
         siguiente = "regalo";
@@ -5991,7 +6069,7 @@ function terminarPesca(r = {}) {
             }
         });
     }
-    const monedasPesca = tienda.ganarPorJuego("pesca", r).monedas + (nuevoRecord && puntos > 0 ? tienda.ganar("record") : 0) + monedasMitico + monedasDia;
+    const monedasPesca = cobrarRetos("pesca", r) + tienda.ganarPorJuego("pesca", r).monedas + (nuevoRecord && puntos > 0 ? tienda.ganar("record") : 0) + monedasMitico + monedasDia;
     eventoDeseo({
         tipo: "pesca",
         peces: peces,
@@ -6103,8 +6181,9 @@ function terminarMinijuego(r = {}) {
         tipo: "juego",
         puntos: puntos
     });
-    const monedasJuego = tienda.ganarPorJuego("snack", r).monedas + (nuevoRecord && puntos > 0 ? tienda.ganar("record") : 0);
+    const monedasJuego = cobrarRetos("snack", r) + tienda.ganarPorJuego("snack", r).monedas + (nuevoRecord && puntos > 0 ? tienda.ganar("record") : 0);
     eventoDeseo({
+        ...r,
         tipo: "juego",
         puntos: puntos,
         atrapadas: atrapadas
@@ -6154,6 +6233,7 @@ function iniciarJuegoTele(cual) {
         alTerminar: r => terminarJuegoTele("rana", r)
     }); else juegoTele = iniciarTejo(screenEl, {
         ...comunes,
+        rival: amigos.rivalDeTejo(NPCS.map(n => n.id).filter(id => npcsReg.vecesEncontrado[id] > 0)),
         alTerminar: r => terminarJuegoTele("tejo", r)
     });
 }
@@ -6182,10 +6262,11 @@ function terminarJuegoTele(cual, r) {
     } else {
         bien = puntos > 0;
         const mechas = r.mechas || 0;
-        titulo = r.nuevoRecord && puntos > 0 ? `New record: ${puntos} pts!` : mechas ? `${mechas} mecha${mechas === 1 ? "" : "s"} exploded!` : puntos ? `${puntos} points!` : "Not this time…";
-        sub = `${r.embocinadas || 0} embocinada${r.embocinadas === 1 ? "" : "s"} · best ${r.record} pts`;
+        titulo = r.completo ? r.gano ? `You beat ${r.nombreRival} ${puntos}–${r.puntosRival}!` : puntos === r.puntosRival ? `A tie with ${r.nombreRival}!` : `${r.nombreRival} wins ${r.puntosRival}–${puntos}` : mechas ? `${mechas} mecha${mechas === 1 ? "" : "s"} exploded!` : puntos ? `${puntos} points!` : "Not this time…";
+        sub = r.nuevoRecord && puntos > 0 ? `New record: ${puntos} pts!` : r.completo ? `“${r.frase}”` : `best ${r.record} pts`;
     }
-    monedas = tienda.ganarPorJuego(cual, r).monedas;
+    if (cual === "tejo" && r.completo && r.rival) amigos.anotarTejo(r.rival, r.gano);
+    monedas = tienda.ganarPorJuego(cual, r).monedas + cobrarRetos(cual, r);
     if (r.nuevoRecord && puntos > 0) monedas += tienda.ganar("record");
     const logros = cual === "torre" ? r.pisos || 0 : cual === "faroles" ? Math.floor((r.faroles || 0) / 3) : cual === "rana" ? (r.ranas || 0) * 2 + Math.floor((r.huecos || 0) / 3) : (r.mechas || 0) + (r.embocinadas || 0);
     mascota.resultadoMinijuego(logros, Date.now());
@@ -6207,8 +6288,32 @@ function terminarJuegoTele(cual, r) {
     setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 1400);
 }
 
+let avisoReto = "";
+
+function cobrarRetos(cual, r) {
+    const x = retos.jugar(cual, r, claveDelDia());
+    if (!x.nuevos.length) return 0;
+    avisoReto = x.todos ? "All 3 dares of today done!" : `Dare done: ${x.nuevos[0].texto}`;
+    if (diario && x.todos) diario.anotarHito("All 3 dares of the day");
+    return tienda.ganar("reto", x.monedas);
+}
+
+function pintarReto() {
+    if (!avisoReto) return;
+    const t = avisoReto;
+    avisoReto = "";
+    const b = document.createElement("div");
+    b.className = "reto-listo";
+    b.innerHTML = `<i></i><span></span>`;
+    b.querySelector("span").textContent = t;
+    document.body.appendChild(b);
+    setTimeout(() => Sonido.sonar("hallazgo"), 500);
+    setTimeout(() => b.remove(), 3400);
+}
+
 function cobrarLeccionBar(r) {
-    const monedas = tienda.ganarPorJuego("bar", r).monedas;
+    const monedas = tienda.ganarPorJuego("bar", r).monedas + cobrarRetos("bar", r);
+    pintarReto();
     mascota.resultadoMinijuego(r.puntos || 0, Date.now());
     diario.anotarJuego(r.puntos || 0);
     if (r.nuevo) diario.anotarHito(`Learned to make a ${r.nombre}`);
@@ -6305,10 +6410,14 @@ function tick() {
         }
     }
     elegirDeseo();
-    if (deseos.pendiente() && amigos.puesto) eventoDeseo({
-        tipo: "estado",
-        puesto: amigos.puesto
-    });
+    {
+        const ropa = amigos.puestos(Personaje.actual());
+        if (deseos.pendiente() && ropa.length) eventoDeseo({
+            tipo: "estado",
+            puesto: ropa[0],
+            ropa: ropa
+        });
+    }
     talVezLluviaRiega();
     Personaje.ponerAccesorioDeFiesta(FiestaCo.accesorioDelDia());
     Musica.ponerEstacionDeTemporada();
@@ -6346,6 +6455,7 @@ window.addEventListener("beforeunload", () => {
 window.__mochi = {
     bar: () => escuelaBar,
     enBar: () => juegoTele,
+    enSnack: () => minijuego,
     previa: id => verPrevia(id),
     libroPeces: () => abrirLibroPeces(),
     nuestro: () => nuestroReg,

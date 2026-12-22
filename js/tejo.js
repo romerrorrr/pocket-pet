@@ -16,8 +16,40 @@ const PUNTOS = {
     mano: 1,
     mecha: 3,
     embocinada: 6,
-    monona: 9
+    monona: 9,
+    dorada: 8
 };
+
+export const RIVALES = {
+    usagi: {
+        nombre: "Usagi",
+        gana: "I just listened to the clay.",
+        pierde: "You're so good at this. I like watching you win."
+    },
+    mimi: {
+        nombre: "Mimi",
+        gana: "Trajectory calculated. Sorry, Earthling!",
+        pierde: "Impossible! My computer needs an update."
+    },
+    ruchong: {
+        nombre: "Ruchong",
+        gana: "Oh! I… won? I'm sorry!",
+        pierde: "The explosions were so pretty, I forgot to aim."
+    },
+    chagee: {
+        nombre: "Chagee",
+        gana: "Applause, please. Thank you, thank you.",
+        pierde: "Hmph. A diva lets the audience win, sometimes."
+    }
+};
+
+const PUNTERIA_RIVAL = {
+    easy: [ 15, 9 ],
+    normal: [ 9.5, 6 ],
+    hard: [ 6.5, 4.2 ]
+};
+
+const NOMBRE_RONDA = [ "ROUND 1", "ROUND 2 · MECHA PARTY!", "ROUND 3 · GOLDEN MECHA!" ];
 
 const CAJ = {
     y0: 38,
@@ -85,6 +117,12 @@ export function puntuar(x, y, mechas) {
         if (m.viva && Math.hypot(x - m.x, (y - m.y) * 1.4) <= MECHA_R) reventadas.push(i);
     });
     const adentro = d < .82;
+    if (reventadas.some(i => mechas[i].dorada)) return {
+        tipo: "dorada",
+        puntos: PUNTOS.dorada + (adentro ? PUNTOS.embocinada : 0),
+        reventadas: reventadas,
+        d: d
+    };
     if (adentro && reventadas.length) return {
         tipo: "monona",
         puntos: PUNTOS.monona,
@@ -117,24 +155,23 @@ function dentroDelCajon(x, y) {
     return Math.abs(x) <= CAJ.top + (CAJ.bot - CAJ.top) * t;
 }
 
-function mechasNuevas() {
-    return [ {
-        x: -BOC.rx,
+function mechasNuevas(ronda = 1) {
+    const n = ronda === 2 ? 8 : 4, l = [];
+    for (let k = 0; k < n; k++) {
+        const a = k / n * Math.PI * 2, r = ronda === 2 && k % 2 ? 1.9 : 1;
+        l.push({
+            x: Math.cos(a) * BOC.rx * r,
+            y: BOC.y + Math.sin(a) * BOC.ry * r,
+            viva: true
+        });
+    }
+    if (ronda === 3) l.push({
+        x: 18,
         y: BOC.y,
-        viva: true
-    }, {
-        x: BOC.rx,
-        y: BOC.y,
-        viva: true
-    }, {
-        x: 0,
-        y: BOC.y - BOC.ry,
-        viva: true
-    }, {
-        x: 0,
-        y: BOC.y + BOC.ry,
-        viva: true
-    } ];
+        viva: true,
+        dorada: true
+    });
+    return l;
 }
 
 export function caida(fuerza, punteria, pw) {
@@ -152,7 +189,7 @@ export function iniciarTejo(contenedor, opts) {
     const {sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}} = opts;
     let dif = leerDificultadDe(CLAVE);
     let D = DIFICULTADES_TEJO[dif];
-    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-tejo" id="area-tejo">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip tejo-chip-tejos" id="tejo-tejos"></span>\n        <span class="juego-chip" id="tejo-puntos">0 pts</span>\n        <span class="juego-chip tejo-viento oculto" id="tejo-viento"></span>\n      </div>\n      <div class="juego-record" id="tejo-record">TEJO</div>\n      <div class="juego-cielo" id="tejo-capa"></div>\n      <div class="pista-minijuego" id="tejo-pista">Drag down to swing, sideways to aim, let go to throw · hit a mecha and BOOM!</div>\n      ${htmlDificultad("TEJO", CLAVE, dif, " pts")}\n    </div>`;
+    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-tejo" id="area-tejo">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip tejo-chip-tejos" id="tejo-tejos"></span>\n        <span class="juego-chip tejo-marca" id="tejo-puntos">0</span>\n        <span class="juego-chip tejo-viento oculto" id="tejo-viento"></span>\n      </div>\n      <div class="juego-record" id="tejo-record">TEJO</div>\n      <div class="juego-cielo" id="tejo-capa"></div>\n      <div class="pista-minijuego" id="tejo-pista">Drag down to swing, sideways to aim, let go · hit a mecha and BOOM! · closest to the ring wins the hand</div>\n      ${htmlDificultad("TEJO", CLAVE, dif, " pts")}\n    </div>`;
     const $ = id => contenedor.querySelector(`#${id}`);
     const area = $("area-tejo");
     blindarToques(area);
@@ -174,8 +211,14 @@ export function iniciarTejo(contenedor, opts) {
         viento: 0,
         explosion: null,
         sacudon: 0,
+        rival: null,
+        puntosRival: 0,
+        turno: "yo",
         vivo: true
     };
+    const ids = Object.keys(RIVALES);
+    st.rival = opts.rival && RIVALES[opts.rival] ? opts.rival : ids[Math.floor(Math.random() * ids.length)];
+    const RIV = RIVALES[st.rival];
     const pausa = crearPausa(area, {
         activa: () => st.vivo && (st.estado === "apuntando" || st.estado === "volando" || st.estado === "viendo")
     });
@@ -194,7 +237,7 @@ export function iniciarTejo(contenedor, opts) {
     function hud() {
         const enRonda = Math.max(0, st.quedan - (RONDAS - st.ronda) * POR_RONDA);
         $("tejo-tejos").innerHTML = `R${Math.min(st.ronda, RONDAS)} ${'<i class="tejo-ficha"></i>'.repeat(enRonda)}`;
-        $("tejo-puntos").textContent = `${st.puntos} pts`;
+        $("tejo-puntos").innerHTML = `<b class="${st.turno === "yo" ? "va" : ""}">You ${st.puntos}</b><b class="${st.turno === "yo" ? "" : "va"}">${RIV.nombre} ${st.puntosRival}</b>`;
         const v = $("tejo-viento");
         if (D.viento > 0 && st.estado !== "eligiendo") {
             const fuerza = Math.abs(st.viento) / D.viento;
@@ -202,6 +245,13 @@ export function iniciarTejo(contenedor, opts) {
             v.textContent = st.viento < 0 && fuerza >= .2 ? `wind ${flechas.replace(/›/g, "‹")}` : `wind ${flechas}`;
             v.classList.remove("oculto");
         } else v.classList.add("oculto");
+    }
+    function cartel(texto, sub = "") {
+        const b = document.createElement("div");
+        b.className = "tejo-ronda";
+        b.innerHTML = `${texto}${sub ? `<small>${sub}</small>` : ""}`;
+        area.appendChild(b);
+        setTimeout(() => b.remove(), 1700);
     }
     function nuevoTiro() {
         st.viento = D.viento ? (Math.random() * 2 - 1) * D.viento : 0;
@@ -215,6 +265,7 @@ export function iniciarTejo(contenedor, opts) {
         $("tejo-record").textContent = `${dif.toUpperCase()} · BEST ${leerRecordTejo(dif)} pts`;
         sonar("tocar");
         nuevoTiro();
+        cartel(`YOU vs ${RIV.nombre.toUpperCase()}`, "3 rounds · 3 throws each");
         setTimeout(() => {
             const p = $("tejo-pista");
             if (p) p.classList.add("oculto");
@@ -287,6 +338,7 @@ export function iniciarTejo(contenedor, opts) {
         }
         st.quedan -= 1;
         st.vuelo = {
+            de: "yo",
             t0: reloj(),
             hasta: hasta,
             res: res
@@ -297,19 +349,40 @@ export function iniciarTejo(contenedor, opts) {
         vibrar(10);
         hud();
     }
+    const rivalX = () => Math.min(92, Math.round(L.W / 2) - 34);
+    function lanzarRival() {
+        const [sx, sy] = PUNTERIA_RIVAL[dif], meta = st.ronda === 3 && Math.random() < .5 ? st.mechas.find(m => m.dorada) : null;
+        const hasta = {
+            x: (meta ? meta.x : 0) + gauss() * sx,
+            y: (meta ? meta.y : BOC.y) + gauss() * sy
+        };
+        const res = puntuar(hasta.x, hasta.y, st.mechas);
+        st.vuelo = {
+            de: "rival",
+            t0: reloj(),
+            hasta: hasta,
+            res: res
+        };
+        st.estado = "volando";
+        st.tiroRival = reloj();
+        sonar("tocar");
+        hud();
+    }
     function aterrizar() {
-        const {hasta: hasta, res: res} = st.vuelo;
+        const {hasta: hasta, res: res, de: de} = st.vuelo;
+        const mio = de !== "rival";
         st.vuelo = null;
         const W = L.W;
         const cx = W / 2;
         const xPct = (cx + hasta.x) / W * 100;
         const yPct = hasta.y / ALTO * 100;
-        st.puntos += res.puntos;
+        if (mio) st.puntos += res.puntos; else st.puntosRival += res.puntos;
         if (res.tipo !== "fuera") {
             st.clavados.push({
                 x: hasta.x,
                 y: hasta.y,
-                d: res.d
+                d: res.d,
+                de: de
             });
             for (let i = 0; i < 10; i++) st.polvo.push({
                 x: hasta.x,
@@ -321,7 +394,7 @@ export function iniciarTejo(contenedor, opts) {
         }
         if (res.reventadas.length) {
             for (const i of res.reventadas) st.mechas[i].viva = false;
-            st.mechasRotas += res.reventadas.length;
+            if (mio) st.mechasRotas += res.reventadas.length;
             st.explosion = {
                 t0: reloj(),
                 x: hasta.x,
@@ -331,38 +404,50 @@ export function iniciarTejo(contenedor, opts) {
             sonar("mecha");
             vibrar([ 40, 30, 60 ]);
         } else sonar(res.tipo === "fuera" ? "no" : "tejo");
-        if (res.tipo === "embocinada" || res.tipo === "monona") st.embocinadas += 1;
+        if (mio && (res.tipo === "embocinada" || res.tipo === "monona")) st.embocinadas += 1;
         const textos = {
             mecha: "+3 MECHA!",
             embocinada: "+6 Embocinada!",
             monona: "+9 ¡MOÑONA!",
+            dorada: `+${res.puntos} GOLDEN!`,
             greda: "In the clay!",
             fuera: "Out!"
         };
-        flotante(capa, textos[res.tipo], xPct, Math.max(12, yPct - 10), res.puntos >= 3 ? "oro" : res.tipo === "fuera" ? "mal" : "");
-        if (res.puntos >= 3) cara("ojo_especial_euforico.png", "boca_especial_euforico.png"); else if (res.puntos > 0 || res.tipo === "greda") cara("ojo_base_energia_alta.png", "boca_base_feliz.png"); else cara("ojo_especial_decepcionado.png", "boca_especial_decepcionado.png");
+        flotante(capa, mio ? textos[res.tipo] : `${RIV.nombre}: ${textos[res.tipo]}`, xPct, Math.max(12, yPct - 10), res.puntos >= 3 ? "oro" : res.tipo === "fuera" ? "mal" : "");
+        if (!mio) {
+            st.animoRival = res.puntos >= 3 ? reloj() + 900 : 0;
+            cara(res.puntos >= 3 ? "ojo_especial_curioso.png" : "ojo_base_energia_alta.png");
+        } else if (res.puntos >= 3) cara("ojo_especial_euforico.png", "boca_especial_euforico.png"); else if (res.puntos > 0 || res.tipo === "greda") cara("ojo_base_energia_alta.png", "boca_base_feliz.png"); else cara("ojo_especial_decepcionado.png", "boca_especial_decepcionado.png");
         st.estado = "viendo";
         hud();
-        const espera = res.reventadas.length ? 1300 : 800;
+        const espera = res.reventadas.length ? mio ? 1200 : 1e3 : mio ? 700 : 600;
         st.siguiente = reloj() + espera;
     }
     function despuesDeVer() {
         for (const m of st.mechas) m.viva = true;
+        if (st.turno === "yo") {
+            st.turno = "rival";
+            lanzarRival();
+            return;
+        }
+        if (!st.manoDada) st.turno = "yo";
         const tirados = TEJOS - st.quedan;
         if (tirados > 0 && tirados % POR_RONDA === 0 && !st.manoDada) {
             st.manoDada = true;
             const enGreda = st.clavados.filter(c => Number.isFinite(c.d));
             if (enGreda.length) {
                 const mejor = enGreda.reduce((a, b) => b.d < a.d ? b : a);
-                st.puntos += PUNTOS.mano;
-                st.manos = (st.manos || 0) + 1;
+                if (mejor.de === "rival") st.puntosRival += PUNTOS.mano; else {
+                    st.puntos += PUNTOS.mano;
+                    st.manos = (st.manos || 0) + 1;
+                }
                 st.manoMarca = {
                     x: mejor.x,
                     y: mejor.y,
                     t0: reloj()
                 };
                 const W = L.W;
-                flotante(capa, "+1 Mano!", (W / 2 + mejor.x) / W * 100, Math.max(12, mejor.y / ALTO * 100 - 12), "");
+                flotante(capa, mejor.de === "rival" ? `+1 Mano · ${RIV.nombre}` : "+1 Mano! You", (W / 2 + mejor.x) / W * 100, Math.max(12, mejor.y / ALTO * 100 - 12), "");
                 sonar("moneda");
             }
             hud();
@@ -374,6 +459,11 @@ export function iniciarTejo(contenedor, opts) {
         if (tirados > 0 && tirados % POR_RONDA === 0) {
             st.clavados = [];
             st.ronda += 1;
+            if (st.ronda <= RONDAS) {
+                st.mechas = mechasNuevas(st.ronda);
+                cartel(NOMBRE_RONDA[st.ronda - 1], st.ronda === 2 ? "Twice the mechas" : "It moves! Worth 8");
+                sonar("poder");
+            }
         }
         if (st.quedan <= 0) terminar(); else nuevoTiro();
     }
@@ -435,8 +525,12 @@ export function iniciarTejo(contenedor, opts) {
         }
         return fondoC;
     }
-    function dibujarMecha(g, x, y) {
-        g.fillStyle = "rgb(250,248,240)";
+    function dibujarMecha(g, x, y, oro = false) {
+        if (oro) {
+            g.fillStyle = "rgba(255,220,100,.35)";
+            g.fillRect(x - 4, y - 5, 9, 8);
+        }
+        g.fillStyle = oro ? "rgb(255,214,80)" : "rgb(250,248,240)";
         g.fillRect(x - 2, y - 2, 5, 3);
         g.fillRect(x - 1, y - 3, 3, 1);
         g.fillStyle = "rgb(214,40,40)";
@@ -444,14 +538,14 @@ export function iniciarTejo(contenedor, opts) {
         g.fillStyle = "rgb(180,170,150)";
         g.fillRect(x - 2, y + 1, 5, 1);
     }
-    function dibujarTejo(g, x, y, r, giro = .55) {
+    function dibujarTejo(g, x, y, r, giro = .55, rojo = false) {
         const rx = Math.max(1, r);
         const ry = Math.max(1, r * giro);
         g.fillStyle = "rgb(24,22,30)";
         g.beginPath();
         g.ellipse(Math.round(x), Math.round(y), rx + 1, ry + 1, 0, 0, Math.PI * 2);
         g.fill();
-        g.fillStyle = "rgb(70,70,80)";
+        g.fillStyle = rojo ? "rgb(196,70,66)" : "rgb(70,70,80)";
         g.beginPath();
         g.ellipse(Math.round(x), Math.round(y), rx, ry, 0, 0, Math.PI * 2);
         g.fill();
@@ -480,7 +574,12 @@ export function iniciarTejo(contenedor, opts) {
             g.fillStyle = cols[i % 3];
             for (let k = 0; k < 5; k++) g.fillRect(Math.round(x - 3 + k / 2 + lado * k / 5), y + k, 6 - k, 1);
         }
-        for (const c of st.clavados) dibujarTejo(g, cx + c.x, c.y, 2.5);
+        const dorada = st.mechas.find(m => m.dorada);
+        if (dorada && st.estado !== "volando") {
+            dorada.x = Math.cos(t / 1500) * 19;
+            dorada.y = BOC.y + Math.sin(t / 1500) * 8.5;
+        }
+        for (const c of st.clavados) dibujarTejo(g, cx + c.x, c.y, 2.5, .55, c.de === "rival");
         if (st.manoMarca && t - st.manoMarca.t0 < 1400 && Math.floor(t / 180) % 2) {
             g.strokeStyle = "rgb(255,236,120)";
             g.strokeRect(Math.round(cx + st.manoMarca.x) - 4, Math.round(st.manoMarca.y) - 3, 8, 6);
@@ -491,7 +590,7 @@ export function iniciarTejo(contenedor, opts) {
             g.fillStyle = `rgba(150,128,104,${1 - k * 2})`;
             g.fillRect(Math.round(cx + p.x + p.vx * k), Math.round(p.y + p.vy * k + 60 * k * k), 1, 1);
         }
-        for (const m of st.mechas) if (m.viva) dibujarMecha(g, Math.round(cx + m.x), Math.round(m.y));
+        for (const m of st.mechas) if (m.viva) dibujarMecha(g, Math.round(cx + m.x), Math.round(m.y), m.dorada);
         if (st.explosion) {
             const k = (t - st.explosion.t0) / 700;
             if (k > 1) st.explosion = null; else {
@@ -525,13 +624,14 @@ export function iniciarTejo(contenedor, opts) {
         }
         if (st.vuelo) {
             const k = Math.min(1, (t - st.vuelo.t0) / 720);
-            const x0 = cx + MANO.x;
+            const suyo = st.vuelo.de === "rival";
+            const x0 = cx + (suyo ? rivalX() - 14 : MANO.x);
             const y0 = MANO.y;
             const x1 = cx + st.vuelo.hasta.x;
             const y1 = st.vuelo.hasta.y;
             const x = x0 + (x1 - x0) * k;
             const y = y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * ARCO;
-            dibujarTejo(g, x, y, 6 - 3.5 * k, .15 + .6 * Math.abs(Math.cos(k * 14)));
+            dibujarTejo(g, x, y, 6 - 3.5 * k, .15 + .6 * Math.abs(Math.cos(k * 14)), suyo);
             if (k >= 1) aterrizar();
         }
         if (st.estado === "viendo" && t >= st.siguiente) despuesDeVer();
@@ -585,6 +685,15 @@ export function iniciarTejo(contenedor, opts) {
             }
         }
         {
+            const d = t - (st.tiroRival || -1e9), feliz = t < (st.animoRival || 0), sr = d >= 0 && d < 360 ? Math.sin(Math.PI * d / 360) * 7 : feliz ? Math.abs(Math.sin(t / 110)) * 5 : 0;
+            const x = cx + rivalX(), im = E.img(`npcs/npc_${st.rival}${feliz ? "_saludo" : ""}.png`);
+            if (E.listo(im)) {
+                g.fillStyle = "rgba(0,0,0,.28)";
+                g.fillRect(x - 15, PIE, 30, 2);
+                g.drawImage(im, 0, 0, 80, 80, Math.round(x - 32), Math.round(PIE - 64 - sr), 64, 64);
+            }
+        }
+        {
             const tira = st.arrastre && st.estado === "apuntando" ? lectura(st.arrastre) : null;
             const ladeo = tira ? Math.round(Math.max(-1.8, Math.min(1.8, tira.punteria)) * 2) : 0;
             const agacha = tira ? Math.round(Math.min(1, tira.fuerza) * 3) : 0;
@@ -615,6 +724,13 @@ export function iniciarTejo(contenedor, opts) {
             puntos: st.puntos,
             mechas: st.mechasRotas,
             embocinadas: st.embocinadas,
+            rival: st.rival,
+            nombreRival: RIV.nombre,
+            puntosRival: st.puntosRival,
+            gano: st.quedan <= 0 && st.puntos > st.puntosRival,
+            completo: st.quedan <= 0,
+            frase: st.puntos > st.puntosRival ? RIV.pierde : RIV.gana,
+            manos: st.manos || 0,
             record: Math.max(record, st.puntos),
             nuevoRecord: nuevoRecord,
             dificultad: dif
@@ -643,6 +759,8 @@ export function iniciarTejo(contenedor, opts) {
             embocinadas: st.embocinadas,
             viento: st.viento,
             ronda: st.ronda,
+            turno: st.turno,
+            puntosRival: st.puntosRival,
             manos: st.manos || 0
         })
     };

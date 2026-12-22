@@ -89,6 +89,8 @@ function ruido(inicio, dur, {vol: vol = .3, corte: corte = 1200} = {}) {
     s.stop(inicio + dur + .02);
 }
 
+const ESCALA = [ 523, 587, 659, 784, 880, 1047, 1175, 1319 ];
+
 const VOCES = {
     campana: t => {
         nota(523, t, 1.1, {
@@ -428,6 +430,151 @@ const VOCES = {
             desliz: 40
         });
     },
+    poder: t => {
+        [ 659, 880, 1109, 1319 ].forEach((f, i) => nota(f, t + i * .05, .1, {
+            forma: "triangle",
+            vol: .14
+        }));
+        nota(1760, t + .2, .22, {
+            forma: "sine",
+            vol: .08
+        });
+    },
+    tormenta: t => {
+        ruido(t, .5, {
+            vol: .22,
+            corte: 900
+        });
+        [ 392, 494, 587, 784, 988 ].forEach((f, i) => nota(f, t + i * .08, .12, {
+            vol: .09
+        }));
+    },
+    apilar: t => {
+        nota(196, t, .07, {
+            forma: "triangle",
+            vol: .2,
+            desliz: 130
+        });
+        ruido(t, .05, {
+            vol: .1,
+            corte: 1600
+        });
+    },
+    verter: t => {
+        const f = 420 + Math.random() * 260;
+        nota(f, t, .07, {
+            forma: "sine",
+            vol: .05,
+            desliz: f * 1.5
+        });
+        nota(f * 1.4, t + .05, .05, {
+            forma: "sine",
+            vol: .035,
+            desliz: f * 1.9
+        });
+    },
+    hielo: t => {
+        for (let i = 0; i < 4; i++) nota(2400 + Math.random() * 1400, t + i * .035 + Math.random() * .02, .05, {
+            forma: "triangle",
+            vol: .06
+        });
+        ruido(t, .06, {
+            vol: .06,
+            corte: 6e3
+        });
+    },
+    agitar: t => {
+        ruido(t, .07, {
+            vol: .11,
+            corte: 5200
+        });
+        nota(3100 + Math.random() * 500, t + .02, .03, {
+            forma: "triangle",
+            vol: .035
+        });
+    },
+    cristal: t => {
+        nota(2093, t, .3, {
+            forma: "sine",
+            vol: .09
+        });
+        nota(3136, t, .22, {
+            forma: "sine",
+            vol: .05
+        });
+        nota(4186, t + .01, .12, {
+            forma: "sine",
+            vol: .025
+        });
+    },
+    brindis: t => {
+        for (const d of [ 0, .09 ]) {
+            nota(2349, t + d, .45, {
+                forma: "sine",
+                vol: .09
+            });
+            nota(3520, t + d, .3, {
+                forma: "sine",
+                vol: .05
+            });
+        }
+        [ 523, 659, 784, 1047 ].forEach((f, i) => nota(f, t + .22 + i * .08, .16, {
+            forma: "triangle",
+            vol: .11
+        }));
+    },
+    descorchar: t => {
+        nota(300, t, .05, {
+            forma: "sine",
+            vol: .25,
+            desliz: 900
+        });
+        ruido(t + .03, .35, {
+            vol: .07,
+            corte: 7e3
+        });
+    },
+    licuadora: t => {
+        nota(150 + Math.random() * 12, t, .14, {
+            forma: "sawtooth",
+            vol: .06
+        });
+        ruido(t, .14, {
+            vol: .06,
+            corte: 2600
+        });
+    },
+    majar: t => {
+        nota(130, t, .08, {
+            forma: "triangle",
+            vol: .18,
+            desliz: 80
+        });
+        ruido(t, .07, {
+            vol: .09,
+            corte: 900
+        });
+    },
+    farol: t => {
+        nota(1175, t, .16, {
+            forma: "sine",
+            vol: .1
+        });
+        nota(1760, t + .06, .2, {
+            forma: "sine",
+            vol: .06
+        });
+    },
+    ropa: t => {
+        ruido(t, .12, {
+            vol: .07,
+            corte: 3200
+        });
+        nota(988, t + .08, .1, {
+            forma: "triangle",
+            vol: .09
+        });
+    },
     no: t => {
         nota(220, t, .1, {
             forma: "sawtooth",
@@ -440,10 +587,25 @@ const VOCES = {
     }
 };
 
+for (let i = 1; i <= 7; i++) VOCES[`perfecto${i}`] = t => {
+    nota(ESCALA[i - 1], t, .1, {
+        vol: .12
+    });
+    nota(ESCALA[i], t + .07, .16, {
+        forma: "triangle",
+        vol: .14
+    });
+};
+
+const ultimas = {};
+
 export function sonar(tipo) {
     if (!habilitado) return;
     const voz = VOCES[tipo];
     if (!voz) return;
+    const ya = performance.now();
+    if (ya - (ultimas[tipo] || 0) < 45) return;
+    ultimas[tipo] = ya;
     const c = contexto();
     if (!c) return;
     if (c.state !== "running") c.resume().catch(() => {});

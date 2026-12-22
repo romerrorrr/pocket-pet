@@ -49,7 +49,12 @@ export function abrirPrevia(o) {
     const tiene = T !== "comida" && T !== "semilla" && tienda.tiene(c.id);
     function donde() {
         return {
-            accesorio: "To wear",
+            accesorio: {
+                cabeza: "For the head",
+                cara: "For the face",
+                cuello: "For the neck",
+                cuerpo: "Clothes"
+            }[Personaje.zonaDe(c.acc || c.id)],
             decoracion: "For your room",
             cuarto: "A whole new room",
             mascota: "A pet for your room",
@@ -92,8 +97,8 @@ export function abrirPrevia(o) {
         return b.join("");
     };
     const moneda = `<img class="moneda-mini" src="${arte("tienda/moneda.png")}" alt="coins" draggable="false" />`;
-    const falta = c.precio - tienda.monedas;
-    raiz.innerHTML = `\n      <div class="pv-escena"><div class="pv-lienzo" id="pv-lienzo"></div><div class="pv-botones"></div></div>\n      <div class="pv-ficha papel">\n        <button class="boton-icono pv-cerrar" data-pv="cerrar" aria-label="Close">✕</button>\n        <small class="pv-donde">${donde()}</small>\n        <div class="pv-nombre">${esc(c.nombre)}</div>\n        <div class="pv-texto">${esc(c.texto)}</div>\n        <div class="pv-datos">${datos()}</div>\n        <div class="pv-pie">\n          ${tiene ? `<div class="pv-tuyo">Yours ✓</div>` : `\n          <div class="pv-cuenta">${moneda}<b>${c.precio}</b><span>${falta > 0 ? `you need ${falta} more` : `you keep ${tienda.monedas - c.precio}`}</span></div>\n          <button class="boton pv-comprar" data-pv="comprar" ${falta > 0 ? "disabled" : ""}>${falta > 0 ? "Not enough coins yet" : `Buy for ${c.precio}`}</button>`}\n        </div>\n      </div>`;
+    const precio = tienda.precioDe(c), falta = precio - tienda.monedas;
+    raiz.innerHTML = `\n      <div class="pv-escena"><div class="pv-lienzo" id="pv-lienzo"></div><div class="pv-botones"></div></div>\n      <div class="pv-ficha papel">\n        <button class="boton-icono pv-cerrar" data-pv="cerrar" aria-label="Close">✕</button>\n        <small class="pv-donde">${donde()}</small>\n        <div class="pv-nombre">${esc(c.nombre)}</div>\n        <div class="pv-texto">${esc(c.texto)}</div>\n        <div class="pv-datos">${datos()}</div>\n        <div class="pv-pie">\n          ${tiene ? `<div class="pv-tuyo">Yours ✓</div>` : `\n          <div class="pv-cuenta">${moneda}${precio < c.precio ? `<s>${c.precio}</s>` : ""}<b>${precio}</b><span>${falta > 0 ? `you need ${falta} more` : `you keep ${tienda.monedas - precio}`}</span></div>\n          <button class="boton pv-comprar" data-pv="comprar" ${falta > 0 ? "disabled" : ""}>${falta > 0 ? "Not enough coins yet" : `Buy for ${precio}`}</button>\n          ${T === "comida" || T === "semilla" ? "" : `<button class="pv-meta ${tienda.meta === c.id ? "puesta" : ""}" data-pv="meta">${tienda.meta === c.id ? "♥ Saving for this" : "♡ Save up for this"}</button>`}`}\n        </div>\n      </div>`;
     const lienzo = raiz.querySelector("#pv-lienzo");
     const chips = raiz.querySelector(".pv-botones");
     const pintarChips = () => {
@@ -156,15 +161,12 @@ export function abrirPrevia(o) {
     }
     function montar() {
         if (enPieza) montarPieza(); else if (enNuestro) montarNuestro(); else if (T === "accesorio") {
-            const antes = Personaje.accesorioPuesto();
             const pinta = (pose, ojo, boca, cls) => o.sprite(ojo, boca, cls, {
                 quien: st.quien,
                 pose: pose
             });
-            Personaje.ponerAccesorio(null);
             const a = c.acc || c.id;
             const html = Personaje.conAccesorio(a, () => pinta("parado", "ojo_base_energia_alta.png", "boca_base_feliz.png", "pv-grande") + pinta("sentado", "ojo_especial_enamorado.png", "boca_especial_enamorado.png", "pv-chico"));
-            Personaje.ponerAccesorio(antes);
             lienzo.innerHTML = `<div class="pv-probador">${html}</div>`;
         } else if (T === "comida") {
             lienzo.innerHTML = `<div class="pv-mesa"><div class="pv-come">${o.sprite("ojo_base_energia_alta.png", "boca_base_feliz.png", "pv-grande")}</div><img class="pv-plato" src="${arte(c.arte)}" alt="" draggable="false" /></div>`;
@@ -223,6 +225,13 @@ export function abrirPrevia(o) {
             b.disabled = true;
             if (o.comprar(c)) return cerrar(true);
             o.sonar("no");
+            return;
+
+          case "meta":
+            o.meta(c.id);
+            o.sonar("mimo");
+            b.classList.toggle("puesta", tienda.meta === c.id);
+            b.textContent = tienda.meta === c.id ? "♥ Saving for this" : "♡ Save up for this";
             return;
 
           case "luz":

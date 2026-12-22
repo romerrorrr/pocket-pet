@@ -2,6 +2,8 @@ import { LUGARES, NPCS, distanciaLugar } from "./mundo.js";
 
 import { CATALOGO } from "./tienda.js";
 
+import { zonaDe, ZONAS, IDS } from "./personaje.js";
+
 export const MAX_CORAZONES = 5;
 
 let accesoriosExtra = () => [];
@@ -58,6 +60,30 @@ export const REGALOS = {
         id: "corona",
         nombre: "Opera crown",
         arte: "amigos/acc_corona.png"
+    },
+    "acc:conejito": {
+        tipo: "accesorio",
+        id: "conejito",
+        nombre: "Bunny onesie",
+        arte: "tienda/acc_conejito.png"
+    },
+    "acc:astronauta": {
+        tipo: "accesorio",
+        id: "astronauta",
+        nombre: "Space suit",
+        arte: "tienda/acc_astronauta.png"
+    },
+    "acc:pintor": {
+        tipo: "accesorio",
+        id: "pintor",
+        nombre: "Painter's smock",
+        arte: "tienda/acc_pintor.png"
+    },
+    "acc:opera": {
+        tipo: "accesorio",
+        id: "opera",
+        nombre: "Opera robe",
+        arte: "tienda/acc_opera.png"
     },
     "deco:maceta": {
         tipo: "decoracion",
@@ -255,7 +281,143 @@ export const AMIGOS = {
 
 const hora = ev => typeof ev.hora === "number" ? ev.hora : (new Date).getHours();
 
-const MAS_MISIONES = {};
+const suma = (cond, n = () => 1) => (ev, p) => cond(ev) ? p + n(ev) : p;
+
+const MAS_MISIONES = {
+    usagi: [ {
+        id: "usagi_regar",
+        tipo: "hacer",
+        meta: 3,
+        cumple: suma(ev => ev.tipo === "regar"),
+        resumen: "Water the balcony plants 3 times",
+        pide: "Your plants told me they're thirsty. Could you water them 3 times? They grow better with company.",
+        gracias: "They're humming now. I brought you a little something to plant.",
+        regalo: "semilla:semilla_loto:2"
+    }, {
+        id: "usagi_tejo",
+        tipo: "hacer",
+        cumple: ev => ev.tipo === "tejo" && ev.gano && ev.rival === "usagi",
+        resumen: "Beat Usagi at Tejo",
+        pide: "Baozi says you're good at tejo. Play me? I'll try my best. I might fall asleep between throws.",
+        gracias: "You won! The explosions woke me up. It was worth it.",
+        regalo: "monedas:80"
+    }, {
+        id: "usagi_faroles",
+        tipo: "hacer",
+        cumple: ev => ev.tipo === "faroles" && (ev.faroles || 0) >= 60,
+        resumen: "60 lanterns in the sky, in one game",
+        pide: "One more dream… 60 lanterns going up over the lake, all at once. Can you do it?",
+        gracias: "So quiet, and so bright. I made this for you. Now we match.",
+        regalo: "acc:conejito"
+    } ],
+    mimi: [ {
+        id: "mimi_peces",
+        tipo: "hacer",
+        meta: 12,
+        cumple: suma(ev => ev.tipo === "pesca", ev => (ev.peces || []).length),
+        resumen: "Catch 12 fish",
+        pide: "Research request: 12 Earth fish. For science. I will not eat them. Probably.",
+        gracias: "Data received! Fish are just wet birds. Take this for your trouble.",
+        regalo: "monedas:80"
+    }, {
+        id: "mimi_torre",
+        tipo: "hacer",
+        cumple: ev => ev.tipo === "torre" && (ev.pisos || 0) >= 28,
+        resumen: "Stack steamers up to the clouds (28 floors)",
+        pide: "Can you build a steamer tower up to the clouds? 28 floors. I'll wave from my ship.",
+        gracias: "I saw it from orbit! My captain asked what a bao is.",
+        regalo: "comida:energia:3"
+    }, {
+        id: "mimi_nocturna",
+        tipo: "hacer",
+        meta: 3,
+        cumple: suma(ev => ev.tipo === "foto" && (ev.hora >= 20 || ev.hora < 4)),
+        resumen: "3 photos at night (after 8 pm)",
+        pide: "My planet has no night. Take 3 night photos for me? I want to show them the dark.",
+        gracias: "They cried. All eleven of their eyes. This suit is yours: welcome to the crew!",
+        regalo: "acc:astronauta"
+    } ],
+    ruchong: [ {
+        id: "ruchong_bar",
+        tipo: "hacer",
+        meta: 3,
+        cumple: suma(ev => ev.tipo === "bar" && ev.nuevo),
+        resumen: "Learn 3 cocktails at the bar",
+        pide: "Um… cocktails have such pretty colors. Could you learn 3 new ones? I'd like to paint them.",
+        gracias: "I painted all three. The pink one took me two days. Here, for you.",
+        regalo: "monedas:80"
+    }, {
+        id: "ruchong_paginas",
+        tipo: "hacer",
+        meta: 5,
+        cumple: suma(ev => ev.tipo === "diario"),
+        resumen: "Write 5 diary pages",
+        pide: "I like your diary. It's like a painting made of days. 5 more pages?",
+        gracias: "I read them all… is that okay? They were beautiful.",
+        regalo: "comida:osmanto:3"
+    }, {
+        id: "ruchong_pedidos",
+        tipo: "hacer",
+        cumple: ev => ev.tipo === "juego" && (ev.pedidos || 0) >= 4,
+        resumen: "Fill 4 orders in one Snack Rain",
+        pide: "I want to paint a street full of happy customers. Can you fill 4 orders in one Snack Rain?",
+        gracias: "It's my best painting. I got a little messy… I made you a smock like mine.",
+        regalo: "acc:pintor"
+    } ],
+    chagee: [ {
+        id: "chagee_vestuario",
+        tipo: "hacer",
+        cumple: ev => ev.tipo === "estado" && (ev.ropa || []).length >= 3,
+        resumen: "Dress up with 3 things at once",
+        pide: "Darling, that look is… simple. Wear three things at once. Make an entrance!",
+        gracias: "NOW we have a leading role. Buy yourself something with sparkle.",
+        regalo: "monedas:80"
+    }, {
+        id: "chagee_rana",
+        tipo: "hacer",
+        meta: 3,
+        cumple: suma(ev => ev.tipo === "rana", ev => ev.ranas || 0),
+        resumen: "3 discs in the frog's mouth",
+        pide: "A golden frog with her mouth open, waiting for applause. I understand her. Feed her 3 times.",
+        gracias: "Magnificent. She sends her regards. And cakes.",
+        regalo: "comida:luna:3"
+    }, {
+        id: "chagee_coctel",
+        tipo: "hacer",
+        meta: 2,
+        cumple: suma(ev => ev.tipo === "bar" && !ev.nuevo && (ev.estrellas || 0) >= 3),
+        resumen: "2 perfect reviews at the Cocktail Bar",
+        pide: "After the show, a perfect drink. From memory, no peeking. Twice, darling: I bring a friend.",
+        gracias: "To us! This robe has seen a hundred stages. Tonight it's yours.",
+        regalo: "acc:opera"
+    } ]
+};
+
+const FAVORES = {
+    usagi: [ [ "regar", "Water the plants 2 times", 2, suma(ev => ev.tipo === "regar"), "The clover looks thirsty again…" ], [ "faroles", "A line of 40 lanterns", 0, ev => ev.tipo === "faroles" && (ev.faroles || 0) >= 40, "Could we see the lanterns again?" ], [ "mimo", "Pet Baozi 5 times", 5, suma(ev => ev.tipo === "mimo"), "Baozi told me he'd like more pets today." ] ],
+    mimi: [ [ "foto", "Take 2 photos", 2, suma(ev => ev.tipo === "foto"), "My album has two empty spaces!" ], [ "peces", "Catch 6 fish", 6, suma(ev => ev.tipo === "pesca", ev => (ev.peces || []).length), "Fish update required!" ], [ "torre", "A tower 18 floors tall", 0, ev => ev.tipo === "torre" && (ev.pisos || 0) >= 18, "I bet you can't reach my antenna." ] ],
+    ruchong: [ [ "diario", "Write 2 diary pages", 2, suma(ev => ev.tipo === "diario"), "Um… is there a new page?" ], [ "bar", "Finish 2 lessons at the bar", 2, suma(ev => ev.tipo === "bar"), "I need a new color. Maybe a cocktail?" ], [ "comer", "Feed Baozi 4 times", 4, suma(ev => ev.tipo === "comer"), "Baozi's tummy made a sound. I drew it." ] ],
+    chagee: [ [ "tejo", "Win a game of Tejo", 0, ev => ev.tipo === "tejo" && ev.gano, "Bring me a victory, darling." ], [ "rana", "Score 200 in Rana", 0, ev => ev.tipo === "rana" && (ev.puntos || 0) >= 200, "Give me some drama!" ], [ "radio", "Put on some music", 0, ev => ev.tipo === "radio", "This room is too quiet for a star." ] ]
+};
+
+const PREMIOS_FAVOR = [ "monedas:40", "comida:longjing:2", "monedas:40", "comida:bunuelos:2" ];
+
+function favorDe(npcId, n) {
+    const l = FAVORES[npcId], [id, resumen, meta, cumple, pide] = l[n % l.length];
+    return {
+        id: `${npcId}_favor_${id}`,
+        tipo: "hacer",
+        favor: true,
+        ...meta ? {
+            meta: meta
+        } : {},
+        cumple: cumple,
+        resumen: resumen,
+        pide: pide,
+        gracias: "Thank you! Here, a little something for you.",
+        regalo: PREMIOS_FAVOR[n % PREMIOS_FAVOR.length]
+    };
+}
 
 const CHARLA = {
     usagi: [ "I found a four-leaf clover today. I left it there. It looked happy.", "Did you sleep well? I slept twelve hours. It was great.", "The wind is coming from the lake today. Can you smell it?", "I counted the steps to your window. 214. Hops, actually.", "Some days I just sit and watch the clouds. Today is one of those days.", "Baozi looks soft today. Softer than usual." ],
@@ -277,8 +439,7 @@ for (const id of Object.keys(AMIGOS)) {
     AMIGOS[id].recuerda = RECUERDA[id];
 }
 
-for (const a of Object.values(AMIGOS)) for (const m of a.misiones) {
-    const k = m.regalo;
+for (const k of [ ...Object.values(AMIGOS).flatMap(a => a.misiones.map(m => m.regalo)), ...PREMIOS_FAVOR ]) {
     if (REGALOS[k]) continue;
     const [tipo, id, n] = k.split(":");
     if (tipo === "monedas") REGALOS[k] = {
@@ -369,7 +530,12 @@ export class RegistroAmigos {
         } ]));
         this.revelados = new Set;
         this.premios = new Set;
-        this.puesto = null;
+        this.ropa = {
+            baozi: {},
+            mantou: {}
+        };
+        this.looks = [ null, null, null ];
+        this.tejo = {};
         this.ultimaLinea = {};
     }
     corazones(npcId, npcsReg) {
@@ -379,8 +545,8 @@ export class RegistroAmigos {
     misionActual(npcId) {
         const a = AMIGOS[npcId];
         const m = this.misiones[npcId];
-        if (!a || !m || m.n >= a.misiones.length) return null;
-        return a.misiones[m.n];
+        if (!a || !m) return null;
+        return m.n >= a.misiones.length ? favorDe(npcId, m.n - a.misiones.length) : a.misiones[m.n];
     }
     estado(npcId) {
         return this.misiones[npcId] ? this.misiones[npcId].estado : "ninguna";
@@ -444,7 +610,6 @@ export class RegistroAmigos {
             estado: "ninguna"
         };
         const regalo = REGALOS[mision.regalo];
-        if (regalo.tipo === "accesorio" && !this.puesto) this.puesto = regalo.id;
         return {
             mision: mision,
             regalo: regalo,
@@ -463,8 +628,50 @@ export class RegistroAmigos {
     stickers() {
         return this.delTipo("sticker").map(r => r.npc);
     }
-    poner(accesorio) {
-        this.puesto = accesorio && (this.accesorios().includes(accesorio) || accesoriosExtra().includes(accesorio)) ? accesorio : null;
+    tieneRopa(id) {
+        return this.accesorios().includes(id) || accesoriosExtra().includes(id);
+    }
+    lleva(id, quien) {
+        return this.ropa[quien][zonaDe(id)] === id;
+    }
+    puestos(quien) {
+        return ZONAS.map(([z]) => this.ropa[quien][z]).filter(Boolean);
+    }
+    poner(id, quien) {
+        if (!this.ropa[quien] || !this.tieneRopa(id)) return false;
+        this.ropa[quien][zonaDe(id)] = id;
+        return true;
+    }
+    quitar(id, quien) {
+        if (this.lleva(id, quien)) delete this.ropa[quien][zonaDe(id)];
+    }
+    desvestir(quien) {
+        this.ropa[quien] = {};
+    }
+    guardarLook(i, quien) {
+        this.looks[i] = {
+            ...this.ropa[quien]
+        };
+    }
+    usarLook(i, quien) {
+        const l = this.looks[i];
+        if (!l) return false;
+        this.ropa[quien] = this.limpiar(l);
+        return true;
+    }
+    limpiar(r) {
+        const o = {};
+        for (const [z] of ZONAS) if (r && typeof r[z] === "string" && zonaDe(r[z]) === z && this.tieneRopa(r[z])) o[z] = r[z];
+        return o;
+    }
+    anotarTejo(npcId, gano) {
+        const t = this.tejo[npcId] || (this.tejo[npcId] = [ 0, 0 ]);
+        t[gano ? 0 : 1] += 1;
+    }
+    rivalDeTejo(conocidos = []) {
+        const espera = Object.keys(this.misiones).find(id => this.estado(id) === "activa" && (this.misionActual(id) || {}).id === `${id}_tejo`);
+        if (espera) return espera;
+        return conocidos.length ? conocidos[Math.floor(Math.random() * conocidos.length)] : null;
     }
     sinRepetir(npcId, opciones) {
         const ok = opciones.filter(Boolean);
@@ -501,7 +708,19 @@ export class RegistroAmigos {
             misiones: this.misiones,
             revelados: [ ...this.revelados ],
             premios: [ ...this.premios ],
-            puesto: this.puesto
+            puesto: this.puestos("baozi")[0] || null,
+            ropa: {
+                baozi: {
+                    ...this.ropa.baozi
+                },
+                mantou: {
+                    ...this.ropa.mantou
+                }
+            },
+            tejo: JSON.parse(JSON.stringify(this.tejo)),
+            looks: this.looks.map(l => l ? {
+                ...l
+            } : null)
         };
     }
     static desdeObjeto(datos) {
@@ -510,7 +729,7 @@ export class RegistroAmigos {
         for (const id of Object.keys(r.misiones)) {
             const m = datos.misiones && datos.misiones[id];
             if (m && Number.isInteger(m.n) && [ "ninguna", "activa", "lista" ].includes(m.estado)) r.misiones[id] = {
-                n: Math.max(0, Math.min(AMIGOS[id] ? AMIGOS[id].misiones.length : 3, m.n)),
+                n: Math.max(0, Math.min(9999, m.n)),
                 estado: m.estado,
                 ...Number.isFinite(m.p) && m.p > 0 ? {
                     p: m.p
@@ -519,8 +738,9 @@ export class RegistroAmigos {
         }
         r.revelados = new Set((datos.revelados || []).filter(id => LUGARES_SECRETOS.has(id)));
         r.premios = new Set((datos.premios || []).filter(k => REGALOS[k]));
-        r.puesto = typeof datos.puesto === "string" ? datos.puesto : null;
-        if (r.puesto && !r.accesorios().includes(r.puesto) && !accesoriosExtra().includes(r.puesto)) r.puesto = null;
+        if (datos.ropa && typeof datos.ropa === "object") for (const q of IDS) r.ropa[q] = r.limpiar(datos.ropa[q]); else if (typeof datos.puesto === "string" && r.tieneRopa(datos.puesto)) for (const q of IDS) r.poner(datos.puesto, q);
+        for (const [q, t] of Object.entries(datos.tejo || {})) if (AMIGOS[q] && Array.isArray(t)) r.tejo[q] = [ Math.max(0, Number(t[0]) || 0), Math.max(0, Number(t[1]) || 0) ];
+        if (Array.isArray(datos.looks)) r.looks = [ 0, 1, 2 ].map(i => datos.looks[i] ? r.limpiar(datos.looks[i]) : null);
         return r;
     }
 }

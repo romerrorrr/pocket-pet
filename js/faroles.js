@@ -330,7 +330,7 @@ export function iniciarFaroles(contenedor, opts) {
                         vy: -20 - Math.random() * 20,
                         vida: .6
                     });
-                    sonar(f.oro ? "hallazgo" : "tocar");
+                    sonar(f.oro ? "poder" : "farol");
                     vibrar(f.oro ? [ 15, 30, 15 ] : 10);
                     if (f.oro) {
                         if (!f.vuelto) aviso("Golden lantern: +3!", 1300);

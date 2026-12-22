@@ -47,6 +47,78 @@ export const CATALOGO = [ {
     arte: "tienda/acc_mono.png",
     texto: "A red bow to wear."
 }, {
+    id: "sueter",
+    tipo: "accesorio",
+    nombre: "Cozy sweater",
+    precio: 160,
+    semana: 0,
+    arte: "tienda/acc_sueter.png",
+    texto: "Warm, striped and very huggable."
+}, {
+    id: "camiseta",
+    tipo: "accesorio",
+    nombre: "Yellow jersey",
+    precio: 150,
+    semana: 0,
+    arte: "tienda/acc_camiseta.png",
+    texto: "For game days. Number 10, of course!"
+}, {
+    id: "overol",
+    tipo: "accesorio",
+    nombre: "Denim overalls",
+    precio: 170,
+    semana: 0,
+    arte: "tienda/acc_overol.png",
+    texto: "With a pocket for secret snacks."
+}, {
+    id: "chaleco",
+    tipo: "accesorio",
+    nombre: "Bartender vest",
+    precio: 180,
+    semana: 0,
+    arte: "tienda/acc_chaleco.png",
+    texto: "Shirt, vest and a little red bow. Perfect for the Cocktail Bar."
+}, {
+    id: "hanfu",
+    tipo: "accesorio",
+    nombre: "Hanfu",
+    precio: 220,
+    semana: 0,
+    arte: "tienda/acc_hanfu.png",
+    texto: "汉服 · Crossed collar and a flowing skirt, for a walk by West Lake."
+}, {
+    id: "tangzhuang",
+    tipo: "accesorio",
+    nombre: "Tang jacket",
+    precio: 200,
+    semana: 0,
+    arte: "tienda/acc_tangzhuang.png",
+    texto: "唐装 · Red silk with golden knots, for the new year."
+}, {
+    id: "impermeable",
+    tipo: "accesorio",
+    nombre: "Yellow raincoat",
+    precio: 160,
+    semana: 0,
+    arte: "tienda/acc_impermeable.png",
+    texto: "So the Hangzhou rain can pour all it wants."
+}, {
+    id: "pijama",
+    tipo: "accesorio",
+    nombre: "Starry pajamas",
+    precio: 140,
+    semana: 0,
+    arte: "tienda/acc_pijama.png",
+    texto: "Soft and full of stars. Also good for naps."
+}, {
+    id: "pollera",
+    tipo: "accesorio",
+    nombre: "Cumbia skirt",
+    precio: 200,
+    semana: 0,
+    arte: "tienda/acc_pollera.png",
+    texto: "A big pollera that asks for a cumbia."
+}, {
     id: "farolitos",
     tipo: "decoracion",
     nombre: "Paper lanterns",
@@ -1054,7 +1126,7 @@ const DIF_JUEGO = {
 export function valorJuego(juego, r = {}) {
     const p = Math.max(0, Number(r.puntos) || 0);
     let v;
-    if (juego === "snack") v = p / 8; else if (juego === "pesca") v = p * 2 / 3; else if (juego === "torre") v = p / 2; else if (juego === "tejo") v = p / 2; else if (juego === "rana") v = p / 10; else if (juego === "faroles") v = Math.min(p, 20) / 2 + Math.max(0, p - 20) / 12; else if (juego === "bar") v = p; else v = 0;
+    if (juego === "snack") v = p / 10; else if (juego === "pesca") v = p * 2 / 3; else if (juego === "torre") v = p / 2.6; else if (juego === "tejo") v = p / 2 + (r.gano ? 4 : 0); else if (juego === "rana") v = p / 14; else if (juego === "faroles") v = Math.min(p, 20) / 2 + Math.max(0, p - 20) / 12; else if (juego === "bar") v = p; else v = 0;
     return v * (DIF_JUEGO[r.dificultad] || 1);
 }
 
@@ -1084,6 +1156,11 @@ const claveDia = t => {
 export class Tienda {
     constructor(ahora = Date.now()) {
         this.monedas = 0;
+        this.meta = null;
+        this.rebajas = {
+            dia: "",
+            ids: []
+        };
         this.ganadas = 0;
         this.inicio = ahora;
         this.compradas = new Set;
@@ -1172,12 +1249,38 @@ export class Tienda {
     cantidadComida(id) {
         return this.comida[id] || 0;
     }
+    ofertas(ahora = Date.now()) {
+        const dia = claveDia(ahora);
+        if (this.rebajas.dia !== dia) {
+            let h = 2166136261;
+            for (const c of `oferta ${dia}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+            const azar = () => (h = Math.imul(h ^ h >>> 15, 2246822507) + 1831565813 >>> 0) / 4294967296;
+            const cuarto = this.tiene("nuestro_cuarto");
+            const l = this.disponibles(ahora).filter(c => !this.tiene(c.id) && c.precio >= 60 && ([ "accesorio", "decoracion" ].includes(c.tipo) || cuarto && [ "mueble", "estilo" ].includes(c.tipo))).map(c => [ azar(), c ]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+            const ids = [];
+            for (const c of l) if (ids.length < 3 && !ids.some(id => porId(id).tipo === c.tipo && l.some(x => x.tipo !== c.tipo && !ids.includes(x.id)))) ids.push(c.id);
+            for (const c of l) if (ids.length < 3 && !ids.includes(c.id)) ids.push(c.id);
+            this.rebajas = {
+                dia: dia,
+                ids: ids
+            };
+        }
+        return this.rebajas.ids.map(porId).filter(Boolean);
+    }
+    precioDe(c, ahora = Date.now()) {
+        return this.rebajas.dia === claveDia(ahora) && this.rebajas.ids.includes(c.id) ? Math.round(c.precio * .7 / 5) * 5 : c.precio;
+    }
+    ponerMeta(id) {
+        this.meta = this.meta === id ? null : id;
+    }
     comprar(id, ahora = Date.now()) {
         const c = porId(id);
         if (!c || !this.disponibles(ahora).includes(c)) return "no-esta";
         if (c.tipo !== "comida" && c.tipo !== "semilla" && this.tiene(id)) return "ya-lo-tiene";
-        if (this.monedas < c.precio) return "no-alcanza";
-        this.monedas -= c.precio;
+        const precio = this.precioDe(c, ahora);
+        if (this.monedas < precio) return "no-alcanza";
+        this.monedas -= precio;
+        if (this.meta === id) this.meta = null;
         if (c.tipo === "comida") this.comida[id] = this.cantidadComida(id) + 1; else if (c.tipo === "semilla") this.semillas[c.planta] = this.cantidadSemillas(c.planta) + 1; else this.compradas.add(id);
         this.vistas.add(id);
         return "ok";
@@ -1318,6 +1421,8 @@ export class Tienda {
             mascota: this.mascota,
             semillas: this.semillas,
             usadoHoy: this.usadoHoy,
+            meta: this.meta,
+            rebajas: this.rebajas,
             guardadas: [ ...this.guardadas ]
         };
     }
@@ -1346,6 +1451,11 @@ export class Tienda {
         }
         for (const [d, v] of Object.entries(datos.pasosPagados || {})) if (/^\d{4}-\d\d-\d\d$/.test(d)) t.pasosPagados[d] = entero(v);
         for (const [id, d] of Object.entries(datos.usadoHoy || {})) if (porId(id) && typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d)) t.usadoHoy[id] = d;
+        if (typeof datos.meta === "string" && porId(datos.meta) && !t.compradas.has(datos.meta)) t.meta = datos.meta;
+        if (datos.rebajas && typeof datos.rebajas.dia === "string" && Array.isArray(datos.rebajas.ids)) t.rebajas = {
+            dia: datos.rebajas.dia,
+            ids: datos.rebajas.ids.filter(id => porId(id)).slice(0, 3)
+        };
         t.rachaPremiada = entero(datos.rachaPremiada);
         t.avisoSemana = Number.isInteger(datos.avisoSemana) ? datos.avisoSemana : -1;
         t.avisoEntrega = Number.isFinite(datos.avisoEntrega) ? datos.avisoEntrega : t.avisoSemana >= 0 ? t.inicio + t.avisoSemana * SEMANA_MS : -1;

@@ -29,14 +29,64 @@ const PARECIDAS = {
 };
 
 const ACC_MANTOU = {
-    bufanda: "tienda/acc_bufanda_mantou.png"
+    bufanda: "tienda/acc_bufanda_mantou.png",
+    lentes: "tienda/acc_lentes_mantou.png",
+    gafascorazon: "tienda/acc_gafascorazon_mantou.png",
+    gafasfiesta: "tienda/acc_gafasfiesta_mantou.png"
 };
 
 Object.assign(ACC_MANTOU, ACC_MANTOU_SEMANALES);
 
 let id = "baozi";
 
-let accesorio = null;
+export const ZONAS = [ [ "cuerpo", "Clothes" ], [ "cuello", "Neck" ], [ "cara", "Glasses" ], [ "cabeza", "Head" ] ];
+
+const ZONA_DE = {
+    lentes: "cara",
+    gafascorazon: "cara",
+    gafasfiesta: "cara",
+    bufanda: "cuello",
+    cascabel: "cuello",
+    corbatin: "cuello",
+    mochila: "cuello",
+    ruana: "cuerpo",
+    sueter: "cuerpo",
+    camiseta: "cuerpo",
+    overol: "cuerpo",
+    chaleco: "cuerpo",
+    hanfu: "cuerpo",
+    tangzhuang: "cuerpo",
+    impermeable: "cuerpo",
+    pijama: "cuerpo",
+    pollera: "cuerpo",
+    conejito: "cuerpo",
+    astronauta: "cuerpo",
+    pintor: "cuerpo",
+    opera: "cuerpo"
+};
+
+export const zonaDe = a => ZONA_DE[a] || "cabeza";
+
+const POR_POSE = new Set([ "sueter", "camiseta", "overol", "chaleco", "hanfu", "tangzhuang", "impermeable", "pijama", "pollera", "conejito", "astronauta", "pintor", "opera" ]);
+
+let ropa = {
+    baozi: {},
+    mantou: {}
+};
+
+export const ropaDe = (quien = id) => ropa[quien] || {};
+
+function arteDeAcc(a, quien, pose) {
+    if (POR_POSE.has(a)) return `tienda/acc_${a}${quien === "mantou" ? "_mantou" : ""}${pose === "parado" ? "" : "_sentado"}.png`;
+    return quien === "mantou" && ACC_MANTOU[a] || ACCESORIOS_TIENDA[a] || `amigos/acc_${a}.png`;
+}
+
+function capasDeRopa(puesta, quien, pose) {
+    return ZONAS.map(([z]) => puesta[z]).filter(Boolean).map(a => ({
+        src: arteDeAcc(a, quien, pose),
+        tipo: "accesorio"
+    }));
+}
 
 try {
     const guardado = localStorage.getItem(CLAVE);
@@ -70,11 +120,29 @@ function nombrarAvisoRotar() {
     el.textContent = conNombre(el.dataset.original);
 }
 
-export function ponerAccesorio(a) {
-    accesorio = typeof a === "string" && /^[a-z]+$/.test(a) ? a : null;
+export function vestir(r) {
+    ropa = {
+        baozi: {
+            ...r && r.baozi
+        },
+        mantou: {
+            ...r && r.mantou
+        }
+    };
 }
 
-export const accesorioPuesto = () => accesorio;
+export function conRopa(puesta, quien, fn) {
+    const antes = ropa;
+    ropa = {
+        ...ropa,
+        [quien]: puesta
+    };
+    try {
+        return fn();
+    } finally {
+        ropa = antes;
+    }
+}
 
 let probando = null;
 
@@ -120,8 +188,8 @@ export function caraMantou(estado) {
 let accesorioFiesta = null;
 
 const ARTE_FIESTA = {
-    gorronoel: "tienda/acc_gorronoel.png",
-    amarillo: "tienda/acc_amarillo.png"
+    gorronoel: 1,
+    amarillo: 1
 };
 
 export function ponerAccesorioDeFiesta(a) {
@@ -131,29 +199,12 @@ export function ponerAccesorioDeFiesta(a) {
 export const accesorioDeFiesta = () => accesorioFiesta;
 
 export function capas(archivoOjo, archivoBoca, pose = "parado", quien = id) {
-    const lista = capasBase(archivoOjo, archivoBoca, pose, quien);
-    if (probando) {
-        lista.push({
-            src: quien === "mantou" && ACC_MANTOU[probando] || ACCESORIOS_TIENDA[probando] || `amigos/acc_${probando}.png`,
-            tipo: "accesorio"
-        });
-        return lista;
-    }
-    if (accesorioFiesta) {
-        lista.push({
-            src: ARTE_FIESTA[accesorioFiesta],
-            tipo: "accesorio"
-        });
-        return lista;
-    }
-    if (accesorio && quien === id) {
-        const src = quien === "mantou" && ACC_MANTOU[accesorio] || ACCESORIOS_TIENDA[accesorio] || `amigos/acc_${accesorio}.png`;
-        lista.push({
-            src: src,
-            tipo: "accesorio"
-        });
-    }
-    return lista;
+    const puesta = {
+        ...ropaDe(quien)
+    };
+    if (accesorioFiesta && !probando) puesta.cabeza = accesorioFiesta;
+    if (probando) puesta[zonaDe(probando)] = probando;
+    return [ ...capasBase(archivoOjo, archivoBoca, pose, quien), ...capasDeRopa(puesta, quien, pose) ];
 }
 
 function capasBase(archivoOjo, archivoBoca, pose, quien) {
