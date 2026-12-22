@@ -1,3 +1,5 @@
+import { Mascotas, MASCOTAS, PRECIO_PIEL } from "./mascotas.js";
+
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
 import { CATALOGO_SEMANAL } from "./semanal.js";
@@ -221,6 +223,24 @@ export const CATALOGO = [ {
     semana: 2,
     arte: "mascotas/gato_sentado.png",
     texto: "A little black cat. Naps a lot."
+}, {
+    id: "panda",
+    tipo: "mascota",
+    nombre: "Panda",
+    precio: 300,
+    fecha: "2026-12-22",
+    semana: 99,
+    arte: "mascotas/panda_sentado.png",
+    texto: "A round little panda from the bamboo hills. Eats, rolls, naps, repeats."
+}, {
+    id: "dragon",
+    tipo: "mascota",
+    nombre: "Baby dragon",
+    precio: 300,
+    fecha: "2026-12-22",
+    semana: 99,
+    arte: "mascotas/dragon_sentado.png",
+    texto: "A tiny dragon with big antlers. Flies after pearls and loves dragon fruit."
 }, {
     id: "nuestro_cuarto",
     tipo: "estudio",
@@ -846,6 +866,7 @@ export const CATALOGO = [ {
 }, {
     id: "capibara",
     tipo: "mascota",
+    noSeVende: true,
     nombre: "Capybara",
     precio: 300,
     fecha: "2027-01-09",
@@ -972,6 +993,7 @@ export const CATALOGO = [ {
 }, {
     id: "cabra",
     tipo: "mascota",
+    noSeVende: true,
     nombre: "Little goat",
     precio: 300,
     fecha: "2027-01-30",
@@ -1177,6 +1199,7 @@ export class Tienda {
         this.todoDesbloqueado = false;
         this.cuarto = "depto";
         this.mascota = null;
+        this.mascotitas = new Mascotas;
         this.semillas = {};
         this.usadoHoy = {};
         this.guardadas = new Set;
@@ -1185,7 +1208,7 @@ export class Tienda {
         return CATALOGO.filter(c => c.tipo === "cuarto" && this.tiene(c.id)).map(c => c.id);
     }
     mascotas() {
-        return CATALOGO.filter(c => c.tipo === "mascota" && this.tiene(c.id)).map(c => c.id);
+        return CATALOGO.filter(c => c.tipo === "mascota" && MASCOTAS[c.id] && this.tiene(c.id)).map(c => c.id);
     }
     ponerCuarto(id) {
         if (id !== "depto" && !(porId(id) && porId(id).tipo === "cuarto" && this.tiene(id))) return false;
@@ -1194,10 +1217,18 @@ export class Tienda {
         return true;
     }
     ponerMascota(id) {
-        if (id !== null && !(porId(id) && porId(id).tipo === "mascota" && this.tiene(id))) return false;
+        if (id !== null && !(porId(id) && porId(id).tipo === "mascota" && MASCOTAS[id] && this.tiene(id))) return false;
         if (this.mascota === id) return false;
         this.mascota = id;
         return true;
+    }
+    comprarPiel(id, piel) {
+        if (!this.tiene(id) || !MASCOTAS[id] || !MASCOTAS[id].pieles.some(p => p.id === piel)) return false;
+        const m = this.mascotitas;
+        if (m.tienePiel(id, piel) || m.esRegalo(id, piel) || this.monedas < PRECIO_PIEL) return false;
+        this.monedas -= PRECIO_PIEL;
+        m.ficha(id).pieles.push(piel);
+        return m.ponerPiel(id, piel);
     }
     semanaActual(ahora = Date.now()) {
         if (this.todoDesbloqueado) return 99;
@@ -1419,6 +1450,7 @@ export class Tienda {
             todoDesbloqueado: this.todoDesbloqueado,
             cuarto: this.cuarto,
             mascota: this.mascota,
+            mascotitas: this.mascotitas.aObjeto(),
             semillas: this.semillas,
             usadoHoy: this.usadoHoy,
             meta: this.meta,
@@ -1462,6 +1494,7 @@ export class Tienda {
         t.todoDesbloqueado = datos.todoDesbloqueado === true;
         if (typeof datos.cuarto === "string") t.ponerCuarto(datos.cuarto);
         if (typeof datos.mascota === "string") t.ponerMascota(datos.mascota);
+        t.mascotitas = Mascotas.desdeObjeto(datos.mascotitas);
         return t;
     }
 }

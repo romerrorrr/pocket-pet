@@ -1,3 +1,5 @@
+import { cuadroDe, cuadroPiel } from "./mascotas.js";
+
 import * as Tele from "./tele.js";
 
 import { mascotaEn } from "./fiesta_escena.js";
@@ -707,11 +709,9 @@ export function abrirNuestroCuarto(o) {
         }
         const camina = a.paso >= 0;
         const parpadea = !camina && performance.now() % 4200 < 160;
-        const fr = camina ? [ "", "_b", "_c", "_d" ][Math.floor(a.paso) % 4] : "";
-        const i = img(`mascotas/${a.quien}_${camina ? "camina" + fr : parpadea ? "parpadeo" : "sentado"}.png`);
-        const i2 = listo(i) ? i : img(`mascotas/${a.quien}_sentado.png`);
-        if (!listo(i2)) return;
-        const w = i2.naturalWidth, h = i2.naturalHeight;
+        const i2 = cuadroPiel(a.quien, o.mascotaPiel, cuadroDe(a.quien, camina ? "camina" : parpadea ? "parpadeo" : "sienta", performance.now()));
+        if (!i2) return;
+        const w = i2.width, h = i2.height;
         a.alto = h;
         ctx.fillStyle = "rgba(0,0,0,.25)";
         ctx.fillRect(Math.round(a.x - w / 2 + 3), a.pie, w - 6, 1);

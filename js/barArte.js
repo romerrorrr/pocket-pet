@@ -809,11 +809,20 @@ const fe = {};
 
 export const fotoEnvase = id => fe[id] || (fe[id] = envase(id).toDataURL());
 
-export function palo(g, x, y, h) {
+export function palo(g, x, y, h, fino = 0) {
     const R = (a, b, w, k, c) => {
         g.fillStyle = c;
         g.fillRect(Math.round(a), Math.round(b), w, k);
     };
+    if (fino) {
+        R(x - 2, y - 1, 5, h + 2, "#24161f");
+        R(x - 3, y + h - 8, 7, 9, "#24161f");
+        R(x - 1, y, 3, h, "#b4743e");
+        R(x - 1, y, 1, h, "#e0a566");
+        R(x - 2, y + h - 7, 5, 7, "#a4652f");
+        R(x - 2, y + h - 7, 1, 7, "#d89a5c");
+        return;
+    }
     R(x - 4, y - 1, 8, h + 2, "#24161f");
     R(x - 6, y + h - 17, 12, 18, "#24161f");
     R(x - 3, y, 6, h, "#b4743e");

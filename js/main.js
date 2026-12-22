@@ -72,6 +72,8 @@ import { iniciarBar, resumenBar, Escuela } from "./bar.js";
 
 import { abrirPrevia } from "./previa.js";
 
+import { abrirMascota } from "./mascotaVista.js";
+
 import { Retos } from "./retos.js";
 
 import { iniciarTejo, leerRecordTejo } from "./tejo.js";
@@ -1299,6 +1301,9 @@ function estadoPieza() {
         anillo: Final.dijoQueSi(),
         cuarto: tienda.cuarto || "depto",
         mascota: tienda.mascota || null,
+        mascotaPiel: tienda.mascota ? tienda.mascotitas.piel(tienda.mascota) : null,
+        mascotaBrilla: !!tienda.mascota && tienda.mascotitas.brilla(tienda.mascota),
+        mascotaCuidar: !dormido && !fotoPedida && !finalOcupado(),
         avisos: fotoPedida ? [] : [ ...new Set([ ...dormido ? [] : R.necesidades(mascota).map(n => n.objeto).filter(Boolean), ...esHoraDeEscribir() && diario && !diario.hoyEscrito() ? [ "mesita" ] : [], ...puedeComentar() && !finalEnMarcha() && !palabras.vioLaDeHoy(claveDelDia()) ? [ "calendario" ] : [], ...visita && visita.regalo ? [ "ventana" ] : [], ...puedeComentar() && !finalEnMarcha() && (jardin.hayCosecha(claveDelDia()) || jardin.quiereAgua(claveDelDia()) && (new Date).getHours() >= 8) ? [ "ventana" ] : [], ...puedeComentar() && ![ "armado", "pedido", "en_curso" ].includes(Final.fase()) && tienda.nuevas().length ? [ "mesita" ] : [] ]) ],
         npc: visita ? visita.npc.id : null,
         decoraciones: [ ...amigos.decoraciones(), ...tienda.decoraciones() ].filter(id => tienda.estaPuesta(id)),
@@ -1357,6 +1362,20 @@ function tocarObjeto(id) {
       case "mascota":
         Sonido.sonar("mimo");
         vibrar(12);
+        if (tienda.mascota) {
+            const q = tienda.mascotitas, r = q.cuidar(tienda.mascota, "mimo");
+            const n = (r.deseado ? 5 : 0) + ({
+                3: 20,
+                4: 30
+            }[r.subio] || 0);
+            if (n) tienda.ganar("mascota", n);
+            if (r.subio) decir(`${q.nombre(tienda.mascota)} loves you more every day! ♥ ${r.subio} of 5`, 4e3); else if (r.deseado) decir(`${q.nombre(tienda.mascota)} just wanted a cuddle ♥ +5 coins`, 3500);
+            guardarTodo();
+        }
+        break;
+
+      case "mascota_jardin":
+        abrirJardinMascota(tienda.mascota);
         break;
 
       case "reloj":
@@ -4402,6 +4421,16 @@ function wireTienda() {
             });
         });
     }
+    for (const b of screenEl.querySelectorAll("[data-jardin-mascota]")) b.addEventListener("click", () => abrirJardinMascota(b.dataset.jardinMascota));
+    for (const b of screenEl.querySelectorAll("[data-sub-casa]")) {
+        b.addEventListener("click", () => {
+            Sonido.sonar("tecla");
+            repintar({
+                subCasa: b.dataset.subCasa,
+                sub: estadoTiendaUI.sub || "All"
+            });
+        });
+    }
     for (const b of screenEl.querySelectorAll("[data-poner-mascota]")) {
         b.addEventListener("click", () => {
             if (!tienda.ponerMascota(b.dataset.ponerMascota || null)) return;
@@ -4414,6 +4443,33 @@ function wireTienda() {
             });
         });
     }
+}
+
+let jardinMascota = null;
+
+function abrirJardinMascota(id, extra = {}) {
+    if (jardinMascota || !id || !tienda.tiene(id) || finalOcupado()) return null;
+    jardinMascota = abrirMascota({
+        id: id,
+        reg: tienda.mascotitas,
+        tienda: tienda,
+        mias: () => tienda.mascotas(),
+        sonar: n => Sonido.sonar(n),
+        vibrar: vibrar,
+        guardar: guardarTodo,
+        ganar: n => tienda.ganar("mascota", n),
+        comprarPiel: (q, piel) => {
+            const ok = tienda.comprarPiel(q, piel);
+            if (ok) guardarTodo();
+            return ok;
+        },
+        alCerrar: () => {
+            jardinMascota = null;
+            renderVistaActual();
+        },
+        ...extra
+    });
+    return jardinMascota;
 }
 
 let previaAbierta = null;
@@ -6456,6 +6512,7 @@ window.__mochi = {
     bar: () => escuelaBar,
     enBar: () => juegoTele,
     enSnack: () => minijuego,
+    jardinMascota: (id, extra) => abrirJardinMascota(id || tienda.mascota, extra),
     previa: id => verPrevia(id),
     libroPeces: () => abrirLibroPeces(),
     nuestro: () => nuestroReg,
@@ -6571,6 +6628,7 @@ function abrirNuestro() {
         sonar: n => Sonido.sonar(n),
         personajes: [ Personaje.actual(), companero ].filter(Boolean),
         mascota: tienda.mascota || null,
+        mascotaPiel: tienda.mascota ? tienda.mascotitas.piel(tienda.mascota) : null,
         alGuardar: () => guardarTodo(),
         alUsar: id => setTimeout(() => tocarObjeto(id), 60),
         alCerrar: () => {

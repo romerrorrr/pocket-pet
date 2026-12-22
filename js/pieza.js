@@ -1,3 +1,5 @@
+import { MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
+
 import { crearFiestaPieza } from "./fiesta_pieza.js";
 
 import { DECOS_SEMANALES, ANIM_SEMANALES } from "./semanal.js";
@@ -745,6 +747,19 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     }
     botones.companero.el.hidden = true;
     botones.mascota.el.hidden = true;
+    const chipMascota = document.createElement("button");
+    chipMascota.type = "button";
+    chipMascota.className = "mas-chip";
+    chipMascota.hidden = true;
+    chipMascota.textContent = "Care & play ♥";
+    chipMascota.addEventListener("click", ev => {
+        ev.stopPropagation();
+        mas.corazon = 0;
+        chipMascota.hidden = true;
+        alTocar("mascota_jardin");
+    });
+    toques.appendChild(chipMascota);
+    botones.mascota.chip = chipMascota;
     fiesta = crearFiestaPieza({
         m: m,
         px: (x, y, c) => px(x, y, c),
@@ -2069,13 +2084,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     }
     const LUGARES_MASCOTA = CUARTOS[cuarto].mascotas || [ 152, 52, 306 ];
     const PIE_MASCOTA = 147;
-    const VEL_MASCOTA = {
-        gato: 20,
-        perro: 26,
-        serpiente: 8,
-        capibara: 10,
-        cabra: 22
-    };
     const mas = {
         id: null,
         x: LUGARES_MASCOTA[0],
@@ -2087,13 +2095,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         corazon: 0,
         parpadeo: 0
     };
-    const CUADROS_MASCOTA = {
-        gato: [ "sentado", "sentado_b", "parpadeo", "dormido", "dormido_b", "camina", "camina_b", "camina_c", "camina_d" ],
-        perro: [ "sentado", "sentado_b", "parpadeo", "contento", "dormido", "dormido_b", "camina", "camina_b", "camina_c", "camina_d" ],
-        serpiente: [ "enroscada", "alta", "lengua", "dormida", "repta", "repta_b", "repta_c", "repta_d", "repta_e", "repta_f" ],
-        capibara: [ "sentado", "sentado_b", "parpadeo", "dormido", "dormido_b", "camina", "camina_b", "camina_c", "camina_d" ],
-        cabra: [ "sentado", "sentado_b", "parpadeo", "dormido", "dormido_b", "camina", "camina_b", "camina_c", "camina_d" ]
-    };
     let ultimoCuadro = null;
     const masC = document.createElement("canvas");
     masC.width = 22;
@@ -2104,7 +2105,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (mas.id !== id) {
             mas.id = id;
             ultimoCuadro = null;
-            if (id && CUADROS_MASCOTA[id]) for (const c of CUADROS_MASCOTA[id]) img(`mascotas/${id}_${c}.png`);
+            if (id) tira(id, e.mascotaPiel);
             mas.x = LUGARES_MASCOTA[0];
             mas.pose = "quieta";
             mas.destino = null;
@@ -2137,7 +2138,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             mas.pose = "camina";
             const d = mas.destino - mas.x;
             mas.dir = d < 0 ? -1 : 1;
-            const paso = (VEL_MASCOTA[id] || 20) * dt / 1e3;
+            const paso = (MASCOTAS[id] ? MASCOTAS[id].vel : 20) * dt / 1e3;
             if (Math.abs(d) <= paso) {
                 mas.x = mas.destino;
                 mas.destino = null;
@@ -2146,42 +2147,42 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
     }
     function cuadroMascota(id, ahora) {
-        const alt = ms => Math.floor(ahora / ms) % 2 === 1;
-        if (mas.pose === "dormida") return id === "serpiente" ? "serpiente_dormida" : `${id}_dormido${alt(1100) ? "_b" : ""}`;
-        if (mas.pose === "camina") return id === "serpiente" ? `serpiente_repta${[ "", "_b", "_c", "_d", "_e", "_f" ][Math.floor(ahora / 120) % 6]}` : `${id}_camina${[ "", "_b", "_c", "_d" ][Math.floor(ahora / (id === "perro" ? 120 : 150)) % 4]}`;
+        if (mas.pose === "dormida") return cuadroDe(id, "duerme", ahora);
+        if (mas.pose === "camina") return cuadroDe(id, "camina", ahora);
+        if (mas.corazon && ahora - mas.corazon < 2e3) return cuadroDe(id, "contento");
         if (!mas.parpadeo) mas.parpadeo = ahora + 3e3;
         if (ahora > mas.parpadeo + 150) mas.parpadeo = ahora + 2500 + Math.random() * 3500;
-        const parpadea = ahora > mas.parpadeo;
-        if (id === "serpiente") {
-            if (ahora % 3600 < 360) return "serpiente_lengua";
-            return alt(1700) ? "serpiente_alta" : "serpiente_enroscada";
-        }
-        if (parpadea) return `${id}_parpadeo`;
-        if (id === "perro") {
-            if (mas.corazon && ahora - mas.corazon < 2e3) return "perro_contento";
-            return `perro_sentado${alt(240) ? "_b" : ""}`;
-        }
-        if (id === "capibara") return `capibara_sentado${ahora % 5200 < 400 ? "_b" : ""}`;
-        if (id === "cabra") return `cabra_sentado${Math.floor(ahora / 900) % 5 === 0 ? "_b" : ""}`;
-        return `gato_sentado${Math.floor(ahora / 650) % 4 === 0 ? "_b" : ""}`;
+        if (id === "serpiente" && ahora % 3600 < 360) return 3;
+        if (ahora > mas.parpadeo) return cuadroDe(id, "parpadeo");
+        const otro = {
+            serpiente: Math.floor(ahora / 1700) % 2 === 1,
+            perro: Math.floor(ahora / 240) % 2 === 1,
+            capibara: ahora % 5200 < 400,
+            cabra: Math.floor(ahora / 900) % 5 === 0,
+            panda: Math.floor(ahora / 900) % 4 === 0,
+            dragon: Math.floor(ahora / 800) % 3 === 0
+        }[id];
+        return otro === undefined ? Math.floor(ahora / 650) % 4 === 0 ? 1 : 0 : otro ? 1 : 0;
     }
     function dibujarMascota(e, ahora) {
         const b = botones.mascota;
         if (b) b.el.hidden = !mas.id;
-        if (!mas.id) return;
-        let sp = img(`mascotas/${cuadroMascota(mas.id, ahora)}.png`);
-        if (!listo(sp)) sp = ultimoCuadro;
-        if (!listo(sp)) return;
+        if (!mas.id) {
+            b.chip.hidden = true;
+            return;
+        }
+        const sp = cuadroPiel(mas.id, e.mascotaPiel, cuadroMascota(mas.id, ahora)) || ultimoCuadro;
+        if (!sp) return;
         ultimoCuadro = sp;
         const x = Math.round(mas.x);
-        const rs = (sp.naturalWidth || 22) > 22 ? 13 : 8;
+        const rs = sp.width > 24 ? 12 : 8;
         for (let xx = x - rs; xx <= x + rs; xx++) {
             for (let yy = PIE_MASCOTA - 1; yy <= PIE_MASCOTA + 1; yy++) {
                 if (((xx - x) / (rs + .5)) ** 2 + ((yy - PIE_MASCOTA) / 1.6) ** 2 <= 1 && BAYER[(yy % 4 + 4) % 4][(xx % 4 + 4) % 4] < 10) pixel(xx, yy, "rgb(22,24,46)");
             }
         }
-        const sw = sp.naturalWidth || 22;
-        const sh = sp.naturalHeight || 21;
+        const sw = sp.width;
+        const sh = sp.height;
         if (masC.width !== sw || masC.height !== sh) {
             masC.width = sw;
             masC.height = sh;
@@ -2213,10 +2214,26 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             b.el.style.width = `${(x1 - x0 + 1) * T.s}px`;
             b.el.style.height = `${(yB - yA + 1) * T.s}px`;
         }
+        if (e.mascotaBrilla && !e.dormido) for (let k = 0; k < 3; k++) {
+            const t = (ahora / 900 + k * .37) % 1, h = Math.floor(ahora / 900 + k * .37) * 7 + k * 5;
+            if (t < .5) {
+                m.fillStyle = "rgba(255,246,196,.95)";
+                m.fillRect(x - 11 + h % 23, PIE_MASCOTA - 4 - h * 3 % 17, 1, 1);
+            }
+        }
+        const chip = botones.mascota.chip;
+        if (chip) {
+            const ve = mas.corazon && ahora - mas.corazon < 5200 && !e.dormido && !!e.mascotaCuidar;
+            if (chip.hidden === !!ve) chip.hidden = !ve;
+            if (ve) {
+                chip.style.left = `${Math.max(70, Math.min(vw - 70, T.ox + x * T.s))}px`;
+                chip.style.top = `${T.oy + (PIE_MASCOTA - sh - 9) * T.s}px`;
+            }
+        }
         if (mas.corazon && ahora - mas.corazon < 1600) {
             const t = (ahora - mas.corazon) / 1600;
             const hx = x - 3;
-            const hy = Math.round(PIE_MASCOTA - 30 - t * 10);
+            const hy = Math.round(PIE_MASCOTA - 30 - t * 10) - (e.mascotaCuidar ? 9 : 0);
             CORAZON_NUBE.forEach((fila, j) => {
                 for (let i = 0; i < fila.length; i++) {
                     if (fila[i] === "0") continue;

@@ -8,6 +8,8 @@ import { PLANTAS } from "./jardin.js";
 
 import { CANAS } from "./pesca.js";
 
+import { MASCOTAS, vistaMascota, PRECIO_PIEL } from "./mascotas.js";
+
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
@@ -40,6 +42,7 @@ export function abrirPrevia(o) {
         vivo: true
     };
     let vista = null, relojes = [];
+    let piel = T === "mascota" ? tienda.mascotitas.piel(c.id) : null;
     const luego = (fn, ms) => relojes.push(setTimeout(() => st.vivo && fn(), ms));
     const raiz = document.createElement("div");
     raiz.className = `previa previa-${T}`;
@@ -86,7 +89,10 @@ export function abrirPrevia(o) {
             const suya = CANAS[o.canaActual()] || CANAS.bambu, n = CANAS[c.id];
             for (const [k, t] of [ [ "linea", "Line" ], [ "carrete", "Reel" ], [ "suerte", "Luck" ] ]) L.push(`<div class="pv-barra"><span>${t}</span><i><em style="width:${n[k] / 1.8 * 100}%"></em><b style="width:${Math.min(n[k], suya[k]) / 1.8 * 100}%"></b></i><strong>×${n[k]}</strong></div>`);
             L.push(`<div class="pv-dato">Yours now: ${esc(suya.nombre)}</div>`);
-        } else if (enNuestro && T !== "estudio" && !tienda.tiene("nuestro_cuarto")) L.push(`<div class="pv-dato pv-ojo">You need <b>Our Room</b> first</div>`); else if (T === "estudio") L.push(`<div class="pv-dato">It starts empty. This one is just an example ♥</div>`); else if (T === "sticker") L.push(`<div class="pv-dato"><b>${(c.stickers || []).length}</b> stickers for the camera and the diary</div>`);
+        } else if (enNuestro && T !== "estudio" && !tienda.tiene("nuestro_cuarto")) L.push(`<div class="pv-dato pv-ojo">You need <b>Our Room</b> first</div>`); else if (T === "estudio") L.push(`<div class="pv-dato">It starts empty. This one is just an example ♥</div>`); else if (T === "mascota") {
+            L.push(`<div class="pv-pieles">${MASCOTAS[c.id].pieles.map(p => `<button type="button" class="${p.id === piel ? "puesta" : ""}" data-pv="piel" data-piel="${p.id}" aria-label="${esc(p.nombre)}">${vistaMascota(c.id, p.id, 1)}</button>`).join("")}</div>`);
+            L.push(`<div class="pv-dato">Feed, bathe and play together ♥ <b>6 looks</b>: more for ${PRECIO_PIEL} coins each</div>`);
+        } else if (T === "sticker") L.push(`<div class="pv-dato"><b>${(c.stickers || []).length}</b> stickers for the camera and the diary</div>`);
         return L.join("");
     }
     const botones = () => {
@@ -130,6 +136,8 @@ export function abrirPrevia(o) {
                     globoCompanero: "",
                     cuarto: T === "cuarto" && st.con ? c.id : e.cuarto,
                     mascota: T === "mascota" ? st.con ? c.id : null : e.mascota,
+                    mascotaPiel: T === "mascota" ? piel : e.mascotaPiel,
+                    mascotaCuidar: false,
                     decoraciones: T === "decoracion" ? [ ...e.decoraciones.filter(d => d !== c.id), ...st.con ? [ c.id ] : [] ] : e.decoraciones
                 };
             },
@@ -233,6 +241,14 @@ export function abrirPrevia(o) {
             b.classList.toggle("puesta", tienda.meta === c.id);
             b.textContent = tienda.meta === c.id ? "♥ Saving for this" : "♡ Save up for this";
             return;
+
+          case "piel":
+            piel = b.dataset.piel;
+            o.sonar("ropa");
+            for (const x of raiz.querySelectorAll("[data-piel]")) x.classList.toggle("puesta", x === b);
+            if (!st.con) st.con = true, pintarChips();
+            vista.refrescar();
+            return brillar();
 
           case "luz":
             st.noche = !st.noche;

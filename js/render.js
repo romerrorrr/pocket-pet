@@ -1,3 +1,5 @@
+import { MASCOTAS, vistaMascota } from "./mascotas.js";
+
 import { arte } from "./arte.js";
 
 import { TAM_SEMANALES, VISTA_ACC_SEMANALES } from "./semanal.js";
@@ -755,6 +757,7 @@ const TAM_ARTE_TIENDA = {
     cana_carbono: [ 32, 16 ],
     cana_oro: [ 32, 16 ],
     anioviejo: [ 22, 32 ],
+    depto: [ 92, 52 ],
     te: [ 92, 52 ],
     bote: [ 92, 52 ],
     cabana: [ 92, 52 ],
@@ -817,6 +820,7 @@ function vistaTienda(c, peluche) {
     if (c.tipo === "accesorio") return vistaAcc(c.arte, c.acc || c.id);
     if (c.tipo === "comida" || c.tipo === "semilla") return `<span class="vista-tienda vista-comida"><img src="${arte(c.arte)}" alt="" draggable="false" /></span>`;
     if (c.tipo === "estilo") return `<span class="vista-tienda"><span class="vista-estilo ${c.parte}" style="background-image:url('${arte(c.arte)}')"></span></span>`;
+    if (c.tipo === "mascota") return `<span class="vista-tienda">${vistaMascota(c.id, c.piel || MASCOTAS[c.id].pieles[0].id, 2)}</span>`;
     const src = c.id === "peluche" ? `tienda/deco_peluche_${peluche}.png` : c.arte;
     const [w, h] = c.tam || TAM_ARTE_TIENDA[c.id] || [ 16, 16 ];
     const k = Math.max(1, Math.min(Math.floor(92 / w), Math.floor(52 / h)));
@@ -857,33 +861,66 @@ function tarjetaTienda(c, tienda, {nuevas: nuevas, confirmar: confirmar, recien:
 
 const NOMBRE_DEPTO = "Apartment";
 
-function elegirCasa(tienda, parte = null) {
-    const cuartos = parte === "mascota" ? [] : tienda.cuartos();
-    const mascotas = parte === "cuarto" ? [] : tienda.mascotas();
-    let html = "";
-    if (cuartos.length) {
-        const opciones = [ {
-            id: "depto",
-            nombre: NOMBRE_DEPTO
-        }, ...cuartos.map(id => CATALOGO.find(c => c.id === id)) ];
-        html += `<div class="subtitulo-lista">Your room</div><div class="fila-elegir" role="group" aria-label="Your room">${opciones.map(c => `<button class="chip-elegir ${tienda.cuarto === c.id ? "puesto" : ""}" data-poner-cuarto="${esc(c.id)}" aria-pressed="${tienda.cuarto === c.id}">${esc(c.nombre)}${tienda.cuarto === c.id ? " ✓" : ""}</button>`).join("")}</div>`;
-    }
-    if (mascotas.length) {
-        const opciones = [ ...mascotas.map(id => CATALOGO.find(c => c.id === id)), {
-            id: "",
-            nombre: "None"
-        } ];
-        html += `<div class="subtitulo-lista">Your pet</div><div class="fila-elegir" role="group" aria-label="Your pet">${opciones.map(c => {
-            const puesto = (tienda.mascota || "") === c.id;
-            return `<button class="chip-elegir ${puesto ? "puesto" : ""}" data-poner-mascota="${esc(c.id)}" aria-pressed="${puesto}">${c.id ? `<img src="${arte(c.arte)}" alt="" draggable="false" />` : ""}${esc(c.nombre)}${puesto ? " ✓" : ""}</button>`;
-        }).join("")}</div>`;
-    }
-    return html;
+function tarjetaPropia({attr: attr, id: id, nombre: nombre, vista: vista, puesta: puesta, si: si, no: no, lupa: lupa, extra: extra = "", clase: clase = ""}) {
+    return `<div class="tarjeta-tienda carta-mia ${puesta ? "puesta" : ""} ${clase}">\n      <button class="cm-toca" type="button" ${attr}="${esc(id)}" aria-pressed="${!!puesta}" aria-label="${esc(nombre)}: ${esc(puesta ? si : no)}"></button>\n      ${vista}\n      <span class="nombre-tienda">${esc(nombre)}</span>\n      <span class="cm-estado"><i aria-hidden="true"></i>${esc(puesta ? si : no)}</span>\n      ${extra}${lupa ? `<button class="cm-lupa" type="button" data-previa="${esc(id)}" aria-label="Preview ${esc(nombre)}"><i class="lupa-tienda" aria-hidden="true"></i></button>` : ""}\n    </div>`;
 }
 
-function elegirDecos(decos) {
-    if (!decos || !decos.length) return "";
-    return `<div class="subtitulo-lista">Your decorations</div><div class="fila-elegir fila-decos" role="group" aria-label="Your decorations">${decos.map(d => `<button class="chip-elegir chip-deco ${d.puesta ? "puesto" : ""}" data-alternar-deco="${esc(d.id)}" aria-pressed="${d.puesta}"><img src="${arte(d.arte)}" alt="" draggable="false" />${esc(d.nombre)}${d.puesta ? " ✓" : ""}</button>`).join("")}</div><div class="ayuda-decos">Tap one to put it away or bring it back.</div>`;
+const grillaMia = l => `<div class="grilla-tienda grilla-mia">${l.join("")}</div>`;
+
+function misCuartos(tienda) {
+    const l = [ {
+        id: "depto",
+        nombre: NOMBRE_DEPTO,
+        tipo: "cuarto",
+        arte: "tienda/cuarto_depto.png"
+    }, ...tienda.cuartos().map(id => CATALOGO.find(c => c.id === id)) ];
+    return grillaMia(l.map(c => tarjetaPropia({
+        attr: "data-poner-cuarto",
+        id: c.id,
+        nombre: c.nombre,
+        vista: vistaTienda(c),
+        puesta: tienda.cuarto === c.id,
+        si: "You live here",
+        no: "Move here",
+        lupa: c.id !== "depto",
+        clase: "es-cuarto"
+    })));
+}
+
+function misDecos(decos, peluche) {
+    return grillaMia(decos.map(d => {
+        const c = CATALOGO.find(x => x.id === d.id && x.tipo === "decoracion");
+        return tarjetaPropia({
+            attr: "data-alternar-deco",
+            id: d.id,
+            nombre: d.nombre,
+            vista: c ? vistaTienda(c, peluche) : `<span class="vista-tienda"><img class="cm-regalo" src="${arte(d.arte)}" alt="" draggable="false" /></span>`,
+            puesta: d.puesta,
+            si: "In your room",
+            no: "Stored",
+            lupa: !!c
+        });
+    }));
+}
+
+function misMascotas(tienda) {
+    return grillaMia(tienda.mascotas().map(id => {
+        const c = CATALOGO.find(x => x.id === id), m = tienda.mascotitas, n = m.nivel(id), aqui = tienda.mascota === id;
+        return tarjetaPropia({
+            attr: "data-poner-mascota",
+            id: aqui ? "" : id,
+            nombre: m.nombre(id),
+            vista: vistaTienda({
+                ...c,
+                piel: m.piel(id)
+            }),
+            puesta: aqui,
+            si: "In your room",
+            no: "Tap to invite",
+            clase: "es-mascota",
+            extra: `<span class="cm-corazones" aria-label="Friendship ${n} of 5">${[ 1, 2, 3, 4, 5 ].map(k => `<i class="${k <= n ? "si" : ""}"></i>`).join("")}</span><button class="boton chico cm-jugar" type="button" data-jardin-mascota="${esc(id)}">Care & play</button>`
+        });
+    }));
 }
 
 export const CATEGORIAS_TIENDA = [ {
@@ -988,18 +1025,27 @@ export function renderTienda(container, tienda, opts = {}) {
         const hayNuevo = c !== cat && c.id !== "nuevo" && items(c).some(x => o.nuevas.has(x.id));
         return `<button class="tab-tienda ${c === cat ? "activa" : ""}" role="tab" aria-selected="${c === cat}" data-cat-tienda="${c.id}">${icono(c.id)}<span>${esc(c.nombre)}</span>${hayNuevo ? `<span class="punto-tienda" aria-label="new"></span>` : ""}</button>`;
     }).join("")}</div>`;
-    let arriba = "";
-    if (cat.id === "casa") arriba = elegirCasa(tienda, "cuarto") + elegirDecos(o.decos);
-    if (cat.id === "mascotas") arriba = elegirCasa(tienda, "mascota");
-    if (cat.id === "casa") arriba = `<div class="tienda-nota-casa">For <b>your room</b>, the one Baozi lives in. For Our Room, look in its own tab.</div>` + arriba;
+    const arriba = "";
     const titulo = cat.id === "nuevo" ? "New this week" : arriba ? "To buy" : "";
     let cuerpo = `${arriba}\n      ${porComprar.length ? `${titulo ? `<div class="subtitulo-lista">${titulo}</div>` : ""}${grilla(porComprar)}` : `<div class="vacio-suave">${lista.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`}\n      ${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}`;
     const ofertas = tienda.ofertas(ahora);
     if (cat.id === "nuevo" && ofertas.length) cuerpo = `<div class="subtitulo-lista">Today only · 30% off</div>${grilla(ofertas)}${semana.length ? `<div class="subtitulo-lista">New this week</div>${grilla(semana)}` : ""}`;
+    let filtrosCasa = "";
+    if (cat.id === "casa") {
+        const decos = o.decos || [], hay = decos.length + tienda.cuartos().length;
+        const ver = o.recien && !tieneYa(CATALOGO.find(c => c.id === o.recien) || {}) ? "comprar" : o.subCasa || (hay ? "mio" : "comprar");
+        const cuartos = porComprar.filter(c => c.tipo === "cuarto"), cosas = porComprar.filter(c => c.tipo === "decoracion");
+        filtrosCasa = `<div class="tb-filtros tb-casa"><span class="tb-secciones" role="group" aria-label="Home">${[ [ "mio", "My things", hay ], [ "comprar", "To buy", porComprar.length ] ].map(([id, n, k]) => `<button class="tb-sec ${id === ver ? "puesto" : ""}" aria-pressed="${id === ver}" data-sub-casa="${id}">${n}<small>${k}</small></button>`).join("")}</span></div>`;
+        if (ver === "mio") cuerpo = `<div class="subtitulo-lista">Your room</div>${misCuartos(tienda)}${decos.length ? `<div class="subtitulo-lista">Decorations <span class="cm-cuenta">${decos.filter(d => d.puesta).length} of ${decos.length} out</span></div><div class="cm-ayuda">Tap a card to put it in your room or store it.</div>${misDecos(decos, o.peluche)}` : `<div class="vacio-suave">Your decorations will show up here ♥</div>`}`; else cuerpo = `${cuartos.length ? `<div class="subtitulo-lista">Rooms</div>${grilla(cuartos)}` : ""}${cosas.length ? `<div class="subtitulo-lista">Decorations</div>${grilla(cosas)}` : ""}${porComprar.length ? "" : `<div class="vacio-suave">You have everything here ♥</div>`}`;
+    }
+    if (cat.id === "mascotas") {
+        const mis = tienda.mascotas(), faltanM = lista.filter(c => !tienda.tiene(c.id));
+        cuerpo = `${mis.length ? `<div class="subtitulo-lista">Your pets</div><div class="cm-ayuda">Tap a card to choose who lives in your room.</div>${misMascotas(tienda)}` : ""}${faltanM.length ? `<div class="subtitulo-lista">${mis.length ? "More friends" : "Pick a friend"}</div>${grilla(faltanM)}` : ""}`;
+    }
     const cMeta = tienda.meta && CATALOGO.find(c => c.id === tienda.meta), pMeta = cMeta && tienda.precioDe(cMeta);
     if (cMeta) cuerpo = `<button type="button" class="tienda-meta" data-previa="${esc(cMeta.id)}"><span class="tm-arte">${vistaTienda(cMeta, o.peluche)}</span><span class="tm-datos"><b>Saving for: ${esc(cMeta.nombre)}</b><span class="tm-barra"><i style="width:${Math.min(100, Math.round(tienda.monedas / pMeta * 100))}%"></i></span><small>${tienda.monedas >= pMeta ? "You have enough! ♥" : `${tienda.monedas} / ${pMeta} · ${pMeta - tienda.monedas} to go`}</small></span></button>${cuerpo}`;
     if (cat.id === "nuestro") cuerpo = cuerpoNuestro(lista, tienda, o, grilla, tieneYa);
-    container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-barra">\n        <div class="tb-linea"><div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>${pestanas}</div>\n        ${cat.id === "nuestro" ? o.filtros || "" : ""}\n      </div>\n      ${cuerpo}\n      <div class="tienda-ayuda">${faltan ? "New things arrive every week ♥ " : ""}Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n    </div>`;
+    container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-barra">\n        <div class="tb-linea"><div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>${pestanas}</div>\n        ${cat.id === "nuestro" ? o.filtros || "" : filtrosCasa}\n      </div>\n      ${cuerpo}\n      <div class="tienda-ayuda">${faltan ? "New things arrive every week ♥ " : ""}Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n    </div>`;
 }
 
 export function renderProgress(container, mascota, lugaresReg) {

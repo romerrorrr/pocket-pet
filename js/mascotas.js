@@ -1,0 +1,275 @@
+const T = (id, nombre) => ({
+    id: id,
+    nombre: nombre
+});
+
+export const MASCOTAS = {
+    gato: {
+        especie: "Cat",
+        w: 22,
+        vel: 20,
+        comidas: [ "pescado", "leche", "bao" ],
+        bola: "ovillo",
+        vara: "pluma",
+        truco: "voltereta",
+        trucoNombre: "Backflip",
+        pieles: [ T("negro", "Midnight"), T("atigrado", "Ginger"), T("gris", "Blue gray"), T("siames", "Siamese"), T("calico", "Calico"), T("blanco", "Snow") ]
+    },
+    perro: {
+        especie: "Dog",
+        w: 22,
+        vel: 26,
+        comidas: [ "hueso", "bao", "zanahoria" ],
+        bola: "pelota",
+        vara: "mariposa",
+        truco: "rodar",
+        trucoNombre: "Roll over",
+        pieles: [ T("shiba", "Shiba"), T("negro", "Black & tan"), T("crema", "Cream"), T("husky", "Husky"), T("chocolate", "Cocoa"), T("dalmata", "Dalmatian") ]
+    },
+    serpiente: {
+        especie: "Snake",
+        w: 32,
+        vel: 8,
+        comidas: [ "huevo", "manzana", "bao" ],
+        bola: "pelota",
+        vara: "mariposa",
+        truco: "baile",
+        trucoNombre: "Dance",
+        pieles: [ T("blanca", "White snake"), T("verde", "Green snake"), T("coral", "Coral"), T("maiz", "Sunset"), T("lavanda", "Lavender"), T("dorada", "Golden") ]
+    },
+    panda: {
+        especie: "Panda",
+        w: 24,
+        vel: 12,
+        comidas: [ "bambu", "manzana", "bao" ],
+        bola: "pelota",
+        vara: "mariposa",
+        truco: "rodar",
+        trucoNombre: "Somersault",
+        pieles: [ T("clasico", "Classic"), T("qinling", "Qinling"), T("rojo", "Red panda"), T("tinta", "Ink blue"), T("sakura", "Sakura"), T("bambu", "Bamboo") ]
+    },
+    dragon: {
+        especie: "Baby dragon",
+        w: 30,
+        vel: 20,
+        comidas: [ "pitaya", "bao", "pescado" ],
+        bola: "pelota",
+        vara: "perla",
+        truco: "nube",
+        trucoNombre: "Cloud dance",
+        pieles: [ T("jade", "Jade"), T("festivo", "Festival red"), T("imperial", "Imperial gold"), T("rio", "River blue"), T("durazno", "Peach blossom"), T("estrella", "Starry night") ]
+    }
+};
+
+export const PRECIO_PIEL = 80;
+
+export const NIVELES = [ 0, 10, 28, 54, 90, 140 ];
+
+export const COSITAS = [ "pescado", "hueso", "huevo", "yuzu", "zanahoria", "bambu", "bao", "manzana", "pitaya", "leche", "pelota", "ovillo", "pluma", "perla", "mariposa", "esponja", "ducha", "mano", "truco", "moda", "patita" ];
+
+export const NOMBRE_COSITA = {
+    pescado: "Fish",
+    hueso: "Bone",
+    huevo: "Egg",
+    yuzu: "Yuzu",
+    zanahoria: "Carrot",
+    bambu: "Bamboo",
+    bao: "Bun",
+    manzana: "Apple",
+    pitaya: "Dragon fruit",
+    leche: "Milk",
+    pelota: "Ball",
+    ovillo: "Yarn",
+    pluma: "Feather",
+    perla: "Pearl",
+    mariposa: "Butterfly"
+};
+
+const CUIDADOS = {
+    mimo: [ 1, 4 ],
+    comida: [ 2, 3 ],
+    bano: [ 4, 1 ],
+    juego: [ 1, 6 ]
+};
+
+const DESEOS = [ "comida", "bano", "juego", "mimo" ];
+
+const clave = t => {
+    const d = new Date(t);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+export const esMascota = id => Object.prototype.hasOwnProperty.call(MASCOTAS, id);
+
+export class Mascotas {
+    constructor() {
+        this.fichas = {};
+    }
+    ficha(id) {
+        if (!this.fichas[id]) this.fichas[id] = {
+            nombre: "",
+            piel: MASCOTAS[id].pieles[0].id,
+            pieles: [],
+            pts: 0,
+            hoy: {
+                dia: "",
+                por: {},
+                deseo: false
+            },
+            limpia: 0
+        };
+        return this.fichas[id];
+    }
+    piel(id) {
+        return esMascota(id) ? this.fichas[id] ? this.fichas[id].piel : MASCOTAS[id].pieles[0].id : null;
+    }
+    nombre(id, porDefecto = MASCOTAS[id].especie) {
+        return this.fichas[id] && this.fichas[id].nombre || porDefecto;
+    }
+    nivel(id) {
+        const p = this.fichas[id] ? this.fichas[id].pts : 0;
+        let n = 0;
+        while (n + 1 < NIVELES.length && p >= NIVELES[n + 1]) n++;
+        return n;
+    }
+    avance(id) {
+        const n = this.nivel(id), p = this.ficha(id).pts;
+        return n >= NIVELES.length - 1 ? 1 : (p - NIVELES[n]) / (NIVELES[n + 1] - NIVELES[n]);
+    }
+    tienePiel(id, piel) {
+        const L = MASCOTAS[id].pieles, i = L.findIndex(p => p.id === piel);
+        return i === 0 || i === L.length - 1 && this.nivel(id) >= 5 || this.ficha(id).pieles.includes(piel);
+    }
+    esRegalo(id, piel) {
+        const L = MASCOTAS[id].pieles;
+        return L[L.length - 1].id === piel;
+    }
+    ponerPiel(id, piel) {
+        if (!esMascota(id) || !MASCOTAS[id].pieles.some(p => p.id === piel) || !this.tienePiel(id, piel)) return false;
+        this.ficha(id).piel = piel;
+        return true;
+    }
+    _hoy(id, ahora) {
+        const f = this.ficha(id), d = clave(ahora);
+        if (f.hoy.dia !== d) f.hoy = {
+            dia: d,
+            por: {},
+            deseo: false
+        };
+        return f.hoy;
+    }
+    deseo(id, ahora = Date.now()) {
+        const h = this._hoy(id, ahora);
+        if (h.deseo) return null;
+        let n = 0;
+        for (const c of h.dia + id) n = n * 31 + c.charCodeAt(0) >>> 0;
+        return DESEOS[n % DESEOS.length];
+    }
+    cuidar(id, que, ahora = Date.now()) {
+        const h = this._hoy(id, ahora), f = this.ficha(id), antes = this.nivel(id);
+        const [vale, tope] = CUIDADOS[que] || [ 0, 0 ];
+        const deseado = this.deseo(id, ahora) === que;
+        let pts = 0;
+        if ((h.por[que] || 0) < tope) {
+            h.por[que] = (h.por[que] || 0) + 1;
+            pts = vale;
+        }
+        if (deseado) {
+            h.deseo = true;
+            pts += 3;
+        }
+        f.pts += pts;
+        if (que === "bano") f.limpia = ahora;
+        const nivel = this.nivel(id);
+        return {
+            pts: pts,
+            deseado: deseado,
+            subio: nivel > antes ? nivel : 0
+        };
+    }
+    brilla(id, ahora = Date.now()) {
+        const f = this.fichas[id];
+        return !!f && ahora - (f.limpia || 0) < 6 * 36e5;
+    }
+    aObjeto() {
+        return this.fichas;
+    }
+    static desdeObjeto(datos) {
+        const m = new Mascotas;
+        if (!datos || typeof datos !== "object") return m;
+        for (const id of Object.keys(MASCOTAS)) {
+            const d = datos[id];
+            if (!d || typeof d !== "object") continue;
+            const f = m.ficha(id), ids = MASCOTAS[id].pieles.map(p => p.id);
+            if (typeof d.nombre === "string") f.nombre = d.nombre.slice(0, 12);
+            if (Array.isArray(d.pieles)) f.pieles = [ ...new Set(d.pieles.filter(p => ids.includes(p))) ];
+            f.pts = Number.isFinite(d.pts) ? Math.max(0, Math.floor(d.pts)) : 0;
+            f.limpia = Number.isFinite(d.limpia) ? d.limpia : 0;
+            if (d.hoy && typeof d.hoy.dia === "string" && d.hoy.por && typeof d.hoy.por === "object") {
+                f.hoy = {
+                    dia: d.hoy.dia,
+                    por: {},
+                    deseo: d.hoy.deseo === true
+                };
+                for (const k of Object.keys(CUIDADOS)) if (Number.isFinite(d.hoy.por[k])) f.hoy.por[k] = d.hoy.por[k];
+            }
+            if (typeof d.piel === "string") m.ponerPiel(id, d.piel);
+        }
+        return m;
+    }
+}
+
+const tiras = new Map, cuadros = new Map;
+
+export const rutaTira = (id, piel) => `assets/mascotas/p_${id}_${piel}.png`;
+
+export function tira(id, piel) {
+    const k = `${id}_${piel}`;
+    if (!tiras.has(k)) {
+        const i = new Image;
+        i.src = rutaTira(id, piel);
+        tiras.set(k, i);
+    }
+    return tiras.get(k);
+}
+
+export function cuadroDe(id, pose, ahora = 0) {
+    const alt = ms => Math.floor(ahora / ms) % 2;
+    switch (pose) {
+      case "camina":
+        return 6 + (id === "serpiente" ? Math.floor(ahora / 120) % 6 : Math.floor(ahora / (id === "perro" ? 120 : 150)) % 4);
+
+      case "duerme":
+        return 4 + alt(1100);
+
+      case "contento":
+        return 3;
+
+      case "parpadeo":
+        return 2;
+
+      case "otro":
+        return 1;
+    }
+    return 0;
+}
+
+export function cuadroPiel(id, piel, n) {
+    if (!esMascota(id)) return null;
+    const i = tira(id, piel || MASCOTAS[id].pieles[0].id);
+    if (!i.complete || !i.naturalWidth) return null;
+    const k = `${id}_${piel}_${n}`;
+    if (!cuadros.has(k)) {
+        const w = MASCOTAS[id].w, c = document.createElement("canvas");
+        c.width = w;
+        c.height = i.naturalHeight;
+        c.getContext("2d").drawImage(i, -w * n, 0);
+        cuadros.set(k, c);
+    }
+    return cuadros.get(k);
+}
+
+export function vistaMascota(id, piel, k = 2, clase = "") {
+    const w = MASCOTAS[id].w, n = id === "serpiente" ? 12 : 10;
+    return `<span class="mv-mini ${clase}" style="width:${w * k}px;height:${26 * k}px"><img src="${rutaTira(id, piel)}" alt="" draggable="false" style="width:${w * n * k}px" /></span>`;
+}

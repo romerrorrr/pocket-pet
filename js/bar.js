@@ -920,11 +920,12 @@ export function iniciarBar(contenedor, opts) {
                     ml: 1.5
                 });
                 mix.chispas.push({
-                    x: L.W * mix.px + (Math.random() - .5) * 16,
-                    y: 44,
-                    vy: 60,
+                    x: L.W * mix.px + (Math.random() - .5) * 8,
+                    y: 88,
+                    vy: 50,
                     c: I.c,
-                    v: 1
+                    v: 1,
+                    s: 1
                 });
                 if (n < q) return luego(cae, Math.max(90, 420 / q));
                 tachar(x);
@@ -1021,8 +1022,8 @@ export function iniciarBar(contenedor, opts) {
     }
     function destellos(n) {
         for (let i = 0; i < n; i++) mix.chispas.push({
-            x: L.W * mix.px + (Math.random() - .5) * 60,
-            y: 60 + Math.random() * 60,
+            x: L.W * mix.px + (Math.random() - .5) * 40,
+            y: 92 + Math.random() * 40,
             vx: (Math.random() - .5) * 40,
             vy: -20 - Math.random() * 40,
             c: uno([ [ 255, 226, 130 ], [ 255, 170, 190 ], [ 255, 255, 240 ] ]),
@@ -1054,12 +1055,12 @@ export function iniciarBar(contenedor, opts) {
                 sonar("hielo");
                 vibrar(12);
                 for (let k = 0; k < 4; k++) mix.chispas.push({
-                    x: L.W * mix.px + (Math.random() - .5) * 30,
-                    y: 40,
-                    vy: 90,
+                    x: L.W * mix.px + (Math.random() - .5) * 14,
+                    y: 84,
+                    vy: 60,
                     c: [ 226, 244, 255 ],
                     v: .8,
-                    s: 3
+                    s: 2
                 });
                 if (g.n >= g.meta) hecho();
             } else if (g.t === "majar") {
@@ -1084,7 +1085,7 @@ export function iniciarBar(contenedor, opts) {
                     sonar("agitar");
                     vibrar(8);
                 }
-                mix.dy = Math.max(-16, Math.min(16, mix.dy + dy / L.escala * .8));
+                mix.dy = Math.max(-12, Math.min(12, mix.dy + dy / L.escala * .8));
                 mix.dx = Math.max(-10, Math.min(10, mix.dx + dx / L.escala * .6));
                 mix.mezcla = g.v;
                 ult = [ e.clientX, e.clientY ];
@@ -1262,7 +1263,7 @@ export function iniciarBar(contenedor, opts) {
     tmp.width = 64;
     tmp.height = 100;
     const tg = tmp.getContext("2d");
-    function ponerVaso(tipo, estado, x, base, esc = 2, giro = 0) {
+    function ponerVaso(tipo, estado, x, base, esc = 1, giro = 0) {
         tg.setTransform(1, 0, 0, 1, 0, 0);
         tg.clearRect(0, 0, 64, 100);
         tg.translate(0, 16);
@@ -1301,8 +1302,8 @@ export function iniciarBar(contenedor, opts) {
     }
     function dibujarMezcla(t, dt, W) {
         mix.px = W < 380 ? .43 : .44;
-        const X = Math.round(W * mix.px), B = 141, c = mix.c;
-        ctx.fillStyle = "rgba(20,10,20,.38)";
+        const X = Math.round(W * mix.px), B = 140, c = mix.c;
+        ctx.fillStyle = "rgba(20,10,20,.3)";
         ctx.fillRect(0, 0, W, 137);
         const v = mix.verter;
         if (v) {
@@ -1366,7 +1367,7 @@ export function iniciarBar(contenedor, opts) {
         });
         if (mix.listo) {
             const f = Math.min(1, (t - mix.tListo) / 300), sube = Math.round(Math.sin(f * Math.PI) * 6);
-            brilloAtras(X, 90, t);
+            brilloAtras(X, 116, t);
             ponerVaso(c.v, estadoFinal(c, t), X, B - sube);
         } else if (mix.colando) {
             const k = mix.colando;
@@ -1385,7 +1386,7 @@ export function iniciarBar(contenedor, opts) {
                 t: t
             }, X, B);
             if (k.t < .95) {
-                if (f > 0 && f < 1) chorro(X, 34, B - altoVaso(c.v) * 2 + 26, c.col, t);
+                if (f > 0 && f < 1) chorro(X, B - altoVaso(c.v) - 26, B - altoVaso(c.v) + 14, c.col, t);
                 ponerVaso(mix.trabajo, {
                     capas: k.capas.map(q => ({
                         ...q,
@@ -1395,7 +1396,7 @@ export function iniciarBar(contenedor, opts) {
                     col: c.col,
                     mezcla: 1,
                     t: t
-                }, X + 62, 104, 1.5, -Math.min(1, k.t * 5) * 1.75);
+                }, X + 36, B - altoVaso(c.v) - 4, 1, -Math.min(1, k.t * 5) * 1.75);
             }
             if (k.t >= 1.05) {
                 mix.colando = null;
@@ -1420,20 +1421,20 @@ export function iniciarBar(contenedor, opts) {
                 e.pon = null;
                 e.hojas = c.hojas;
             }
-            if (!enVaso) ponerVaso(mix.vaso, {}, X + 80, 141, 1);
+            if (!enVaso) ponerVaso(mix.vaso, {}, X + 44, B, 1);
             if (g && g.t === "revolver") cuchara(X, B, tipo, g, true);
             ponerVaso(tipo, e, X + mix.dx, B + mix.dy);
             if (g && g.t === "revolver") cuchara(X, B, tipo, g, false);
-            if (g && g.t === "majar") palo(ctx, X, B - 92 + Math.round((g.y > .5 ? 1 - g.y : g.y) * 2 * 22) - 22, 88);
+            if (g && g.t === "majar") palo(ctx, X, B - 60 + Math.round((g.y > .5 ? 1 - g.y : g.y) * 2 * 11), 46, 1);
         } else if (mix.vaso) ponerVaso(mix.vaso, {}, X, B); else sombraVaso(X, B, t);
         if (v && tipo) {
-            const cae = mix.sosten && v.fin < 2, img = envase(v.k), y = 34, alto = B - altoVaso(tipo) * 2;
+            const cae = mix.sosten && v.fin < 2, img = envase(v.k), y = B - altoVaso(tipo) - 14, alto = B - altoVaso(tipo);
             v.g = (v.g || 0) + ((cae ? -1.72 : -1.05) - (v.g || 0)) * Math.min(1, dt * 14);
-            if (cae && v.g < -1.45) chorro(X, y + 6, [ "coctelera", "cobre", "julep", "barro" ].includes(tipo) ? alto + 5 : B - 14 - nivel(tipo) * 2, ING[v.k].c, t);
+            if (cae && v.g < -1.45) chorro(X, y + 3, [ "coctelera", "cobre", "julep", "barro" ].includes(tipo) ? alto + 3 : B - 7 - nivel(tipo), ING[v.k].c, t);
             ctx.save();
-            ctx.translate(X + 2, y);
+            ctx.translate(X + 1, y);
             ctx.rotate(v.g);
-            ctx.drawImage(img, -24, -2 - bocaDe(v.k) * 2, 48, 92);
+            ctx.drawImage(img, -12, -1 - bocaDe(v.k));
             ctx.restore();
         }
         if (g && g.v != null) {
@@ -1445,7 +1446,7 @@ export function iniciarBar(contenedor, opts) {
             q.vy += (q.g || 160) * dt;
             q.x += (q.vx || 0) * dt;
             q.y += q.vy * dt;
-            if (q.y > B - 20 && !q.g) q.v = 0;
+            if (q.y > B - 10 && !q.g) q.v = 0;
             ctx.fillStyle = `rgba(${q.c.join(",")},${Math.max(0, Math.min(1, q.v * 2)).toFixed(2)})`;
             const s = q.s || 2;
             ctx.fillRect(Math.round(q.x), Math.round(q.y), s, s);
@@ -1455,7 +1456,7 @@ export function iniciarBar(contenedor, opts) {
     const nivel = tipo => Math.min(altoVaso(tipo) * .8, mix.capas.reduce((n, q) => n + q.ml, 0) / (TOPE[tipo] || 200) * 38);
     function chorro(x, y0, y1, c, t) {
         for (let y = Math.round(y0); y < y1; y++) {
-            const w = (y + Math.floor(t / 40)) % 7 < 2 ? 2 : 4;
+            const w = (y + Math.floor(t / 40)) % 7 < 2 ? 1 : 2;
             ctx.fillStyle = `rgb(${c.join(",")})`;
             ctx.fillRect(Math.round(x - w / 2), y, w, 1);
             ctx.fillStyle = "rgba(255,255,255,.45)";
@@ -1463,7 +1464,7 @@ export function iniciarBar(contenedor, opts) {
         }
         for (let k = 0; k < 3; k++) {
             ctx.fillStyle = `rgba(${c.join(",")},.9)`;
-            ctx.fillRect(Math.round(x + Math.sin(t / 60 + k * 2) * 7), Math.round(y1 - 2 - Math.abs(Math.cos(t / 70 + k)) * 7), 2, 2);
+            ctx.fillRect(Math.round(x + Math.sin(t / 60 + k * 2) * 4), Math.round(y1 - 1 - Math.abs(Math.cos(t / 70 + k)) * 4), 1, 1);
         }
     }
     function brilloAtras(x, y, t) {
@@ -1472,26 +1473,26 @@ export function iniciarBar(contenedor, opts) {
             ctx.fillStyle = k % 2 ? "rgba(255,214,130,.20)" : "rgba(255,240,200,.12)";
             ctx.beginPath();
             ctx.moveTo(x, y);
-            ctx.lineTo(x + Math.cos(a - .13) * 130, y + Math.sin(a - .13) * 130);
-            ctx.lineTo(x + Math.cos(a + .13) * 130, y + Math.sin(a + .13) * 130);
+            ctx.lineTo(x + Math.cos(a - .13) * 84, y + Math.sin(a - .13) * 84);
+            ctx.lineTo(x + Math.cos(a + .13) * 84, y + Math.sin(a + .13) * 84);
             ctx.fill();
         }
     }
     function sombraVaso(x, b, t) {
         ctx.fillStyle = `rgba(255,226,160,${(.16 + .08 * Math.sin(t / 300)).toFixed(2)})`;
-        for (let k = 0; k < 4; k++) ctx.fillRect(x - 30 + k * 4, b - 4 + k, 60 - k * 8, 1);
+        for (let k = 0; k < 4; k++) ctx.fillRect(x - 16 + k * 3, b - 3 + k, 32 - k * 6, 1);
     }
     function cuchara(x, b, tipo, g, atras) {
         const s = Math.sin(g.a), c = Math.cos(g.a);
         if (atras !== s < 0) return;
-        const px = Math.round(x + c * 13), arr = b - altoVaso(tipo) * 2 - 30, ab = b - 14 + Math.round(s * 3);
+        const px = Math.round(x + c * 6), arr = b - altoVaso(tipo) - 16, ab = b - 7 + Math.round(s * 1.5);
         for (let y = arr; y < ab; y++) {
             const f = (y - arr) / (ab - arr), q = Math.round(px + (x - px) * -.35 * (1 - f));
             ctx.fillStyle = (y >> 1) % 3 ? "#d8e0ea" : "#8c98a8";
-            ctx.fillRect(q, y, 2, 1);
+            ctx.fillRect(q, y, 1, 1);
         }
         ctx.fillStyle = "#e85c5c";
-        ctx.fillRect(Math.round(px + (x - px) * -.35) - 2, arr - 5, 6, 6);
+        ctx.fillRect(Math.round(px + (x - px) * -.35) - 1, arr - 3, 3, 3);
     }
     const bocas = {};
     function bocaDe(k) {

@@ -32,7 +32,17 @@ const ACC_MANTOU = {
     bufanda: "tienda/acc_bufanda_mantou.png",
     lentes: "tienda/acc_lentes_mantou.png",
     gafascorazon: "tienda/acc_gafascorazon_mantou.png",
-    gafasfiesta: "tienda/acc_gafasfiesta_mantou.png"
+    gafasfiesta: "tienda/acc_gafasfiesta_mantou.png",
+    ruana: "tienda/acc_ruana_mantou.png",
+    sombrero: "tienda/acc_sombrero_mantou.png",
+    vueltiao: "tienda/acc_vueltiao_mantou.png",
+    aguadeno: "tienda/acc_aguadeno_mantou.png",
+    gorrofiesta: "tienda/acc_gorrofiesta_mantou.png",
+    boina: "tienda/acc_boina_mantou.png",
+    antenas: "tienda/acc_antenas_mantou.png",
+    jade: "tienda/acc_jade_mantou.png",
+    pinzakoi: "tienda/acc_pinzakoi_mantou.png",
+    buganvilla: "tienda/acc_buganvilla_mantou.png"
 };
 
 Object.assign(ACC_MANTOU, ACC_MANTOU_SEMANALES);
