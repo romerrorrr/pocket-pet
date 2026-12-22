@@ -1,5 +1,7 @@
 import * as E from "./fiesta_escena.js";
 
+import { PECES_V130, NOTAS_V130 } from "./pecesNuevos.js";
+
 import { PECES_SEMANALES, PECES_HD_SEMANALES, NOTAS_PECES_SEMANALES } from "./semanal.js";
 
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
@@ -1253,7 +1255,23 @@ export const PECES = [ {
     }
 } ];
 
-export const PECES_HD = new Set([ "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo", "gancho", "canjo", "dormilon", "pez_hielo", "huagu", "gan", "caracol", "rana_arroz", "lata_te", "remo", "picuda", "vizcaina", "barbudo", "liso", "agujeta", "pacora", "iguana", "sardinata", "tinto", "guacharaca" ]);
+(function sumarV130() {
+    const tot = {}, cnt = {};
+    const clave = p => p.lugar + p.rareza;
+    for (const p of PECES) if (!p.mitico && p.peso > 0) {
+        tot[clave(p)] = (tot[clave(p)] || 0) + p.peso;
+        cnt[clave(p)] = (cnt[clave(p)] || 0) + 1;
+    }
+    for (const p of PECES_V130) PECES.push({
+        ...p,
+        peso: (tot[clave(p)] || 1) / (cnt[clave(p)] || 1)
+    });
+    const nuevo = {};
+    for (const p of PECES) if (!p.mitico && p.peso > 0) nuevo[clave(p)] = (nuevo[clave(p)] || 0) + p.peso;
+    for (const p of PECES) if (!p.mitico && p.peso > 0 && tot[clave(p)]) p.peso *= tot[clave(p)] / nuevo[clave(p)];
+})();
+
+export const PECES_HD = new Set([ ...PECES_V130.map(p => p.id), "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo", "gancho", "canjo", "dormilon", "pez_hielo", "huagu", "gan", "caracol", "rana_arroz", "lata_te", "remo", "picuda", "vizcaina", "barbudo", "liso", "agujeta", "pacora", "iguana", "sardinata", "tinto", "guacharaca" ]);
 
 PECES.push(...PECES_SEMANALES);
 
@@ -1797,6 +1815,8 @@ const NOTAS_ESPECIALES = {
     lata_te: "Smells like Longjing ♥",
     pez_hielo: "Clear as winter glass"
 };
+
+Object.assign(NOTAS_ESPECIALES, NOTAS_V130);
 
 Object.assign(NOTAS_ESPECIALES, NOTAS_PECES_SEMANALES);
 
@@ -2521,7 +2541,7 @@ export function iniciarPesca(contenedor, opts) {
         const nota = pez.id === "botella" ? NOTAS_BOTELLA[Math.floor(Math.random() * NOTAS_BOTELLA.length)] : pez.id === "almeja" ? "There's a pearl inside! ♥" : pez.id === "esmeralda" ? "Green as the Andes ♥" : NOTAS_ESPECIALES[pez.id] || "";
         const i = E.img(`pesca/pez_${pez.id}.png`);
         const hd = PECES_HD.has(pez.id);
-        const k = !E.listo(i) ? 3 : hd ? pez.rareza >= 5 ? 3 : Math.max(2, Math.min(3, Math.floor(130 / i.naturalWidth))) : Math.max(2, Math.min(4, Math.floor(84 / i.naturalWidth)));
+        const k = !E.listo(i) ? 3 : hd ? pez.rareza >= 5 ? Math.max(2, Math.min(3, Math.floor(232 / i.naturalWidth))) : Math.max(2, Math.min(3, Math.floor(130 / i.naturalWidth))) : Math.max(2, Math.min(4, Math.floor(84 / i.naturalWidth)));
         const w = E.listo(i) ? i.naturalWidth * k : 66;
         const clase = pez.rareza >= 5 ? "leyenda" : pez.rareza === 4 ? "epico" : pez.rareza === 3 ? "raro" : "";
         const cinta = pez.rareza >= 5 ? "LEGENDARY" : pez.rareza === 4 ? "SUPER RARE" : pez.rareza === 3 ? "RARE" : "";

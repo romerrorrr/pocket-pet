@@ -58,7 +58,7 @@ import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
-import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS } from "./pesca.js";
+import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -4009,6 +4009,11 @@ function abrirLibroPeces() {
     const viejo = document.getElementById("libro-hoja");
     if (viejo) viejo.remove();
     if (!pescaReg.vistos) pescaReg.vistos = {};
+    const ahoraMismo = {
+        momento: momentoDePesca(new Date),
+        lluvia: Clima.llueve(Clima.tipo()),
+        estacion: estacionDe(new Date)
+    };
     const datosLibro = PECES.map(p => ({
         id: p.id,
         hd: PECES_HD.has(p.id),
@@ -4017,6 +4022,11 @@ function abrirLibroPeces() {
         nombre: p.nombre,
         lugar: p.lugar,
         rareza: p.rareza,
+        cuando: p.cuando || null,
+        ahora: pezDisponible(p, {
+            ...ahoraMismo,
+            lugar: p.lugar
+        }),
         pista: pistaDe(p),
         grande: pescaReg.grande[p.id] || 0,
         n: pescaReg.libro[p.id] || 0,
@@ -4029,14 +4039,92 @@ function abrirLibroPeces() {
         hoja.remove();
     };
     const detalle = document.getElementById("libro-detalle");
+    const fl = {
+        lugar: "lago",
+        r: "todos",
+        c: "todos",
+        falta: false,
+        pag: 0
+    };
+    const pasa = t => (fl.r === "todos" || t.dataset.r === fl.r) && (fl.c === "todos" || (fl.c === "ahora" ? t.dataset.ahora === "1" : t.dataset.c.split(" ").includes(fl.c))) && (!fl.falta || t.classList.contains("sin"));
+    const claseDe = t => t.classList.contains("mitico") || t.classList.contains("leyenda") ? "leyendas" : `r${t.dataset.r}`;
+    const pintarLibro = () => {
+        const lista = hoja.querySelector(`[data-libro-pagina="${fl.lugar}"]`);
+        const tiles = [ ...lista.querySelectorAll("[data-pez]") ];
+        const cols = Math.max(3, Math.floor((lista.clientWidth + 4) / 96));
+        const alto = Math.max(168, parseFloat(getComputedStyle(lista).maxHeight) || 168);
+        const paginas = [ [] ];
+        let usado = 0, seccion = null, enFila = 0;
+        for (const t of tiles.filter(pasa)) {
+            const s = claseDe(t), grande = s === "leyendas";
+            const porFila = grande ? Math.max(1, Math.floor(cols / 2)) : cols;
+            const nueva = s !== seccion;
+            if (nueva || enFila >= porFila) {
+                const fila = grande ? 143 : 71;
+                if (usado + fila + (nueva ? 25 : 0) > alto + 5 && paginas[paginas.length - 1].length) {
+                    paginas.push([]);
+                    usado = 25;
+                } else if (nueva) usado += 25;
+                usado += fila;
+                seccion = s;
+                enFila = 0;
+            }
+            enFila++;
+            paginas[paginas.length - 1].push(t);
+        }
+        fl.pag = Math.max(0, Math.min(fl.pag, paginas.length - 1));
+        const ver = new Set(paginas[fl.pag]), secciones = new Set(paginas[fl.pag].map(claseDe));
+        for (const t of tiles) t.classList.toggle("oculto", !ver.has(t));
+        for (const h of lista.querySelectorAll(".libro-seccion")) h.classList.toggle("oculto", !secciones.has(h.dataset.tier));
+        document.getElementById("libro-vacio").classList.toggle("oculto", ver.size > 0);
+        document.getElementById("libro-num").textContent = `${fl.pag + 1} / ${paginas.length}`;
+        document.getElementById("libro-ant").disabled = fl.pag === 0;
+        document.getElementById("libro-sig").disabled = fl.pag >= paginas.length - 1;
+        lista.scrollTop = 0;
+    };
+    for (const grupo of [ "r", "c" ]) for (const b of hoja.querySelectorAll(`[data-lf-${grupo}]`)) b.addEventListener("click", () => {
+        Sonido.sonar("tocar");
+        fl[grupo] = b.getAttribute(`data-lf-${grupo}`);
+        fl.pag = 0;
+        for (const o of hoja.querySelectorAll(`[data-lf-${grupo}]`)) {
+            o.classList.toggle("puesto", o === b);
+            o.setAttribute("aria-pressed", String(o === b));
+        }
+        pintarLibro();
+    });
+    const bFalta = hoja.querySelector("[data-lf-falta]");
+    bFalta.addEventListener("click", () => {
+        Sonido.sonar("tocar");
+        fl.falta = !fl.falta;
+        fl.pag = 0;
+        bFalta.classList.toggle("puesto", fl.falta);
+        bFalta.setAttribute("aria-pressed", String(fl.falta));
+        pintarLibro();
+    });
+    document.getElementById("libro-ant").addEventListener("click", () => {
+        Sonido.sonar("tocar");
+        fl.pag--;
+        pintarLibro();
+    });
+    document.getElementById("libro-sig").addEventListener("click", () => {
+        Sonido.sonar("tocar");
+        fl.pag++;
+        pintarLibro();
+    });
     for (const b of hoja.querySelectorAll("[data-libro-lugar]")) {
         b.addEventListener("click", () => {
             Sonido.sonar("tocar");
             detalle.classList.add("oculto");
             for (const o of hoja.querySelectorAll("[data-libro-lugar]")) o.classList.toggle("puesto", o === b);
             for (const pg of hoja.querySelectorAll("[data-libro-pagina]")) pg.classList.toggle("oculto", pg.dataset.libroPagina !== b.dataset.libroLugar);
+            fl.lugar = b.dataset.libroLugar;
+            fl.pag = 0;
+            pintarLibro();
         });
     }
+    pintarLibro();
+    queueMicrotask(pintarLibro);
+    setTimeout(pintarLibro, 60);
     for (const b of hoja.querySelectorAll("[data-pez]")) {
         b.addEventListener("click", () => {
             const p = datosLibro.find(x => x.id === b.dataset.pez);
