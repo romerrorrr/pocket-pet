@@ -1,3 +1,5 @@
+import * as Tele from "./tele.js";
+
 import { mascotaEn } from "./fiesta_escena.js";
 
 import { ANIM_SEMANALES, DONDE_SEMANALES } from "./semanal.js";
@@ -64,14 +66,108 @@ const MUEBLES_FONDO = {
 
 const FUNCIONAN = new Set([ "heladera", "tele", "mesita", "radio", "balde", "farol", "corcho", "calendario", "botiquin", "camara" ]);
 
-const LUCES = {
-    farol: [ 58, 1 ],
-    luces: [ 34, .7 ],
-    farolitos: [ 34, .7 ],
-    estufa: [ 40, .8 ],
-    chimenea: [ 70, 1 ],
-    tele: [ 30, .5 ]
+const CALIDA = [ 255, 200, 138 ], ROJA = [ 255, 146, 104 ], FUEGO = [ 255, 158, 88 ], FRIA = [ 160, 198, 255 ], ROSA = [ 255, 118, 178 ];
+
+const farolDe = (color, y = 26) => ({
+    focos: [ [ 10, y, 74, color, 1 ] ],
+    emite: [ [ 0, 9, 20, 40 ] ]
+});
+
+const lamparaDe = (x0, y0, x1, y1, color = CALIDA) => ({
+    focos: [ [ (x0 + x1) / 2, (y0 + y1) / 2 + 2, 64, color, 1 ] ],
+    emite: [ [ x0, y0, x1, y1, 1 ] ]
+});
+
+const FOCOS = {
+    "depto:farol": farolDe(CALIDA, 24),
+    "te:farol": farolDe(ROJA, 22),
+    "bote:farol": farolDe(CALIDA, 24),
+    "cabana:farol": farolDe(CALIDA, 24),
+    "finca:farol": farolDe(CALIDA, 23),
+    "guatape:farol": farolDe(CALIDA),
+    "cartagena:farol": farolDe(CALIDA),
+    "chunjie:farol": farolDe(ROJA, 22),
+    "x:depto_ventana": lamparaDe(14, 58, 27, 69),
+    "x:te_ventana": lamparaDe(8, 56, 18, 69),
+    "x:bote_ventana": lamparaDe(12, 56, 18, 71),
+    "x:cabana_ventana": lamparaDe(11, 61, 19, 71),
+    "x:finca_ventana": lamparaDe(17, 60, 23, 73),
+    "x:guatape_ventana": lamparaDe(7, 58, 21, 68),
+    "x:cartagena_ventana": lamparaDe(8, 58, 22, 68),
+    "x:chunjie_ventana": lamparaDe(14, 56, 28, 69, ROJA),
+    "x:cabana_pino": {
+        focos: [ [ 12, 36, 34, CALIDA, .7 ] ],
+        emite: [ [ 0, 0, 24, 58, 1 ] ]
+    },
+    "m:mueble_lampara": {
+        focos: [ [ 11, 11, 66, CALIDA, 1 ] ],
+        emite: [ [ 1, 0, 20, 16 ] ]
+    },
+    "m:mueble_farol_pie": {
+        focos: [ [ 9, 17, 56, ROJA, 1 ] ],
+        emite: [ [ 1, 5, 14, 27 ] ]
+    },
+    "m:nc_china_farol_seda": {
+        focos: [ [ 10, 18, 54, ROJA, 1 ] ],
+        emite: [ [ 1, 6, 18, 29 ] ]
+    },
+    "m:nc_china_farol_palacio": {
+        focos: [ [ 11, 17, 58, CALIDA, 1 ] ],
+        emite: [ [ 4, 9, 18, 26 ] ]
+    },
+    "m:nc_co_lampara_mimbre": {
+        focos: [ [ 14, 25, 62, CALIDA, 1 ] ],
+        emite: [ [ 2, 9, 26, 26 ] ]
+    },
+    "m:nc_co_farol": {
+        focos: [ [ 17, 22, 50, CALIDA, 1 ] ],
+        emite: [ [ 13, 15, 22, 29 ] ]
+    },
+    "m:nc_cozy_lampara_arco": {
+        focos: [ [ 36, 14, 66, CALIDA, 1 ] ],
+        emite: [ [ 29, 4, 43, 17 ] ]
+    },
+    "m:nc_cozy_luces_fotos": {
+        focos: [ 5, 18, 31, 43, 56, 69 ].map(x => [ x, 9, 20, CALIDA, .55 ]),
+        emite: [ [ 0, 2, 73, 8, 640 ] ]
+    },
+    "m:nc_cozy_neon": {
+        focos: [ [ 17, 14, 48, ROSA, .85 ] ],
+        emite: [ [ 2, 4, 31, 26, 1 ] ]
+    },
+    "m:nc_cozy_dosel": {
+        focos: [ [ 28, 34, 26, CALIDA, .5 ], [ 41, 38, 34, CALIDA, .7 ], [ 54, 34, 26, CALIDA, .5 ] ],
+        emite: [ [ 35, 36, 49, 41, 600 ] ]
+    },
+    "m:nc_cozy_escritorio": {
+        focos: [ [ 13, 10, 30, CALIDA, .85 ], [ 28, 14, 22, FRIA, .5 ] ],
+        emite: [ [ 9, 2, 17, 8 ], [ 19, 9, 35, 17, 1 ] ]
+    },
+    luces: {
+        focos: [ 6, 18, 29, 40, 52, 64 ].map(x => [ x, 6, 20, CALIDA, .8 ]),
+        emite: [ [ 0, 0, 69, 8, 1 ] ]
+    },
+    farolitos: {
+        focos: [ 8, 22, 36, 50 ].map(x => [ x, 9, 30, ROJA, .85 ]),
+        emite: [ [ 3, 4, 55, 16 ] ]
+    },
+    estufa: {
+        focos: [ [ 11, 19, 44, FUEGO, .9 ] ],
+        emite: [ [ 5, 14, 17, 22 ] ]
+    },
+    chimenea: {
+        focos: [ [ 43, 90, 84, FUEGO, 1 ] ],
+        emite: [ [ 19, 72, 65, 102, 1 ] ]
+    },
+    tele: {
+        focos: [ [ 27, 26, 46, FRIA, .95 ] ],
+        emite: [ [ 8, 11, 45, 34 ] ]
+    }
 };
+
+const focosDe = c => c && (FOCOS[c.id] || FOCOS[c.base]) || null;
+
+const seApaga = c => !!focosDe(c) && !c.usa;
 
 const RECUERDOS = new Set([ "westlake", "longjing", "lingyin", "leifeng" ]);
 
@@ -111,7 +207,10 @@ export class NuestroCuarto {
             id: p.id,
             x: Math.round(p.x),
             y: Math.round(p.y),
-            f: !!p.f
+            f: !!p.f,
+            ...p.o ? {
+                o: true
+            } : {}
         }));
         for (const k of [ "pared", "zocalo", "piso" ]) if (o.estilo && (NOMBRE_ESTILO[o.estilo[k]] || NC_ESTILO_NOMBRE[o.estilo[k]])) c.estilo[k] = o.estilo[k];
         c.piezas = c.piezas.map(p => ({
@@ -256,7 +355,7 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
             src: d.arte,
             nombre: d.nombre,
             de: "Decoration",
-            pestana: DECOS_PLANTA.has(d.id) ? "Plants" : DECOS_TECHO.has(d.id) ? "Lights" : "Decor",
+            pestana: DECOS_PLANTA.has(d.id) ? "Plants" : FOCOS[d.id] ? "Lights" : "Decor",
             donde: donde,
             base: d.id,
             anim: an ? {
@@ -279,6 +378,20 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
     L.estilos = estilos;
     return L;
 }
+
+const ICO = {
+    deshacer: 8,
+    estilo: 9,
+    disenos: 10,
+    decorar: 11,
+    listo: 12,
+    voltear: 13,
+    adelante: 14,
+    atras: 15,
+    guardar: 16,
+    filtro: 17,
+    volver: 18
+};
 
 export function abrirNuestroCuarto(o) {
     const cat = new Map(o.catalogo.map(c => [ c.id, c ]));
@@ -374,7 +487,8 @@ export function abrirNuestroCuarto(o) {
     };
     const raiz = document.createElement("div");
     raiz.className = "nc";
-    raiz.innerHTML = `\n      <div class="nc-escena"><canvas width="${W}" height="${H}"></canvas></div>\n      <div class="nc-arriba">\n        <button class="nc-btn" data-nc="cerrar" aria-label="Back">‹</button>\n        <span class="nc-titulo">✦ OUR ROOM ✦</span>\n        <span class="nc-barrita oculto">\n          <button class="nc-btn" data-nc="voltear">↔ Flip</button>\n          <button class="nc-btn" data-nc="adelante">▲ Front</button>\n          <button class="nc-btn" data-nc="atras">▼ Back</button>\n          <button class="nc-btn" data-nc="guardar">⌂ Put away</button>\n        </span>\n        <span class="nc-esp"></span>\n        <button class="nc-btn" data-nc="deshacer">↶ Undo</button>\n        <button class="nc-btn rosa" data-nc="estilo">✿ Style</button>\n        <button class="nc-btn" data-nc="disenos">▤ Layouts</button>\n        <button class="nc-btn verde" data-nc="editar">✎ Decorate</button>\n        <button class="nc-btn verde" data-nc="listo">✓ Done</button>\n      </div>\n      <div class="nc-cajon"></div>`;
+    const ic = id => `<i class="ico" style="--i:${ICO[id]}" aria-hidden="true"></i>`;
+    raiz.innerHTML = `\n      <div class="nc-escena"><canvas width="${W}" height="${H}"></canvas></div>\n      <div class="nc-lado izq">\n        <button class="nc-bt" data-nc="cerrar" aria-label="Back">${ic("volver")}</button>\n        <button class="nc-bt" data-nc="deshacer">${ic("deshacer")}<span>Undo</span></button>\n      </div>\n      <div class="nc-lado der">\n        <button class="nc-bt verde" data-nc="editar">${ic("decorar")}<span>Decorate</span></button>\n        <button class="nc-bt verde" data-nc="listo">${ic("listo")}<span>Done</span></button>\n        <button class="nc-bt" data-nc="estilo">${ic("estilo")}<span>Style</span></button>\n        <button class="nc-bt" data-nc="disenos">${ic("disenos")}<span>Layouts</span></button>\n      </div>\n      <span class="nc-barrita oculto">\n        <button class="nc-bt" data-nc="voltear">${ic("voltear")}<span>Flip</span></button>\n        <button class="nc-bt" data-nc="adelante">${ic("adelante")}<span>Front</span></button>\n        <button class="nc-bt" data-nc="atras">${ic("atras")}<span>Back</span></button>\n        <button class="nc-bt" data-nc="guardar">${ic("guardar")}<span>Put away</span></button>\n      </span>\n      <div class="nc-cajon"></div>`;
     document.body.appendChild(raiz);
     const canvas = raiz.querySelector("canvas");
     const ctx = canvas.getContext("2d");
@@ -476,8 +590,11 @@ export function abrirNuestroCuarto(o) {
                 ctx.scale(-1, 1);
             } else ctx.translate(p.x, p.y);
             ctx.drawImage(dd, sx, 0, fw, fh, ox, oy, fw, fh);
-            if (ci.base === "chimenea") llamas(18, 66, 101);
+            if (ci.base === "chimenea" && !p.o) llamas(18, 66, 101);
             ctx.restore();
+            if (ci.base === "tele" && !st.editando) Tele.dibujar(ctx, p.f ? p.x + w - 46 : p.x + 8, p.y + 11, performance.now(), {
+                noche: nocheAhora() === 1
+            });
             if (st.editando && i === st.sel) {
                 ctx.strokeStyle = st.arrastre ? libre(p) ? "#7ce07c" : "#ff6060" : "#f0c860";
                 ctx.setLineDash([ 2, 2 ]);
@@ -486,7 +603,20 @@ export function abrirNuestroCuarto(o) {
                 ctx.setLineDash([]);
             }
         }
-        if (!st.editando) noche();
+        if (!st.editando) {
+            noche();
+            if (nocheAhora()) cosas.forEach((c, k) => {
+                if (!c.a || c.a.tipo !== "personaje" || c.a.quien !== "baozi") return;
+                const tapa = cosas.slice(k + 1).some(o => {
+                    const q = o.p || {
+                        x: o.a.x - 20,
+                        y: o.a.pie - 50
+                    }, [w, h] = o.p ? tam(o.p.id) : [ 40, 50 ];
+                    return q.x < c.a.x + 34 && q.x + w > c.a.x - 34 && q.y < c.a.pie && q.y + h > c.a.pie - 70;
+                });
+                if (!tapa) dibujarActor(c.a);
+            });
+        }
         for (const c of corazones) {
             const t = (performance.now() - c.t0) / 1e3;
             if (t > 1.2) continue;
@@ -555,7 +685,7 @@ export function abrirNuestroCuarto(o) {
     });
     const nocheAhora = () => {
         const h = (new Date).getHours();
-        return h >= 19 || h < 6 ? 1 : h >= 17 ? .45 : 0;
+        return h >= 19 || h < 5 ? 1 : h >= 17 || h < 8 ? .45 : 0;
     };
     function dibujarActor(a) {
         if (a.tipo === "personaje") {
@@ -611,46 +741,100 @@ export function abrirNuestroCuarto(o) {
             }
         }
     }
-    const oscuro = document.createElement("canvas");
-    oscuro.width = W;
-    oscuro.height = H;
+    const BAY = [ 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 ];
+    let luzHecha = null;
+    const datosDe = new Map;
+    function pixelesDe(i) {
+        if (!listo(i)) return null;
+        if (!datosDe.has(i.src)) {
+            const c = document.createElement("canvas");
+            c.width = i.naturalWidth;
+            c.height = i.naturalHeight;
+            const x = c.getContext("2d");
+            x.drawImage(i, 0, 0);
+            datosDe.set(i.src, x.getImageData(0, 0, c.width, c.height).data);
+        }
+        return datosDe.get(i.src);
+    }
+    function hacerLuz(n) {
+        const manana = (new Date).getHours() < 12;
+        const clave = `${n}|${manana}|${cuarto.piezas.map(p => `${p.id},${p.x},${p.y},${p.f ? 1 : 0}${p.o ? "o" : ""}`).join(";")}`;
+        if (luzHecha && luzHecha.clave === clave && !luzHecha.falta) return luzHecha;
+        const amb = n === 1 ? [ 78, 80, 124 ] : manana ? [ 206, 180, 184 ] : [ 190, 150, 144 ];
+        const R = new Float32Array(W * H * 3), B = new Float32Array(W * H * 3), libreDeLuz = new Uint8Array(W * H);
+        let falta = false;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            const k = (y * W + x) * 3, vx = (x - W / 2) / (W / 2), vy = (y - H * .45) / (H * .6);
+            const q = Math.floor(Math.max(0, Math.min(1, vx * vx * .6 + vy * vy * .7 - .35)) * 3 + (BAY[y % 4 * 4 + x % 4] / 16 - .47) * .45) / 3;
+            for (let c = 0; c < 3; c++) R[k + c] = amb[c] * (1 - .3 * Math.max(0, q));
+        }
+        for (const p of cuarto.piezas) {
+            const c = cat.get(p.id);
+            if (!c) continue;
+            const [w, h] = tam(p.id), px = x => p.f ? p.x + w - 1 - x : p.x + x;
+            if (c.base === "ventana" || c.deNoche) {
+                const dia = pixelesDe(img(c.src)), otra = pixelesDe(img(c.src.replace(".png", n === 1 ? "_noche.png" : "_atardecer.png")));
+                if (!dia || !otra) falta = true; else for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                    const o = (y * w + x) * 4, X = px(x), Y = p.y + y;
+                    if (dia[o + 3] < 200 || X < 0 || X >= W || Y < 0 || Y >= H) continue;
+                    const cambia = Math.abs(dia[o] - otra[o]) + Math.abs(dia[o + 1] - otra[o + 1]) + Math.abs(dia[o + 2] - otra[o + 2]) > 6;
+                    const ciudad = c.id === "m:nc_ventana_ciudad" && x > 5 && x < w - 6 && y > 13 && y < h - 8;
+                    libreDeLuz[Y * W + X] = cambia || ciudad ? 1 : 0;
+                }
+            }
+            const foco = p.o ? null : focosDe(c);
+            if (!foco) continue;
+            const arte = pixelesDe(img(c.src));
+            if (!arte) falta = true;
+            for (const [x0, y0, x1, y1, claro] of foco.emite) for (let y = y0; y <= Math.min(y1, h - 1); y++) for (let x = x0; x <= Math.min(x1, w - 1); x++) {
+                const X = px(x), Y = p.y + y, o = (y * w + x) * 4;
+                if (!arte || X < 0 || X >= W || Y < 0 || Y >= H || c.base !== "chimenea" && arte[o + 3] < 200) continue;
+                if (claro && c.base !== "chimenea" && arte[o] + arte[o + 1] + arte[o + 2] < (claro > 1 ? claro : 520)) continue;
+                libreDeLuz[Y * W + X] = 1;
+            }
+            for (const [fx, fy, rad, col, f] of foco.focos) {
+                const X0 = px(fx), Y0 = p.y + fy, fuerza = f * (n === 1 ? 1 : .55);
+                for (let y = Math.max(0, Math.floor(Y0 - rad)); y < Math.min(H, Y0 + rad); y++) for (let x = Math.max(0, Math.floor(X0 - rad)); x < Math.min(W, X0 + rad); x++) {
+                    const d = Math.hypot(x - X0, (y - Y0) * 1.12) / rad;
+                    if (d >= 1) continue;
+                    const t = BAY[y % 4 * 4 + x % 4] / 16 - .47, k = (y * W + x) * 3;
+                    const q = Math.max(0, Math.min(1, Math.floor(Math.pow(1 - d, 1.2) * fuerza * 1.6 * 5 + t * .9) / 5));
+                    const b = Math.max(0, Math.min(3, Math.floor((1 - d / .62) * 3 + t * .5 + .15)));
+                    for (let c = 0; c < 3; c++) {
+                        if (q) R[k + c] += (Math.max(R[k + c], col[c]) - R[k + c]) * q;
+                        if (b) B[k + c] = Math.max(B[k + c], col[c] * .05 * b * fuerza);
+                    }
+                }
+            }
+        }
+        const lienzo = v => {
+            const c = document.createElement("canvas");
+            c.width = W;
+            c.height = H;
+            const x = c.getContext("2d"), im = x.createImageData(W, H);
+            for (let k = 0; k < W * H; k++) {
+                for (let c = 0; c < 3; c++) im.data[k * 4 + c] = v(k, c);
+                im.data[k * 4 + 3] = 255;
+            }
+            x.putImageData(im, 0, 0);
+            return c;
+        };
+        luzHecha = {
+            clave: clave,
+            falta: falta,
+            sombra: lienzo((k, c) => libreDeLuz[k] ? 255 : R[k * 3 + c]),
+            brillo: lienzo((k, c) => libreDeLuz[k] ? 0 : B[k * 3 + c])
+        };
+        return luzHecha;
+    }
     function noche() {
         const n = nocheAhora();
         if (!n) return;
-        const g = oscuro.getContext("2d");
-        g.globalCompositeOperation = "source-over";
-        g.clearRect(0, 0, W, H);
-        g.fillStyle = `rgba(14,12,40,${.62 * n})`;
-        g.fillRect(0, 0, W, H);
-        g.globalCompositeOperation = "destination-out";
-        const focos = [];
-        for (const p of cuarto.piezas) {
-            const c = cat.get(p.id);
-            const l = c && (c.luz || LUCES[c.base]);
-            if (!l) continue;
-            const [w, h] = tam(p.id);
-            if (c.luz) {
-                focos.push([ p.x + w / 2, p.y + c.luz[2], c.luz[0], c.luz[1] ]);
-                continue;
-            }
-            focos.push([ p.x + w / 2, p.y + (c.id === "m:mueble_lampara" ? 8 : c.id === "m:mueble_farol_pie" ? 15 : c.base === "farol" ? h * .7 : h / 2), l[0], l[1] ]);
-        }
-        for (const [x, y, r, k] of focos) {
-            const gr = g.createRadialGradient(x, y, 2, x, y, r);
-            gr.addColorStop(0, `rgba(0,0,0,${k})`);
-            gr.addColorStop(1, "rgba(0,0,0,0)");
-            g.fillStyle = gr;
-            g.fillRect(x - r, y - r, r * 2, r * 2);
-        }
-        ctx.drawImage(oscuro, 0, 0);
-        ctx.globalCompositeOperation = "lighter";
-        for (const [x, y, r, k] of focos) {
-            const gr = ctx.createRadialGradient(x, y, 1, x, y, r * .8);
-            gr.addColorStop(0, `rgba(255,190,110,${.22 * k * n})`);
-            gr.addColorStop(1, "rgba(255,190,110,0)");
-            ctx.fillStyle = gr;
-            ctx.fillRect(x - r, y - r, r * 2, r * 2);
-        }
+        const luz = hacerLuz(n);
+        ctx.globalCompositeOperation = "multiply";
+        ctx.drawImage(luz.sombra, 0, 0);
+        ctx.globalCompositeOperation = "screen";
+        ctx.drawImage(luz.brillo, 0, 0);
         ctx.globalCompositeOperation = "source-over";
     }
     let ultimo = performance.now(), vivo = true;
@@ -684,6 +868,7 @@ export function abrirNuestroCuarto(o) {
     }
     function pintarUI() {
         raiz.classList.toggle("editando", st.editando);
+        for (const q of [ "estilo", "disenos" ]) raiz.querySelector(`[data-nc="${q}"]`).classList.toggle("on", st.editando && st.panel === q);
         barrita.classList.toggle("oculto", !(st.editando && st.sel >= 0));
         if (!st.editando) {
             cajon.innerHTML = "";
@@ -716,7 +901,13 @@ export function abrirNuestroCuarto(o) {
             };
             const lista = o.catalogo.filter(c => (st.pestana === "All" || c.pestana === st.pestana) && enTema(c)).sort((a, b) => (ORDEN_TEMA[a.tema] ?? 5) - (ORDEN_TEMA[b.tema] ?? 5));
             const cuantos = t => o.catalogo.filter(c => (t === "All" || c.pestana === t) && enTema(c)).length;
-            cajon.innerHTML = `<div class="nc-tabs">${PESTANAS.filter(t => t === "All" || t === st.pestana || cuantos(t)).map(t => `<button class="nc-tab ${t === st.pestana ? "on" : ""}" data-tab="${t}">${t}<small>${cuantos(t)}</small></button>`).join("")}</div>\n              <div class="nc-temas">${TEMAS_FILTRO.map(([id, n]) => `<button class="nc-tema ${id === st.tema ? "on" : ""} tema-${id}" data-tema="${id}">${n}</button>`).join("")}</div>\n              <div class="nc-items">${lista.length ? lista.map(c => `<button class="nc-item ${c.placa ? "placa" : ""}" data-poner="${c.id}">${usados.get(c.id) ? `<i>×${usados.get(c.id)}</i>` : ""}<span class="nc-pic"><img src="${o.arte(c.src)}" alt=""></span><b>${c.nombre}</b><small class="tema-${c.tema}">${c.de}</small></button>`).join("") : `<span class="nc-vacio">${st.pestana === "Fishing" ? "Catch fish to hang them here ♥" : "Nothing here yet"}</span>`}</div>`;
+            const nombreTema = (TEMAS_FILTRO.find(([id]) => id === st.tema) || [ "", "" ])[1];
+            const filtrado = st.pestana !== "All" || st.tema !== "todos";
+            const antes = cajon.querySelector(".nc-items"), corrido = antes && antes.dataset.de === st.pestana + st.tema ? antes.scrollLeft : 0;
+            cajon.innerHTML = `${st.filtros ? `<div class="nc-filtros"><div class="nc-tabs">${PESTANAS.filter(t => t === "All" || t === st.pestana || cuantos(t)).map(t => `<button class="nc-tab ${t === st.pestana ? "on" : ""}" data-tab="${t}">${t}<small>${cuantos(t)}</small></button>`).join("")}</div><div class="nc-temas">${TEMAS_FILTRO.map(([id, n]) => `<button class="nc-tema ${id === st.tema ? "on" : ""} tema-${id}" data-tema="${id}">${n}</button>`).join("")}</div></div>` : ""}<div class="nc-fila"><button class="nc-bt nc-embudo ${st.filtros ? "abierto" : ""} ${filtrado ? "activo" : ""}" data-filtros="1" aria-expanded="${!!st.filtros}">${ic("filtro")}<span>${st.pestana === "All" ? st.tema === "todos" ? "Filter" : nombreTema : st.pestana}</span></button><div class="nc-items">${lista.length ? lista.map(c => `<button class="nc-item ${c.placa ? "placa" : ""}" data-poner="${c.id}">${usados.get(c.id) ? `<i>×${usados.get(c.id)}</i>` : ""}<span class="nc-pic"><img src="${o.arte(c.src)}" alt=""></span><b>${c.nombre}</b><small class="tema-${c.tema}">${c.de}</small></button>`).join("") : `<span class="nc-vacio">${st.pestana === "Fishing" ? "Catch fish to hang them here ♥" : "Nothing here yet"}</span>`}</div></div>`;
+            const ahora = cajon.querySelector(".nc-items");
+            ahora.dataset.de = st.pestana + st.tema;
+            ahora.scrollLeft = corrido;
         }
         pintar();
     }
@@ -857,6 +1048,13 @@ export function abrirNuestroCuarto(o) {
                 raiz.remove();
                 o.alCerrar && o.alCerrar();
                 o.alUsar(c.base);
+            } else if (c && seApaga(c)) {
+                const p = cuarto.piezas[i];
+                if (p.o) delete p.o; else p.o = true;
+                sonar(p.o ? "tecla" : "guardado");
+                avisar(p.o ? "Lights off" : "Lights on ♥");
+                o.alGuardar(cuarto);
+                pintar();
             }
             return;
         }
@@ -910,6 +1108,11 @@ export function abrirNuestroCuarto(o) {
     raiz.addEventListener("click", e => {
         const b = e.target.closest("button");
         if (!b) return;
+        if (b.dataset.filtros) {
+            st.filtros = !st.filtros;
+            sonar("tecla");
+            return pintarUI();
+        }
         if (b.dataset.tab) {
             st.pestana = b.dataset.tab;
             sonar("tecla");

@@ -126,7 +126,7 @@ function giro(s, paso, H) {
     }
     const chispas = el(s, "g", {});
     const cuenta = letrero(H, s, "", 14, 24, "start");
-    H.ayuda("Swirl the pan in circles so every bun passes over the flame · tap Done when they're all golden");
+    H.ayuda("Swirl the pan in circles · Done when all are golden");
     let th = 0, ult = null, prev = null, quieto = 0;
     Object.assign(H.g, {
         tipo: "giro",
@@ -257,7 +257,7 @@ function inclinar(s, paso, H) {
         b: 0
     });
     letrero(H, s, "steam", 208, 190, "start");
-    H.ayuda("Press and point where the batter should run · cover every corner of the tray before the steam sets it");
+    H.ayuda("Press where the batter should run · cover every corner");
     let pos = [ 150, 100 ], obj = null, prev = null, tiempo = 0;
     Object.assign(H.g, {
         tipo: "inclinar",
@@ -410,7 +410,7 @@ function rasparRollo(s, paso, H) {
         vertical: true,
         rojo: .2
     });
-    H.ayuda("Push the scraper up the sheet in one smooth stroke · keep the speed in the green so it rolls without tearing");
+    H.ayuda("Push the scraper up in one stroke · speed in the green");
     let y = Y0 - 4, activo = false, ultT = 0, ultY = 0, v = 0;
     const lecturas = [];
     Object.assign(H.g, {
@@ -539,7 +539,7 @@ function envolver(s, paso, H) {
         "stroke-width": 2.5,
         opacity: 0
     });
-    H.ayuda("Fold the lotus leaf: drag each corner to the middle, in the order shown (1 → 4)");
+    H.ayuda("Drag each corner to the middle, in order (1 → 4)");
     let paso_ = 0, toma = null;
     const notas = [];
     Object.assign(H.g, {
@@ -683,7 +683,7 @@ function inflar(s, paso, H) {
         "stroke-width": 2
     });
     const grietas = el(s, "g", {});
-    H.ayuda("Press the ball against the oil and let go, again and again · it puffs up a bit each time · stop on the ring");
+    H.ayuda("Press and let go, again and again, until it fills the ring");
     let r = R0, ap = false, t0 = 0, aplast = 0, rotas = 0, prev = null, ang = 0;
     Object.assign(H.g, {
         tipo: "inflar",
@@ -898,7 +898,7 @@ function cachetes(s, paso, H) {
     }
     const puntos = el(s, "g", {});
     const cuenta = letrero(H, s, "0 / 4", 14, 24, "start");
-    H.ayuda("Give each mantou two rosy cheeks · tap one side, then the same spot on the other side (mirror)");
+    H.ayuda("Tap one cheek, then the same spot on the other side");
     const taps = [];
     const notas = [];
     Object.assign(H.g, {
@@ -1041,7 +1041,7 @@ function levantar(s, paso, H) {
     });
     const gotas = el(s, "g", {});
     const cuenta = letrero(H, s, `0 / ${N}`, 286, 24, "end");
-    H.ayuda("Grab noodles from the pot, lift them high above the line so they drain, then let go over the bowl");
+    H.ayuda("Lift the noodles above the line, then drop them in the bowl");
     let toma = false, maxAlto = 999, hechos = 0;
     const notas = [];
     Object.assign(H.g, {
@@ -1214,7 +1214,7 @@ function cucharaPlana(s, paso, H) {
         "stroke-width": 1
     });
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Slide the flat spoon across just under the surface, left to right · stay between the green lines for thin silky layers");
+    H.ayuda("Slide left to right, between the two green lines");
     let pts = null, dentro = 0, total = 0, hechos = 0;
     const notas = [];
     cuchara.setAttribute("transform", `translate(30 ${SUP - 14})`);
@@ -1561,7 +1561,7 @@ function equilibrar(s, paso, H) {
         fill: TINTA
     });
     letrero(H, s, "taste", 150, 20);
-    H.ayuda("The plums keep steeping sour · tap SWEET or SOUR a little at a time (it takes a moment to dissolve) · taste when it's in the green");
+    H.ayuda("Tap SWEET or SOUR, little by little, until it's in the green");
     let v = -.35, obj = -.35, prev = null, toques = 0;
     Object.assign(H.g, {
         tipo: "equilibrar",
@@ -1707,7 +1707,7 @@ function deslizarHuevo(s, paso, H) {
         a: .85,
         b: 1
     });
-    H.ayuda("The arepa bobs in the oil · press to pour the egg and slide your finger to keep the cup right over the slit");
+    H.ayuda("Hold to pour the egg and keep the cup right over the slit");
     let tx = 150, vertiendo = false, lleno = 0, regadoN = 0, prev = null, ax = 150;
     Object.assign(H.g, {
         tipo: "deslizar",
@@ -1804,7 +1804,7 @@ function desmoronar(s, paso, H) {
         });
     }
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Rub each piece of cheese between your fingers (back and forth) until it's fine crumbs · don't overwork it into paste");
+    H.ayuda("Rub each piece into fine crumbs · then Next");
     let ult = null, dir = 0, activo = null;
     const notas = [];
     Object.assign(H.g, {
@@ -1962,7 +1962,7 @@ function hervorSuave(s, paso, H) {
         stroke: TINTA,
         "stroke-width": 1.5
     });
-    H.ayuda("Hold to turn the flame up, let go to turn it down · keep the milk at a gentle simmer (green) until the bar fills · never let it boil over");
+    H.ayuda("Hold for more flame · keep the milk in the green");
     let temp = .4, ap = false, prev = null, tiempo = 0, bien = 0, regada = 0, empezo = false;
     Object.assign(H.g, {
         tipo: "hervor",
@@ -2089,7 +2089,7 @@ function pulsos(s, paso, H) {
     });
     letrero(H, s, "motor", 229, 44);
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Pulse, don't hold: short presses crush the ice · holding too long melts it and heats the motor");
+    H.ayuda("Short presses! Holding melts the ice");
     let ap = false, t0 = 0, calor = 0, prev = null, ang = 0, malos = 0, pulsosN = 0;
     Object.assign(H.g, {
         tipo: "pulsos",
@@ -2209,7 +2209,7 @@ function chicharron(s, paso, H) {
         });
     }
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Each piece cooks at its own pace · tap it to flip when the bottom turns golden · then once more for the other side");
+    H.ayuda("Tap a piece when its bottom is golden · then the other side");
     const color = p => p <= 1 ? mezcla("rgb(250,226,200)", "rgb(214,140,50)", p) : mezcla("rgb(214,140,50)", "rgb(60,34,20)", (p - 1) / .5);
     let prev = null;
     Object.assign(H.g, {
@@ -2457,7 +2457,7 @@ function armarBandeja(s, paso, H) {
         t.c.dib(t.g, .62);
     }
     const cuenta = letrero(H, s, `0 / ${COSAS.length}`, 14, 24, "start");
-    H.ayuda("Build the bandeja: drag each thing from the tray to its own spot on the plate (the egg goes on the rice)");
+    H.ayuda("Drag each thing to its shadow on the plate");
     let toma = null, errores = 0;
     const notas = [];
     Object.assign(H.g, {

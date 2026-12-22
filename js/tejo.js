@@ -381,7 +381,9 @@ export function iniciarTejo(contenedor, opts) {
     let fondoListo = false;
     function fondo(W) {
         const imgF = E.img("juegos/tejo_fondo.png");
-        const ok = E.listo(imgF);
+        const horaV = document.documentElement.dataset.momento || "atardecer";
+        const vent = horaV === "atardecer" ? null : E.img(`juegos/tejo_ventana_${horaV}.png`);
+        const ok = E.listo(imgF) && (!vent || E.listo(vent));
         if (fondoC && fondoC.width === W && fondoListo === ok) return fondoC;
         fondoListo = ok;
         fondoC = document.createElement("canvas");
@@ -393,7 +395,10 @@ export function iniciarTejo(contenedor, opts) {
             g.fillRect(Math.round(x), Math.round(y), w, h);
         };
         const cx = Math.round(W / 2);
-        if (ok) g.drawImage(imgF, cx - 210, 0); else px(0, 0, W, ALTO, "rgb(118,78,48)");
+        if (ok) {
+            g.drawImage(imgF, cx - 210, 0);
+            if (vent) g.drawImage(vent, cx - 176, 13);
+        } else px(0, 0, W, ALTO, "rgb(118,78,48)");
         for (let y = CAJ.y0 - 4; y <= CAJ.y1 + 2; y++) {
             const t = (y - (CAJ.y0 - 4)) / (CAJ.y1 - CAJ.y0 + 6);
             const m = CAJ.top + 4 + (CAJ.bot - CAJ.top) * t;

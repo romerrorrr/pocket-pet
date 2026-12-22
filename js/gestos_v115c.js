@@ -54,7 +54,7 @@ function escaldarMasa(s, paso, H) {
         stroke: "rgb(250,250,252)",
         "stroke-width": 2
     });
-    letrero(H, s, "tap the kettle →", 232, 26, "end");
+    letrero(H, s, "tap →", 226, 26, "end");
     const palillos = el(s, "g", {
         opacity: 0
     });
@@ -75,7 +75,7 @@ function escaldarMasa(s, paso, H) {
         "stroke-width": 3
     });
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Tap the kettle for a splash of hot water, then stir in circles with the chopsticks until it turns into flakes · then the next splash");
+    H.ayuda("Tap the kettle, stir into flakes · 3 times");
     let chorros = 0, mezclado = 1, ult = null, grumos = 0, giro = 0;
     const pinta = () => {
         charco.setAttribute("rx", ((1 - mezclado) * 34).toFixed(1));
@@ -192,7 +192,7 @@ function bocaTigre(s, paso, H) {
     });
     const pliegues = el(s, "g", {});
     const rotos = el(s, "g", {});
-    H.ayuda("Drop the red bean ball into the dough cup, then drag in circles around the edge to close it like a tiger's mouth · gently!");
+    H.ayuda("Drop the ball in the cup, then circle the edge to close it");
     let fase = 0, pos = [ 252, 54 ], toma = false, ult = null, cierre = 0, roturas = 0, nPos = 3, prev = null, giroAc = 0, v = 0;
     Object.assign(H.g, {
         tipo: "boca_tigre",
@@ -321,7 +321,7 @@ function rebozarSesamo(s, paso, H) {
     });
     const enBola = el(bola, "g", {});
     const cuenta = letrero(H, s, `0%`, 14, 24, "start");
-    H.ayuda("Roll the ball around the tray to pick up the sesame seeds · gently, too fast and they bounce off");
+    H.ayuda("Roll the ball over all the sesame · gently");
     let pos = [ 150, 110 ], toma = false, ult = null, ultT = 0, n = 0, rebotes = 0;
     bola.setAttribute("transform", `translate(${pos[0]} ${pos[1]})`);
     Object.assign(H.g, {
@@ -455,7 +455,7 @@ function escurrir(s, paso, H) {
         b: .15
     });
     letrero(H, s, "dripping", 136, 38, "start");
-    H.ayuda("Lift them out and hold the spoon still over the pot until the dripping stops, then move them onto the paper towel");
+    H.ayuda("Lift, hold still until it stops dripping, then to the plate");
     let pos = [ 90, 140 ], toma = false, quieto = 0, prev = null, ultP = null, manchado = 0;
     esp.setAttribute("transform", `translate(${pos[0]} ${pos[1]})`);
     Object.assign(H.g, {
@@ -590,7 +590,7 @@ function azucarRoca(s, paso, H) {
         "stroke-width": 2
     });
     const cuenta = letrero(H, s, "", 14, 24, "start");
-    H.ayuda("Tap a chunk to crack it in two · aim for pieces the size of the green box · tiny bits turn to powder");
+    H.ayuda("Tap chunks until they're the size of the green box");
     Object.assign(H.g, {
         tipo: "azucar",
         bot: () => {
@@ -706,7 +706,7 @@ function colar(s, paso, H) {
         "stroke-width": 4
     });
     const reg = el(s, "g", {});
-    H.ayuda("Drag down to tilt the pot and pour through the strainer · the strainer is slow: if it fills up it overflows");
+    H.ayuda("Drag down to pour · slow, the strainer can overflow");
     let ang = 0, olla_ = 1, col = 0, jar = 0, prev = null, desborde = 0, ap = false;
     Object.assign(H.g, {
         tipo: "colar",
@@ -815,7 +815,7 @@ function hieloJarra(s, paso, H) {
         "stroke-width": 1.2
     });
     letrero(H, s, "tap: ice", 250, 186);
-    H.ayuda("Tap the ice bucket to drop cubes in one by one · each cube raises the drink · stop right at the green line");
+    H.ayuda("Tap the ice, one cube at a time, up to the green line");
     let nivel = .58, n = 0;
     const pinta = () => {
         const h = 136 * Math.min(1.02, nivel);
@@ -907,7 +907,7 @@ function remojarHoja(s, paso, H) {
         vertical: true,
         rojo: .08
     });
-    H.ayuda("Drag the dry leaf down into the hot water and hold it there · lift it out when it's soft and bright green");
+    H.ayuda("Hold the leaf in the water · lift it out in the green");
     let pos = [ 150, 50 ], toma = false, k = 0, prev = null, dentro = false;
     hoja.setAttribute("transform", `translate(${pos[0]} ${pos[1]})`);
     Object.assign(H.g, {
@@ -1007,7 +1007,7 @@ function capas(s, paso, H) {
         };
     });
     const tarjeta = letrero(H, s, "", 14, 24, "start");
-    H.ayuda("Build the layers in order: rice, chicken, mushroom, sausage, rice · hold an ingredient to spoon it in (each layer as thick as one finger)");
+    H.ayuda("Hold the ingredient shown in “next” · one finger thick");
     let capa = 0, ap = null, grosor = 0, prev = null, y = 172, errores = 0;
     const notas = [];
     const act = () => {
@@ -1152,7 +1152,7 @@ function abrirHoja(s, paso, H) {
         abierta: false
     }));
     const cuenta = letrero(H, s, "", 14, 24, "start");
-    H.ayuda("Snip a cross along the two dashed lines, then pull each corner open");
+    H.ayuda("Swipe along the two dashed lines, then open each corner");
     let fase = 0, ini = null;
     const notas = [];
     Object.assign(H.g, {
@@ -1318,7 +1318,7 @@ function molerSoya(s, paso, H) {
         a: VA / 8,
         b: VB / 8
     });
-    H.ayuda("Turn the stone in steady circles · when the hole runs out of soybeans, tap the bowl to add more (grinding empty squeaks)");
+    H.ayuda("Turn the stone steadily · tap the bowl for more beans");
     let ult = null, ang = 0, giro = 0, carga = 1, hecho = 0, vacio = 0, prev = null, v = 0;
     Object.assign(H.g, {
         tipo: "molino",
@@ -1464,7 +1464,7 @@ function prensarBolsa(s, paso, H) {
         vertical: true,
         rojo: .12
     });
-    H.ayuda("Hold to press the cloth bag with the paddle · keep the pressure in the green so the soy milk flows · let go to ease off · fill to the line");
+    H.ayuda("Hold to press · needle in the green until the line");
     let pres = 0, ap = false, prev = null, sale = 0, rotura = 0;
     Object.assign(H.g, {
         tipo: "prensar",
@@ -1570,7 +1570,7 @@ function cuajar(s, paso, H) {
         vertical: true
     });
     const aviso = letrero(H, s, "", 150, 186);
-    H.ayuda("Hold the jug high (above the line) and pour it all in one go · don't stop halfway · then don't touch while it sets");
+    H.ayuda("Hold above the line and pour it all in one go · then wait");
     let ap = false, pos = [ 150, 40 ], lleno = 0, pausas = 0, bajo = 0, prev = null, fase = 0, reposo = 0, tocado = 0;
     Object.assign(H.g, {
         tipo: "cuajar",
@@ -1694,7 +1694,7 @@ function rebanarFino(s, paso, H) {
     });
     const lams = el(s, "g", {});
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("The pork slides toward the knife · swipe down (or tap) when just a thin slice sticks out past the blade, up to the green line");
+    H.ayuda("Tap when the pork reaches the green line");
     let borde = XK - 30, prev = null, ini = null;
     const notas = [];
     Object.assign(H.g, {
@@ -1781,7 +1781,7 @@ function pelarBambu(s, paso, H) {
         });
     }
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Peel the sheaths one by one: grab each at its base (green circle) and pull up toward the tip");
+    H.ayuda("Grab each one at the green circle and pull up");
     let toma = null, ini = null;
     const notas = [];
     Object.assign(H.g, {
@@ -1914,7 +1914,7 @@ function xuecai(s, paso, H) {
         rojo: .5
     });
     letrero(H, s, "wet", 268, 192);
-    H.ayuda("Rinse the pickled greens (tap the tap) to take out some salt, then hold to squeeze the water out · salt in the green, water down low");
+    H.ayuda("Tap to rinse until the salt is green · hold to squeeze dry");
     let sal = .95, agua = 0, ap = false, prev = null;
     Object.assign(H.g, {
         tipo: "xuecai",
@@ -2013,7 +2013,7 @@ function frijoles(s, paso, H) {
         opacity: 0
     });
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("The beans start sticking where the bottom gets too hot (red glow) · stir over each spot before it burns");
+    H.ayuda("Rub each red glow before it burns");
     let pos = null, hechos = 0, quemados = 0, prev = null, sig = .6, t0 = null, salieron = 0;
     const activos = [];
     Object.assign(H.g, {
@@ -2140,7 +2140,7 @@ function tajadas(s, paso, H) {
     }
     const cortesG = el(s, "g", {});
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Cut long diagonal slices: swipe along each dashed line, at the same angle");
+    H.ayuda("Swipe along each slanted line");
     let ini = null;
     const notas = [];
     Object.assign(H.g, {
@@ -2253,7 +2253,7 @@ function huevoFrito(s, paso, H) {
         "stroke-width": 1.5,
         opacity: 0
     });
-    H.ayuda("Spoon hot oil over the raw (grey) parts of the white until they set · not on the yolk! · take it out before the edges burn");
+    H.ayuda("Hold on the grey parts until they turn white · not the yolk!");
     let pos = null, prev = null, t0 = null, nublada = 0, tiempo = 0;
     Object.assign(H.g, {
         tipo: "huevo_frito",

@@ -1,0 +1,120 @@
+const VELO = {
+    nublado: "rgba(150,156,170,0.38)",
+    niebla: "rgba(200,204,212,0.55)",
+    llovizna: "rgba(110,120,140,0.42)",
+    lluvia: "rgba(80,90,112,0.5)",
+    tormenta: "rgba(50,56,78,0.6)",
+    nieve: "rgba(200,206,220,0.4)",
+    ventisca: "rgba(88,96,120,0.55)"
+};
+
+const VELO_NOCHE = {
+    nublado: "rgba(48,54,82,0.5)",
+    niebla: "rgba(96,104,130,0.5)",
+    llovizna: "rgba(40,48,76,0.5)",
+    lluvia: "rgba(30,36,60,0.55)",
+    tormenta: "rgba(18,22,42,0.6)",
+    nieve: "rgba(84,94,130,0.4)",
+    ventisca: "rgba(40,48,76,0.55)"
+};
+
+const azar = n => {
+    const s = Math.sin(n * 12.9898) * 43758.5453;
+    return s - Math.floor(s);
+};
+
+export function climaDe(cuarto, tipo) {
+    if (cuarto !== "cabana") return tipo;
+    return tipo === "lluvia" || tipo === "llovizna" ? "nieve" : tipo === "tormenta" ? "ventisca" : tipo;
+}
+
+export function ponerClimaAfuera(despuesDe, {tipo: tipo, momento: momento = "dia", mascara: mascara, w: w, h: h, clase: clase = ""}) {
+    if (!despuesDe || !VELO[tipo]) return null;
+    const lienzo = document.createElement("canvas");
+    lienzo.width = w;
+    lienzo.height = h;
+    lienzo.className = `clima-afuera ${clase}`;
+    lienzo.setAttribute("aria-hidden", "true");
+    despuesDe.after(lienzo);
+    const g = lienzo.getContext("2d"), noche = momento === "noche";
+    const vidrio = new Image;
+    vidrio.src = mascara;
+    const conRayos = tipo === "tormenta" || tipo === "ventisca";
+    const gotas = {
+        llovizna: 40,
+        lluvia: 90,
+        tormenta: 130
+    }[tipo] || 0, copos = tipo === "nieve" ? 80 : tipo === "ventisca" ? 130 : 0;
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let rayo = performance.now() + 2500, ultimo = 0;
+    const pintar = t => {
+        if (!lienzo.isConnected) return;
+        if (!quieto) requestAnimationFrame(pintar);
+        if (t - ultimo < 80 || !vidrio.complete || !vidrio.naturalWidth) return;
+        ultimo = t;
+        g.globalCompositeOperation = "source-over";
+        g.clearRect(0, 0, w, h);
+        g.fillStyle = (noche ? VELO_NOCHE : VELO)[tipo];
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = noche ? "rgb(34,38,62)" : conRayos ? "rgb(92,98,118)" : gotas ? "rgb(132,142,162)" : "rgb(176,184,200)";
+        for (let y = 0; y < 54; y += 2) {
+            g.globalAlpha = Math.min(.88, (54 - y) / 26) * (tipo === "nublado" || copos && tipo === "nieve" ? .85 : 1);
+            g.fillRect(0, y, w, 2);
+        }
+        g.globalAlpha = 1;
+        if (tipo !== "niebla") {
+            for (let k = 0; k < 9; k++) {
+                const cw = 34 + Math.floor(azar(k) * 34), cy = 9 + Math.floor(azar(k + 40) * 16), cx = Math.round((azar(k + 9) * (w + 90) + t / 700 * (1 + azar(k))) % (w + 90)) - 70;
+                g.fillStyle = noche ? "rgba(58,64,92,0.75)" : conRayos ? "rgba(62,68,88,0.75)" : "rgba(196,202,214,0.72)";
+                g.fillRect(cx + 6, cy - 4, cw - 18, 2);
+                g.fillRect(cx + 2, cy - 2, cw - 6, 2);
+                g.fillRect(cx, cy, cw, 4);
+                g.fillStyle = noche ? "rgba(38,42,68,0.75)" : conRayos ? "rgba(44,48,66,0.75)" : "rgba(160,168,186,0.72)";
+                g.fillRect(cx + 2, cy + 4, cw - 5, 2);
+            }
+        } else {
+            g.fillStyle = noche ? "rgba(130,138,164,0.22)" : "rgba(236,238,244,0.3)";
+            for (let k = 0; k < 16; k++) {
+                const cw = 90 + Math.floor(azar(k) * 90), cy = 30 + Math.floor(azar(k + 30) * 50), cx = Math.round((azar(k + 60) * (w + 200) + t / 900 * (.5 + azar(k))) % (w + 200)) - 190;
+                g.fillRect(cx + 14, cy - 3, cw - 28, 2);
+                g.fillRect(cx + 5, cy - 1, cw - 10, 2);
+                g.fillRect(cx, cy + 1, cw, 4);
+                g.fillRect(cx + 8, cy + 5, cw - 16, 2);
+            }
+        }
+        if (gotas) {
+            g.fillStyle = noche ? "rgba(150,168,214,0.7)" : "rgba(214,226,246,0.85)";
+            const alto = tipo === "llovizna" ? 2 : 4;
+            for (let i = 0; i < gotas; i++) {
+                const y = (azar(i) * h + t / 1e3 * 120 * (.7 + azar(i + 200) * .6)) % (h + 8) - 5;
+                const x = ((azar(i + 77) * w - y * .25) % w + w) % w;
+                g.fillRect(Math.round(x), Math.round(y), 1, alto);
+            }
+        }
+        if (copos) {
+            const fuerte = tipo === "ventisca";
+            g.fillStyle = noche ? "rgb(206,214,240)" : "rgb(250,252,255)";
+            for (let i = 0; i < copos; i++) {
+                const y = (azar(i) * h + t / 1e3 * (fuerte ? 34 : 12) * (.6 + azar(i + 200) * .8)) % h;
+                const x = ((azar(i + 77) * w - (fuerte ? y * .7 : 0) + Math.sin(t / 800 + i) * 3) % w + w) % w;
+                g.fillRect(Math.round(x), Math.round(y), i % 4 ? 1 : 2, i % 4 ? 1 : 2);
+            }
+        }
+        if (conRayos && !quieto && t > rayo) {
+            if (t < rayo + 160) {
+                g.fillStyle = "rgba(236,242,255,0.55)";
+                g.fillRect(0, 0, w, h);
+                g.fillStyle = "#fff";
+                let x = 60 + Math.floor(azar(Math.floor(rayo)) * (w - 120));
+                for (let y = 8; y < 56; y += 3) {
+                    x += azar(y + x) > .5 ? 2 : -2;
+                    g.fillRect(x, y, 2, 4);
+                }
+            } else rayo = t + 5e3 + Math.random() * 7e3;
+        }
+        g.globalCompositeOperation = "destination-in";
+        g.drawImage(vidrio, 0, 0);
+    };
+    if (quieto) vidrio.onload = () => pintar(performance.now() + 100); else requestAnimationFrame(pintar);
+    return lienzo;
+}

@@ -370,7 +370,9 @@ export function iniciarRana(contenedor, opts) {
     function fondo(W) {
         const f = E.img("juegos/rana_fondo.png");
         const m = E.img("juegos/rana_mesa.png");
-        const ok = E.listo(f) && E.listo(m);
+        const horaV = document.documentElement.dataset.momento || "atardecer";
+        const vent = horaV === "atardecer" ? null : E.img(`juegos/tejo_ventana_${horaV}.png`);
+        const ok = E.listo(f) && E.listo(m) && (!vent || E.listo(vent));
         if (fondoC && fondoC.width === W && fondoListo === ok) return fondoC;
         fondoListo = ok;
         fondoC = document.createElement("canvas");
@@ -382,6 +384,7 @@ export function iniciarRana(contenedor, opts) {
             g.fillStyle = "rgb(150,140,128)";
             g.fillRect(0, 0, W, ALTO);
         }
+        if (vent && E.listo(vent)) g.drawImage(vent, cx - 176, 13);
         if (E.listo(m)) g.drawImage(m, cx - 70, 40);
         return fondoC;
     }

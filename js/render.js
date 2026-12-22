@@ -83,6 +83,10 @@ function esLisa(foto) {
     return !!foto && typeof foto.dataUrl === "string" && foto.dataUrl.startsWith("data:image/jpeg");
 }
 
+const ICONOS_LUGAR = [ "nuevo", "comida", "ropa", "casa", "nuestro", "mascotas", "stickers", "jardin", "deshacer", "estilo", "disenos", "decorar", "listo", "voltear", "adelante", "atras", "guardar", "filtro", "volver", "sonido", "lugares", "ayuda", "respaldo", "restaurar", "fotos", "video" ];
+
+export const icono = id => `<i class="ico" style="--i:${ICONOS_LUGAR.indexOf(id)}" aria-hidden="true"></i>`;
+
 function encabezado(titulo, idVolver) {
     return `\n    <div class="encabezado-vista">\n      <button class="boton-volver" id="${idVolver}" aria-label="Back">${glifo("atras")}</button>\n      <div class="titulo-vista">${esc(titulo)}</div>\n    </div>`;
 }
@@ -402,7 +406,8 @@ export function renderCuaderno(container, pestana, contenido, estilo = null) {
 }
 
 export function htmlAjustes(sonidoOn, lugaresOn = true, {fotos: fotos = 0, conVideo: conVideo = false} = {}) {
-    return `\n    <div class="lista-journal">\n      <div class="subtitulo-lista">Sound</div>\n      <div class="fila-botones">\n        <button class="boton ${sonidoOn ? "" : "boton-fantasma"}" id="btn-ajuste-sonido">${glifo("nota")} Sound ${sonidoOn ? "ON" : "OFF"}</button>\n      </div>\n      <div class="subtitulo-lista">Diary map</div>\n      <div class="cuerpo-backup">Baozi remembers the places where you open the app and draws the map of your day. It stays only on this phone.</div>\n      <div class="fila-botones">\n        <button class="boton ${lugaresOn ? "" : "boton-fantasma"}" id="btn-ajuste-lugares">${glifo("pin")} Places ${lugaresOn ? "ON" : "OFF"}</button>\n      </div>\n      <div class="subtitulo-lista">Help</div>\n      <div class="fila-botones">\n        <button class="boton boton-fantasma" id="btn-ver-tutorial">How to play</button>\n      </div>\n      <div class="subtitulo-lista">Backup</div>\n      <div class="cuerpo-backup">\n        Baozi lives only on this phone. If the browser data gets cleared or you change phones,\n        a backup file is the only way to bring Baozi along.\n        <span class="tenue">(${conVideo ? "Your photos and our video go in it too." : "Your photos go in it too."})</span>\n      </div>\n      <div class="fila-botones">\n        <button class="boton" id="btn-exportar-backup">${glifo("check")} Save backup</button>\n        <label class="boton boton-fantasma">\n          Restore\n          <input type="file" id="input-importar-backup" hidden />\n        </label>\n      </div>\n      ${fotos > 0 ? `<div class="fila-botones"><button class="boton boton-fantasma" id="btn-guardar-fotos" type="button">${glifo("camara")} Save all photos (${fotos})</button></div>` : ""}\n      <div id="mensaje-backup" class="mensaje-backup" aria-live="polite"></div>\n    </div>`;
+    const llave = (id, ic, nombre, texto, on) => `<button class="aj-fila" id="${id}" type="button" role="switch" aria-checked="${on}">${icono(ic)}<span class="aj-texto"><b>${nombre}</b><small>${texto}</small></span><span class="aj-llave ${on ? "on" : ""}"><i></i></span></button>`;
+    return `\n    <div class="lista-journal aj">\n      <div class="aj-radio" aria-hidden="true">\n        <div class="aj-dial ${sonidoOn ? "on" : ""}"><span></span></div>\n        <div class="aj-bocina"></div>\n        <div class="aj-perillas"><i></i><b>BAOZI FM</b><i></i></div>\n      </div>\n      <div class="aj-lista">\n        ${llave("btn-ajuste-sonido", "sonido", "Sound", "Music and little noises", sonidoOn)}\n        ${llave("btn-ajuste-lugares", "lugares", "Places", "Draws the map of your day. Stays on this phone.", lugaresOn)}\n        <button class="aj-fila" id="btn-ver-tutorial" type="button">${icono("ayuda")}<span class="aj-texto"><b>How to play</b><small>See the first steps again</small></span><span class="aj-flecha">›</span></button>\n        <div class="aj-fila aj-backup">${icono("respaldo")}<span class="aj-texto"><b>Backup</b><small>Baozi lives only on this phone. A backup file is the only way to bring Baozi to another one. ${conVideo ? "Your photos and our video go in it too." : "Your photos go in it too."}</small>\n          <span class="aj-botones"><button class="boton chico" id="btn-exportar-backup">Save backup</button><label class="boton chico">Restore<input type="file" id="input-importar-backup" hidden /></label></span></span></div>\n        ${fotos > 0 ? `<button class="aj-fila" id="btn-guardar-fotos" type="button">${icono("fotos")}<span class="aj-texto"><b>Save all photos</b><small>${fotos} in Baozi's camera</small></span><span class="aj-flecha">›</span></button>` : ""}\n        <div id="mensaje-backup" class="mensaje-backup" aria-live="polite"></div>\n      </div>\n    </div>`;
 }
 
 function figuraPrimerPlano(ojo, boca, {clase: clase = "", extra: extra = "", pose: pose = "parado", capas2: capas2 = null} = {}) {
@@ -554,7 +559,7 @@ export function renderAviso(container, titulo, subtitulo = "") {
 const ORDEN_STATS = [ [ "hambre", "Hunger", "tenedor" ], [ "sed", "Thirst", "gota" ], [ "energia", "Energy", "estrella" ], [ "higiene", "Hygiene", "burbuja" ], [ "felicidad", "Happiness", "corazon" ] ];
 
 export function renderStats(container, mascota, opts = {}) {
-    const filas = ORDEN_STATS.map(([clave, etiqueta, g]) => `\n      <div class="fila-stat">\n        <span class="etiqueta">${glifo(g, "tenue")} ${etiqueta}</span>\n        <span class="pips">${pips(mascota.stats[clave])}</span>\n      </div>`).join("");
+    const filas = ORDEN_STATS.map(([clave, etiqueta, g]) => `\n      <div class="fila-stat nivel-${mascota.stats[clave] < 35 ? "bajo" : mascota.stats[clave] < 65 ? "medio" : "alto"}">\n        <span class="etiqueta">${glifo(g, "tenue")} ${etiqueta}</span>\n        <span class="pips">${pips(mascota.stats[clave])}</span>\n      </div>`).join("");
     const corazones = pipsLlenos(mascota.stats.vinculo);
     let corazonesHtml = "";
     for (let i = 0; i < PIPS_POR_STAT; i++) corazonesHtml += glifo("corazon", `corazon-vinculo ${i < corazones ? "lleno" : ""}`);
@@ -594,7 +599,7 @@ export function renderAlbum(container, {tengo: tengo = new Set, nombre: nombre =
 }
 
 export function renderMeses(container, meses) {
-    container.innerHTML = `\n    ${encabezado("Our months", "btn-volver-consulta")}\n    <div class="lista-journal lista-cartas">\n      <div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-meses-volver" type="button">${glifo("atras")} Diary</button></div>\n      <div class="subtitulo-lista">Our months</div>\n      ${meses.map(m => `<button class="fila-carta fila-mes" type="button" data-abrir-mes="${esc(m.mes)}">\n            <span class="fila-carta-sello">${glifo("estrella")}</span>\n            <span class="fila-carta-titulo">Our ${esc(m.nombre)}</span>\n            <span class="fila-carta-fecha">${esc(m.anio)}</span>\n          </button>`).join("")}\n    </div>`;
+    container.innerHTML = `\n    ${encabezado("Our months", "btn-volver-consulta")}\n    <div class="lista-journal lista-cartas">\n      <div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-meses-volver" type="button">${glifo("atras")} Diary</button></div>\n      <div class="subtitulo-lista">Our months</div>\n      ${meses.map(m => `<button class="fila-carta fila-mes" type="button" data-abrir-mes="${esc(m.mes)}">\n            <span class="fila-carta-sello">${glifo("estrella")}</span>\n            <span class="fila-carta-titulo">Our ${esc(m.nombre)}</span>\n            <span class="fila-carta-fecha">${esc(m.anio)}</span>\n          </button>`).join("") || `<div class="vacio-suave">When a month ends, Baozi makes a little book of it for you two ♥</div>`}\n    </div>`;
 }
 
 export function renderSobreMes(container, nombre) {
@@ -723,7 +728,7 @@ export function renderBaozi(container, mascota, opts, amigos, accTienda = []) {
     const otros = [ ...amigos.premios ].filter(k => REGALOS[k] && [ "sticker", "decoracion", "tienda" ].includes(REGALOS[k].tipo));
     const lista = otros.length ? otros.map(k => `<div class="fila-regalo"><img src="${arteDeRegalo(k)}" alt="" draggable="false" /><span>${esc(REGALOS[k].nombre)}</span><small class="tenue">${REGALOS[k].tipo === "sticker" ? "in your camera" : "in your room"}</small></div>`).join("") : `<div class="vacio-suave">Help your friends with their missions and they'll send you gifts.</div>`;
     const lleva = amigos.puesto ? nombreDe(amigos.puesto) : "";
-    container.innerHTML = `\n    ${encabezado(Personaje.nombre(), "btn-volver-consulta")}\n    <div class="lista-journal pestana-baozi">\n      <div class="baozi-arriba">\n        <div class="baozi-figura"><div class="closet-figura">${spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div><div class="baozi-lleva">${lleva ? `Wearing: ${esc(lleva)}` : "Nothing on · tap something below"}</div></div>\n        <div class="baozi-stats">${stats ? stats.innerHTML : ""}</div>\n      </div>\n      <div class="subtitulo-lista">Clothes · tap to wear</div>\n      <div class="ropa-baozi">${[ ...compradas, ...regalos ].join("")}</div>\n      <div class="subtitulo-lista">Gifts for your room</div>\n      ${lista}\n    </div>`;
+    container.innerHTML = `\n    ${encabezado(Personaje.nombre(), "btn-volver-consulta")}\n    <div class="lista-journal pestana-baozi">\n      <div class="baozi-arriba">\n        <div class="baozi-figura"><div class="closet-figura espejo">${spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div><div class="baozi-lleva">${lleva ? `Wearing: ${esc(lleva)}` : "Nothing on · tap something below"}</div></div>\n        <div class="baozi-stats">${stats ? stats.innerHTML : ""}</div>\n      </div>\n      <div class="subtitulo-lista">Clothes · tap to wear</div>\n      <div class="ropa-baozi">${[ ...compradas, ...regalos ].join("")}</div>\n      <div class="subtitulo-lista">Gifts for your room</div>\n      ${lista}\n    </div>`;
 }
 
 export function renderColecciones(container, cartas) {
@@ -927,7 +932,7 @@ export const CATEGORIAS_TIENDA = [ {
     tipos: [ "sticker" ]
 }, {
     id: "jardin",
-    nombre: "Garden & fishing",
+    nombre: "Garden",
     tipos: [ "semilla", "cana" ]
 } ];
 
@@ -954,8 +959,8 @@ function cuerpoNuestro(lista, tienda, o, grilla, tieneYa) {
     const enSeccion = n => cosas.filter(c => c.seccion === n && deTema(c));
     const ordenar = l => l.slice().sort((a, b) => (ORDEN_TEMA_TIENDA[a.tema] ?? 9) - (ORDEN_TEMA_TIENDA[b.tema] ?? 9) || a.precio - b.precio);
     const nuevos = n => (n === "All" ? cosas.filter(deTema) : enSeccion(n)).filter(c => !tieneYa(c)).length;
-    const chips = `<div class="tienda-filtros">\n      <div class="nf-fila" role="group" aria-label="Sections"><span class="nf-rotulo">Show</span><div class="nf-secciones">${[ "All", ...SECCIONES_NUESTRO ].filter(n => n === "All" || enSeccion(n).length).map(n => `<button class="nf-sec ${n === sub ? "puesto" : ""}" aria-pressed="${n === sub}" data-sub-tienda="${n}">${n}<small>${nuevos(n)}</small></button>`).join("")}</div></div>\n      <div class="nf-fila" role="group" aria-label="Styles"><span class="nf-rotulo">Style</span><div class="nf-temas">${TEMAS_TIENDA.map(([id, n]) => `<button class="nf-tema tema-${id} ${id === tema ? "puesto" : ""}" aria-pressed="${id === tema}" data-tema-tienda="${id}">${id === "todos" ? "" : `<i></i>`}${id === "todos" ? "All" : n}</button>`).join("")}</div></div></div>`;
-    const cabeza = `<div class="tienda-nota-nuestro">${tieneCuarto ? "Everything here goes into <b>Our Room</b>'s drawer. Place it with <b>✎ Decorate</b>." : "First get <b>Our Room</b>, an empty room just for you two. Everything else here is for decorating it ♥"}</div>`;
+    const filtros = `<div class="tb-filtros"><span class="tb-temas" role="group" aria-label="Style">${TEMAS_TIENDA.map(([id, n]) => `<button class="tb-tema tema-${id} ${id === tema ? "puesto" : ""}" aria-pressed="${id === tema}" data-tema-tienda="${id}">${id === "todos" ? "" : `<i></i>`}${id === "todos" ? "All" : n}</button>`).join("")}</span><span class="tb-secciones" role="group" aria-label="Sections">${[ "All", ...SECCIONES_NUESTRO ].filter(n => n === "All" || enSeccion(n).length).map(n => `<button class="tb-sec ${n === sub ? "puesto" : ""}" aria-pressed="${n === sub}" data-sub-tienda="${n}">${n === "All" ? "Everything" : n}<small>${nuevos(n)}</small></button>`).join("")}</span></div>`;
+    const cabeza = `<div class="tienda-nota-nuestro">${tieneCuarto ? "These go into <b>Our Room</b>. Open it and tap <b>Decorate</b> to place them." : "First get <b>Our Room</b>, an empty room just for you two. Everything else here is for decorating it ♥"}</div>`;
     const arribaEstudio = estudio && !tieneYa(estudio) ? grilla([ estudio ]) : "";
     const visibles = cosas.filter(pasa);
     let bloques = "";
@@ -970,7 +975,8 @@ function cuerpoNuestro(lista, tienda, o, grilla, tieneYa) {
     }
     if (!bloques) bloques = `<div class="vacio-suave">${visibles.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`;
     const mias = ordenar(visibles.filter(tieneYa));
-    return `${cabeza}${arribaEstudio}${chips}${bloques}${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}${estudio && tieneYa(estudio) ? `<div class="subtitulo-lista">The room</div>${grilla([ estudio ])}` : ""}`;
+    o.filtros = filtros;
+    return `${cabeza}${arribaEstudio}${bloques}${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}${estudio && tieneYa(estudio) ? `<div class="subtitulo-lista">The room</div>${grilla([ estudio ])}` : ""}`;
 }
 
 export function renderTienda(container, tienda, opts = {}) {
@@ -996,17 +1002,17 @@ export function renderTienda(container, tienda, opts = {}) {
     const mias = cat.id === "nuevo" ? [] : lista.filter(tieneYa);
     const grilla = l => `<div class="grilla-tienda">${l.map(c => tarjetaTienda(c, tienda, o)).join("")}</div>`;
     const pestanas = `<div class="tabs-tienda" role="tablist" aria-label="Shop sections">${cats.map(c => {
-        const hayNuevo = items(c).some(x => o.nuevas.has(x.id));
-        return `<button class="tab-tienda ${c === cat ? "activa" : ""}" role="tab" aria-selected="${c === cat}" data-cat-tienda="${c.id}">${esc(c.nombre)}${hayNuevo && c.id !== "nuevo" ? `<span class="punto-tienda" aria-label="new"></span>` : ""}</button>`;
+        const hayNuevo = c !== cat && c.id !== "nuevo" && items(c).some(x => o.nuevas.has(x.id));
+        return `<button class="tab-tienda ${c === cat ? "activa" : ""}" role="tab" aria-selected="${c === cat}" data-cat-tienda="${c.id}">${icono(c.id)}<span>${esc(c.nombre)}</span>${hayNuevo ? `<span class="punto-tienda" aria-label="new"></span>` : ""}</button>`;
     }).join("")}</div>`;
     let arriba = "";
     if (cat.id === "casa") arriba = elegirCasa(tienda, "cuarto") + elegirDecos(o.decos);
     if (cat.id === "mascotas") arriba = elegirCasa(tienda, "mascota");
-    if (cat.id === "casa") arriba = `<div class="tienda-nota-casa">For <b>your room</b>, the one Baozi lives in. Things for Our Room are in their own tab →</div>` + arriba;
+    if (cat.id === "casa") arriba = `<div class="tienda-nota-casa">For <b>your room</b>, the one Baozi lives in. For Our Room, look in its own tab.</div>` + arriba;
     const titulo = cat.id === "nuevo" ? "New this week" : arriba ? "To buy" : "";
     let cuerpo = `${arriba}\n      ${porComprar.length ? `${titulo ? `<div class="subtitulo-lista">${titulo}</div>` : ""}${grilla(porComprar)}` : `<div class="vacio-suave">${lista.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`}\n      ${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}`;
     if (cat.id === "nuestro") cuerpo = cuerpoNuestro(lista, tienda, o, grilla, tieneYa);
-    container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-cabeza">\n        <div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>\n        <div class="tienda-ayuda">Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n      </div>\n      ${pestanas}\n      ${cuerpo}\n      ${faltan ? `<div class="vacio-suave">New things arrive every week ♥</div>` : ""}\n    </div>`;
+    container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-barra">\n        <div class="tb-linea"><div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>${pestanas}</div>\n        ${cat.id === "nuestro" ? o.filtros || "" : ""}\n      </div>\n      ${cuerpo}\n      <div class="tienda-ayuda">${faltan ? "New things arrive every week ♥ " : ""}Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n    </div>`;
 }
 
 export function renderProgress(container, mascota, lugaresReg) {
@@ -1021,7 +1027,7 @@ export function renderProgress(container, mascota, lugaresReg) {
 
 function escenaEncuentro(contenidoNpc, franja, opts = {}) {
     const {clase: clase = ""} = opts;
-    return `\n    <div class="pantalla-encuentro ${clase}">\n      <div class="escenario-npc">${contenidoNpc}</div>\n      <div class="franja-lugar">${franja}</div>\n    </div>\n  `;
+    return `\n    <div class="pantalla-encuentro ${clase}">\n      <i class="clima-aqui"></i>\n      <div class="escenario-npc">${contenidoNpc}</div>\n      <div class="franja-lugar">${franja}</div>\n    </div>\n  `;
 }
 
 function spriteNpc(npc, saludando = false) {
@@ -1387,11 +1393,19 @@ export function htmlLibroPeces(libro = []) {
 }
 
 export function htmlDetallePez(p) {
-    const RAREZA = [ "Junk", "Common", "Uncommon", "Rare", "Very rare", "Legendary" ];
+    const RAREZA = [ "Odd find", "Common", "Uncommon", "Rare", "Super rare", "Legendary" ];
     if (p.mitico) RAREZA[5] = p.celestial ? "Celestial" : "Mythic";
-    const visto = p.n > 0;
-    const escena = arte(`pesca/fondo_${p.lugar === "rio" ? "rio_" : ""}${p.mitico ? "noche" : "dia"}.png`);
-    return `<button class="boton-icono libro-volver" id="btn-libro-detalle-volver" aria-label="Back">${glifo("atras")}</button>\n      ${p.nuevo ? '<span class="libro-sello-nuevo" aria-hidden="true">NEW!</span>' : ""}\n      <span class="libro-detalle-arte con-escena ${visto ? "" : "sin"} ${p.hd ? "hd" : ""} ${p.mitico ? "mitico" : visto && p.rareza >= 5 ? "leyenda" : ""}" style="background-image:url('${escena}')">${p.mitico && !visto ? `<img class="libro-sellado grande" src="${arte(p.celestial ? "pesca/celestial_sellado.png" : "pesca/mitico_sellado.png")}" alt="" draggable="false" />` : `<img src="${arte(p.celestial ? `pesca/celestial_${p.id}.png` : p.mitico ? `pesca/mitico_${p.id}.webp` : `pesca/pez_${p.id}.png`)}" alt="" draggable="false" />`}</span>\n      <span class="libro-detalle-texto">\n        <b>${visto ? esc(p.nombre.replace(/…$/, "")) : "???"}</b>\n        ${p.rareza ? `<span class="estrellas r${p.rareza}">${"★".repeat(p.rareza)}${"☆".repeat(5 - p.rareza)} <small>${RAREZA[p.rareza]}</small></span>` : `<small>${RAREZA[0]}</small>`}\n        ${visto ? `<span>Caught ×${p.n}${p.grande ? ` · biggest ${p.grande} cm` : ""}</span>` : `<span>Not caught yet</span>`}\n        <span class="libro-pista">${esc(p.pista)}</span>\n      </span>`;
+    const visto = p.n > 0, tramo = p.celestial ? 7 : p.mitico ? 6 : p.rareza;
+    const hora = p.mitico ? "noche" : p.cuando && p.cuando.hora ? p.cuando.hora[0] : "dia";
+    const escena = arte(`pesca/fondo_${p.lugar === "rio" ? "rio_" : ""}${hora}.png`);
+    const [donde, ...cuando] = p.pista.split(" · ");
+    const dato = (n, v) => `<span class="ld-dato"><small>${n}</small><b>${v}</b></span>`;
+    const datos = visto ? [ dato("Caught", `×${p.n}`), p.grande ? dato("Our biggest", `${p.grande} cm`) : "", p.cm && !p.mitico ? dato("Size", `${p.cm[0]}–${p.cm[1]} cm`) : "" ].join("") : "";
+    const especial = visto && (p.mitico || p.rareza >= 5);
+    const chispas = visto && p.rareza >= 4 ? Array.from({
+        length: especial ? 9 : 4
+    }, (_, i) => `<i class="ld-chispa" style="left:${[ 14, 82, 26, 70, 90, 8, 52, 40, 62 ][i]}%;top:${[ 24, 16, 72, 84, 56, 52, 10, 88, 34 ][i]}%;--d:${(i * .43 % 2.6).toFixed(2)}s"></i>`).join("") : "";
+    return `<i class="ld-fondo" aria-hidden="true"></i><button class="boton-icono libro-volver" id="btn-libro-detalle-volver" aria-label="Back">${glifo("atras")}</button>\n      ${p.nuevo ? '<span class="libro-sello-nuevo" aria-hidden="true">NEW!</span>' : ""}\n      <span class="libro-detalle-arte con-escena ${visto ? "" : "sin"} ${p.hd ? "hd" : ""} ${p.mitico ? "mitico" : visto && p.rareza >= 5 ? "leyenda" : ""}" style="background-image:url('${escena}')">${especial ? '<i class="ld-rayos" aria-hidden="true"></i>' : ""}${p.mitico && !visto ? `<img class="libro-sellado grande" src="${arte(p.celestial ? "pesca/celestial_sellado.png" : "pesca/mitico_sellado.png")}" alt="" draggable="false" />` : `<img src="${arte(p.celestial ? `pesca/celestial_${p.id}.png` : p.mitico ? `pesca/mitico_${p.id}.webp` : `pesca/pez_${p.id}.png`)}" alt="" draggable="false" />`}${chispas}</span>\n      <span class="libro-detalle-texto">\n        <span class="ld-num">Nº ${String(p.num || 0).padStart(3, "0")}</span>\n        <span class="ld-cinta"><i>${RAREZA[p.rareza]}</i>${p.rareza ? `<span class="ld-estrellas" aria-label="${tramo} stars">${"★".repeat(tramo)}</span>` : ""}</span>\n        <b class="ld-nombre">${visto ? esc(p.nombre.replace(/…$/, "")) : "???"}</b>\n        <i class="ld-adorno" aria-hidden="true"></i>\n        ${datos ? `<span class="ld-datos">${datos}</span>` : `<span class="ld-falta">Not caught yet. Look for it here:</span>`}\n        <span class="ld-lugar">${glifo("pin")} <span><b>${esc(donde)}</b>${cuando.length ? ` · ${esc(cuando.join(" · "))}` : ""}</span></span>\n        ${visto && p.nota ? `<span class="ld-nota">${esc(p.nota)}</span>` : ""}\n      </span>\n      <i class="ld-marco" aria-hidden="true"></i>${especial ? '<i class="ld-brillo" aria-hidden="true"></i>' : ""}`;
 }
 
 export function renderDeseo(container, {texto: texto, real: real = false, estado: estado = "escuchado", progreso: progreso = 0, meta: meta = 0} = {}) {

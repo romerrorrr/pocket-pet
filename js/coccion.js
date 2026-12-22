@@ -28,7 +28,7 @@ export const EN_LA_OLLA = {
         n: 3
     },
     cheung_fun: {
-        pieza: "rollo",
+        pieza: "rollo_arroz",
         n: 2
     },
     lo_mai_gai: {
@@ -847,6 +847,31 @@ export function dibujarCoccion(s, como, recetaId, opts = {}) {
                 width: 4,
                 height: 2,
                 fill: "rgb(90,160,70)"
+            });
+        } else if (p === "rollo_arroz") {
+            pc(el(g, "rect", {
+                x: -30,
+                y: -15,
+                width: 60,
+                height: 14,
+                rx: 6,
+                stroke: TINTA,
+                "stroke-width": 3
+            }), "fill", "rgb(236,238,232)", "rgb(255,255,250)");
+            for (const x of [ -17, 0, 17 ]) el(g, "ellipse", {
+                cx: x,
+                cy: -8,
+                rx: 6,
+                ry: 3,
+                fill: "rgb(250,190,170)"
+            });
+            el(g, "rect", {
+                x: -24,
+                y: -13,
+                width: 46,
+                height: 2,
+                rx: 1,
+                fill: "rgb(255,255,255)"
             });
         } else if (p === "rollo") {
             pc(el(g, "rect", {

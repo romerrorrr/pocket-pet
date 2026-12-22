@@ -216,7 +216,7 @@ function torcer(s, paso, H) {
         a: .5 - TOL / 2.6,
         b: .5 + TOL / 2.6
     });
-    const cuenta = letrero(H, s, `0 / ${N}`);
+    const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
     H.ayuda("Circle around the bun with your finger · keep a steady speed");
     const paso1 = 2 * Math.PI / N;
     let previo = null;
@@ -395,7 +395,7 @@ function cuchilla(s, paso, H) {
         "stroke-width": 3
     });
     const cuenta = letrero(H, s, `0 / ${N}`);
-    H.ayuda("Press the cleaver on the dough and smear it in ONE swipe · stop at the green circle");
+    H.ayuda("Smear it to the right in ONE swipe · let go at the green circle");
     Object.assign(H.g, {
         tipo: "cuchilla",
         cx: CX,
@@ -1339,7 +1339,7 @@ function rodar(s, paso, H) {
         b: B / 1.4,
         vertical: true
     });
-    H.ayuda("Hold and drag to tilt the basket · tap Done when the balls are white (green)");
+    H.ayuda("Drag to tilt the basket · Done when the bar is in the green");
     Object.assign(H.g, {
         tipo: "rodar",
         c: bolas.map(() => 0),
@@ -1511,7 +1511,7 @@ function moler(s, paso, H) {
         "stroke-dasharray": "4 7",
         opacity: .6
     });
-    H.ayuda("Turn the crank in circles · tap Done when the drawer reaches the green mark");
+    H.ayuda("Turn the crank · tap Done at the green mark");
     Object.assign(H.g, {
         tipo: "moler",
         v: 0,
@@ -2504,8 +2504,8 @@ function remolino(s, paso, H) {
         class: "cocina-cuenta",
         "font-size": 10
     }).textContent = "egg";
-    const cuenta = letrero(H, s, `0 / ${N}`, 262, 140);
-    H.ayuda("Stir to make a whirlpool · tap the egg bowl when the swirl is in the green");
+    const cuenta = letrero(H, s, `0 / ${N}`, 294, 190, "end");
+    H.ayuda("Stir fast, then tap the egg when the needle is in the green");
     Object.assign(H.g, {
         tipo: "remolino",
         w: 0,
@@ -2524,7 +2524,7 @@ function remolino(s, paso, H) {
     H.bucle(t => {
         const dt = Math.min(40, t - tUlt);
         tUlt = t;
-        w *= Math.exp(-dt / 1300);
+        w *= Math.exp(-dt / 1900);
         ang += dt * w * .5;
         H.g.w = w;
         med.poner(w);
@@ -2567,7 +2567,7 @@ function remolino(s, paso, H) {
             if (d < -Math.PI) d += 2 * Math.PI;
             previo = a;
             if (Math.hypot(p[0] - CX, p[1] - CY) < 16) return;
-            w = Math.min(1, w + Math.abs(d) * .028 * H.rapido(.2));
+            w = Math.min(1, w + Math.abs(d) * .045 * H.rapido(.2));
         }
     });
 }
@@ -2637,7 +2637,7 @@ function escurrir(s, paso, H) {
         class: "cocina-cuenta"
     }).textContent = "shake";
     const cuenta = letrero(H, s, `0 / ${NEC}`);
-    H.ayuda("Drag up and down to shake the colander · each shake big enough to reach the green, not the red");
+    H.ayuda("Shake up and down · each shake in the green, never in the red");
     Object.assign(H.g, {
         tipo: "escurrir",
         a: A,
@@ -2943,7 +2943,7 @@ function banar(s, paso, H) {
         opacity: 0
     });
     const cuenta = letrero(H, s, `0 / ${N}`);
-    H.ayuda("Dip the ladle in the sauce, drag it up and let go right over the pork");
+    H.ayuda("Fill the ladle in the sauce, let go right over the pork");
     Object.assign(H.g, {
         tipo: "banar",
         salsa: [ 150, 160 ],
@@ -3252,7 +3252,7 @@ function soasar(s, paso, H) {
         height: 5,
         fill: "rgb(120,190,110)"
     }));
-    H.ayuda("Drag the leaf over the flame · every part bright green, none burnt · then Done");
+    H.ayuda("Move the leaf over the fire until the 4 bars are green");
     let x = FX;
     let tUlt = 0;
     Object.assign(H.g, {
@@ -4608,7 +4608,7 @@ function red(s, paso, H) {
         "stroke-width": 2
     });
     const cuenta = letrero(H, s, "Catch the fish!", 150, 22);
-    H.ayuda("Hold to lower the net where the fish will be · let go right on top of it");
+    H.ayuda("Hold and follow the fish · let go right on top of it");
     const az = H.azarDe("red");
     const f1 = .0011 * H.rapido(.3);
     const f2 = .0017 * H.rapido(.3);
@@ -4719,7 +4719,7 @@ function palillo(s, paso, H) {
         "stroke-width": 2
     });
     const aviso = letrero(H, s, "", 150, 24);
-    H.ayuda("Poke the thickest part with the chopstick · serve when it slides in softly");
+    H.ayuda("Tap to poke it · it's ready when it goes in softly");
     let c = 0;
     let pinchazos = 0;
     Object.assign(H.g, {
@@ -4799,7 +4799,7 @@ function aceiteTibio(s, paso, H) {
         });
     }
     const cuenta = letrero(H, s, `0 / ${N}`);
-    H.ayuda("Each shrimp turns white when it's ready · tap it right then to take it out");
+    H.ayuda("Tap each shrimp right when it turns white");
     Object.assign(H.g, {
         tipo: "aceite_tibio",
         cams: []
@@ -5084,7 +5084,7 @@ function volar(s, paso, H) {
     });
     const aviso = letrero(H, s, "", 150, 24);
     const cuenta = letrero(H, s, `0 / ${N}`, 284, 40, "end");
-    H.ayuda("Swipe along the green arrow: start on the dough and swipe all the way past it, toward the pot");
+    H.ayuda("Start on the dough and swipe along the arrow, into the pot");
     Object.assign(H.g, {
         tipo: "volar",
         n: 0,
@@ -5384,7 +5384,7 @@ function transparente(s, paso, H) {
         "stroke-linecap": "round",
         opacity: .7
     }));
-    H.ayuda("Watch the skin turn see-through · tap when you can see the pink shrimp");
+    H.ayuda("Tap when you can see the pink shrimp inside");
     vigilar(s, H, {
         T: 4200 / H.rapido(.2),
         a: .9,
@@ -5541,7 +5541,7 @@ function ventanita(s, paso, H) {
         fill: "rgba(255,170,60,0.12)"
     });
     const cuenta = letrero(H, s, "", 150, 24);
-    H.ayuda("Look through the window · take them out when they have a few dark spots (3–4)");
+    H.ayuda("Tap when they have 3 or 4 dark spots");
     vigilar(s, H, {
         T: 5200 / H.rapido(.2),
         a: .5,
@@ -5554,7 +5554,7 @@ function ventanita(s, paso, H) {
             const n = Math.floor(k * 6);
             tartas.forEach(q => q.manchas.forEach((m, j) => m.setAttribute("opacity", j < n ? 1 : 0)));
             tartas.forEach(q => q.crema.setAttribute("fill", k > 1 ? "rgb(170,110,50)" : "rgb(255,214,90)"));
-            cuenta.textContent = `${Math.min(6, n)} spots`;
+            cuenta.textContent = `${Math.min(6, n)} spot${n === 1 ? "" : "s"}`;
         },
         alTocar: nota => H.fin(nota)
     });
@@ -5598,7 +5598,7 @@ function hojasPlancha(s, paso, H) {
     });
     const pila = el(s, "g", {});
     const cuenta = letrero(H, s, `0 / ${N}`, 290, 30, "end");
-    H.ayuda("Tap to dab the dough on the griddle · tap again when the edges curl up");
+    H.ayuda("Tap to dab the dough · tap again when the edges curl");
     let n = 0;
     let t0 = null;
     let tA = 0;
@@ -5689,7 +5689,7 @@ function budare(s, paso, H) {
         fill: "rgb(170,110,50)"
     });
     const fase = letrero(H, s, "Side 1", 150, 24);
-    H.ayuda("Tap to flip when the bottom is golden · then tap to take it out when it puffs up");
+    H.ayuda("Tap to flip when golden · tap again when it puffs up");
     let lado = 0;
     let t0 = 0;
     let tA = 0;
@@ -5931,6 +5931,12 @@ function desmechar(s, paso, H) {
         stroke: TINTA,
         "stroke-width": 3
     });
+    const vetas = [ -14, 0, 14 ].map(dy => el(s, "path", {
+        d: `M112 ${112 + dy} q18 -7 38 0 t38 0`,
+        fill: "none",
+        stroke: "rgb(206,160,104)",
+        "stroke-width": 2
+    }));
     const hebras = el(s, "g", {});
     el(s, "line", {
         x1: 80,
@@ -5972,6 +5978,7 @@ function desmechar(s, paso, H) {
             });
             pechuga.setAttribute("rx", Math.max(10, 60 - n * 7));
             pechuga.setAttribute("ry", Math.max(6, 34 - n * 4));
+            vetas.forEach((v, i) => v.setAttribute("opacity", i === 1 && n < 3 ? 1 : 0));
             cuenta.textContent = `${n} / ${N}`;
             if (n >= N) H.fin(Math.max(1, 3 - .3 * cortas));
         }
@@ -6027,7 +6034,7 @@ function remojar(s, paso, H) {
         vertical: true
     });
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Drag the patacón into the garlic water, hold it there a moment, then lift it out");
+    H.ayuda("Drag it into the water, wait for the green, then lift it out");
     let dentro = false;
     let tD = 0;
     let tA = 0;
@@ -6107,7 +6114,7 @@ function sinAbrir(s, paso, H) {
         rx: 6,
         fill: "rgba(255,170,60,0.12)"
     });
-    H.ayuda("Don't open the oven too soon! Tap when they've puffed up and turned golden");
+    H.ayuda("Wait… tap when they're puffed up and golden");
     vigilar(s, H, {
         T: 4800 / H.rapido(.2),
         a: .92,
@@ -6571,7 +6578,7 @@ function tostar(s, paso, H) {
         a: A,
         b: B
     });
-    H.ayuda("Shake the pan side to side so they roast evenly · tap Done when they're dark brown");
+    H.ayuda("Keep shaking the pan · tap Done when the needle is in the green");
     Object.assign(H.g, {
         tipo: "tostar",
         r: 0,
@@ -6770,7 +6777,7 @@ function gota(s, paso, H) {
     });
     const resultado = el(s, "g", {});
     const cartel = letrero(H, s, "Tap to test a drop", 150, 26);
-    H.ayuda("Tap to drop a little syrup into the cold water · soft = not yet · CRACK = ready!");
+    H.ayuda("Tap to test a drop · soft = not yet · CRACK = ready!");
     let k = 0;
     let pruebas = 0;
     let ocupado = false;
@@ -6942,6 +6949,20 @@ function voltear(s, paso, H) {
     const cosa = el(s, "g", {});
     if (bol) {
         el(cosa, "path", {
+            d: "M-46 -30 Q-40 -50 0 -52 Q40 -50 46 -30 Z",
+            fill: "rgb(250,240,206)",
+            stroke: TINTA,
+            "stroke-width": 2.5
+        });
+        for (const [x, y, k] of [ [ -26, -38, 0 ], [ -8, -46, 1 ], [ 12, -42, 2 ], [ 28, -36, 0 ], [ 0, -36, 2 ], [ -16, -34, 1 ] ]) el(cosa, "rect", {
+            x: x,
+            y: y,
+            width: 6,
+            height: 4,
+            rx: 1,
+            fill: [ "rgb(110,176,70)", "rgb(255,206,70)", "rgb(255,255,250)" ][k]
+        });
+        el(cosa, "path", {
             d: "M-50 -30 Q-46 30 0 32 Q46 30 50 -30 Z",
             fill: "rgb(236,240,246)",
             stroke: TINTA,
@@ -6966,6 +6987,22 @@ function voltear(s, paso, H) {
             fill: "rgb(60,60,70)",
             stroke: TINTA,
             "stroke-width": 2
+        });
+    }
+    if (!bol) for (let i = 0; i < 4; i++) {
+        el(cosa, "path", {
+            d: `M${-46 + i * 22} 3 q12 -24 26 0 Z`,
+            fill: "rgb(252,246,230)",
+            stroke: TINTA,
+            "stroke-width": 2
+        });
+        el(cosa, "rect", {
+            x: -44 + i * 22,
+            y: 0,
+            width: 22,
+            height: 3.5,
+            rx: 1.5,
+            fill: "rgb(214,150,70)"
         });
     }
     cosa.setAttribute("transform", "translate(150 110)");
@@ -7068,7 +7105,7 @@ function extender(s, paso, H) {
         "stroke-width": 2
     });
     const cuenta = letrero(H, s, "", 284, 30, "end");
-    H.ayuda("Spread the batter with the paddle in circles, from the middle out to the edge");
+    H.ayuda("Draw circles from the middle out to the edge");
     Object.assign(H.g, {
         tipo: "extender",
         cx: CX,
@@ -7138,11 +7175,21 @@ function helado(s, paso, H) {
         "stroke-width": 2.5
     });
     el(s, "path", {
-        d: "M220 130 L250 186 L280 130 Z",
-        fill: "rgb(230,180,110)",
+        d: "M222 128 L278 128 L272 188 L228 188 Z",
+        fill: "rgb(250,214,220)",
         stroke: TINTA,
         "stroke-width": 2.5
     });
+    [ [ 230, 136, 0 ], [ 246, 133, 1 ], [ 260, 138, 2 ], [ 234, 152, 2 ], [ 250, 150, 0 ], [ 262, 156, 1 ], [ 236, 168, 1 ], [ 252, 168, 2 ] ].forEach(([x, y, k]) => el(s, "rect", {
+        x: x,
+        y: y,
+        width: 10,
+        height: 9,
+        rx: 2,
+        fill: [ "rgb(250,150,90)", "rgb(240,80,90)", "rgb(250,214,80)" ][k],
+        stroke: TINTA,
+        "stroke-width": 1.2
+    }));
     const traz = el(s, "path", {
         d: "",
         fill: "none",
@@ -7150,7 +7197,7 @@ function helado(s, paso, H) {
         "stroke-width": 8,
         "stroke-linecap": "round"
     });
-    H.ayuda("Drag the scoop across the ice cream in one stroke · release for a round ball");
+    H.ayuda("Drag across the ice cream in one long stroke");
     Object.assign(H.g, {
         tipo: "helado",
         obj: OBJ
@@ -7757,7 +7804,7 @@ function blanquear(s, paso, H) {
         a: A / 1.8,
         b: B / 1.8
     });
-    H.ayuda("Drag the bok choy into the boiling water, then quickly into the ice water");
+    H.ayuda("Into the boiling water · at the green, into the ice");
     let enOlla = false;
     let tD = 0;
     let tA = 0;
@@ -7864,7 +7911,7 @@ function despegar(s, paso, H) {
         h: 140,
         vertical: true
     });
-    H.ayuda("Stir the red bean paste in circles until it comes away from the wok · don't stop or it burns");
+    H.ayuda("Stir in circles without stopping, until the bar is full");
     Object.assign(H.g, {
         tipo: "despegar",
         cx: CX,
@@ -7895,7 +7942,7 @@ function despegar(s, paso, H) {
             espatula.setAttribute("transform", `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`);
             if (Math.abs(d) < .01) return;
             tMov = H.ahora();
-            v = Math.min(1, v + Math.abs(d) * .013 * H.rapido(.2));
+            v = Math.min(1, v + Math.abs(d) * .018 * H.rapido(.2));
             H.g.v = v;
             med.poner(v);
             pegado.forEach((q, i) => q.setAttribute("opacity", i < 10 * (1 - v) ? 1 : 0));
@@ -7951,7 +7998,7 @@ function rizar(s, paso, H) {
         });
     }
     const cuenta = letrero(H, s, "0%", 284, 30, "end");
-    H.ayuda("Roll just the edge all the way around (follow the dashed circle) to make it frilly");
+    H.ayuda("Go once around the edge, along the dashed circle");
     Object.assign(H.g, {
         tipo: "rizar",
         cx: CX,
@@ -8187,7 +8234,7 @@ function aplaudir(s, paso, H) {
     const mi = mano(H, s, 50, 120, 1.3, true);
     const md = mano(H, s, 250, 120, 1.3, false);
     const cuenta = letrero(H, s, `0 / ${N}`);
-    H.ayuda("Swipe in from the left, then from the right… to fluff up the layers");
+    H.ayuda("Swipe from the left, then from the right, and again");
     let lado = -1;
     let n = 0;
     let malos = 0;
@@ -8275,7 +8322,7 @@ function soya(s, paso, H) {
         b: B,
         vertical: true
     });
-    H.ayuda("Hold to pour soy sauce, drag to mix it in · stop when the rice is evenly brown (green)");
+    H.ayuda("Hold the bottle until the green · then rub the bowl to mix");
     let on = false;
     let soy = 0;
     let mezclado = 0;
@@ -8330,6 +8377,39 @@ function soya(s, paso, H) {
 
 function masaje(s, paso, H) {
     const {el: el, TINTA: TINTA} = H;
+    el(s, "ellipse", {
+        cx: 150,
+        cy: 166,
+        rx: 118,
+        ry: 16,
+        fill: "rgb(250,250,246)",
+        stroke: TINTA,
+        "stroke-width": 2.5
+    });
+    for (const l of [ -1, 1 ]) {
+        el(s, "path", {
+            d: `M${150 + l * 62} 146 L${150 + l * 96} 160`,
+            stroke: TINTA,
+            "stroke-width": 13,
+            "stroke-linecap": "round"
+        });
+        el(s, "path", {
+            d: `M${150 + l * 62} 146 L${150 + l * 96} 160`,
+            stroke: "rgb(250,240,220)",
+            "stroke-width": 8,
+            "stroke-linecap": "round"
+        });
+        el(s, "ellipse", {
+            cx: 150 + l * 74,
+            cy: 98,
+            rx: 16,
+            ry: 24,
+            fill: "rgb(244,206,172)",
+            stroke: TINTA,
+            "stroke-width": 2.5,
+            transform: `rotate(${l * -24} ${150 + l * 74} 98)`
+        });
+    }
     el(s, "ellipse", {
         cx: 150,
         cy: 112,
@@ -8531,7 +8611,7 @@ function flor(s, paso, H) {
         "stroke-width": 2
     });
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("The mango spins · tap to cut each time the red line passes in front, under the knife");
+    H.ayuda("Tap when the red line passes right under the knife");
     const linea = a => {
         const x = 150 + RX * .92 * Math.sin(a);
         const curva = 6 * Math.sin(a);
@@ -8657,7 +8737,7 @@ function solos(s, paso, H) {
         b: B,
         rojo: .15
     });
-    H.ayuda("Keep the oil warm (green): hold for more heat · they turn over by themselves when ready");
+    H.ayuda("Hold for more heat · keep the needle in the green");
     let T = .35;
     let on = false;
     let tU = 0;
@@ -8737,7 +8817,7 @@ function arequipe(s, paso, H) {
         h: 140,
         vertical: true
     });
-    H.ayuda("Stir in circles · it's ready when the spoon's trail shows the bottom of the pot · then Done");
+    H.ayuda("Stir in circles · tap Done when the bar is in the green");
     let previo = null;
     let v = 0;
     let surcoV = 0;
@@ -8768,7 +8848,7 @@ function arequipe(s, paso, H) {
             if (d < -Math.PI) d += 2 * Math.PI;
             previo = a;
             if (Math.abs(d) < .01) return;
-            v = Math.min(1.2, v + Math.abs(d) * .009 * H.rapido(.2));
+            v = Math.min(1.2, v + Math.abs(d) * .015 * H.rapido(.2));
             surcoV = 1;
             H.g.v = v;
             med.poner(v / 1.2);

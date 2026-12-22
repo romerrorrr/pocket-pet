@@ -272,8 +272,46 @@ const mascaras = new Map;
 
 const emisivos = new Map;
 
+const PANTALLAS = {
+    depto: [ 80, 66, 93, 77, 2 ],
+    te: [ 81, 68, 91, 81, 0 ],
+    bote: [ 83, 69, 89, 84, 0 ],
+    cabana: [ 82, 71, 90, 81, 1 ],
+    finca: [ 83, 71, 89, 84, 0 ],
+    guatape: [ 79, 68, 93, 78, 1 ],
+    cartagena: [ 79, 68, 93, 78, 1 ],
+    chunjie: [ 78, 67, 92, 80, 1 ]
+};
+
+let farolEmite = new Map;
+
+function formaDelFarol() {
+    if (farolEmite.has(cuarto)) return farolEmite.get(cuarto);
+    const f = img(rutaCuarto("farol.png"));
+    if (!listo(f)) return null;
+    const [ox, oy] = PIEZA.objetos.farol, w = f.naturalWidth, h = f.naturalHeight;
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const x = c.getContext("2d");
+    x.drawImage(f, 0, 0);
+    const a = x.getImageData(0, 0, w, h).data, m = new Uint8Array(MW * MH);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (a[(j * w + i) * 4 + 3] > 200 && oy + j < MH && ox + i < MW) m[(oy + j) * MW + ox + i] = 1;
+    farolEmite.set(cuarto, m);
+    return m;
+}
+
 function pantallaDeLampara(l) {
     if (emisivos.has(cuarto)) return emisivos.get(cuarto);
+    if (l && PANTALLAS[cuarto]) {
+        const [x0, y0, x1, y1, mete] = PANTALLAS[cuarto], m = new Uint8Array(MW * MH);
+        for (let y = y0; y <= y1; y++) {
+            const k = mete && y < y1 - 2 ? mete : 0;
+            for (let x = x0 + k; x <= x1 - k; x++) m[y * MW + x] = 1;
+        }
+        emisivos.set(cuarto, m);
+        return m;
+    }
     const f = img(rutaCuarto("fondo.png"));
     if (!listo(f) || !l) return null;
     const c = document.createElement("canvas");
@@ -314,6 +352,7 @@ function mascara(clave, amb, lamparas, tele, fuego = 0) {
     const d = im.data;
     const fuentes = [];
     const pantallaLampara = lamparas > 0 ? pantallaDeLampara(LUCES.lampara) : false;
+    const luzFarol = lamparas > 0 ? formaDelFarol() : null;
     if (lamparas > 0) {
         for (const id of [ "farol", "lampara" ]) if (LUCES[id]) fuentes.push({
             l: LUCES[id],
@@ -371,6 +410,14 @@ function mascara(clave, amb, lamparas, tele, fuego = 0) {
                 for (const id of [ "farol", "lampara" ]) {
                     const l = LUCES[id];
                     if (!l) continue;
+                    if (id === "farol" && luzFarol) {
+                        if (luzFarol[y * MW + x]) {
+                            r = 255;
+                            g = 255;
+                            bl = 255;
+                        }
+                        continue;
+                    }
                     if (id === "lampara" && pantallaLampara) {
                         if (pantallaLampara[y * MW + x]) {
                             r = 255;
@@ -1205,7 +1252,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
         const w = i.naturalWidth / a.n;
         const k = Math.max(0, Math.min(a.n - 1, a.cuadro(ahora, e) | 0));
-        m.drawImage(i, k * w, 0, w, i.naturalHeight, d[0] - 1, d[1] - 1 + (a.dy ? a.dy(ahora) : 0), w, i.naturalHeight);
+        const enVentana = id === "bebedero" && TINTES[e.momento] ? amigoTenido(i, "deco_bebedero", e.momento) : null;
+        m.drawImage(enVentana || i, k * w, 0, w, i.naturalHeight, d[0] - 1, d[1] - 1 + (a.dy ? a.dy(ahora) : 0), w, i.naturalHeight);
     }
     const COLOR_PEZ = {
         nativo: [ "rgb(244,122,44)", "rgb(255,170,90)" ],
@@ -2760,7 +2808,10 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (decos.includes("farolitos")) {
                 const [fx, fy] = decoPos("farolitos");
                 dibujarDeco("farolitos", e, ahora);
-                for (const [lx, ly] of FOCOS_FAROLITOS) halo(fx + lx, fy + ly, "255,130,90", .22);
+                for (const [lx, ly] of FOCOS_FAROLITOS) {
+                    resplandor(fx + lx, fy + ly + 2, "255,120,80", clave === "noche" ? .34 : .2, 13);
+                    halo(fx + lx, fy + ly, "255,130,90", .22);
+                }
             }
             if (decos.includes("estufa")) {
                 const [ex, ey] = decoPos("estufa");
@@ -2773,7 +2824,10 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 const [lx0, ly0] = decoPos("luces");
                 dibujarDeco("luces", e, ahora);
                 FOCOS_LUCES.forEach(([x, y], i) => {
-                    if (Math.floor(ahora / 700 + i * 1.7) % 5 !== 0) halo(lx0 + x, ly0 + y + 1, "255,220,150", .16);
+                    if (Math.floor(ahora / 700 + i * 1.7) % 5 !== 0) {
+                        if (i % 2) resplandor(lx0 + x, ly0 + y + 3, "255,206,130", clave === "noche" ? .26 : .16, 8);
+                        halo(lx0 + x, ly0 + y + 1, "255,220,150", .22);
+                    }
                 });
             }
         }

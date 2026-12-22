@@ -57,7 +57,7 @@ function batirArroz(s, paso, H) {
         "stroke-width": 1.5
     });
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Whisk away the lumps of rice flour · chase them around the bowl · not too fast or it splashes");
+    H.ayuda("Rub each lump until it's gone · not too fast");
     let ult = null, ultT = 0, salpica = 0;
     const pos = g => [ CX + g.r * 1.7 * Math.cos(g.a), CY + g.r * .8 * Math.sin(g.a) ];
     Object.assign(H.g, {
@@ -189,7 +189,7 @@ function camaronesFila(s, paso, H) {
         });
     }
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Lay the shrimp in a row on the green line, evenly spaced from end to end");
+    H.ayuda("Drag the shrimp to the green line, evenly spaced");
     let toma = null;
     const IDEAL = i => X0 + 14 + (X1 - X0 - 28) * i / (N - 1);
     Object.assign(H.g, {
@@ -303,7 +303,7 @@ function salsaZigzag(s, paso, H) {
         "stroke-width": 1.5
     });
     const cuenta = letrero(H, s, "", 14, 24, "start");
-    H.ayuda("Zigzag the sweet soy sauce across the rolls · every roll needs at least two lines · keep it off the plate");
+    H.ayuda("Zigzag over the rolls · at least two lines on each");
     let pts = null, sucio = 0, ladoAnt = [];
     Object.assign(H.g, {
         tipo: "zigzag",
@@ -400,7 +400,7 @@ function amasarQueso(s, paso, H) {
         "stroke-width": 2,
         opacity: 0
     });
-    H.ayuda("Squeeze and rub the cheese into the corn flour until every part looks the same · tap Done · overworked spots get greasy");
+    H.ayuda("Rub until it all looks the same color · then Done");
     let ult = null;
     const pinta = c => {
         const k = clamp(c.m, 0, 1);
@@ -513,7 +513,7 @@ function hornoVentana(s, paso, H) {
         "stroke-width": 1.5
     });
     const aviso = letrero(H, s, "← hot side", 40, 22, "start");
-    H.ayuda("The left side of the oven runs hot · tap the window to turn the tray around · take them out when they're all golden and cracked on top");
+    H.ayuda("Tap the window to turn the tray · take out when all golden");
     let girada = false, prev = null;
     const color = d => d <= 1 ? mezcla("rgb(250,236,190)", "rgb(226,160,70)", d) : mezcla("rgb(226,160,70)", "rgb(110,60,30)", (d - 1) / .5);
     Object.assign(H.g, {
@@ -657,7 +657,7 @@ function molinillo(s, paso, H) {
         stroke: TINTA,
         "stroke-width": 1.5
     });
-    H.ayuda("Rub your hands back and forth fast to spin the molinillo · foam up to the green zone and keep it there · too much and it spills");
+    H.ayuda("Rub left and right · keep the foam between the green lines");
     let espumaV = 0, ult = null, dir = 0, giros = 0, prev = null, bien = 0, regado = 0;
     Object.assign(H.g, {
         tipo: "molinillo",
@@ -753,7 +753,7 @@ function laminaFina(s, paso, H) {
         "stroke-width": 2,
         opacity: 0
     });
-    H.ayuda("Roll the dough thin: strokes left-right make it wider, up-down make it taller · fill the green square, so thin you can see the board");
+    H.ayuda("Swipe sideways and up-down to fill the green square · Done");
     let w = 30, h = 30, ini = null;
     const pintar = () => {
         const hy = h * .58;
@@ -888,7 +888,7 @@ function puntitoRelleno(s, paso, H) {
         "stroke-width": 1.2
     });
     const cuenta = letrero(H, s, `0 / ${N}`, 290, 24, "end");
-    H.ayuda("Hold the chopstick in the filling to pick up a tiny bit (green), then drag it to the center of a wrapper · wontons take very little!");
+    H.ayuda("Hold on the filling until the green, then drag to a wrapper");
     let carga = 0, cargando = false, prev = null, pos = [ 46, 136 ];
     const notas = [];
     palillo.setAttribute("transform", `translate(${pos[0]} ${pos[1]})`);
@@ -1006,7 +1006,7 @@ function flotan(s, paso, H) {
         });
     }
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("The wontons rise when they're cooked · tap each one while it floats to scoop it out · if you wait too long it bursts");
+    H.ayuda("Tap each wonton while it floats");
     let t0 = null;
     const notas = [];
     Object.assign(H.g, {
@@ -1163,7 +1163,7 @@ function fondoTazon(s, paso, H) {
     });
     const caidos = el(s, "g", {});
     const cuenta = letrero(H, s, "0 / 4", 14, 24, "start");
-    H.ayuda("Build the bowl base in the order on the card (1 → 4): tap each jar once");
+    H.ayuda("Tap the jars in the order on the card (1 → 4)");
     let n = 0, errores = 0;
     Object.assign(H.g, {
         tipo: "fondo",
@@ -1257,7 +1257,7 @@ function panCalado(s, paso, H) {
         "stroke-width": 2
     });
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Pinch the bread and pull a piece off, then drop it in the bowl · grab half-way in (the green ring) for bite-size pieces");
+    H.ayuda("Pinch at the green ring, pull and drop it in the bowl");
     let toma = null, r = R;
     const notas = [];
     Object.assign(H.g, {
@@ -1355,7 +1355,7 @@ function huevoLeche(s, paso, H) {
         "stroke-width": 2
     });
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("Drag the egg down close to the milk (below the green line) and let go to crack it in · keep the two eggs apart");
+    H.ayuda("Drag the egg below the green line and let go");
     let pos = [ 150, 40 ], toma = false;
     const puestos = [], notas = [];
     Object.assign(H.g, {
@@ -1499,7 +1499,7 @@ function tijera(s, paso, H) {
     });
     const trozos = el(s, "g", {});
     const cuenta = letrero(H, s, `0 / ${N}`, 14, 24, "start");
-    H.ayuda("The scallion slides under the scissors · tap to snip little rings, all the same size");
+    H.ayuda("Tap to snip rings, all the same size");
     let x = 150, ultCorte = null, prev = null;
     const notas = [];
     Object.assign(H.g, {
@@ -1621,7 +1621,7 @@ function cucharon(s, paso, H) {
         fill: "rgb(250,190,40)"
     });
     const cuenta = letrero(H, s, "0 / 2", 14, 24, "start");
-    H.ayuda("Scoop milk and egg from the pot and carry them slowly to the bowl · too fast and it spills");
+    H.ayuda("Fill the ladle and carry it slowly to the bowl");
     let lleno = false, ult = null, ultT = 0, rego = 0, viajes = 0, pos = [ 75, 70 ], hist = [], llenoT = 0;
     const notas = [];
     cuch.setAttribute("transform", `translate(${pos[0]} ${pos[1]})`);

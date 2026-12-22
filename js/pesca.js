@@ -1271,7 +1271,7 @@ export const PECES = [ {
     for (const p of PECES) if (!p.mitico && p.peso > 0 && tot[clave(p)]) p.peso *= tot[clave(p)] / nuevo[clave(p)];
 })();
 
-export const PECES_HD = new Set([ ...PECES_V130.map(p => p.id), "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo", "gancho", "canjo", "dormilon", "pez_hielo", "huagu", "gan", "caracol", "rana_arroz", "lata_te", "remo", "picuda", "vizcaina", "barbudo", "liso", "agujeta", "pacora", "iguana", "sardinata", "tinto", "guacharaca" ]);
+export const PECES_HD = new Set([ ...PECES_V130.map(p => p.id), "amarga", "anguila", "arenca", "bagre", "blanquillo", "bocachico", "bota", "brema", "cabeza_serpiente", "cachama", "camaron", "capaz", "carasio", "carpa", "carpa_hierba", "carpa_plata", "castana", "coco", "comelon", "coroncoro", "cucha", "culter", "doncella", "dorada", "dorado", "farolillo", "hoja", "huangsang", "koi", "locha", "mandarin", "mayupa", "medaka", "mojarra", "mojarra_amarilla", "moncholo", "nicuro", "paraguas", "paraiso", "pirana", "qingyu", "raiz", "sandalia", "sombrero", "tetra", "tilapia", "yongyu", "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo", "gancho", "canjo", "dormilon", "pez_hielo", "huagu", "gan", "caracol", "rana_arroz", "lata_te", "remo", "picuda", "vizcaina", "barbudo", "liso", "agujeta", "pacora", "iguana", "sardinata", "tinto", "guacharaca" ]);
 
 PECES.push(...PECES_SEMANALES);
 
@@ -1908,6 +1908,10 @@ const PISTAS_HORA = {
     noche: "at night"
 };
 
+export function notaDe(id) {
+    return id === "almeja" ? "There's a pearl inside! ♥" : id === "esmeralda" ? "Green as the Andes ♥" : NOTAS_ESPECIALES[id] || LEYENDA_CELESTIAL[id] || LEYENDA_MITICO[id] || "";
+}
+
 export function pistaDe(p) {
     const partes = [ LUGARES_PESCA[p.lugar].nombre ];
     if (p.celestial) partes.push("only once in a lifetime… they say"); else if (p.mitico) partes.push("1 in 300 bites… they say");
@@ -2274,9 +2278,9 @@ export function iniciarPesca(contenedor, opts) {
     const lienzo = $("pesca-lienzo");
     const m = lienzo.getContext("2d");
     m.imageSmoothingEnabled = false;
-    const fondoDe = () => E.img(`pesca/fondo_${lugar === "rio" ? "rio_" : ""}${noche ? "noche" : "dia"}.png`);
+    const fondoDe = () => E.img(`pesca/fondo_${lugar === "rio" ? "rio_" : ""}${momento}.png`);
     for (const p of PECES) E.img(`pesca/pez_${p.id}.png`);
-    for (const p of PECES) if (p.mitico) E.img(`pesca/mitico_${p.id}.webp`);
+    for (const p of PECES) if (p.mitico && !p.celestial) E.img(`pesca/mitico_${p.id}.webp`);
     const ctxPesca = () => ({
         lugar: lugar,
         momento: momento,
@@ -3246,10 +3250,6 @@ export function iniciarPesca(contenedor, opts) {
                 m.fillStyle = noche ? `rgba(190,200,240,${.5 * a})` : `rgba(235,250,255,${.75 * a})`;
                 m.fillRect(Math.round((b.x + tt * b.v) % 370 - 5), Math.round(b.y), b.w, 1);
             }
-        }
-        if (momento === "amanecer" || momento === "atardecer") {
-            m.fillStyle = momento === "amanecer" ? "rgba(255,170,170,0.16)" : "rgba(255,140,60,0.2)";
-            m.fillRect(0, 0, MW, MH);
         }
         if (lluvia) {
             m.fillStyle = "rgba(40,50,70,0.22)";

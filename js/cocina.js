@@ -1942,6 +1942,40 @@ function comidaDelWok(padre, receta) {
                 transform: `rotate(${Math.round(r() * 180)})`
             });
         }
+    } else if (receta === "pianer") {
+        el(pieza(0, -6), "ellipse", {
+            cx: 0,
+            cy: 0,
+            rx: 44,
+            ry: 7,
+            fill: "rgb(120,140,70)",
+            stroke: TINTA,
+            "stroke-width": 2
+        });
+        for (let i = 0; i < 7; i++) el(pieza(-36 + i * 12, -10 - i % 3 * 5), "rect", {
+            x: -7,
+            y: -3,
+            width: 14,
+            height: 6,
+            rx: 2,
+            fill: i % 2 ? "rgb(214,140,120)" : "rgb(196,112,96)",
+            stroke: TINTA,
+            "stroke-width": 1.4,
+            transform: `rotate(${Math.round((r() - .5) * 60)})`
+        });
+        for (let i = 0; i < 6; i++) el(pieza(-32 + i * 13, -14 - i % 2 * 6), "path", {
+            d: "M-6 3 L6 3 L3 -3 L-4 -3 Z",
+            fill: "rgb(250,234,170)",
+            stroke: TINTA,
+            "stroke-width": 1.4
+        });
+        for (let i = 0; i < 14; i++) el(pieza(-40 + r() * 80, -7 - r() * 15), "rect", {
+            x: -2,
+            y: -1.5,
+            width: 4.5,
+            height: 3,
+            fill: i % 3 ? "rgb(86,130,50)" : "rgb(130,170,70)"
+        });
     } else if (receta === "mapo") {
         const base = pieza(0, -6);
         el(base, "ellipse", {
@@ -2019,6 +2053,8 @@ function comidaDelWok(padre, receta) {
             fill: "rgb(100,176,70)"
         });
     }
+    piezas[0]._giro = 0;
+    for (const p of piezas) if (Math.abs(p._giro) > 200) p._giro *= .5;
     return {
         g: g,
         piezas: piezas
@@ -2116,6 +2152,14 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             class: "cocina-cuenta"
         });
         cuenta.textContent = `0 / ${TOTAL}`;
+        area.__g = {
+            get k() {
+                return k;
+            },
+            get n() {
+                return n;
+            }
+        };
         ayuda("Tap when the red ring meets the green line");
         const P = 1300 / rapido();
         const TOL = ancho(.13);
@@ -2207,6 +2251,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             "stroke-width": 3
         });
         palote.setAttribute("transform", "translate(150 104)");
+        area.__g = {
+            get r() {
+                return r;
+            },
+            meta: (MIN + MAX) / 2
+        };
         ayuda("Drag the pin · stop inside the green circle");
         let prev = null;
         s.addEventListener("pointerdown", e => {
@@ -2244,6 +2294,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let f = F0;
         s.dataset.meta = META;
         s.dataset.desde = F0;
+        area.__g = {
+            get f() {
+                return f;
+            },
+            meta: META
+        };
         let apretado = false;
         let barra;
         if (esVerter && (paso.en === "plancha" || paso.en === "plato" || paso.en === "wok" || paso.en === "tazon")) {
@@ -2384,7 +2440,45 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 }
             }
             if (paso.en === "tazon") {
-                for (let i = 0; i < 7; i++) {
+                if (ctx.receta === "huntun") for (const [x, y, gi] of [ [ -34, -20, -12 ], [ 10, -32, 10 ], [ 38, -2, -8 ], [ -4, 4, 6 ], [ -40, 22, 12 ], [ 14, 34, -10 ] ]) {
+                    const g = el(s, "g", {
+                        transform: `translate(${130 + x} ${108 + y}) rotate(${gi})`
+                    });
+                    el(g, "path", {
+                        d: "M-19 -9 Q0 -17 19 -9 Q22 0 12 4 L0 2 L-12 4 Q-22 0 -19 -9 Z",
+                        fill: "rgb(252,246,230)",
+                        stroke: TINTA,
+                        "stroke-width": 2
+                    });
+                    el(g, "ellipse", {
+                        cx: 0,
+                        cy: 0,
+                        rx: 9,
+                        ry: 8,
+                        fill: "rgb(244,206,188)",
+                        stroke: TINTA,
+                        "stroke-width": 2
+                    });
+                } else if (ctx.receta === "douhua") for (const [x, y, w] of [ [ -36, -24, 46 ], [ 14, -30, 40 ], [ -8, -4, 60 ], [ -40, 14, 44 ], [ 14, 18, 44 ], [ -12, 36, 46 ] ]) {
+                    el(s, "rect", {
+                        x: 130 + x - 14,
+                        y: 108 + y - 9,
+                        width: w,
+                        height: 18,
+                        rx: 8,
+                        fill: "rgb(255,253,244)",
+                        stroke: "rgb(214,204,180)",
+                        "stroke-width": 2
+                    });
+                    el(s, "rect", {
+                        x: 130 + x - 7,
+                        y: 108 + y - 6,
+                        width: w - 20,
+                        height: 3,
+                        rx: 1.5,
+                        fill: "rgb(255,255,255)"
+                    });
+                } else for (let i = 0; i < 7; i++) {
                     const y = 108 - 36 + i * 12;
                     el(s, "path", {
                         d: `M${90} ${y} q10 -6 20 0 t20 0 t20 0 t20 0`,
@@ -2599,6 +2693,28 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 stroke: TINTA,
                 "stroke-width": 3
             });
+            if (!taza) {
+                el(s, "rect", {
+                    x: G.x - 4,
+                    y: G.y - 5,
+                    width: G.w + 8,
+                    height: 8,
+                    rx: 3,
+                    fill: "rgb(250,252,252)",
+                    stroke: TINTA,
+                    "stroke-width": 2.5
+                });
+                el(s, "rect", {
+                    x: G.x - 2,
+                    y: G.y + G.h - 2,
+                    width: G.w + 4,
+                    height: 7,
+                    rx: 3,
+                    fill: "rgb(226,236,240)",
+                    stroke: TINTA,
+                    "stroke-width": 2.5
+                });
+            }
             if (paso.previo) el(s, "rect", {
                 x: G.x + 3,
                 y: FONDO - ALT * F0,
@@ -3010,6 +3126,14 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             cuenta.textContent = `PLEAT ${k} / ${N}`;
         };
         dibujarZona();
+        area.__g = {
+            get dif() {
+                return ang - objetivo();
+            },
+            get k() {
+                return k;
+            }
+        };
         ayuda(`Tap when the pink mark is in the green`);
         let ang = objetivo() - 70;
         const notasP = [];
@@ -3291,7 +3415,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const humo = el(s, "g", {
             opacity: 0
         });
-        for (let i = 0; i < 4; i++) el(humo, "rect", {
+        if (f !== "rebozar" && f !== "enfriar") for (let i = 0; i < 4; i++) el(humo, "rect", {
             x: 104 + i * 26,
             y: 30 + i % 2 * 8,
             width: 7,
@@ -3345,7 +3469,16 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let x = 0;
         let desde = 0;
         let suma = 0;
-        ayuda(`Tap the button when the needle is in the green`);
+        area.__g = {
+            get x() {
+                return x;
+            },
+            get fase() {
+                return fase;
+            },
+            meta: (A + B) / 2
+        };
+        ayuda(C.vuelta ? "Tap Flip! when the needle is in the green · then once more for the other side" : `Tap “${C.boton}” when the needle is in the green`);
         bucle(t => {
             x = Math.min(1.02, (t - desde) / MS);
             aguja.setAttribute("x", M.x - 2 + M.w * Math.min(1, x));
@@ -3376,14 +3509,14 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         boton(C.boton, sacar);
     } else if (paso.t === "cortar") {
         const I = INGREDIENTES[paso.que] || INGREDIENTES.cebollin;
-        const N = mas(paso.n || 4, 2);
+        const N = paso.mitades || mas(paso.n || 4, 2);
         const TOL_C = ancho(9) + 3 * (MJ.cuchillo || 0);
         const TORCIDO = ancho(26, .3) + 4 * (MJ.cuchillo || 0);
         const X0 = 60;
         const X1 = 240;
         const lineas = Array.from({
             length: N
-        }, (_, i) => X0 + (X1 - X0) * (i + 1) / (N + 1));
+        }, (_, i) => paso.mitades ? X0 + (X1 - X0) * (i + .5) / N : X0 + (X1 - X0) * (i + 1) / (N + 1));
         const trozos = el(s, "g", {});
         const pintar = cortes => {
             trozos.innerHTML = "";
@@ -3447,7 +3580,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             class: "cocina-cuenta"
         });
         cuenta.textContent = `CUT 0 / ${N}`;
-        ayuda(`Swipe down along each dotted line`);
+        area.__g = {
+            get faltan() {
+                return lineas.filter((_, i) => !hechos.includes(i));
+            }
+        };
+        ayuda(paso.mitades ? "Swipe down to cut each one in half" : `Swipe down along each dotted line`);
         let ini = null;
         let buenos = 0;
         s.addEventListener("pointerdown", e => {
@@ -3744,6 +3882,9 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             height: 8,
             fill: "rgb(120,190,110)"
         });
+        area.__g = {
+            meta: () => [ CX + R * Math.cos(ang), CY + R * Math.sin(ang) ]
+        };
         ayuda("Put your finger on the green dot and follow it around");
         const VUELTA = 2400 / rapido(.2);
         const CERCA = ancho(22) + 6 * (MJ.ollas || 0);
@@ -3908,6 +4049,18 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             return f > .95 - LLAMA && f < .95;
         };
         cuenta.textContent = `TOSS 0 / ${N}`;
+        area.__g = {
+            get alto() {
+                return flama(performance.now() - t0) && !flama(performance.now() - t0 - 60);
+            },
+            get vuelo() {
+                return vuelo;
+            },
+            get x() {
+                return wokX;
+            },
+            t0: t0
+        };
         ayuda("Swipe up on the big flame · slide to catch it");
         s.addEventListener("pointerdown", e => {
             if (!vivo) return;
@@ -4144,6 +4297,15 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             cuenta.textContent = `${hilos} STRAND${hilos === 1 ? "" : "S"} · PULL ${k} / ${N}`;
         };
         pintar();
+        area.__g = {
+            get libre() {
+                return !ini && largo <= 70;
+            },
+            dx: 100 / 1.4,
+            get k() {
+                return k;
+            }
+        };
         ayuda("Drag sideways to pull · let go between the green lines");
         s.addEventListener("pointerdown", e => {
             if (!vivo) return;
@@ -4345,6 +4507,11 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             height: 8,
             fill: "rgb(120,170,220)"
         });
+        area.__g = {
+            get manchas() {
+                return manchas.filter(m => m.sucio > .05);
+            }
+        };
         ayuda("Rub back and forth to wash it clean");
         const T = 7e3 * (1 - .25 * D);
         let frotando = false;
@@ -4458,6 +4625,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             "stroke-width": 2
         });
         salero.setAttribute("transform", "translate(150 50)");
+        area.__g = {
+            cant: cant,
+            x0: ZX0,
+            w: ZW,
+            meta: (BAJO + Math.min(1, ALTO)) / 2
+        };
         ayuda("Hold and move to sprinkle evenly · then Ready");
         let apretado = false;
         let x = 150;
@@ -4639,6 +4812,9 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let fuera = 0;
         let dentro = 0;
         let dibujando = false;
+        area.__g = {
+            pts: pts
+        };
         ayuda(forma === "media_luna" ? "Run the fork along the edge, from the green dot, in one go" : forma === "lazo" ? "Wrap the string: follow the line from the green dot" : "Start at the green dot and trace the shape in one go");
         s.addEventListener("pointerdown", e => {
             if (!vivo) return;
@@ -4845,6 +5021,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             cuenta.textContent = `PIECE ${pieza + 1} / ${PIEZAS}`;
         };
         pintar();
+        area.__g = {
+            get g() {
+                return grosor;
+            },
+            meta: (A + B) / 2
+        };
         ayuda(molde ? "Tap to press the mold · stop in the green band, then Ready" : "Tap to smash · stop in the green band, then Ready");
         s.addEventListener("pointerdown", e => {
             if (!vivo) return;
@@ -5013,6 +5195,9 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             height: 8,
             fill: "rgb(120,190,110)"
         });
+        area.__g = {
+            cx: 150
+        };
         ayuda(molinillo ? "Spin the molinillo! Drag fast side to side" : "Shake it! Drag fast side to side (or shake your phone)");
         let x = 150;
         let mezcla = 0;
@@ -5183,6 +5368,13 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             cuenta.textContent = N > 1 ? `ROLL ${k} / ${N}` : "";
         };
         pintar();
+        area.__g = {
+            y0: Y0,
+            y1: Y1,
+            get y() {
+                return y;
+            }
+        };
         ayuda("Drag the roll up, straight along the green lane");
         s.addEventListener("pointerdown", e => {
             if (!vivo) return;
@@ -5416,6 +5608,11 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             cuenta.textContent = `GRATE ${k} / ${N}`;
         };
         pintarBloque(GY0 + 30);
+        area.__g = {
+            y0: GY0 + 20,
+            y1: ROJA - 9,
+            x: GX
+        };
         ayuda("Drag the block down the grater · stop before the red part!");
         s.addEventListener("pointerdown", e => {
             if (!vivo) return;
@@ -5517,7 +5714,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             "stroke-dasharray": "5 4"
         });
         const PULPA = {
-            mango: "rgb(255,200,70)",
+            mango: "rgb(222,234,150)",
             papaya: "rgb(250,150,90)",
             maduro: "rgb(250,214,120)",
             loto: "rgb(246,236,220)",
@@ -5580,7 +5777,7 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             for (let i = 0; i < 6; i++) el(s, "path", {
                 d: `M${CX - 34 + i * 12} ${CY - 26} q4 26 0 52`,
                 fill: "none",
-                stroke: "rgb(240,176,50)",
+                stroke: "rgb(186,206,110)",
                 "stroke-width": 2,
                 opacity: .6
             });
@@ -5633,6 +5830,14 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             stroke: TINTA,
             "stroke-width": 2
         });
+        area.__g = {
+            cx: CX,
+            cy: CY,
+            r: R,
+            get g() {
+                return girado;
+            }
+        };
         ayuda("Start at the green dot and go around the edge, inside the ring");
         let girado = 0;
         let prevAng = null;
@@ -5756,6 +5961,52 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                     stroke: "rgba(170,150,130,0.5)",
                     "stroke-width": 1.5
                 });
+            } else if (ctx.receta === "siumai") {
+                for (let i = 0; i < 9; i++) el(s, "circle", {
+                    cx: p.x + 19 * Math.cos(i * .698),
+                    cy: p.y + 19 * Math.sin(i * .698),
+                    r: 6,
+                    fill: "rgb(250,226,140)",
+                    stroke: TINTA,
+                    "stroke-width": 2
+                });
+                el(s, "circle", {
+                    cx: p.x,
+                    cy: p.y,
+                    r: 19,
+                    fill: "rgb(250,226,140)"
+                });
+                el(s, "circle", {
+                    cx: p.x,
+                    cy: p.y,
+                    r: 16,
+                    fill: "rgb(222,130,110)",
+                    stroke: "rgb(180,90,76)",
+                    "stroke-width": 1.5
+                });
+            } else if (ctx.receta === "dan_ta") {
+                el(s, "circle", {
+                    cx: p.x,
+                    cy: p.y,
+                    r: 21,
+                    fill: "rgb(238,196,120)",
+                    stroke: TINTA,
+                    "stroke-width": 3
+                });
+                for (let i = 0; i < 10; i++) el(s, "line", {
+                    x1: p.x + 15 * Math.cos(i * .628),
+                    y1: p.y + 15 * Math.sin(i * .628),
+                    x2: p.x + 20 * Math.cos(i * .628),
+                    y2: p.y + 20 * Math.sin(i * .628),
+                    stroke: "rgb(190,136,66)",
+                    "stroke-width": 1.5
+                });
+                el(s, "circle", {
+                    cx: p.x,
+                    cy: p.y,
+                    r: 15,
+                    fill: "rgb(214,164,92)"
+                });
             } else if (!fondo) el(s, "circle", {
                 cx: p.x,
                 cy: p.y,
@@ -5801,6 +6052,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             "stroke-width": 2
         });
         manga.setAttribute("transform", "translate(150 40)");
+        area.__g = {
+            get sig() {
+                return puntos.find(q => !q.hecho);
+            },
+            meta: OBJ
+        };
         ayuda(paso.punto ? "Hold on each bun · let go when the red dot fills the ring" : "Hold on each circle · let go when it fills the green ring");
         let actual = null;
         let buenos = 0;
@@ -5940,6 +6197,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const VEL = 110 * rapido(.35);
         let tPrev = 0;
         cuenta.textContent = `PEARLS 0 / ${N}`;
+        area.__g = {
+            get x() {
+                return caida ? null : x;
+            },
+            meta: 150
+        };
         ayuda("Tap to drop the pearls right in the middle of the cup");
         s.addEventListener("pointerdown", e => {
             if (!vivo || caida) return;
@@ -6086,6 +6349,14 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         const VEL = 110 * rapido(.35);
         let tPrev = 0;
         cuenta.textContent = `STACK 0 / ${N}`;
+        area.__g = {
+            get x() {
+                return cayendo ? null : x;
+            },
+            get meta() {
+                return arriba;
+            }
+        };
         ayuda(oblea ? "Tap to drop the top wafer right on the bottom one" : "Tap to drop the steamer right on top of the one below");
         s.addEventListener("pointerdown", e => {
             if (!vivo || cayendo) return;
@@ -6187,6 +6458,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             cuenta.textContent = `BALL ${k + 1} / ${N}`;
         };
         forma();
+        area.__g = {
+            get r() {
+                return redondo;
+            },
+            meta: (A + B) / 2
+        };
         ayuda("Rub little circles on the dough · then Ready when it's round");
         s.addEventListener("pointerdown", e => {
             if (!vivo) return;
@@ -6444,6 +6721,13 @@ export function crearPaso(area, paso, ctx, alTerminar) {
         let prev = null;
         let fuera = 0;
         let total = 0;
+        area.__g = {
+            cx: CX,
+            cy: CY,
+            get faltan() {
+                return celdas.filter(c => !c.ok);
+            }
+        };
         s.dataset.untar = `${CX},${CY},${RX},${RY}`;
         ayuda({
             hoja: "Cover the whole package in clay · don't spill off",
@@ -6626,6 +6910,14 @@ export function crearPaso(area, paso, ctx, alTerminar) {
             cuenta.textContent = `CRACK ${k} / ${N}`;
         };
         ponerMeta();
+        area.__g = {
+            get sig() {
+                return lugares[k];
+            },
+            get k() {
+                return k;
+            }
+        };
         ayuda("Tap the green marks to crack the clay open");
         bucle(t => meta.setAttribute("r", (R * (.92 + .08 * Math.sin(t / 160))).toFixed(1)));
         s.addEventListener("pointerdown", e => {
@@ -6706,6 +6998,12 @@ export function crearPaso(area, paso, ctx, alTerminar) {
                 pintar();
             });
         }
+        area.__g = {
+            get sig() {
+                const id = pedido.find(q => !elegido.has(q));
+                return id ? caja.querySelector(`[data-op="${id}"]`) : null;
+            }
+        };
         ayuda(paso.ayuda || (pedido.length ? "Add what the ticket says, then Ready" : "Plain order: nothing extra. Tap Ready"));
         boton("Ready ✓", () => {
             if (ctx.alElegir) ctx.alElegir([ ...elegido ]);

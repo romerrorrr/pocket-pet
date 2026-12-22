@@ -48,6 +48,8 @@ import { crearPieza, posicionEnMapa, dentroDelDibujo, ponerCuarto, reencenderVel
 
 import * as Clima from "./clima.js";
 
+import { climaDe, ponerClimaAfuera } from "./climaAfuera.js";
+
 import { RegistroAmigos, LUGARES_SECRETOS, lugarCercano, progresoDe, registrarAccesoriosExtra } from "./amigos.js";
 
 import { Tienda, porId as productoTienda } from "./tienda.js";
@@ -58,7 +60,7 @@ import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
-import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
+import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -2434,8 +2436,21 @@ function renderJardinActual() {
         aviso: jardinUI.aviso,
         quiereAgua: jardin.quiereAgua(hoy)
     });
+    climaEnFondo(screenEl.querySelector(".jardin-fondo"), "jardin/vidrio_", 260, 112, "en-balcon");
     if (jardinUI.aviso) avisoJardin(jardinUI.aviso, 4200);
     wireJardin();
+}
+
+function climaEnFondo(despuesDe, ruta, w, h, clase, fin = "") {
+    const cuarto = tienda.cuarto || "depto";
+    ponerClimaAfuera(despuesDe, {
+        tipo: climaDe(cuarto, Clima.tipo()),
+        momento: momentoActual || "dia",
+        mascara: arte(`${ruta}${cuarto}${fin}.png`),
+        w: w,
+        h: h,
+        clase: clase
+    });
 }
 
 function wireJardin() {
@@ -3838,6 +3853,7 @@ function renderConsulta() {
         resetSubvistas();
         anclaDiario = null;
     }
+    encuadrarAccesorios(screenEl);
     if (tipo === "shop") wireTienda();
     const pestanaTienda = screenEl.querySelector('.cuaderno-pestanas [data-pestana="shop"]');
     if (pestanaTienda && tienda.nuevas().length) pestanaTienda.classList.add("con-novedad");
@@ -4014,8 +4030,10 @@ function abrirLibroPeces() {
         lluvia: Clima.llueve(Clima.tipo()),
         estacion: estacionDe(new Date)
     };
+    const numeros = {};
     const datosLibro = PECES.map(p => ({
         id: p.id,
+        num: numeros[p.lugar] = (numeros[p.lugar] || 0) + 1,
         hd: PECES_HD.has(p.id),
         mitico: !!p.mitico,
         celestial: !!p.celestial,
@@ -4028,6 +4046,8 @@ function abrirLibroPeces() {
             lugar: p.lugar
         }),
         pista: pistaDe(p),
+        nota: notaDe(p.id),
+        cm: p.cm || null,
         grande: pescaReg.grande[p.id] || 0,
         n: pescaReg.libro[p.id] || 0,
         nuevo: (pescaReg.libro[p.id] || 0) > 0 && !pescaReg.vistos[p.id]
@@ -4131,7 +4151,8 @@ function abrirLibroPeces() {
             if (!p) return;
             Sonido.sonar("tocar");
             detalle.innerHTML = R.htmlDetallePez(p);
-            detalle.classList.remove("oculto");
+            detalle.className = `libro-detalle t-${p.celestial ? "celestial" : p.mitico ? "mitico" : `r${p.rareza}`}${p.n ? "" : " sin-pescar"}`;
+            encuadrarPez(detalle.querySelector(".libro-detalle-arte"));
             if (p.nuevo) {
                 p.nuevo = false;
                 pescaReg.vistos[p.id] = 1;
@@ -4148,6 +4169,20 @@ function abrirLibroPeces() {
     document.getElementById("btn-libro-cerrar").addEventListener("click", cerrarLibro);
     hoja.addEventListener("click", e => {
         if (e.target === hoja) cerrarLibro();
+    });
+}
+
+function encuadrarPez(caja) {
+    const im = caja && caja.querySelector("img");
+    if (!im || im.classList.contains("libro-sellado")) return;
+    const poner = () => {
+        const w = im.naturalWidth, h = im.naturalHeight, W = caja.clientWidth - 14, H = caja.clientHeight - 22;
+        if (!w || W < 40 || H < 40) return;
+        const cabe = Math.min(W / w, H / h), k = w > 120 ? cabe : Math.max(1, Math.min(5, Math.floor(cabe), Math.max(3, Math.round(130 / w))));
+        im.style.cssText = `zoom:1;width:${Math.round(w * k)}px;height:${Math.round(h * k)}px;max-width:none;max-height:none`;
+    };
+    im.complete && im.naturalWidth ? poner() : im.addEventListener("load", poner, {
+        once: true
     });
 }
 
@@ -4183,6 +4218,44 @@ function wireColecciones() {
 
 let estadoTiendaUI = {};
 
+const cajaAcc = new Map;
+
+function encuadrarAccesorios(raiz) {
+    for (const im of raiz.querySelectorAll(".acc-vista img")) {
+        const poner = () => {
+            let c = cajaAcc.get(im.src);
+            if (!c) {
+                const w = im.naturalWidth, h = im.naturalHeight;
+                if (!w) return;
+                const l = document.createElement("canvas");
+                l.width = w;
+                l.height = h;
+                const x = l.getContext("2d", {
+                    willReadFrequently: true
+                });
+                x.drawImage(im, 0, 0);
+                const d = x.getImageData(0, 0, w, h).data;
+                let x0 = w, y0 = h, x1 = -1, y1 = -1;
+                for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 20) {
+                    x0 = Math.min(x0, i);
+                    x1 = Math.max(x1, i);
+                    y0 = Math.min(y0, j);
+                    y1 = Math.max(y1, j);
+                }
+                if (x1 < 0) return;
+                c = [ x0, y0, x1 - x0 + 1, y1 - y0 + 1, w, h ];
+                cajaAcc.set(im.src, c);
+            }
+            const [x0, y0, cw, ch, w, h] = c, v = im.parentElement, vw = v.clientWidth || 64, vh = v.clientHeight || 44;
+            const k = Math.min((vw - 4) / cw, (vh - 4) / ch, 4 * 154 / w);
+            im.style.cssText = `width:${w * k}px;height:${h * k}px;left:${(vw - cw * k) / 2 - x0 * k}px;top:${(vh - ch * k) / 2 - y0 * k}px`;
+        };
+        im.complete && im.naturalWidth ? poner() : im.addEventListener("load", poner, {
+            once: true
+        });
+    }
+}
+
 let catTienda = null;
 
 function wireTienda() {
@@ -4192,14 +4265,19 @@ function wireTienda() {
             ...cambios
         };
         const scroll = screenEl.querySelector(".cuaderno-contenido");
-        const y = scroll ? scroll.scrollTop : 0;
+        const y = cambios.sub || cambios.temaTienda ? 0 : scroll ? scroll.scrollTop : 0;
+        const fila = screenEl.querySelector(".tb-filtros");
+        const x = fila ? fila.scrollLeft : 0;
         renderConsulta();
         const scroll2 = screenEl.querySelector(".cuaderno-contenido");
         if (scroll2) scroll2.scrollTop = y;
+        const fila2 = screenEl.querySelector(".tb-filtros");
+        if (fila2) fila2.scrollLeft = x;
     };
     for (const b of screenEl.querySelectorAll("[data-cat-tienda]")) {
         b.addEventListener("click", () => {
             if (catTienda === b.dataset.catTienda && b.classList.contains("activa")) return;
+            for (const t of screenEl.querySelectorAll("[data-producto]")) if (catTienda !== "nuevo" && estadoTiendaUI.nuevas) estadoTiendaUI.nuevas.delete(t.dataset.producto);
             catTienda = b.dataset.catTienda;
             Sonido.sonar("tocar");
             estadoTiendaUI = {
@@ -4209,9 +4287,8 @@ function wireTienda() {
                 falta: null
             };
             renderConsulta();
-            const tabs = screenEl.querySelector(".tabs-tienda");
             const scroll = screenEl.querySelector(".cuaderno-contenido");
-            if (tabs && scroll) scroll.scrollTop = Math.max(0, tabs.offsetTop - 12);
+            if (scroll) scroll.scrollTop = 0;
         });
     }
     for (const b of screenEl.querySelectorAll("[data-sub-tienda], [data-tema-tienda]")) {
@@ -5720,6 +5797,7 @@ function renderEncuentro() {
         R.renderEncuentroDespedida(screenEl, npc);
         setTimeout(terminarEncuentro, DURACION_FEEDBACK_MS);
     }
+    climaEnFondo(screenEl.querySelector(".pantalla-encuentro > .clima-aqui"), "encuentro/", 260, 130, "en-visita", "_vidrio");
 }
 
 function darRegaloDeAmigo(r) {
@@ -6131,10 +6209,7 @@ function revisarEspecialPorEstado(ahora) {
 }
 
 function momentoDelDia(horaLocal) {
-    if (horaLocal >= 6 && horaLocal < 9) return "amanecer";
-    if (horaLocal >= 9 && horaLocal < 18) return "dia";
-    if (horaLocal >= 18 && horaLocal < 21) return "atardecer";
-    return "noche";
+    return horaLocal >= 5 && horaLocal < 8 ? "amanecer" : horaLocal >= 8 && horaLocal < 17 ? "dia" : horaLocal >= 17 && horaLocal < 19 ? "atardecer" : "noche";
 }
 
 let momentoActual = null;
