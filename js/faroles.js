@@ -29,6 +29,8 @@ export const DESEOS = [ "“More walks by the lake.”", "“Dumplings every Sun
 
 const AGUA_Y = 64;
 
+const MAX_FILA = 600;
+
 export function dondeCorta(fila, bote) {
     for (let i = 0; i < fila.length; i++) {
         const f = fila[i];
@@ -37,13 +39,13 @@ export function dondeCorta(fila, bote) {
     return -1;
 }
 
-const HTML_COMO = `\n  <div class="far-como">\n    <div><b>1</b><span class="far-ico yo">♥</span>Drag your finger: your lantern follows it</div>\n    <div><b>2</b><span class="far-ico fila">● ● ●</span>Touch loose lanterns: they join your line</div>\n    <div><b>3</b><span class="far-ico bote">▬</span>Boats cut the line! Keep it long and safe</div>\n  </div>`;
+const HTML_COMO = `\n  <div class="far-como">\n    <div><b>1</b><span class="far-ico yo">♥</span>Drag your finger: your lantern follows it</div>\n    <div><b>2</b><span class="far-ico fila">● ● ●</span>Touch loose lanterns: they join your line</div>\n    <div><b>3</b><span class="far-ico bote">▬</span>Boats cut your line and set lanterns loose</div>\n    <div class="far-truco"><b>4</b><span class="far-ico oro">★ ×3</span><span>Each golden one you catch becomes <u>three</u>. Let a boat cut them… and catch them again!</span></div>\n  </div>`;
 
 export function iniciarFaroles(contenedor, opts) {
     const {arte: arte, sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}} = opts;
     let dif = leerDificultadDe(CLAVE);
     let D = DIFICULTADES_FAROLES[dif];
-    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-faroles" id="area-faroles">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip far-chip-fila" id="far-puntos">♥ 0</span>\n        <span class="juego-chip" id="far-tiempo">60</span>\n      </div>\n      <div class="juego-record" id="far-record">LANTERNS ON THE LAKE</div>\n      <div class="far-deseo oculto" id="far-deseo"></div>\n      <div class="far-aviso oculto" id="far-aviso"></div>\n      ${htmlDificultad("LANTERNS ON THE LAKE", CLAVE, dif).replace('<div class="juego-dificultad-botones">', HTML_COMO + '<div class="juego-dificultad-botones">')}\n    </div>`;
+    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-faroles" id="area-faroles">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip far-chip-fila" id="far-puntos">♥ 0</span>\n        <span class="juego-chip far-chip-oro oculto" id="far-oro">★ 0</span>\n        <span class="juego-chip" id="far-tiempo">60</span>\n      </div>\n      <div class="juego-record" id="far-record">LANTERNS ON THE LAKE</div>\n      <div class="far-deseo oculto" id="far-deseo"></div>\n      <div class="far-aviso oculto" id="far-aviso"></div>\n      ${htmlDificultad("LANTERNS ON THE LAKE", CLAVE, dif).replace('<div class="juego-dificultad-botones">', HTML_COMO + '<div class="juego-dificultad-botones">')}\n    </div>`;
     const $ = id => contenedor.querySelector(`#${id}`);
     const area = $("area-faroles");
     blindarToques(area);
@@ -65,6 +67,8 @@ export function iniciarFaroles(contenedor, opts) {
         botes: [],
         chispas: [],
         juntados: 0,
+        fiebres: 0,
+        cayendo: [],
         mejorFila: 0,
         t0: 0,
         tFin: 0,
@@ -115,7 +119,8 @@ export function iniciarFaroles(contenedor, opts) {
         aviso("Gather the loose lanterns ♥", 2600);
     }
     function soltarUno(alInicio = false) {
-        const oro = Math.random() < .1;
+        const hay = st.fila.some(q => q.oro) || st.sueltos.some(q => q.oro);
+        const oro = Math.random() < .1 || !alInicio && !hay && pausa.ahora() - st.t0 > 7e3;
         st.sueltos.push({
             x: alInicio ? 40 + Math.random() * (L.W - 70) : Math.random() < .5 ? -8 : L.W + 8,
             y: AGUA_Y + 14 + Math.random() * (ALTO - AGUA_Y - 24),
@@ -142,7 +147,7 @@ export function iniciarFaroles(contenedor, opts) {
         const el = $(id);
         if (!el) return;
         el.textContent = texto;
-        el.classList.remove("oculto");
+        el.classList.remove("oculto", "oro");
         clearTimeout(el._t);
         el._t = setTimeout(() => el && el.classList.add("oculto"), ms);
     }
@@ -188,9 +193,21 @@ export function iniciarFaroles(contenedor, opts) {
             vy: (Math.random() - .5) * 16,
             fase: Math.random() * 6.28,
             oro: f.oro,
-            recien: 1
+            recien: 1,
+            vuelto: f.oro
         });
+        const oros = sueltan.filter(f => f.oro).length;
         st.yo.escudo = 1.2;
+        if (oros) {
+            st.fiebres += 1;
+            st.fiebre = pausa.ahora();
+            sonar("hallazgo");
+            vibrar([ 20, 30, 20, 30, 40 ]);
+            aviso(`GOLDEN RUSH! ${oros} golden loose · catch them, each is ×3`, 2200);
+            const el = $("far-aviso");
+            if (el) el.classList.add("oro");
+            return;
+        }
         sonar("no");
         vibrar([ 30, 40, 30 ]);
         aviso(sueltan.length === 1 ? "A boat! One lantern floated away" : `A boat! ${sueltan.length} lanterns floated away`);
@@ -293,14 +310,20 @@ export function iniciarFaroles(contenedor, opts) {
                 if (!f.recien && Math.hypot(f.x - yo.x, f.y - yo.y) < 13) {
                     f.juntado = true;
                     const cola = st.fila[st.fila.length - 1] || yo;
-                    for (let k = 0; k < (f.oro ? 3 : 1); k++) st.fila.push({
+                    for (let k = 0; k < (f.oro ? 3 : 1) && st.fila.length < MAX_FILA; k++) st.fila.push({
                         x: cola.x,
                         y: cola.y,
-                        oro: f.oro && k === 0
+                        oro: f.oro
+                    });
+                    if (f.oro) st.cayendo.push({
+                        x: f.x,
+                        y: f.y - 14,
+                        vida: 1,
+                        grande: !!f.vuelto
                     });
                     st.juntados += 1;
                     st.mejorFila = Math.max(st.mejorFila, st.fila.length);
-                    for (let k = 0; k < 6; k++) st.chispas.push({
+                    for (let k = 0; k < (f.vuelto ? 12 : 6); k++) st.chispas.push({
                         x: f.x,
                         y: f.y - 6,
                         vx: (Math.random() - .5) * 30,
@@ -309,7 +332,9 @@ export function iniciarFaroles(contenedor, opts) {
                     });
                     sonar(f.oro ? "hallazgo" : "tocar");
                     vibrar(f.oro ? [ 15, 30, 15 ] : 10);
-                    if (f.oro) aviso("Golden lantern: +3!", 1300); else if (st.juntados % 4 === 1) deseo();
+                    if (f.oro) {
+                        if (!f.vuelto) aviso("Golden lantern: +3!", 1300);
+                    } else if (st.juntados % 4 === 1) deseo();
                 }
             }
             st.sueltos = st.sueltos.filter(f => !f.juntado);
@@ -336,12 +361,16 @@ export function iniciarFaroles(contenedor, opts) {
                 }
             }
             $("far-puntos").textContent = `♥ ${st.fila.length}`;
+            const oros = st.fila.reduce((n, q) => n + (q.oro ? 1 : 0), 0), libres = st.sueltos.reduce((n, q) => n + (q.oro ? 1 : 0), 0), chip = $("far-oro");
+            chip.classList.toggle("oculto", !oros && !libres);
+            chip.textContent = libres ? `★ ${oros}  +${libres * 3}!` : `★ ${oros}`;
+            chip.classList.toggle("fiebre", libres > 1);
             if (resta <= 0) terminar();
         } else if (st.estado === "subiendo") {
             const k = (ahora - st.tFin) / 1e3;
             st.yo.y -= dt * 40 * Math.min(1, k);
             st.fila.forEach((f, i) => {
-                if (k > i * .05) f.y -= dt * (36 + i % 3 * 6);
+                if (k > i * Math.min(.05, 1.5 / Math.max(1, st.fila.length))) f.y -= dt * (36 + i % 3 * 6);
                 f.x += Math.sin(ahora / 400 + i) * dt * 6;
             });
         }
@@ -385,6 +414,23 @@ export function iniciarFaroles(contenedor, opts) {
             ctx.stroke();
         }
         cosas.sort((a, b) => a.y - b.y).forEach(c => c.f());
+        for (const q of st.sueltos) if (q.oro && (!q.recien || Math.floor(tt / 120) % 2)) {
+            const r = 8 + 2 * Math.sin(tt / 160 + q.fase), x = Math.round(q.x), y = Math.round(q.y - 6);
+            ctx.fillStyle = `rgba(255,240,170,${(.5 + .4 * Math.sin(tt / 130 + q.fase)).toFixed(2)})`;
+            for (const [dx, dy] of [ [ 0, -1 ], [ 0, 1 ], [ -1, 0 ], [ 1, 0 ] ]) ctx.fillRect(Math.round(x + dx * r) - (dx ? 1 : 0), Math.round(y + dy * r) - (dy ? 1 : 0), dx ? 3 : 1, dy ? 3 : 1);
+        }
+        for (const c of st.cayendo) {
+            c.y -= dt * 16;
+            c.vida -= dt * 1.1;
+            ctx.globalAlpha = Math.max(0, Math.min(1, c.vida * 2));
+            const X = Math.round(c.x) - 5, Y = Math.round(c.y), P = [ [ 0, 2 ], [ 2, 2 ], [ 1, 3 ], [ 0, 4 ], [ 2, 4 ], [ 5, 0 ], [ 6, 0 ], [ 7, 0 ], [ 8, 1 ], [ 6, 2 ], [ 7, 2 ], [ 8, 3 ], [ 5, 4 ], [ 6, 4 ], [ 7, 4 ] ];
+            ctx.fillStyle = "rgb(90,40,10)";
+            for (const [a, b] of P) ctx.fillRect(X + a + 1, Y + b + 1, 1, 1);
+            ctx.fillStyle = c.grande ? "rgb(255,240,140)" : "rgb(255,220,110)";
+            for (const [a, b] of P) ctx.fillRect(X + a, Y + b, 1, 1);
+            ctx.globalAlpha = 1;
+        }
+        st.cayendo = st.cayendo.filter(c => c.vida > 0).slice(-30);
         for (const c of st.chispas) {
             c.x += c.vx * dt;
             c.y += c.vy * dt;
@@ -428,8 +474,17 @@ export function iniciarFaroles(contenedor, opts) {
             puntos: st.fila.length,
             fila: st.fila.length,
             juntados: st.juntados,
+            oros: st.fila.filter(q => q.oro).length,
+            fiebres: st.fiebres,
             sueltos: st.sueltos.length
         }),
+        _oro() {
+            st.fila.push({
+                x: st.yo.x,
+                y: st.yo.y,
+                oro: true
+            });
+        },
         _irAlMasCercano() {
             const f = st.sueltos.find(x => !x.recien);
             if (!f) return false;

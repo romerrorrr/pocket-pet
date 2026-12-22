@@ -1,8 +1,7 @@
 const W = 240, H = 112;
 
 const FONDOS = {
-    snack: () => "juegos/fondo_snack.png",
-    ritmo: () => "juegos/fondo_ritmo.png"
+    snack: () => "juegos/fondo_snack.png"
 };
 
 function buscar(datos, x0, y0, x1, y1, cumple) {

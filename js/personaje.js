@@ -74,6 +74,19 @@ export function ponerAccesorio(a) {
     accesorio = typeof a === "string" && /^[a-z]+$/.test(a) ? a : null;
 }
 
+export const accesorioPuesto = () => accesorio;
+
+let probando = null;
+
+export function conAccesorio(a, fn) {
+    probando = a;
+    try {
+        return fn();
+    } finally {
+        probando = null;
+    }
+}
+
 export function restaurar(desdeGuardado) {
     if (IDS.includes(desdeGuardado)) elegir(desdeGuardado);
 }
@@ -119,6 +132,13 @@ export const accesorioDeFiesta = () => accesorioFiesta;
 
 export function capas(archivoOjo, archivoBoca, pose = "parado", quien = id) {
     const lista = capasBase(archivoOjo, archivoBoca, pose, quien);
+    if (probando) {
+        lista.push({
+            src: quien === "mantou" && ACC_MANTOU[probando] || ACCESORIOS_TIENDA[probando] || `amigos/acc_${probando}.png`,
+            tipo: "accesorio"
+        });
+        return lista;
+    }
     if (accesorioFiesta) {
         lista.push({
             src: ARTE_FIESTA[accesorioFiesta],

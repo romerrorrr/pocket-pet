@@ -156,13 +156,13 @@ export const DESEOS = [ {
     texto: "Beat your steamer tower record!",
     cumple: ev => ev.tipo === "torre" && ev.nuevoRecord && (ev.puntos || 0) > 0
 }, {
-    id: "ritmo_combo",
-    texto: "A full combo on Radio Beats — not one note missed!",
-    cumple: ev => ev.tipo === "ritmo" && !!ev.total && ev.fallados === 0
+    id: "bar_nuevo",
+    texto: "Teach me a new cocktail at the bar!",
+    cumple: ev => ev.tipo === "bar" && !!ev.nuevo
 }, {
-    id: "ritmo_record",
-    texto: "Beat your Radio Beats record!",
-    cumple: ev => ev.tipo === "ritmo" && ev.nuevoRecord && (ev.puntos || 0) > 0
+    id: "bar_perfecto",
+    texto: "Mix a cocktail from memory. No peeking!",
+    cumple: ev => ev.tipo === "bar" && !!ev.memoria && (ev.estrellas || 0) >= 2
 }, {
     id: "faroles5",
     texto: "Send 5 paper lanterns out on the lake!",

@@ -858,18 +858,16 @@ function tarjetaTienda(c, tienda, {nuevas: nuevas, confirmar: confirmar, recien:
     const estado = estadoTienda(c, tienda, puesto);
     const moneda = `<img class="moneda-mini" src="${arte("tienda/moneda.png")}" alt="coins" draggable="false" />`;
     let pie;
-    if (confirmar === c.id) {
-        pie = `<span class="tienda-pregunta">Buy for ${c.precio}?</span>\n      <span class="fila-tienda"><button class="boton boton-fantasma chico" data-cancelar-compra>No</button><button class="boton chico" data-confirmar-compra="${esc(c.id)}">Buy</button></span>`;
-    } else if (tiene && c.tipo === "decoracion") {
+    if (tiene && c.tipo === "decoracion") {
         const puesta = tienda.estaPuesta(c.id);
         pie = `<span class="estado-tienda ${puesta ? "" : "guardada"}">${esc(estado)}</span>\n      <button class="boton ${puesta ? "boton-fantasma" : ""} chico boton-deco" data-alternar-deco="${esc(c.id)}">${puesta ? "Put away" : "Place"}</button>`;
     } else if (tiene) {
         pie = `<span class="estado-tienda">${esc(estado)}</span>`;
     } else {
         const caro = tienda.monedas < c.precio;
-        pie = `<button class="precio-tienda ${caro ? "caro" : ""}" data-comprar="${esc(c.id)}" aria-label="Buy ${esc(c.nombre)} for ${c.precio} coins">${moneda}${c.precio}</button>\n      ${estado ? `<span class="estado-tienda">${esc(estado)}</span>` : ""}\n      ${falta === c.id ? `<span class="falta-tienda">You need ${c.precio - tienda.monedas} more</span>` : ""}`;
+        pie = `<button class="precio-tienda ${caro ? "caro" : ""}" data-comprar="${esc(c.id)}" aria-label="See ${esc(c.nombre)}, ${c.precio} coins">${moneda}${c.precio}</button>\n      ${estado ? `<span class="estado-tienda">${esc(estado)}</span>` : ""}\n      ${falta === c.id ? `<span class="falta-tienda">You need ${c.precio - tienda.monedas} more</span>` : ""}`;
     }
-    return `\n    <div class="tarjeta-tienda ${tiene ? "tengo" : ""} ${recien === c.id ? "recien" : ""}" data-producto="${esc(c.id)}">\n      ${nuevas.has(c.id) ? `<span class="nuevo-tienda">NEW</span>` : ""}\n      ${vistaTienda(c, peluche)}\n      <span class="nombre-tienda">${esc(c.nombre)}</span>\n      <span class="texto-tienda">${esc(c.texto)}</span>\n      ${recien === c.id ? `<span class="recien-tienda">${c.tipo === "comida" ? "In the fridge! ♥" : c.tipo === "semilla" ? "Plant it on the balcony! ♥" : "It's yours! ♥"}</span>` : ""}\n      ${pie}\n    </div>`;
+    return `\n    <div class="tarjeta-tienda ${tiene ? "tengo" : ""} ${recien === c.id ? "recien" : ""}" data-producto="${esc(c.id)}">\n      ${nuevas.has(c.id) ? `<span class="nuevo-tienda">NEW</span>` : ""}\n      <button class="ver-tienda" type="button" data-previa="${esc(c.id)}" aria-label="Preview ${esc(c.nombre)}">${vistaTienda(c, peluche)}<i class="lupa-tienda" aria-hidden="true"></i></button>\n      <span class="nombre-tienda">${esc(c.nombre)}</span>\n      <span class="texto-tienda">${esc(c.texto)}</span>\n      ${recien === c.id ? `<span class="recien-tienda">${c.tipo === "comida" ? "In the fridge! ♥" : c.tipo === "semilla" ? "Plant it on the balcony! ♥" : "It's yours! ♥"}</span>` : ""}\n      ${pie}\n    </div>`;
 }
 
 const NOMBRE_DEPTO = "Apartment";
@@ -1358,21 +1356,21 @@ export function renderMudanza(container, {quien: quien = "baozi", texto: texto =
     })}</div>\n        <img class="mudanza-valija" src="${arte("tienda/valija.png")}" alt="" draggable="false" />\n      </div>\n      <div class="pp-texto deseo-hoja papel">\n        <div class="pp-titulo">Knock knock…</div>\n        <div class="deseo-grande" data-sin-nombre>“${esc(texto)}”</div>\n        <div class="fila-botones"><button class="boton" id="btn-mudanza-si">${glifo("corazon")} Yes ♥</button></div>\n      </div>\n    </div>`;
 }
 
-export function renderJuegos(container, {recordSnack: recordSnack = 0, recordPesca: recordPesca = 0, recordTorre: recordTorre = 0, recordTejo: recordTejo = 0, recordRana: recordRana = 0, recordFaroles: recordFaroles = 0, cancionesRitmo: cancionesRitmo = 5, libro: libro = [], primeras: primeras = {}} = {}) {
+export function renderJuegos(container, {recordSnack: recordSnack = 0, recordPesca: recordPesca = 0, recordTorre: recordTorre = 0, recordTejo: recordTejo = 0, recordRana: recordRana = 0, recordFaroles: recordFaroles = 0, cocteles: cocteles = "", libro: libro = [], primeras: primeras = {}} = {}) {
     const pescados = libro.filter(p => p.n > 0).length;
     const moneda = j => primeras[j] ? `<span class="juego-moneda" title="First game today: coins for your score"><img src="${arte("tienda/moneda.png")}" alt="coins today" draggable="false" /></span>` : "";
     const ESCENA = {
         snack: "juegos/fondo_snack.png",
         pesca: "pesca/fondo_dia.png",
         torre: "juegos/fondo_torre.png",
-        ritmo: "juegos/fondo_ritmo.png",
+        bar: "juegos/bar_mini.png",
         tejo: "juegos/tejo_fondo.png",
         rana: "juegos/rana_fondo.png",
         faroles: "pesca/fondo_noche.png"
     };
     let nTarjeta = 0;
     const tarjeta = (id, juego, icono, nombre, best) => `\n        <button class="tarjeta-juego" id="${id}" style="--i:${nTarjeta++}">\n          ${juego ? moneda(juego) : ""}\n          <span class="juego-arte" style="background-image:url('${arte(ESCENA[juego] || "juegos/fondo_snack.png")}')"><img src="${arte(`juegos/${icono}.png`)}" alt="" draggable="false" /></span>\n          <span class="juego-nombre">${nombre}</span>\n          <span class="juego-best ${/^Best [1-9]/.test(best) ? "con-record" : ""}">${/^Best [1-9]/.test(best) ? `★ ${best.replace("Best ", "")}` : best}</span>\n        </button>`;
-    container.innerHTML = `\n    <div class="pantalla-juegos con-cuarto">\n      <button class="boton-volver volver-flotante" id="btn-volver-juegos" aria-label="Back">${glifo("atras")}</button>\n      <div class="juegos-titulo">What shall we play?</div>\n      <div class="juegos-grilla">${tarjeta("btn-juego-snack", "snack", "icono_snack", "Snack Rain", `Best ${recordSnack}`)}${tarjeta("btn-juego-pesca", "pesca", "icono_pesca", "Fishing", `Best ${recordPesca}`)}${tarjeta("btn-juego-torre", "torre", "icono_torre", "Steamer Stack", `Best ${recordTorre}`)}${tarjeta("btn-juego-ritmo", "ritmo", "icono_ritmo", "Radio Beats", `${cancionesRitmo} songs`)}${tarjeta("btn-juego-tejo", "tejo", "icono_tejo", "Tejo", `Best ${recordTejo}`)}${tarjeta("btn-juego-rana", "rana", "icono_rana", "Rana", `Best ${recordRana}`)}${tarjeta("btn-juego-faroles", "faroles", "icono_faroles", "Lanterns", `Best ${recordFaroles}`)}\n      </div>\n    </div>`;
+    container.innerHTML = `\n    <div class="pantalla-juegos con-cuarto">\n      <button class="boton-volver volver-flotante" id="btn-volver-juegos" aria-label="Back">${glifo("atras")}</button>\n      <div class="juegos-titulo">What shall we play?</div>\n      <div class="juegos-grilla">${tarjeta("btn-juego-snack", "snack", "icono_snack", "Snack Rain", `Best ${recordSnack}`)}${tarjeta("btn-juego-pesca", "pesca", "icono_pesca", "Fishing", `Best ${recordPesca}`)}${tarjeta("btn-juego-torre", "torre", "icono_torre", "Steamer Stack", `Best ${recordTorre}`)}${tarjeta("btn-juego-bar", "bar", "icono_bar", "Cocktail Bar", cocteles || "Learn!")}${tarjeta("btn-juego-tejo", "tejo", "icono_tejo", "Tejo", `Best ${recordTejo}`)}${tarjeta("btn-juego-rana", "rana", "icono_rana", "Rana", `Best ${recordRana}`)}${tarjeta("btn-juego-faroles", "faroles", "icono_faroles", "Lanterns", `Best ${recordFaroles}`)}\n      </div>\n    </div>`;
 }
 
 export function htmlLibroPeces(libro = []) {

@@ -68,7 +68,9 @@ import { Restaurante, abrirRestaurante, RECETAS as RECETAS_REST } from "./restau
 
 import { iniciarFaroles, leerRecordFaroles } from "./faroles.js";
 
-import { iniciarRitmo } from "./ritmo.js";
+import { iniciarBar, resumenBar, Escuela } from "./bar.js";
+
+import { abrirPrevia } from "./previa.js";
 
 import { iniciarTejo, leerRecordTejo } from "./tejo.js";
 
@@ -122,7 +124,7 @@ const screenEl = document.getElementById("screen");
 
 const marcoEl = document.querySelector(".marco-manito");
 
-const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "encuentro", "carta", "final", "lente", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "ritmo", "tejo", "rana", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles", "pregunta", "fiesta" ]);
+const VISTAS_SIN_MARGEN = new Set([ "intro", "escribir", "pasos", "deseo", "juegos", "pesca", "mudanza", "elegir", "huevo", "nombre", "feedback", "cara", "encuentro", "carta", "final", "lente", "heladera", "mapa", "sello", "postal", "consulta", "mapadia", "torre", "bar", "tejo", "rana", "fechas", "jardin", "decorar", "palabra", "mes", "sobremes", "restaurante", "faroles", "pregunta", "fiesta" ]);
 
 const veloEl = document.getElementById("velo-transicion");
 
@@ -154,6 +156,7 @@ function guardarTodo() {
         preguntas: preguntasReg.aObjeto(),
         meses: mesesReg,
         restaurante: restauranteReg.aObjeto(),
+        bar: escuelaBar.aObjeto(),
         fiestaCo: FiestaCo.aObjeto(),
         nuestroCuarto: nuestroReg.aObjeto()
     });
@@ -271,6 +274,8 @@ let preguntasReg = new PreguntasPareja;
 let preguntaAbierta = null;
 
 let restauranteReg = new Restaurante;
+
+let escuelaBar = new Escuela;
 
 let restaurante = null;
 
@@ -809,6 +814,7 @@ function arrancar() {
         preguntasReg = PreguntasPareja.desdeObjeto(guardado.extras && guardado.extras.preguntas);
         mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
         restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
+        escuelaBar = Escuela.desdeObjeto(guardado.extras && guardado.extras.bar);
         FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
         nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
         if (restauranteReg.reembolso) {
@@ -1128,7 +1134,7 @@ function renderVistaActual() {
             recordTejo: leerRecordTejo(),
             recordRana: leerRecordRana(),
             recordFaroles: leerRecordFaroles(),
-            cancionesRitmo: Musica.estacionesParaJugar().length,
+            cocteles: resumenBar(escuelaBar),
             libro: PECES.map(p => ({
                 id: p.id,
                 hd: PECES_HD.has(p.id),
@@ -1140,12 +1146,12 @@ function renderVistaActual() {
                 grande: pescaReg.grande[p.id] || 0,
                 n: pescaReg.libro[p.id] || 0
             })),
-            primeras: Object.fromEntries([ "snack", "pesca", "torre", "ritmo", "tejo", "rana", "faroles" ].map(j => [ j, tienda.primeraDelDia(j) ]))
+            primeras: Object.fromEntries([ "snack", "pesca", "torre", "bar", "tejo", "rana", "faroles" ].map(j => [ j, tienda.primeraDelDia(j) ]))
         });
         document.getElementById("btn-juego-snack").addEventListener("click", () => conTransicion(iniciarMinijuego));
         document.getElementById("btn-juego-pesca").addEventListener("click", () => conTransicion(iniciarPescaJuego));
         document.getElementById("btn-juego-torre").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("torre")));
-        document.getElementById("btn-juego-ritmo").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("ritmo")));
+        document.getElementById("btn-juego-bar").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("bar")));
         document.getElementById("btn-juego-tejo").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("tejo")));
         document.getElementById("btn-juego-rana").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("rana")));
         document.getElementById("btn-juego-faroles").addEventListener("click", () => conTransicion(() => iniciarJuegoTele("faroles")));
@@ -1227,7 +1233,7 @@ function renderVistaActual() {
       case "minijuego":
       case "pesca":
       case "torre":
-      case "ritmo":
+      case "bar":
       case "tejo":
       case "rana":
       case "faroles":
@@ -4301,27 +4307,7 @@ function wireTienda() {
             });
         });
     }
-    for (const b of screenEl.querySelectorAll("[data-comprar]")) {
-        b.addEventListener("click", () => {
-            const c = productoTienda(b.dataset.comprar);
-            if (!c) return;
-            if (tienda.monedas < c.precio) {
-                Sonido.sonar("no");
-                repintar({
-                    falta: c.id,
-                    confirmar: null,
-                    recien: null
-                });
-                return;
-            }
-            Sonido.sonar("tocar");
-            repintar({
-                confirmar: c.id,
-                falta: null,
-                recien: null
-            });
-        });
-    }
+    for (const b of screenEl.querySelectorAll("[data-comprar], [data-previa]")) b.addEventListener("click", () => verPrevia(b.dataset.comprar || b.dataset.previa, repintar));
     for (const b of screenEl.querySelectorAll("[data-alternar-deco]")) {
         b.addEventListener("click", () => {
             const puesta = tienda.alternarDeco(b.dataset.alternarDeco);
@@ -4359,42 +4345,92 @@ function wireTienda() {
             });
         });
     }
-    const cancelar = screenEl.querySelector("[data-cancelar-compra]");
-    if (cancelar) cancelar.addEventListener("click", () => repintar({
-        confirmar: null
-    }));
-    const confirmar = screenEl.querySelector("[data-confirmar-compra]");
-    if (confirmar) {
-        confirmar.addEventListener("click", () => {
-            const c = productoTienda(confirmar.dataset.confirmarCompra);
-            if (!c || tienda.comprar(c.id) !== "ok") {
-                Sonido.sonar("no");
-                repintar({
-                    confirmar: null
-                });
-                return;
-            }
-            if (c.tipo === "accesorio") {
-                amigos.poner(c.acc || c.id);
-                Personaje.ponerAccesorio(amigos.puesto);
-            }
-            if (c.tipo === "cuarto") {
-                tienda.ponerCuarto(c.id);
-                aplicarCuarto();
-            }
-            if (c.tipo === "mascota") tienda.ponerMascota(c.id);
-            guardarTodo();
-            Sonido.sonar("compra");
-            vibrar([ 15, 30, 15 ]);
-            if (diario) diario.anotarHito(`Bought: ${c.nombre}`);
-            guardarTodo();
+}
+
+let previaAbierta = null;
+
+function comprarEnTienda(c) {
+    if (!c || tienda.comprar(c.id) !== "ok") return false;
+    if (c.tipo === "accesorio") {
+        amigos.poner(c.acc || c.id);
+        Personaje.ponerAccesorio(amigos.puesto);
+    }
+    if (c.tipo === "cuarto") {
+        tienda.ponerCuarto(c.id);
+        aplicarCuarto();
+    }
+    if (c.tipo === "mascota") tienda.ponerMascota(c.id);
+    Sonido.sonar("compra");
+    vibrar([ 15, 30, 15 ]);
+    if (diario) diario.anotarHito(`Bought: ${c.nombre}`);
+    guardarTodo();
+    return true;
+}
+
+function nuestroDePrueba({con: con, c: c, muestra: muestra}) {
+    const cuarto = NuestroCuarto.desdeObjeto(nuestroReg.aObjeto());
+    const muebles = [ ...MUEBLES_TIENDA.map(m => m[0]), ...NC_ITEMS.map(m => m[0]) ].filter(id => muestra || id === c.id || tienda.tiene(id));
+    if (muestra) {
+        cuarto.piezas = muestra.map(([id, x, y]) => ({
+            id: id,
+            x: x,
+            y: y,
+            f: false
+        }));
+        cuarto.estilo = {
+            pared: "n_flores",
+            zocalo: "depto",
+            piso: "depto"
+        };
+    }
+    if (c.tipo === "estilo" && con) cuarto.estilo[c.parte] = c.estilo;
+    return {
+        arte: arte,
+        cuarto: cuarto,
+        catalogo: catalogoNuestro({
+            cuartos: tienda.cuartos(),
+            decos: decosDelCuarto(),
+            peces: PECES.filter(p => (pescaReg.libro[p.id] || 0) > 0 && p.rareza > 0),
+            sellados: [ ...lugaresReg ? lugaresReg.desbloqueados : [] ],
+            muebles: muebles,
+            estilos: []
+        }),
+        personajes: [ Personaje.actual() ],
+        mascota: null,
+        alGuardar: () => {}
+    };
+}
+
+function verPrevia(id, repintar = () => {}) {
+    const c = productoTienda(id);
+    if (!c || previaAbierta) return null;
+    Sonido.sonar("hoja");
+    previaAbierta = abrirPrevia({
+        c: c,
+        tienda: tienda,
+        arte: arte,
+        sprite: (ojo, boca, clase = "", opts = {}) => R.spriteCara(ojo, boca, false, clase, opts),
+        sonar: n => Sonido.sonar(n),
+        stats: () => mascota.stats,
+        canaActual: () => ORDEN_CANAS.filter(q => q === "bambu" || tienda.tiene(q)).pop(),
+        estadoPieza: estadoPieza,
+        nuestro: nuestroDePrueba,
+        foto: () => {
+            const f = Camara.todasLasFotos().filter(x => x.dataUrl && x.tipo !== "final");
+            return f.length ? f[f.length - 1].dataUrl : null;
+        },
+        comprar: comprarEnTienda,
+        alCerrar: comprado => {
+            previaAbierta = null;
+            aplicarCuarto();
+            if (controller.vista !== "consulta") return;
             repintar({
-                confirmar: null,
-                recien: c.id,
+                recien: comprado ? c.id : null,
                 falta: null
             });
-        });
-    }
+        }
+    });
+    return previaAbierta;
 }
 
 let urlVideoDiario = null;
@@ -5650,6 +5686,7 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
             preguntasReg = PreguntasPareja.desdeObjeto(guardado.extras && guardado.extras.preguntas);
             mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
             restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
+            escuelaBar = Escuela.desdeObjeto(guardado.extras && guardado.extras.bar);
             FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
             nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
             nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
@@ -6104,10 +6141,11 @@ function iniciarJuegoTele(cual) {
     if (cual === "torre") juegoTele = iniciarTorre(screenEl, {
         ...comunes,
         alTerminar: r => terminarJuegoTele("torre", r)
-    }); else if (cual === "ritmo") juegoTele = iniciarRitmo(screenEl, {
+    }); else if (cual === "bar") juegoTele = iniciarBar(screenEl, {
         ...comunes,
-        musica: Musica,
-        alTerminar: r => terminarJuegoTele("ritmo", r)
+        escuela: escuelaBar,
+        alGuardar: () => guardarTodo(),
+        alLeccion: r => cobrarLeccionBar(r)
     }); else if (cual === "faroles") juegoTele = iniciarFaroles(screenEl, {
         ...comunes,
         alTerminar: r => terminarJuegoTele("faroles", r)
@@ -6132,11 +6170,6 @@ function terminarJuegoTele(cual, r) {
         bien = r.pisos > 0;
         titulo = r.nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : r.pisos ? `${r.pisos} steamers tall!` : "Oops!";
         sub = `${puntos} points · best ${r.record}`;
-    } else if (cual === "ritmo") {
-        bien = r.perfectos + r.buenos > 0;
-        const notas = r.total ? Math.round((r.perfectos + r.buenos) / r.total * 100) : 0;
-        titulo = r.nuevoRecord && puntos > 0 ? `New record: ${puntos.toLocaleString("en-US")}!` : r.fallados === 0 && r.total ? "Full combo!" : `${notas}% of the notes!`;
-        sub = `${r.nombreCancion} · ${r.perfectos} perfect · best ${r.record.toLocaleString("en-US")}`;
     } else if (cual === "faroles") {
         bien = (r.faroles || 0) > 0;
         titulo = r.nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : r.faroles ? `${r.faroles} lantern${r.faroles === 1 ? "" : "s"} together!` : "The lake is quiet tonight…";
@@ -6154,7 +6187,7 @@ function terminarJuegoTele(cual, r) {
     }
     monedas = tienda.ganarPorJuego(cual, r).monedas;
     if (r.nuevoRecord && puntos > 0) monedas += tienda.ganar("record");
-    const logros = cual === "torre" ? r.pisos || 0 : cual === "ritmo" ? Math.floor(((r.perfectos || 0) + (r.buenos || 0)) / 4) : cual === "faroles" ? Math.floor((r.faroles || 0) / 3) : cual === "rana" ? (r.ranas || 0) * 2 + Math.floor((r.huecos || 0) / 3) : (r.mechas || 0) + (r.embocinadas || 0);
+    const logros = cual === "torre" ? r.pisos || 0 : cual === "faroles" ? Math.floor((r.faroles || 0) / 3) : cual === "rana" ? (r.ranas || 0) * 2 + Math.floor((r.huecos || 0) / 3) : (r.mechas || 0) + (r.embocinadas || 0);
     mascota.resultadoMinijuego(logros, Date.now());
     diario.anotarJuego(puntos);
     eventoDeseo({
@@ -6172,6 +6205,19 @@ function terminarJuegoTele(cual, r) {
         sub: sub
     }));
     setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 1400);
+}
+
+function cobrarLeccionBar(r) {
+    const monedas = tienda.ganarPorJuego("bar", r).monedas;
+    mascota.resultadoMinijuego(r.puntos || 0, Date.now());
+    diario.anotarJuego(r.puntos || 0);
+    if (r.nuevo) diario.anotarHito(`Learned to make a ${r.nombre}`);
+    eventoDeseo({
+        tipo: "bar",
+        ...r
+    });
+    guardarTodo();
+    return monedas;
 }
 
 function programarProximoParpadeo() {
@@ -6298,6 +6344,9 @@ window.addEventListener("beforeunload", () => {
 });
 
 window.__mochi = {
+    bar: () => escuelaBar,
+    enBar: () => juegoTele,
+    previa: id => verPrevia(id),
     libroPeces: () => abrirLibroPeces(),
     nuestro: () => nuestroReg,
     abrirNuestro: () => abrirNuestro(),

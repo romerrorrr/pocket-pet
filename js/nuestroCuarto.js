@@ -486,17 +486,17 @@ export function abrirNuestroCuarto(o) {
         return d ? [ d.naturalWidth || d.width, d.naturalHeight || d.height ] : [ 16, 16 ];
     };
     const raiz = document.createElement("div");
-    raiz.className = "nc";
+    raiz.className = o.en ? "nc nc-previa" : "nc";
     const ic = id => `<i class="ico" style="--i:${ICO[id]}" aria-hidden="true"></i>`;
     raiz.innerHTML = `\n      <div class="nc-escena"><canvas width="${W}" height="${H}"></canvas></div>\n      <div class="nc-lado izq">\n        <button class="nc-bt" data-nc="cerrar" aria-label="Back">${ic("volver")}</button>\n        <button class="nc-bt" data-nc="deshacer">${ic("deshacer")}<span>Undo</span></button>\n      </div>\n      <div class="nc-lado der">\n        <button class="nc-bt verde" data-nc="editar">${ic("decorar")}<span>Decorate</span></button>\n        <button class="nc-bt verde" data-nc="listo">${ic("listo")}<span>Done</span></button>\n        <button class="nc-bt" data-nc="estilo">${ic("estilo")}<span>Style</span></button>\n        <button class="nc-bt" data-nc="disenos">${ic("disenos")}<span>Layouts</span></button>\n      </div>\n      <span class="nc-barrita oculto">\n        <button class="nc-bt" data-nc="voltear">${ic("voltear")}<span>Flip</span></button>\n        <button class="nc-bt" data-nc="adelante">${ic("adelante")}<span>Front</span></button>\n        <button class="nc-bt" data-nc="atras">${ic("atras")}<span>Back</span></button>\n        <button class="nc-bt" data-nc="guardar">${ic("guardar")}<span>Put away</span></button>\n      </span>\n      <div class="nc-cajon"></div>`;
-    document.body.appendChild(raiz);
+    (o.en || document.body).appendChild(raiz);
     const canvas = raiz.querySelector("canvas");
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
     const cajon = raiz.querySelector(".nc-cajon");
     const barrita = raiz.querySelector(".nc-barrita");
     const st = {
-        editando: cuarto.piezas.length === 0,
+        editando: !o.en && cuarto.piezas.length === 0,
         sel: -1,
         pestana: "All",
         tema: "todos",
@@ -659,7 +659,7 @@ export function abrirNuestroCuarto(o) {
     }
     const corazones = [];
     const actores = [];
-    let x0 = 150;
+    let x0 = o.en ? 64 : 150;
     for (const q of o.personajes || []) {
         actores.push({
             tipo: "personaje",
@@ -669,7 +669,7 @@ export function abrirNuestroCuarto(o) {
             meta: x0,
             paso: -1,
             espejo: false,
-            espera: 2 + Math.random() * 3
+            espera: o.en ? 1e9 : 2 + Math.random() * 3
         });
         x0 += 70;
     }
@@ -684,6 +684,7 @@ export function abrirNuestroCuarto(o) {
         espera: 4
     });
     const nocheAhora = () => {
+        if (o.noche) return o.noche();
         const h = (new Date).getHours();
         return h >= 19 || h < 5 ? 1 : h >= 17 || h < 8 ? .45 : 0;
     };
@@ -837,6 +838,15 @@ export function abrirNuestroCuarto(o) {
         ctx.drawImage(luz.brillo, 0, 0);
         ctx.globalCompositeOperation = "source-over";
     }
+    let nueva = null, nuevaT = 0;
+    function marcarNueva() {
+        const [w, h] = tam(nueva.id), t = performance.now() - nuevaT, x = nueva.x + (w >> 1), y = Math.max(8, nueva.y - 9) + Math.floor(t / 300) % 2;
+        if (t > 6e3) return;
+        ctx.fillStyle = "#342828";
+        for (let k = 0; k < 6; k++) ctx.fillRect(x - 5 + k, y + k - 1, 11 - k * 2, 2);
+        ctx.fillStyle = "#ffd257";
+        for (let k = 0; k < 4; k++) ctx.fillRect(x - 3 + k, y + k, 7 - k * 2, 1);
+    }
     let ultimo = performance.now(), vivo = true;
     function bucle(t) {
         if (!vivo) return;
@@ -845,6 +855,7 @@ export function abrirNuestroCuarto(o) {
         if (!st.editando) {
             moverActores(dt);
             pintar();
+            if (nueva) marcarNueva();
         }
         requestAnimationFrame(bucle);
     }
@@ -1229,7 +1240,33 @@ export function abrirNuestroCuarto(o) {
         pintarUI();
     });
     pintarUI();
+    async function mostrarNuevo(id) {
+        await cargado(id);
+        await Promise.all(cuarto.piezas.map(p => cargado(p.id)));
+        if (!vivo) return;
+        const [w, h] = tam(id), donde = cat.get(id).donde;
+        const p = {
+            id: id,
+            x: Math.round(W / 2 - w / 2),
+            y: donde === "piso" ? PISO_Y + 6 - h : donde === "alfombra" ? H - h - 8 : donde === "techo" ? 0 : 44 - h / 2,
+            f: false
+        };
+        acomodar(p);
+        cuarto.piezas.push(p);
+        if (!buscarLibre(p)) {
+            const choca = q => q !== p && (cat.get(q.id) || {}).donde === donde && q.x < p.x + w && q.x + tam(q.id)[0] > p.x && q.y < p.y + h && q.y + tam(q.id)[1] > p.y;
+            cuarto.piezas = cuarto.piezas.filter(q => !choca(q));
+        }
+        ordenar();
+        nueva = p;
+        nuevaT = performance.now();
+    }
+    if (o.mostrar) mostrarNuevo(o.mostrar);
     return {
+        destruir: () => {
+            vivo = false;
+            raiz.remove();
+        },
         raiz: raiz,
         estado: () => ({
             editando: st.editando,

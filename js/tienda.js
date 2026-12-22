@@ -1054,11 +1054,7 @@ const DIF_JUEGO = {
 export function valorJuego(juego, r = {}) {
     const p = Math.max(0, Number(r.puntos) || 0);
     let v;
-    if (juego === "snack") v = p / 8; else if (juego === "pesca") v = p * 2 / 3; else if (juego === "torre") v = p / 2; else if (juego === "tejo") v = p / 2; else if (juego === "rana") v = p / 10; else if (juego === "faroles") v = p / 2; else if (juego === "ritmo") {
-        const total = Number(r.total) || 0;
-        const acierto = total ? Math.min(1, ((Number(r.perfectos) || 0) + .6 * (Number(r.buenos) || 0)) / total) : 0;
-        v = Math.max(0, 18 * acierto - 3);
-    } else v = 0;
+    if (juego === "snack") v = p / 8; else if (juego === "pesca") v = p * 2 / 3; else if (juego === "torre") v = p / 2; else if (juego === "tejo") v = p / 2; else if (juego === "rana") v = p / 10; else if (juego === "faroles") v = Math.min(p, 20) / 2 + Math.max(0, p - 20) / 12; else if (juego === "bar") v = p; else v = 0;
     return v * (DIF_JUEGO[r.dificultad] || 1);
 }
 
