@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import {seleccionarFotos, marcarExportadas, leerExportadas, diaDeFoto} from "../js/exportarFotos.js";
+import {zipDeFotos} from "../js/zipFotos.js";
+const almacen = {valor:null,getItem(){return this.valor;},setItem(_,v){this.valor=v;}};
+const fotos = [{clave:"a",dia:"2026-12-22",dataUrl:"x"},{clave:"b",dia:"2026-12-25",dataUrl:"y"},{clave:"c",t:new Date(2026,11,26).getTime(),dataUrl:"z"}];
+assert.equal(diaDeFoto(fotos[2]),"2026-12-26");
+assert.deepEqual(seleccionarFotos(fotos,"pendientes","",leerExportadas(almacen)),fotos);
+assert.equal(marcarExportadas(["a"],almacen),true);
+assert.deepEqual(seleccionarFotos(fotos,"pendientes","",leerExportadas(almacen)),fotos.slice(1));
+assert.deepEqual(seleccionarFotos(fotos,"fecha","2026-12-25",leerExportadas(almacen)),fotos.slice(1));
+assert.deepEqual(seleccionarFotos(fotos,"fecha","",leerExportadas(almacen)),[]);
+assert.deepEqual(seleccionarFotos(fotos,"todas","",leerExportadas(almacen)),fotos);
+assert.equal(marcarExportadas(["b"],{getItem(){return null},setItem(){throw Error("full")}}),false);
+const archivos=[new File(["one"],"baozi-a.png"),new File(["two"],"baozi-b.png")];
+const zip=await zipDeFotos(archivos);
+const data=new DataView(await zip.arrayBuffer());
+assert.equal(data.getUint32(0,true),0x04034b50);
+assert.equal(data.getUint32(data.byteLength-22,true),0x06054b50);
+assert.equal(data.getUint16(data.byteLength-12,true),2);
+if(process.env.TEST_ZIP){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.TEST_ZIP,new Uint8Array(await zip.arrayBuffer()));}
+console.log("PASS: inclusive date, export history, all photos, ZIP");

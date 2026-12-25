@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFileSync,existsSync} from "node:fs";
+import {dirname,resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+import vm from "node:vm";
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const deleted=[], handlers={};
+const scope="https://example.test/pocket-pet/";
+const ctx={self:{location:{origin:"https://example.test"},registration:{scope},clients:{claim:async()=>{}},addEventListener:(name,fn)=>handlers[name]=fn},caches:{keys:async()=>["unrelated","baozi-before","another-app"],delete:async k=>deleted.push(k)}, URL, Map, Promise};
+vm.createContext(ctx);
+vm.runInContext(readFileSync(resolve(root,"sw.js"),"utf8")+"\nthis.check = {HASHES,SHELL,VERSION};",ctx);
+const {HASHES,SHELL,VERSION}=ctx.check;
+assert.match(VERSION,/^baozi-[a-f0-9]+$/);
+for(const entry of SHELL){
+    if(!/^\.\/.*\.(js|css|html|webmanifest)$/.test(entry)&&entry!=="./")continue;
+    const path=resolve(root,entry===" ./".trim()?"index.html":entry);
+    assert.ok(existsSync(path),entry);
+    const hash=createHash("sha256").update(readFileSync(path)).digest("hex").slice(0,12);
+    assert.equal(HASHES[entry],hash,entry);
+}
+for(const entry of ["./js/exportarFotos.js","./js/zipFotos.js"])assert.ok(SHELL.includes(entry));
+let activation;
+handlers.activate({waitUntil:p=>activation=p});
+await activation;
+assert.deepEqual(deleted,["baozi-before"]);
+let responded=false;
+handlers.fetch({request:{method:"GET",url:"https://example.test/unrelated/app.js",destination:"script"},respondWith:()=>{responded=true;}});
+assert.equal(responded,false);
+console.log("PASS: cached shell hashes, module completeness, activation isolation and same-origin scope");

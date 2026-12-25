@@ -56,9 +56,9 @@
           if (!sw || !sw.controller || !window.caches || leer(CLAVE_LIMPIO)) return Promise.resolve();
           try { sessionStorage.setItem(CLAVE_LIMPIO, "1"); } catch (e) { return Promise.resolve(); }
           return caches.keys()
-            .then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); })
+            .then(function (ks) { return Promise.all(ks.filter(function (k) { return /^baozi-/.test(k); }).map(function (k) { return caches.delete(k); })); })
             .then(function () { return sw.getRegistrations(); })
-            .then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })
+            .then(function (rs) { return Promise.all(rs.filter(function (r) { return r.scope === new URL("./", location.href).href; }).map(function (r) { return r.unregister(); })); })
             .catch(function () {});
         }
         function rescatar() {

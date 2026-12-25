@@ -81,6 +81,7 @@ import { iniciarTejo, leerRecordTejo } from "./tejo.js";
 import { iniciarRana, leerRecordRana } from "./rana.js";
 
 import * as Galeria from "./galeria.js";
+import * as ExportarFotos from "./exportarFotos.js";
 
 import * as Clips from "./clips.js";
 
@@ -142,8 +143,10 @@ function actualizarMarco() {
     document.body.classList.toggle("permite-vertical", VISTAS_EN_VERTICAL.has(controller.vista));
 }
 
+let restaurandoBackup = false;
+
 function guardarTodo() {
-    if (!mascota) return false;
+    if (restaurandoBackup || !mascota) return false;
     return storage.guardar(mascota, npcsReg, lugaresReg, diario, cartasEntregadas, {
         final: Final.estadoParaGuardar(),
         personaje: Personaje.actual(),
@@ -202,12 +205,10 @@ function registrarServiceWorker() {
                 const largaPausa = guardadaDesde && Date.now() - guardadaDesde >= SW_APLICAR_TRAS_MS;
                 guardadaDesde = 0;
                 if (reg.waiting && largaPausa && !pedimosActivar && momentoTranquiloParaActualizar()) {
+                    if (!guardarTodo()) return;
                     pedimosActivar = true;
-                    guardarTodo();
-                    reg.waiting.postMessage({
-                        tipo: "activar"
-                    });
-                    setTimeout(recargar, 4e3);
+                    try { reg.waiting.postMessage({tipo: "activar"}); } catch (e) { pedimosActivar = false; }
+                    setTimeout(() => { if (pedimosActivar === true && reg.waiting) pedimosActivar = false; }, 15e3);
                     return;
                 }
                 if (Date.now() - ultimaBusqueda >= SW_BUSCAR_CADA_MS) {
@@ -5719,60 +5720,112 @@ function wireBackup() {
         mensajeEl.textContent = texto;
         mensajeEl.className = `mensaje-backup ${clase}`;
     };
-    const videos = Final.dijoQueSi() ? Grabacion.videosParaBackup().catch(() => []) : Promise.resolve([]);
-    document.getElementById("btn-exportar-backup").addEventListener("click", async () => {
-        guardarTodo();
-        if (!Camara.fotosCargadas()) {
-            mensaje("Getting your photos ready…");
+    const btnBackup = document.getElementById("btn-exportar-backup");
+    let preparado = null, parcial = false;
+    btnBackup.addEventListener("click", async () => {
+        btnBackup.disabled = true;
+        try {
+            if (preparado) {
+                const nombre = storage.nombreDelBackup().replace("baozi-backup-", parcial ? "baozi-backup-partial-" : "baozi-backup-");
+                const r = await Galeria.guardarBlob(preparado, nombre);
+                if (r === "compartido" || r === "descargado") {
+                    if (!parcial) storage.marcarBackup();
+                    mensaje(parcial ? "Partial backup exported. Try a full backup again later." : "Backup exported ♥ Keep it somewhere safe (Files, iCloud…).", "ok");
+                    preparado = null;
+                    btnBackup.textContent = "Save backup";
+                } else if (r !== "cancelado") mensaje("Couldn't export the backup. Try again?", "error");
+                return;
+            }
+            if (!guardarTodo()) throw new Error("couldn't save current progress");
+            mensaje("Preparing your full backup…");
             await fotosListasPromesa;
+            const resultados = await Promise.allSettled([Camara.fotosParaBackup(), FotoDia.fotosParaBackup(), Final.dijoQueSi() ? Grabacion.videosParaBackup() : Promise.resolve([]), Clips.clipsParaBackup()]);
+            parcial = resultados.some(r => r.status === "rejected");
+            if (parcial && !window.confirm("Some memories could not be read. Export a partial backup with the available memories and game progress?")) {
+                mensaje("No backup exported. You can try again.", "error");
+                return;
+            }
+            const de = (n, alternativa) => resultados[n].status === "fulfilled" ? resultados[n].value : alternativa;
+            preparado = storage.armarBackup({fotos: de(0, Camara.todasLasFotos()), fotosDia: de(1, FotoDia.todas()), videos: de(2, []), clips: de(3, [])});
+            if (!preparado) throw new Error("nothing to save");
+            btnBackup.textContent = "Export backup";
+            mensaje(parcial ? "Partial backup ready. Tap Export backup to save it." : "Ready! Tap Export backup to save it.", "ok");
+        } catch (e) {
+            mensaje("Couldn't prepare the full backup. Try again?", "error");
+        } finally {
+            btnBackup.disabled = false;
         }
-        await FotoDia.precargar();
-        const blob = storage.armarBackup({
-            fotos: Camara.todasLasFotos(),
-            fotosDia: FotoDia.todas(),
-            videos: await videos
-        });
-        if (!blob) {
-            mensaje("Nothing to save yet.", "error");
-            return;
-        }
-        const r = await Galeria.guardarBlob(blob, storage.nombreDelBackup());
-        if (r === "compartido" || r === "descargado") storage.marcarBackup();
-        if (r === "compartido" || r === "descargado") mensaje(r === "compartido" ? "Backup ready ♥ Keep it somewhere safe (Files, iCloud…)." : "Backup saved in your downloads ♥", "ok"); else if (r === "error") mensaje("Couldn't save the backup. Try again?", "error");
     });
     const btnFotos = document.getElementById("btn-guardar-fotos");
     if (btnFotos) {
+        const modo = document.getElementById("modo-exportar-fotos");
+        const fecha = document.getElementById("fecha-exportar-fotos");
+        const etiquetaFecha = document.getElementById("fecha-exportar-fotos-label");
+        const estado = document.getElementById("estado-exportar-fotos");
+        const cuenta = document.getElementById("num-exportar-fotos");
+        const pendientes = document.getElementById("num-pendientes-fotos");
         let listas = null;
-        const textoBase = btnFotos.innerHTML;
+        const elegidas = () => ExportarFotos.seleccionarFotos(Camara.todasLasFotos(), modo.value, fecha.value);
+        const actualizar = () => {
+            listas = null;
+            const todas = Camara.todasLasFotos();
+            cuenta.textContent = todas.length;
+            pendientes.textContent = ExportarFotos.seleccionarFotos(todas).length;
+            etiquetaFecha.hidden = modo.value !== "fecha";
+            const n = elegidas().length;
+            btnFotos.disabled = !n;
+            btnFotos.textContent = n ? `Prepare ${n} ${n === 1 ? "photo" : "photos"}` : "Prepare photos";
+            estado.textContent = modo.value === "fecha" && !fecha.value ? "Choose the first day to include." : n ? "Share to Photos or download. Export history stays on this device." : "No photos match this selection.";
+        };
+        const ocupar = on => { btnFotos.disabled = on; modo.disabled = on; fecha.disabled = on; };
+        modo.addEventListener("change", actualizar);
+        fecha.addEventListener("change", actualizar);
+        fecha.max = ExportarFotos.diaDeFoto({t: Date.now()});
+        if (Camara.fotosCargadas()) actualizar(); else {
+            ocupar(true);
+            estado.textContent = "Loading camera photos…";
+            fotosListasPromesa.then(() => { if (btnFotos.isConnected) { ocupar(false); actualizar(); } });
+        }
         btnFotos.addEventListener("click", async () => {
-            if (listas) {
-                const r = await Galeria.guardarVarios(listas);
+            ocupar(true);
+            try {
+                if (listas) {
+                    const r = await Galeria.guardarVarios(listas.archivos, listas.zip);
+                    if (r === "compartido" || r === "descargado") {
+                        const n = listas.claves.length;
+                        const registrado = ExportarFotos.marcarExportadas(listas.claves);
+                        actualizar();
+                        estado.textContent = registrado ? `${n} exported. Check Photos or Downloads to confirm they arrived.` : "Export started, but this device couldn't remember it.";
+                    } else if (r !== "cancelado") estado.textContent = "Couldn't export the photos. Try again?";
+                    return;
+                }
+                const seleccion = elegidas();
+                if (!seleccion.length) return;
+                estado.textContent = "Getting your photos ready…";
+                listas = await Galeria.prepararExportacion(seleccion);
+                if (!listas.archivos.length) {
+                    listas = null;
+                    estado.textContent = "Couldn't read these photos.";
+                    return;
+                }
+                const n = listas.archivos.length;
+                btnFotos.textContent = `Export ${n} ${n === 1 ? "photo" : "photos"} ♥`;
+                estado.textContent = n === seleccion.length ? "Ready to export." : `${n} of ${seleccion.length} ready. Others remain pending.`;
+                Sonido.sonar("tocar");
+            } catch (e) {
                 listas = null;
-                btnFotos.innerHTML = textoBase;
-                btnFotos.classList.add("boton-fantasma");
-                if (r === "compartido" || r === "descargado") mensaje("Photos saved ♥", "ok"); else if (r === "error") mensaje("Couldn't save the photos. Try again?", "error");
-                return;
+                estado.textContent = "Couldn't prepare the photos. Try again?";
+            } finally {
+                ocupar(false);
+                if (!listas) btnFotos.disabled = !elegidas().length;
             }
-            btnFotos.disabled = true;
-            btnFotos.textContent = "Getting them ready…";
-            listas = await Galeria.prepararFotos(Camara.todasLasFotos());
-            btnFotos.disabled = false;
-            if (!listas.length) {
-                listas = null;
-                btnFotos.innerHTML = textoBase;
-                mensaje("Couldn't read the photos.", "error");
-                return;
-            }
-            btnFotos.classList.remove("boton-fantasma");
-            btnFotos.textContent = `Save ${listas.length} ${listas.length === 1 ? "photo" : "photos"} ♥`;
-            Sonido.sonar("tocar");
         });
     }
     const inputArchivo = document.getElementById("input-importar-backup");
     inputArchivo.addEventListener("change", () => {
         const archivo = inputArchivo.files[0];
         inputArchivo.value = "";
-        if (archivo) restaurarDesdeArchivo(archivo, mensaje);
+        if (archivo && window.confirm("Restore this backup? Current game progress will be replaced. Existing photos will be kept.")) restaurarDesdeArchivo(archivo, mensaje);
     });
 }
 
@@ -5787,47 +5840,25 @@ function mensajeErrorBackup(e) {
 }
 
 async function restaurarDesdeArchivo(archivo, mensaje) {
+    if (restaurandoBackup) return;
+    restaurandoBackup = true;
+    screenEl.inert = true;
     {
         mensaje("Reading the backup…");
         try {
             const datos = await storage.leerBackup(archivo);
+            storage.validarRestauracion(datos.progreso);
             const nFotosDia = await FotoDia.importarFotos(datos.fotosDia);
-            storage.restaurarBackup(datos);
-            const guardado = storage.cargar();
-            if (!guardado || guardado.recuperadoDe) {
-                if (mascota) guardarTodo();
-                throw new Error("vacio");
-            }
             const nFotos = await Camara.importarFotos(datos.fotos);
             await Grabacion.importarVideos(datos.videos);
-            ({mascota: mascota, npcs: npcsReg, lugares: lugaresReg, diario: diario, cartasEntregadas: cartasEntregadas} = guardado);
-            cargarLugaresDeElla(guardado.extras && guardado.extras.lugaresPropios);
-            cargarFechasDeElla(guardado.extras && guardado.extras.fechasPropias);
-            Final.restaurarDesdeGuardado(guardado.extras && guardado.extras.final, {
-                forzar: true
-            });
-            Personaje.restaurar(guardado.extras && guardado.extras.personaje);
-            tienda = Tienda.desdeObjeto(guardado.extras && guardado.extras.tienda);
-            deseos = Deseos.desdeObjeto(guardado.extras && guardado.extras.deseos, DESEOS_PROPIOS);
-            cargarPesca(guardado.extras && guardado.extras.pesca);
-            cargarMudanza(guardado.extras && guardado.extras.mudanza);
-            cargarAmigos(guardado.extras && guardado.extras.amigos);
-            jardin = Jardin.desdeObjeto(guardado.extras && guardado.extras.jardin);
-            estiloCuaderno = limpiarCuaderno(guardado.extras && guardado.extras.cuaderno);
-            palabras = Palabras.desdeObjeto(guardado.extras && guardado.extras.palabras);
-            preguntasReg = PreguntasPareja.desdeObjeto(guardado.extras && guardado.extras.preguntas);
-            mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
-            restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
-            escuelaBar = Escuela.desdeObjeto(guardado.extras && guardado.extras.bar);
-            retos = Retos.desdeObjeto(guardado.extras && guardado.extras.retos);
-            FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
-            nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
-            nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
-            mascota.actualizarTiempo(Date.now());
+            await Clips.importarClips(datos.clips);
+            storage.restaurarBackup(datos);
             const totalFotos = nFotos + nFotosDia;
             mensaje(`Backup restored${totalFotos ? ` (+${totalFotos} ${totalFotos === 1 ? "photo" : "photos"})` : ""}. Welcome back, Baozi!`, "ok");
-            setTimeout(() => location.reload(), 1800);
+            setTimeout(() => location.reload(), 600);
         } catch (e) {
+            restaurandoBackup = false;
+            screenEl.inert = false;
             console.warn("No se pudo restaurar el backup:", e);
             mensaje(mensajeErrorBackup(e), "error");
         }
@@ -6434,6 +6465,7 @@ function actualizarFondoPorHora() {
 }
 
 function tick() {
+    if (restaurandoBackup) return;
     if (!mascota) return;
     const ahora = Date.now();
     const sinSuenioAuto = [ "pedido", "en_curso" ].includes(Final.fase());
@@ -6491,8 +6523,7 @@ function tick() {
     musicaDeFondo();
     if (controller.vista === "cara" && !especialActiva) renderVistaActual();
     if (guardadoAuto.deberiaGuardar(ahora)) {
-        guardarTodo();
-        guardadoAuto.marcarGuardado(ahora);
+        if (guardarTodo()) guardadoAuto.marcarGuardado(ahora);
     }
 }
 

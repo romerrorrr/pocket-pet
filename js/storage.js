@@ -3,6 +3,7 @@ import { PetState } from "./petState.js";
 import { RegistroNPCs, RegistroLugares } from "./mundo.js";
 
 import { Diario } from "./diario.js";
+import { CLAVE_EXPORTADAS } from "./exportarFotos.js";
 
 const CLAVE_GUARDADO = "mochi_progreso_v1";
 
@@ -41,6 +42,7 @@ export function guardar(mascota, npcs, lugares, diario = null, cartasEntregadas 
         cartasEntregadas: cartasEntregadas
     };
     try {
+        const texto = JSON.stringify(datos);
         try {
             const actual = principalIlegible ? null : localStorage.getItem(CLAVE_GUARDADO);
             if (actual) {
@@ -48,11 +50,9 @@ export function guardar(mascota, npcs, lugares, diario = null, cartasEntregadas 
                 localStorage.setItem(CLAVE_ANTERIOR, actual);
             }
         } catch (e) {
-            try {
-                localStorage.removeItem(CLAVE_ANTERIOR);
-            } catch (e2) {}
+            console.warn("No se pudo rotar la copia previa; se conserva la existente.", e);
         }
-        localStorage.setItem(CLAVE_GUARDADO, JSON.stringify(datos));
+        localStorage.setItem(CLAVE_GUARDADO, texto);
         principalIlegible = false;
         cargaFallida = false;
         return true;
@@ -69,11 +69,11 @@ function rotarCopiaDelDia(actual) {
     if (rotacionIntentada === hoy) return;
     try {
         if (localStorage.getItem(CLAVE_DIA_FECHA) === hoy) return;
-        rotacionIntentada = hoy;
         const datos = JSON.parse(actual);
         if (!datos || !datos.mascota) return;
         localStorage.setItem(CLAVE_DIA, actual);
         localStorage.setItem(CLAVE_DIA_FECHA, hoy);
+        rotacionIntentada = hoy;
     } catch (e) {}
 }
 
@@ -104,8 +104,7 @@ function reconstruir(datos) {
 
 function intentarCargar(crudo) {
     if (!crudo) return null;
-    const datos = migrar(JSON.parse(crudo));
-    if (!datos.mascota) throw new Error("guardado sin mascota");
+    const datos = migrar(validarProgreso(JSON.parse(crudo)));
     return reconstruir(datos);
 }
 
@@ -116,38 +115,41 @@ export function cargar() {
     } catch (e) {
         return null;
     }
-    if (!crudo) return null;
-    try {
-        const r = intentarCargar(crudo);
-        principalIlegible = false;
-        cargaFallida = false;
-        return r;
-    } catch (e) {
-        console.error("El guardado principal no se pudo leer:", e);
-        principalIlegible = true;
+    if (crudo) {
         try {
-            localStorage.setItem(CLAVE_RESCATE, crudo);
-        } catch (e2) {
-            console.error("No hubo lugar para guardar el rescate:", e2);
-        }
-        for (const [clave, nombre] of [ [ CLAVE_ANTERIOR, "anterior" ], [ CLAVE_DIA, "del dia" ] ]) {
+            const r = intentarCargar(crudo);
+            principalIlegible = false;
+            cargaFallida = false;
+            return r;
+        } catch (e) {
+            console.error("El guardado principal no se pudo leer:", e);
+            principalIlegible = true;
             try {
-                const copia = localStorage.getItem(clave);
-                const recuperado = copia ? intentarCargar(copia) : null;
-                if (recuperado) {
-                    console.warn(`Se recupero la copia ${nombre}.`);
-                    return {
-                        ...recuperado,
-                        recuperadoDe: clave === CLAVE_ANTERIOR ? "previo" : "dia"
-                    };
-                }
-            } catch (e3) {
-                console.error(`La copia ${nombre} tampoco se pudo leer:`, e3);
+                localStorage.setItem(CLAVE_RESCATE, crudo);
+            } catch (e2) {
+                console.error("No hubo lugar para guardar el rescate:", e2);
             }
         }
-        cargaFallida = true;
-        return null;
     }
+    let huboCopia = false;
+    for (const [clave, nombre] of [[CLAVE_ANTERIOR, "anterior"], [CLAVE_DIA, "del dia"]]) {
+        try {
+            const copia = localStorage.getItem(clave);
+            if (copia) huboCopia = true;
+            const recuperado = copia ? intentarCargar(copia) : null;
+            if (recuperado) {
+                principalIlegible = true;
+                cargaFallida = false;
+                console.warn(`Se recupero la copia ${nombre}.`);
+                return {...recuperado, recuperadoDe: clave === CLAVE_ANTERIOR ? "previo" : "dia"};
+            }
+        } catch (e3) {
+            console.error(`La copia ${nombre} tampoco se pudo leer:`, e3);
+        }
+    }
+    cargaFallida = !!crudo || huboCopia;
+    principalIlegible = cargaFallida;
+    return null;
 }
 
 export function estadoDeCarga() {
@@ -184,7 +186,7 @@ const MAGIA = "BAOZI-BACKUP-2\n";
 
 const LARGO_PREFIJO = MAGIA.length + 11;
 
-const CLAVES_QUE_NO_VIAJAN = new Set([ CLAVE_GUARDADO, CLAVE_ANTERIOR, CLAVE_RESCATE, CLAVE_DIA, CLAVE_DIA_FECHA, CLAVE_ULTIMO_BACKUP, "baozi_ultima_vista", "baozi_prueba_mic", "baozi_clima", "baozi_ubicacion", "baozi_ritmo_ajuste" ]);
+const CLAVES_QUE_NO_VIAJAN = new Set([ CLAVE_GUARDADO, CLAVE_ANTERIOR, CLAVE_RESCATE, CLAVE_DIA, CLAVE_DIA_FECHA, CLAVE_ULTIMO_BACKUP, CLAVE_EXPORTADAS, "baozi_ultima_vista", "baozi_prueba_mic", "baozi_clima", "baozi_ubicacion", "baozi_ritmo_ajuste" ]);
 
 function otrasClaves() {
     const otras = {};
@@ -197,7 +199,7 @@ function otrasClaves() {
     return otras;
 }
 
-export function armarBackup({fotos: fotos = [], videos: videos = [], fotosDia: fotosDia = []} = {}) {
+export function armarBackup({fotos: fotos = [], videos: videos = [], fotosDia: fotosDia = [], clips = []} = {}) {
     let crudo = null;
     try {
         crudo = localStorage.getItem(CLAVE_GUARDADO);
@@ -221,6 +223,12 @@ export function armarBackup({fotos: fotos = [], videos: videos = [], fotosDia: f
             return p;
         })
     }));
+    const clipsCabecera = clips.map(({meta, blob}) => {
+        const p = {meta, offset, largo: blob.size, tipo: blob.type};
+        offset += blob.size;
+        partes.push(blob);
+        return p;
+    });
     const cabecera = (new TextEncoder).encode(JSON.stringify({
         formato: "baozi-backup",
         v: 2,
@@ -229,7 +237,8 @@ export function armarBackup({fotos: fotos = [], videos: videos = [], fotosDia: f
         otras: otrasClaves(),
         fotos: fotos,
         fotosDia: fotosDia,
-        videos: videosCabecera
+        videos: videosCabecera,
+        clips: clipsCabecera
     }));
     return new Blob([ MAGIA, String(cabecera.length).padStart(10, "0"), "\n", cabecera, ...partes ], {
         type: "application/octet-stream"
@@ -264,7 +273,8 @@ function leerTexto(blob) {
 }
 
 function validarProgreso(datos) {
-    if (!datos || !datos.mascota || !datos.npcs || !datos.lugares) throw new Error("that file isn't a Baozi backup.");
+    const objeto = o => !!o && typeof o === "object" && !Array.isArray(o);
+    if (!objeto(datos) || !objeto(datos.mascota) || !objeto(datos.npcs) || !objeto(datos.lugares) || typeof datos.mascota.nombre !== "string") throw new Error("that file isn't a Baozi backup.");
     if ((datos.version || 1) > VERSION_ESQUEMA) throw new Error("that backup is from a newer Baozi.");
     return datos;
 }
@@ -283,11 +293,12 @@ export async function leerBackup(archivo) {
             otras: {},
             fotos: [],
             fotosDia: [],
-            videos: []
+            videos: [],
+            clips: []
         };
     }
     const largo = Number(inicio.slice(MAGIA.length, MAGIA.length + 10));
-    if (!(largo > 0) || LARGO_PREFIJO + largo > archivo.size) throw new Error("that backup is incomplete.");
+    if (!/^\d{10}$/.test(inicio.slice(MAGIA.length, MAGIA.length + 10)) || !Number.isSafeInteger(largo) || !(largo > 0) || LARGO_PREFIJO + largo > archivo.size) throw new Error("that backup is incomplete.");
     let cab;
     try {
         cab = JSON.parse(await leerTexto(archivo.slice(LARGO_PREFIJO, LARGO_PREFIJO + largo)));
@@ -297,13 +308,20 @@ export async function leerBackup(archivo) {
     if (!cab || cab.formato !== "baozi-backup") throw new Error("that file isn't a Baozi backup.");
     if (cab.v > 2) throw new Error("that backup is from a newer Baozi.");
     const base = LARGO_PREFIJO + largo;
-    const videos = (Array.isArray(cab.videos) ? cab.videos : []).filter(v => v && v.meta && Array.isArray(v.pedazos)).map(v => ({
-        meta: v.meta,
-        pedazos: v.pedazos.filter(p => p && p.offset >= 0 && p.largo >= 0 && base + p.offset + p.largo <= archivo.size).map(p => ({
-            n: p.n,
-            blob: archivo.slice(base + p.offset, base + p.offset + p.largo, p.tipo || "")
-        }))
-    }));
+    const videos = (Array.isArray(cab.videos) ? cab.videos : []).map(v => {
+        if (!v || !v.meta || !Array.isArray(v.pedazos)) throw new Error("that backup contains damaged video data.");
+        return {
+            meta: v.meta,
+            pedazos: v.pedazos.map(p => {
+                if (!p || !Number.isSafeInteger(p.offset) || !Number.isSafeInteger(p.largo) || p.offset < 0 || p.largo < 0 || base + p.offset + p.largo > archivo.size) throw new Error("that backup contains incomplete video data.");
+                return {n: p.n, blob: archivo.slice(base + p.offset, base + p.offset + p.largo, p.tipo || "")};
+            })
+        };
+    });
+    const clips = (Array.isArray(cab.clips) ? cab.clips : []).map(c => {
+        if (!c || typeof c.meta?.id !== "string" || !Number.isSafeInteger(c.offset) || !Number.isSafeInteger(c.largo) || c.offset < 0 || c.largo <= 0 || base + c.offset + c.largo > archivo.size) throw new Error("that backup contains incomplete clip data.");
+        return {meta: c.meta, blob: archivo.slice(base + c.offset, base + c.offset + c.largo, c.tipo || "")};
+    });
     const otras = {};
     if (cab.otras && typeof cab.otras === "object") {
         for (const [k, v] of Object.entries(cab.otras)) if (/^(baozi|mochi)_/.test(k) && !CLAVES_QUE_NO_VIAJAN.has(k) && typeof v === "string") otras[k] = v;
@@ -313,34 +331,46 @@ export async function leerBackup(archivo) {
         otras: otras,
         fotos: Array.isArray(cab.fotos) ? cab.fotos : [],
         fotosDia: Array.isArray(cab.fotosDia) ? cab.fotosDia : [],
-        videos: videos
+        videos: videos,
+        clips: clips
     };
 }
 
-export function restaurarBackup({progreso: progreso, otras: otras = {}}) {
-    const migrado = migrar(progreso);
-    const actual = principalIlegible ? null : localStorage.getItem(CLAVE_GUARDADO);
-    if (actual) {
-        try {
-            localStorage.setItem(CLAVE_ANTERIOR, actual);
-        } catch (e) {}
-    }
+// Valida y reconstruye antes de tocar el progreso; el principal es la última escritura.
+export function validarRestauracion(progreso) {
+    return reconstruir(migrar(JSON.parse(JSON.stringify(validarProgreso(progreso)))));
+}
+
+export function restaurarBackup({progreso, otras = {}}) {
+    const migrado = migrar(JSON.parse(JSON.stringify(validarProgreso(progreso))));
+    const reconstruido = reconstruir(migrado);
     const texto = JSON.stringify(migrado);
+    const actual = principalIlegible ? null : localStorage.getItem(CLAVE_GUARDADO);
+    const cambios = new Map;
+    if (actual) cambios.set(CLAVE_ANTERIOR, actual);
+    for (const [k, v] of Object.entries(otras)) {
+        if (/^(baozi|mochi)_/.test(k) && !CLAVES_QUE_NO_VIAJAN.has(k) && typeof v === "string") cambios.set(k, v);
+    }
+    if (migrado.extras?.final && typeof migrado.extras.final === "object") cambios.set("mochi_final", JSON.stringify(migrado.extras.final));
+    cambios.set(CLAVE_GUARDADO, texto);
+    const antes = new Map([...cambios.keys()].map(k => [k, localStorage.getItem(k)]));
+    const escritos = [];
     try {
-        localStorage.setItem(CLAVE_GUARDADO, texto);
+        for (const [k, v] of cambios) {
+            localStorage.setItem(k, v);
+            escritos.push(k);
+        }
     } catch (e) {
-        try {
-            localStorage.removeItem(CLAVE_DIA);
-            localStorage.removeItem(CLAVE_DIA_FECHA);
-        } catch (e2) {}
-        localStorage.setItem(CLAVE_GUARDADO, texto);
+        for (const k of escritos.reverse()) {
+            try {
+                const previo = antes.get(k);
+                if (previo === null) localStorage.removeItem(k); else localStorage.setItem(k, previo);
+            } catch (e2) { console.error("No se pudo revertir una clave del respaldo:", k, e2); }
+        }
+        throw e;
     }
     principalIlegible = false;
     cargaFallida = false;
     marcarBackup();
-    for (const [k, v] of Object.entries(otras)) {
-        try {
-            localStorage.setItem(k, v);
-        } catch (e) {}
-    }
+    return reconstruido;
 }

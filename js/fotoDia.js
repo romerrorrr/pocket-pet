@@ -84,6 +84,21 @@ export async function guardar(dia, dataUrl, t = Date.now()) {
 }
     
 // Los respaldos completan los días que faltan sin reemplazar recuerdos locales.
+export async function fotosParaBackup() {
+    const db = await abrirDB();
+    if (!db) throw new Error("couldn't read daily photos");
+    const guardadas = await new Promise((resolve, reject) => {
+        const tx = db.transaction(TIENDA, "readonly");
+        const r = tx.objectStore(TIENDA).getAll();
+        r.onsuccess = () => resolve(r.result || []);
+        r.onerror = () => reject(r.error);
+        tx.onabort = () => reject(tx.error);
+    });
+    const unidas = new Map(guardadas.filter(valida).map(f => [f.dia, f]));
+    for (const f of fotos.values()) unidas.set(f.dia, f);
+    return [...unidas.values()];
+}
+
 export async function importarFotos(lista) {
     if (!Array.isArray(lista) || !lista.length) return 0;
     await precargar();

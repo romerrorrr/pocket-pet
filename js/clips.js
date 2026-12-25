@@ -115,3 +115,27 @@ export async function borrar(id) {
     if (ok) lista = lista.filter(c => c.id !== id);
     return !!ok;
 }
+// Los clips son recuerdos originales, no caché regenerable.
+export async function clipsParaBackup() {
+    const todos = await pedir("readonly", s => s.getAll());
+    if (!Array.isArray(todos)) throw new Error("couldn't read clips");
+    return todos.filter(c => c && c.blob instanceof Blob && c.blob.size).map(({blob, ...meta}) => ({meta, blob}));
+}
+
+export async function importarClips(clips) {
+    if (!Array.isArray(clips) || !clips.length) return 0;
+    const existentes = await pedir("readonly", s => s.getAll());
+    if (!Array.isArray(existentes)) throw new Error("that backup couldn't restore its clips on this device.");
+    const ids = new Set(existentes.map(c => c.id));
+    const nuevos = [];
+    for (const c of clips) {
+        if (!c?.meta || typeof c.meta.id !== "string" || typeof c.meta.dia !== "string" || !(c.blob instanceof Blob) || !c.blob.size || ids.has(c.meta.id)) continue;
+        ids.add(c.meta.id);
+        nuevos.push({...c.meta, blob: c.blob});
+    }
+    if (!nuevos.length) return 0;
+    const ok = await pedir("readwrite", s => { for (const c of nuevos) s.add(c); });
+    if (!ok) throw new Error("that backup couldn't restore its clips.");
+    lista = [...existentes, ...nuevos].map(sinVideo).sort((a,b) => a.t-b.t);
+    return nuevos.length;
+}

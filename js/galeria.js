@@ -1,3 +1,6 @@
+import { diaDeFoto } from "./exportarFotos.js";
+import { zipDeFotos } from "./zipFotos.js";
+
 const ANCHO_GALERIA = 1056;
 
 function cargar(src) {
@@ -65,6 +68,10 @@ export async function guardarBlob(blob, nombre) {
             if (r) return r;
         }
     } catch (e) {}
+    return descargarBlob(blob, nombre);
+}
+
+function descargarBlob(blob, nombre) {
     try {
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -97,48 +104,45 @@ export function guardarVideoEnGaleria(blob, base = "baozi-video") {
 
 const ANCHO_LOTE = 704;
 
-export async function prepararFotos(fotos, base = "baozi") {
-    const archivos = [];
-    const porDia = {};
-    for (const f of fotos) {
+export async function prepararExportacion(fotos, base = "baozi") {
+    const archivos = [], claves = [];
+    for (const [i, f] of fotos.entries()) {
         try {
             const blob = await fotoParaGaleria(f.dataUrl, ANCHO_LOTE);
             if (!blob) continue;
-            const dia = f.dia || "foto";
-            porDia[dia] = (porDia[dia] || 0) + 1;
-            archivos.push(new File([ blob ], `${base}-${dia}-${porDia[dia]}.png`, {
-                type: "image/png"
-            }));
+            const dia = diaDeFoto(f) || "foto";
+            const id = f.clave.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80) || String(i);
+            archivos.push(new File([blob], `${base}-${dia}-${id}.png`, {type: "image/png"}));
+            claves.push(f.clave);
         } catch (e) {}
     }
-    return archivos;
+    let zip = null;
+    if (archivos.length > 1 && !puedeCompartir(archivos)) zip = await zipDeFotos(archivos);
+    return {archivos, claves, zip};
 }
 
-export async function guardarVarios(archivos) {
+export async function prepararFotos(fotos, base = "baozi") {
+    return (await prepararExportacion(fotos, base)).archivos;
+}
+
+function puedeCompartir(archivos) {
+    try {
+        return !!(navigator.canShare && navigator.canShare({files: archivos}));
+    } catch (e) {
+        return false;
+    }
+}
+
+export async function guardarVarios(archivos, zip = null) {
     if (!archivos || !archivos.length) return "error";
     if (compartiendo) return "ocupado";
+    if (puedeCompartir(archivos)) {
+        const r = await compartir({files: archivos});
+        if (r) return r;
+    }
+    if (archivos.length === 1) return descargarBlob(archivos[0], archivos[0].name);
     try {
-        if (navigator.canShare && navigator.canShare({
-            files: archivos
-        })) {
-            const r = await compartir({
-                files: archivos
-            });
-            if (r) return r;
-        }
-    } catch (e) {}
-    try {
-        for (const a of archivos) {
-            const url = URL.createObjectURL(a);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = a.name;
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 6e4);
-        }
-        return "descargado";
+        return descargarBlob(zip || await zipDeFotos(archivos), nombreConFecha("baozi-photos", "zip"));
     } catch (e) {
         return "error";
     }

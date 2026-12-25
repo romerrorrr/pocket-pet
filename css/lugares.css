@@ -887,3 +887,12 @@ button.look.vacio:disabled { opacity: .45; }
 .pv-pieles button.puesta { background: rgb(236, 180, 84); }
 @media (max-width: 700px) { .mv-dice { font-size: 13px; } .mv-piel b { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .mv, .mas-chip, .mv-h.deseo::after { animation: none; } }
+
+
+/* Filtros de exportación en el cuaderno. */
+.aj-export-fotos { grid-template-columns: 32px minmax(0, 1fr); }
+.aj-export-controles { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 6px 0; }
+.aj-export-controles label { display: grid; gap: 2px; min-width: 0; font-size: 12px; }
+.aj-export-controles label[hidden] { display: none; }
+.aj-export-controles select, .aj-export-controles input { max-width: 100%; min-width: 0; color: var(--tinta); background: #fffdf7; border: 1px solid var(--tinta); border-radius: 2px; font: inherit; font-size: 14px; min-height: 32px; padding: 4px 6px; }
+.aj-export-controles .boton { --relleno: rgb(255, 253, 247); min-height: 32px; }

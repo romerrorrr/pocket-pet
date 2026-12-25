@@ -632,9 +632,12 @@ export async function videosDesde(desde) {
 
 export async function videosParaBackup() {
     const lista = [];
-    for (const v of (await listarVideos()).filter(x => !x.ensayo && x.pedazos > 0)) {
+    const guardados = await tx(VIDEOS, "readonly", s => s.getAll());
+    if (!Array.isArray(guardados)) throw new Error("couldn't read videos");
+    for (const v of guardados.filter(x => !x.ensayo && x.pedazos > 0)) {
         const pedazos = await tx(PEDAZOS, "readonly", s => s.index("id").getAll(v.id));
-        if (pedazos && pedazos.length) lista.push({
+        if (!pedazos || pedazos.length !== v.pedazos) throw new Error("incomplete video");
+        if (pedazos.length) lista.push({
             meta: v,
             pedazos: pedazos.sort((a, b) => a.n - b.n).map(p => ({
                 n: p.n,
@@ -646,23 +649,22 @@ export async function videosParaBackup() {
 }
 
 export async function importarVideos(lista) {
+    if (!Array.isArray(lista) || !lista.length) return 0;
+    const d = await abrirDB();
+    if (!d) throw new Error("that backup couldn't restore its videos on this device.");
     const yaEstan = new Set((await listarVideos()).map(v => v.id));
     let n = 0;
-    for (const {meta: meta, pedazos: pedazos} of Array.isArray(lista) ? lista : []) {
+    for (const {meta, pedazos} of lista) {
         if (!meta || meta.id == null || yaEstan.has(meta.id) || !pedazos.length) continue;
-        const ok = await tx(PEDAZOS, "readwrite", s => {
-            for (const p of pedazos) s.put({
-                clave: [ meta.id, p.n ],
-                id: meta.id,
-                n: p.n,
-                blob: p.blob
-            });
+        await new Promise((resolve, reject) => {
+            const t = d.transaction([PEDAZOS, VIDEOS], "readwrite");
+            t.oncomplete = () => resolve();
+            t.onabort = () => reject(t.error || new Error("that backup couldn't restore a video."));
+            const partes = t.objectStore(PEDAZOS);
+            for (const p of pedazos) partes.put({clave: [meta.id, p.n], id: meta.id, n: p.n, blob: p.blob});
+            t.objectStore(VIDEOS).add({...meta, ensayo: false});
         });
-        if (!ok) continue;
-        await tx(VIDEOS, "readwrite", s => s.put({
-            ...meta,
-            ensayo: false
-        }));
+        yaEstan.add(meta.id);
         n++;
     }
     return n;
