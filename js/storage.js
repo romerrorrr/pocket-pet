@@ -282,6 +282,7 @@ export async function leerBackup(archivo) {
             progreso: validarProgreso(datos),
             otras: {},
             fotos: [],
+            fotosDia: [],
             videos: []
         };
     }

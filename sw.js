@@ -1,4 +1,4 @@
-const VERSION = "baozi-0916e0c02f";
+const VERSION = "baozi-395e411e79";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -717,7 +717,7 @@ const HASHES = {
     "./assets/restaurante/plato_shengjian.png": "f75bea846800",
     "./assets/restaurante/plato_pianer.png": "cbdc4ddb6dee",
     "./assets/restaurante/plato_suanmei.png": "6791d27e010d",
-    "./js/fotoDia.js": "1aecb9c250f7",
+    "./js/fotoDia.js": "c693e309db99",
     "./js/libro.js": "d1f84e1c8cde",
     "./js/rana.js": "a263618c6641",
     "./assets/juegos/rana_rana_cerrada.png": "0a6ef6bdf6cb",
@@ -1728,7 +1728,7 @@ const HASHES = {
     "./js/juego.js": "480c0fae76d5",
     "./js/juegoComun.js": "ad522bf7a84a",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "9afc8861fae5",
+    "./js/main.js": "aaa6975ae580",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "7c27f167ff4f",
@@ -1749,7 +1749,7 @@ const HASHES = {
     "./js/restaurante.js": "73aeff8e54a6",
     "./js/sensores.js": "15eacf4f7fb2",
     "./js/sonido.js": "6f7dba1905ca",
-    "./js/storage.js": "9be2f60bc6cb",
+    "./js/storage.js": "25212d731841",
     "./js/tejo.js": "bcc7a6a3e65f",
     "./js/tele.js": "ae0d51aa5cd8",
     "./js/tele_canales.js": "4808183c56bd",

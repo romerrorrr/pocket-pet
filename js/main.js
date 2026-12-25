@@ -5726,8 +5726,10 @@ function wireBackup() {
             mensaje("Getting your photos ready…");
             await fotosListasPromesa;
         }
+        await FotoDia.precargar();
         const blob = storage.armarBackup({
             fotos: Camara.todasLasFotos(),
+            fotosDia: FotoDia.todas(),
             videos: await videos
         });
         if (!blob) {
@@ -5789,6 +5791,7 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
         mensaje("Reading the backup…");
         try {
             const datos = await storage.leerBackup(archivo);
+            const nFotosDia = await FotoDia.importarFotos(datos.fotosDia);
             storage.restaurarBackup(datos);
             const guardado = storage.cargar();
             if (!guardado || guardado.recuperadoDe) {
@@ -5821,7 +5824,8 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
             nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
             nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
             mascota.actualizarTiempo(Date.now());
-            mensaje(`Backup restored${nFotos ? ` (+${nFotos} ${nFotos === 1 ? "photo" : "photos"})` : ""}. Welcome back, Baozi!`, "ok");
+            const totalFotos = nFotos + nFotosDia;
+            mensaje(`Backup restored${totalFotos ? ` (+${totalFotos} ${totalFotos === 1 ? "photo" : "photos"})` : ""}. Welcome back, Baozi!`, "ok");
             setTimeout(() => location.reload(), 1800);
         } catch (e) {
             console.warn("No se pudo restaurar el backup:", e);
