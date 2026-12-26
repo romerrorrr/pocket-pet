@@ -1,6 +1,6 @@
 // Physical slots, not item ownership. A pair only conflicts when both use the
 // same visible space in that room. Functional furniture is never a slot.
-export const CUARTOS_DECO = Object.freeze(["depto","te","bote","cabana","finca","guatape","cartagena","chunjie","ceramica","expreso"]);
+export const CUARTOS_DECO = Object.freeze(["depto","te","bote","cabana","finca","guatape","cartagena","chunjie","ceramica","expreso","observatorio"]);
 // Checked against opaque sprite pixels at their actual coordinates.
 const comunes = [
     ["cuadro","poster"], ["chiva","estufa"], ["tanuki","regalos"],
@@ -15,9 +15,11 @@ export function posicionDeco(cuarto,id) {
     return null;
 }
 export function paresDeco(cuarto) {
-    const extra=[["maletas","regalos"],["locomotora","te"],["pendulo","yuanyang"]];
-    if (cuarto === "ceramica") return [...ceramica,...extra,["locomotora","tanuki"]];
-    if (cuarto === "expreso") return [...extra,["anioviejo","kumquat"],["tanuki","regalos"],["maletas","tanuki"],["chiva","saco"],["estufa","kintsugi"]];
+    const extra=[["maletas","regalos"],["locomotora","te"],["pendulo","yuanyang"],
+        ["telescopio","maletas"],["telescopio","regalos"],["planetario","te"],["planetario","locomotora"],["movil_lunas","pendulo"]];
+    if (cuarto === "ceramica") return [...ceramica,...extra,["locomotora","tanuki"],["planetario","tanuki"]];
+    extra.push(["telescopio","tanuki"]);
+    if (cuarto === "expreso" || cuarto === "observatorio") return [...extra,["anioviejo","kumquat"],["tanuki","regalos"],["maletas","tanuki"],["chiva","saco"],["estufa","kintsugi"]];
     extra.push(["maletas","tanuki"]);
     return [...extra,...comunes, ...(cuarto === "cabana" ? [["anioviejo","chiva"]] : [["anioviejo","peluche"]])];
 }

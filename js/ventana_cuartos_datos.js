@@ -2,6 +2,7 @@ export const VENTANAS = {
     margen: 4,
     tam: [ 75, 69 ],
     cuartos: {
+        observatorio: Object.fromEntries(["amanecer","dia","atardecer","noche"].map(m => [m, {ventanita:[25,37]}])),
         ceramica: Object.fromEntries(["amanecer","dia","atardecer","noche"].map(m => [m, {agua:[48,62]}])),
         guatape: {
             amanecer: {

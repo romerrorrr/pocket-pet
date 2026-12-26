@@ -10,7 +10,7 @@ import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
 export const W = 360, H = 160, PISO_Y = 118;
 
-export const ESTILOS = [ [ "depto", "Apartment" ], [ "te", "Tea house" ], [ "bote", "Houseboat" ], [ "cabana", "Cabin" ], [ "finca", "Finca" ], [ "guatape", "Guatapé" ], [ "cartagena", "Cartagena" ], [ "chunjie", "Festival" ], [ "ceramica", "Pottery studio" ], [ "expreso", "Firefly Express" ] ];
+export const ESTILOS = [ [ "depto", "Apartment" ], [ "te", "Tea house" ], [ "bote", "Houseboat" ], [ "cabana", "Cabin" ], [ "finca", "Finca" ], [ "guatape", "Guatapé" ], [ "cartagena", "Cartagena" ], [ "chunjie", "Festival" ], [ "ceramica", "Pottery studio" ], [ "expreso", "Firefly Express" ], [ "observatorio", "Observatory" ] ];
 
 const NOMBRE_ESTILO = Object.fromEntries(ESTILOS);
 
@@ -23,16 +23,16 @@ export const PESTANAS = [ "All", "Furniture", "Seating", "Lights", "Plants", "Wa
 export const TEMAS_FILTRO = [ [ "todos", "All styles" ], [ "china", "West Lake" ], [ "colombia", "Colombia" ], [ "cozy", "Cozy" ], [ "cuartos", "From your rooms" ] ];
 
 const VARIANTES = {
-    heladera: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie", "ceramica", "expreso" ],
-    tele: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie", "ceramica", "expreso" ],
-    mesita: [ "depto", "te", "cabana", "finca", "guatape", "chunjie", "ceramica", "expreso" ],
-    radio: [ "depto", "finca", "guatape", "chunjie", "ceramica", "expreso" ],
-    balde: [ "depto", "te", "bote", "finca", "guatape", "ceramica", "expreso" ],
-    farol: [ "depto", "te", "bote", "cabana", "finca", "guatape", "ceramica", "expreso" ],
-    corcho: [ "depto", "te", "cabana", "guatape", "chunjie", "ceramica", "expreso" ],
-    calendario: [ "depto", "guatape", "ceramica", "expreso" ],
-    botiquin: [ "depto", "te", "bote", "guatape", "chunjie", "ceramica", "expreso" ],
-    camara: [ "depto", "ceramica", "expreso" ]
+    heladera: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie", "ceramica", "expreso", "observatorio" ],
+    tele: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie", "ceramica", "expreso", "observatorio" ],
+    mesita: [ "depto", "te", "cabana", "finca", "guatape", "chunjie", "ceramica", "expreso", "observatorio" ],
+    radio: [ "depto", "finca", "guatape", "chunjie", "ceramica", "expreso", "observatorio" ],
+    balde: [ "depto", "te", "bote", "finca", "guatape", "ceramica", "expreso", "observatorio" ],
+    farol: [ "depto", "te", "bote", "cabana", "finca", "guatape", "ceramica", "expreso", "observatorio" ],
+    corcho: [ "depto", "te", "cabana", "guatape", "chunjie", "ceramica", "expreso", "observatorio" ],
+    calendario: [ "depto", "guatape", "ceramica", "expreso", "observatorio" ],
+    botiquin: [ "depto", "te", "bote", "guatape", "chunjie", "ceramica", "expreso", "observatorio" ],
+    camara: [ "depto", "ceramica", "expreso", "observatorio" ]
 };
 
 const PARECIDO = {
@@ -56,6 +56,7 @@ export function aliasPieza(id) {
 const NC_ESTILO_NOMBRE = Object.fromEntries(NC_ESTILOS.map(([, id, n]) => [ id, n ]));
 
 const MUEBLES_FONDO = {
+    observatorio: [ [ "ventana", "Round window & chart drawers", "Furniture", "piso" ] ],
     expreso: [ [ "ventana", "Sleeper window & seat", "Furniture", "piso" ] ],
     ceramica: [ [ "ventana", "Pottery window & bench", "Furniture", "piso" ] ],
     depto: [ [ "ventana", "Window & sideboard", "Furniture", "piso" ] ],
@@ -91,6 +92,7 @@ const FOCOS = {
     "guatape:farol": farolDe(CALIDA),
     "cartagena:farol": farolDe(CALIDA),
     "chunjie:farol": farolDe(ROJA, 22),
+    "observatorio:farol": farolDe(CALIDA, 24),
     "expreso:farol": farolDe(CALIDA, 32),
     "ceramica:farol": farolDe(CALIDA, 32),
     "x:depto_ventana": lamparaDe(14, 58, 27, 69),
@@ -576,7 +578,7 @@ export function abrirNuestroCuarto(o) {
             const ci = cat.get(p.id);
             let dd = d, sx = 0, fw = w, fh = h, ox = 0, oy = 0;
             if ((ci.base === "ventana" || ci.deNoche) && nocheAhora()) {
-                const v = img(ci.src.replace(".png", nocheAhora() === 1 ? "_noche.png" : ["x:ceramica_ventana","x:expreso_ventana"].includes(ci.id) && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png"));
+                const v = img(ci.src.replace(".png", nocheAhora() === 1 ? "_noche.png" : ["x:ceramica_ventana","x:expreso_ventana","x:observatorio_ventana"].includes(ci.id) && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png"));
                 if (listo(v)) dd = v;
             }
             if (ci.anim) {
@@ -778,7 +780,7 @@ export function abrirNuestroCuarto(o) {
             if (!c) continue;
             const [w, h] = tam(p.id), px = x => p.f ? p.x + w - 1 - x : p.x + x;
             if (c.base === "ventana" || c.deNoche) {
-                const dia = pixelesDe(img(c.src)), otra = pixelesDe(img(c.src.replace(".png", n === 1 ? "_noche.png" : ["x:ceramica_ventana","x:expreso_ventana"].includes(c.id) && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png")));
+                const dia = pixelesDe(img(c.src)), otra = pixelesDe(img(c.src.replace(".png", n === 1 ? "_noche.png" : ["x:ceramica_ventana","x:expreso_ventana","x:observatorio_ventana"].includes(c.id) && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png")));
                 if (!dia || !otra) falta = true; else for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
                     const o = (y * w + x) * 4, X = px(x), Y = p.y + y;
                     if (dia[o + 3] < 200 || X < 0 || X >= W || Y < 0 || Y >= H) continue;

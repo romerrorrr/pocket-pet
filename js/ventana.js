@@ -340,7 +340,35 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
             px(m, x0 + x - 3, y0 + y, deCerca ? 2 : 1, deCerca ? 2 : 1);
         }
     };
+    // Mar de nubes: bancos que cruzan despacio por detrás y por delante del pico.
+    const bruma = (dy, vel, n, fase) => {
+        for (let k = 0; k < n; k++) {
+            const x = (seg * vel + k * 41 + fase) % (w + 44) - 34, y = y0 + dy + k % 2 * 3;
+            m.fillStyle = NUBE_SOMBRA[momento];
+            px(m, x + 2, y + 2, 24, 1);
+            m.fillStyle = NUBE[momento];
+            px(m, x, y + 1, 26, 1); px(m, x + 4, y, 15, 1); px(m, x + 8, y - 1, 6, 1);
+        }
+    };
+    if (cuarto === "observatorio") {
+        if (!gris) bruma(35, 1.1, 2, 9);
+        const ciclo = seg % 14;
+        if (noche && !gris && ciclo < .9) {
+            const n = Math.floor(seg / 14), ax = x0 + 8 + azar(n) * 26 + ciclo * 34, ay = y0 + 5 + azar(n + 3) * 8 + ciclo * 14;
+            for (let k = 0; k < 7; k++) {
+                m.fillStyle = k ? `rgba(200,214,255,${.8 - k * .11})` : "rgb(255,255,255)";
+                px(m, ax - k * 2, ay - k * .8, k < 3 ? 2 : 1, 1);
+            }
+        }
+    }
     const cm = capa("medio");
+    if (cuarto === "observatorio") {
+        if (!deDia) {
+            m.fillStyle = `rgba(255,214,130,${.16 + .08 * Math.sin(seg * 1.1)})`;
+            px(m, cm.x + datos.ventanita[0] - 1, cm.y + datos.ventanita[1] - 1, 4, 5);
+        }
+        if (!gris) bruma(47, 2, 2, 0);
+    }
     if (cuarto === "ceramica" && !gris) {
         m.fillStyle = noche ? "rgba(171,191,199,.60)" : "rgba(233,238,220,.65)";
         for(let i=0;i<6;i++){
