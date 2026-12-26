@@ -1101,7 +1101,8 @@ export function renderTienda(container, tienda, opts = {}) {
     const semana = tienda.deEstaSemana(ahora).filter(c => todas.includes(c));
     const faltan = tienda.quedanPorLlegar(ahora);
     const items = cat => cat.id === "nuevo" ? semana : todas.filter(c => cat.tipos.includes(c.tipo));
-    const cats = CATEGORIAS_TIENDA.filter(cat => items(cat).length || cat.id === "nuevo" && tienda.ofertas(ahora).length || cat.id === "casa" && tienda.cuartos().length || cat.id === "mascotas" && tienda.mascotas().length);
+    const destacados = tienda.recomendados(ahora);
+    const cats = CATEGORIAS_TIENDA.filter(cat => items(cat).length || cat.id === "nuevo" && (tienda.ofertas(ahora).length || destacados.length) || cat.id === "casa" && tienda.cuartos().length || cat.id === "mascotas" && tienda.mascotas().length);
     let cat = cats.find(c => c.id === o.cat) || cats.find(c => c.id === (semana.length ? "nuevo" : "comida")) || cats[0];
     const tieneYa = c => c.tipo !== "comida" && c.tipo !== "semilla" && tienda.tiene(c.id) && c.id !== o.recien;
     const lista = items(cat);
@@ -1119,6 +1120,10 @@ export function renderTienda(container, tienda, opts = {}) {
     let cuerpo = `${arriba}\n      ${porComprar.length ? `${titulo ? `<div class="subtitulo-lista">${titulo}</div>` : ""}${grilla(porComprar)}` : `<div class="vacio-suave">${lista.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`}\n      ${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}`;
     const ofertas = tienda.ofertas(ahora);
     if (cat.id === "nuevo" && ofertas.length) cuerpo = `<div class="subtitulo-lista">Today only · 30% off</div>${grilla(ofertas)}${semana.length ? `<div class="subtitulo-lista">New this week</div>${grilla(semana)}` : ""}`;
+    if (cat.id === "nuevo" && destacados.length) {
+        if (!semana.length && !ofertas.length) cuerpo = "";
+        cuerpo += `<div class="subtitulo-lista">This week’s picks</div>${grilla(destacados)}`;
+    }
     let filtrosCasa = "";
     if (cat.id === "casa") {
         const decos = o.decos || [], hay = decos.length + tienda.cuartos().length;
@@ -1470,7 +1475,7 @@ export function renderFechas(container, {cabeza: cabeza = "", filas: filas = [],
             length: 31
         }, (_, i) => `<option value="${i + 1}" ${form.dia === i + 1 ? "selected" : ""}>${i + 1}</option>`).join("")}</select>\n          <select id="fecha-anio" aria-label="Year (optional)"><option value="">Year (optional)</option>${anios.map(a => `<option value="${a}" ${form.anio === a ? "selected" : ""}>${a}</option>`).join("")}</select>\n        </div>\n        <div class="fila-tipos" role="radiogroup" aria-label="Kind">\n          ${tipos.map(t => `<button class="chip-elegir ${t.id === form.tipo ? "puesto" : ""}" type="button" data-tipo-fecha="${t.id}" role="radio" aria-checked="${t.id === form.tipo}">${iconoFecha(t.id)} ${esc(t.nombre)}</button>`).join("")}\n        </div>\n        <div class="aviso-lugar ${form.error ? "error" : ""}" id="aviso-fecha" aria-live="polite">${esc(form.aviso || "")}</div>\n        <div class="hoja-botones">\n          <button class="boton boton-fantasma" type="button" id="btn-fecha-cancelar">Cancel</button>\n          <button class="boton" type="button" id="btn-fecha-guardar">${glifo("check")} Save</button>\n        </div>\n      </div>`;
     } else {
-        const lista = filas.length ? `<ul class="lista-fechas">${filas.map(f => `<li class="fila-fecha ${f.hoy ? "hoy" : ""}">\n              <span class="tipo-fecha">${iconoFecha(f.tipo)}</span>\n              <span class="nombre-fecha" data-sin-nombre>${esc(f.nombre)}<small>${esc(f.fecha)}</small></span>\n              <span class="falta-fecha">${esc(f.falta)}</span>\n              ${f.fija ? `<span class="borrar-fecha" aria-hidden="true"></span>` : `<button class="borrar-fecha ${borrar === f.id ? "seguro" : ""}" type="button" data-borrar-fecha="${esc(f.id)}" aria-label="Delete ${esc(f.nombre)}">${borrar === f.id ? "Sure?" : glifo("cerrar")}</button>`}\n            </li>`).join("")}</ul>` : `<div class="vacio-suave">No dates yet. Add the ones that matter to you two ♥</div>`;
+        const lista = filas.length ? `<ul class="lista-fechas">${filas.map(f => `<li class="fila-fecha ${f.hoy ? "hoy" : ""}">\n              <span class="tipo-fecha">${iconoFecha(f.tipo)}</span>\n              <span class="nombre-fecha" data-sin-nombre>${esc(f.nombre)}<small>${esc(f.fecha)}</small></span>\n              <span class="falta-fecha">${esc(f.falta)}</span>\n              ${f.fija ? `<span class="borrar-fecha" aria-hidden="true"></span>` : `<button class="borrar-fecha ${borrar === f.id ? "seguro" : ""}" type="button" data-borrar-fecha="${esc(f.id)}" aria-label="Delete ${esc(f.nombre)}">${borrar === f.id ? "Sure?" : glifo("cerrar")}</button>`}\n            </li>`).join("")}</ul>` : `<ul class="lista-fechas"><li class="vacio-suave">No dates yet. Add the ones that matter to you two ♥</li></ul>`;
         cuerpo = `\n      ${lista}\n      <div class="hoja-botones">\n        <button class="boton boton-fantasma" type="button" id="btn-fechas-cerrar">${glifo("atras")} Back</button>\n        ${puedeAgregar ? `<button class="boton" type="button" id="btn-fecha-agregar">+ Add a date</button>` : ""}\n      </div>`;
     }
     container.innerHTML = `\n    <div class="pantalla-escribir con-cuarto pantalla-fechas">\n      <div class="escribir-personaje">${enamorado ? spriteCara("ojo_especial_enamorado.png", "boca_especial_enamorado.png") : spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      <div class="hoja-escribir papel fechas-hoja">\n        <div class="hoja-fecha">${form ? "A new date" : "Our dates"}</div>\n        ${form ? "" : `<div class="hoja-pregunta">${esc(cabeza)}</div>`}\n        ${cuerpo}\n      </div>\n    </div>`;

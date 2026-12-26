@@ -2237,8 +2237,6 @@ export function iniciarPesca(contenedor, opts) {
     const m = lienzo.getContext("2d");
     m.imageSmoothingEnabled = false;
     const fondoDe = () => E.img(`pesca/fondo_${lugar === "rio" ? "rio_" : ""}${momento}.png`);
-    for (const p of PECES) E.img(`pesca/pez_${p.id}.png`);
-    for (const p of PECES) if (p.mitico && !p.celestial) E.img(`pesca/mitico_${p.id}.webp`);
     const ctxPesca = () => ({
         lugar: lugar,
         momento: momento,
@@ -3711,6 +3709,8 @@ export function iniciarPesca(contenedor, opts) {
             if (st.estado === "esperando" && ahora >= st.picaEn) {
                 st.pez = st.forzado ? pezPorId(st.forzado) : elegirPez(ctxPesca());
                 st.forzado = null;
+                if (st.pez) E.img(`pesca/pez_${st.pez.id}.png`);
+                if (st.pez?.mitico && !st.pez.celestial) E.img(`pesca/mitico_${st.pez.id}.webp`);
                 if (st.pez && st.pez.mitico) {
                     st.yaMitico = true;
                     alPicarMitico(lugar);

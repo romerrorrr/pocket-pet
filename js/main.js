@@ -239,23 +239,53 @@ function conTransicion(fn) {
 }
 
 function sinZoom() {
+    // El juego mantiene su escala normal; no interceptamos desplazamientos internos ni el teclado.
     for (const ev of [ "gesturestart", "gesturechange", "gestureend" ]) document.addEventListener(ev, e => e.preventDefault(), {
         passive: false
     });
     const vv = window.visualViewport;
     const meta = document.querySelector('meta[name="viewport"]');
-    if (!vv || !meta) return;
+    if (!meta) return;
     const original = meta.getAttribute("content");
-    let t = null;
-    vv.addEventListener("resize", () => {
-        clearTimeout(t);
-        t = setTimeout(() => {
-            const escribiendo = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-            if (vv.scale <= 1.02 || escribiendo) return;
-            meta.setAttribute("content", `${original}, minimum-scale=1`);
-            setTimeout(() => meta.setAttribute("content", original), 300);
-        }, 350);
-    });
+    let pendientes = [], restaurarMeta = null, intentoZoom = false;
+    const escribiendo = () => {
+        const el = document.activeElement;
+        return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+    };
+    const ajustar = () => {
+        if (document.hidden || escribiendo()) return;
+        // iOS puede dejar el documento desplazado al cerrar el teclado o reabrir en horizontal.
+        // Nunca modificamos el scroll de las listas, menús o del diario.
+        const raiz = document.scrollingElement;
+        if (window.scrollX || window.scrollY || raiz && (raiz.scrollTop || raiz.scrollLeft)) {
+            window.scrollTo(0, 0);
+        }
+        if (vv && vv.scale <= 1.02) intentoZoom = false;
+        if (vv && vv.scale > 1.02 && !intentoZoom && restaurarMeta === null) {
+            intentoZoom = true;
+            meta.setAttribute("content", original + ", minimum-scale=1");
+            restaurarMeta = setTimeout(() => {
+                meta.setAttribute("content", original);
+                restaurarMeta = null;
+            }, 300);
+        }
+    };
+    const recuperar = () => {
+        for (const id of pendientes) clearTimeout(id);
+        // Safari puede comunicar la orientación antes de estabilizar la ventana.
+        pendientes = [ 0, 120, 400, 800 ].map(ms => setTimeout(ajustar, ms));
+    };
+    const reabrir = () => { intentoZoom = false; recuperar(); };
+    window.addEventListener("pageshow", reabrir);
+    window.addEventListener("orientationchange", reabrir);
+    window.addEventListener("resize", recuperar);
+    document.addEventListener("focusout", recuperar);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reabrir(); });
+    if (vv) {
+        vv.addEventListener("resize", recuperar);
+        vv.addEventListener("scroll", recuperar);
+    }
+    recuperar();
 }
 
 sinZoom();
@@ -1746,6 +1776,47 @@ function renderFechasActual() {
 function wireFechas() {
     const $ = id => document.getElementById(id);
     if (!formFecha) {
+        const lista = screenEl.querySelector(".lista-fechas");
+        if (lista) {
+            const especial = todasLasFechas().find(f => ["cumple", "aniversario", "boda"].includes(f.tipo) && Fechas.diasHasta(f) === 0);
+            const fila = document.createElement("li");
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = "boton chico";
+            const saludo = especial?.tipo === "cumple" ? "Happy birthday" : especial ? "Happy anniversary" : "Thinking of you";
+            if (especial) {
+                const regalo = document.createElement("img");
+                regalo.src = arte("fiesta/regalo_rojo.png");
+                regalo.alt = "";
+                regalo.height = 24;
+                regalo.style.imageRendering = "pixelated";
+                fila.append(regalo);
+                if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) regalo.animate?.([{transform:"translateY(0)"},{transform:"translateY(-4px)"},{transform:"translateY(0)"}], {duration:600,iterations:2});
+                boton.onclick = () => {
+                    regalo.src = arte("fiesta/regalo_rojo_abierto.png");
+                    boton.replaceWith(document.createTextNode(saludo + " ♥ " + (especial.tipo === "cumple" ? "A little wish for a year full of adventures together." : "Another page in our story together.")));
+                    Sonido.sonar("tocar");
+                };
+                boton.textContent = "Open today's gift";
+                fila.append(boton);
+                lista.prepend(fila);
+            }
+            if (navigator.share) {
+                const nota = document.createElement("li");
+                const enviar = document.createElement("button");
+                enviar.className = "boton chico";
+                enviar.type = "button";
+                enviar.textContent = "Share a little note";
+                enviar.onclick = async () => {
+                    const texto = window.prompt("Write a note to share", saludo + " ♥");
+                    if (!texto?.trim()) return;
+                    try { await navigator.share({text:texto.trim()}); }
+                    catch (e) { if (e.name !== "AbortError") window.alert("Couldn't share this note."); }
+                };
+                nota.append(enviar);
+                lista.append(nota);
+            }
+        }
         $("btn-fechas-cerrar").addEventListener("click", () => conTransicion(irACasa));
         const agregar = $("btn-fecha-agregar");
         if (agregar) {
@@ -4879,7 +4950,9 @@ function suenoDeBaozi() {
         });
     }
     const opciones = recuerdos.length > 1 ? recuerdos.filter(r => r.clave !== ultimoSueno) : recuerdos;
-    const r = opciones.length ? opciones[Math.floor(Math.random() * opciones.length)] : null;
+    const aniversarios = opciones.filter(o => o.propia && typeof o.dia === "string" && o.dia < hoy && o.dia.slice(5) === hoy.slice(5));
+    const grupo = aniversarios.length && Math.random() < .5 ? aniversarios : opciones;
+    const r = grupo.length ? grupo[Math.floor(Math.random() * grupo.length)] : null;
     if (r) ultimoSueno = r.clave;
     const viejo = screenEl.querySelector(".burbuja-sueno");
     if (viejo) viejo.remove();
@@ -5873,7 +5946,7 @@ function wireBackup() {
     inputArchivo.addEventListener("change", () => {
         const archivo = inputArchivo.files[0];
         inputArchivo.value = "";
-        if (archivo && window.confirm("Restore this backup? Current game progress will be replaced. Existing photos will be kept.")) restaurarDesdeArchivo(archivo, mensaje);
+        if (archivo) restaurarDesdeArchivo(archivo, mensaje);
     });
 }
 
@@ -5896,6 +5969,13 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
         try {
             const datos = await storage.leerBackup(archivo);
             storage.validarRestauracion(datos.progreso);
+            const resumen = `${datos.fotos.length} camera photos · ${datos.fotosDia.length} daily photos · ${datos.videos.length} videos · ${datos.clips.length} clips`;
+            if (!window.confirm(`Restore this backup?\n${resumen}\nCurrent game progress will be replaced. Existing photos will be kept.`)) {
+                restaurandoBackup = false;
+                screenEl.inert = false;
+                mensaje("Restore cancelled. Nothing changed.");
+                return;
+            }
             const nFotosDia = await FotoDia.importarFotos(datos.fotosDia);
             const nFotos = await Camara.importarFotos(datos.fotos);
             await Grabacion.importarVideos(datos.videos);
