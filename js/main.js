@@ -158,6 +158,7 @@ function guardarTodo() {
         mudanza: mudanza,
         lugaresPropios: lugaresDeElla,
         fechasPropias: fechasDeElla,
+        postalesCumple,
         jardin: jardin.aObjeto(),
         cuaderno: estiloCuaderno,
         palabras: palabras.aObjeto(),
@@ -427,6 +428,7 @@ function cargarLugaresDeElla(datos) {
 }
 
 let fechasDeElla = [];
+let postalesCumple = [];
 
 function cargarFechasDeElla(datos) {
     fechasDeElla = (Array.isArray(datos) ? datos : []).map(Fechas.fechaValida).filter(Boolean).slice(0, Fechas.MAX_FECHAS);
@@ -839,6 +841,7 @@ function arrancar() {
         ({mascota: mascota, npcs: npcsReg, lugares: lugaresReg, diario: diario, cartasEntregadas: cartasEntregadas} = guardado);
         cargarLugaresDeElla(guardado.extras && guardado.extras.lugaresPropios);
         cargarFechasDeElla(guardado.extras && guardado.extras.fechasPropias);
+        postalesCumple = Fechas.postalesValidas(guardado.extras?.postalesCumple);
         Final.restaurarDesdeGuardado(guardado.extras && guardado.extras.final);
         Personaje.restaurar(guardado.extras && guardado.extras.personaje);
         tienda = Tienda.desdeObjeto(guardado.extras && guardado.extras.tienda);
@@ -1299,11 +1302,12 @@ let proximoMimoConEfectoMs = 0;
 
 let toquesReloj = [];
 
-let proximaRevisionFecha = 0, fechaEnCuarto = false;
+let proximaRevisionFecha = 0, fechaEnCuarto = false, cumpleEnCuarto = false;
 function estadoPieza() {
     const relojFecha = performance.now();
     if (relojFecha >= proximaRevisionFecha) {
         fechaEnCuarto = diaEspecialHoy();
+        cumpleEnCuarto = Fechas.cumpleHoy(todasLasFechas()).length > 0;
         proximaRevisionFecha = relojFecha + 1000;
     }
     const estado = estadoCara(mascota);
@@ -1357,6 +1361,7 @@ function estadoPieza() {
         clima: Clima.tipo(),
         temperatura: Clima.temperatura(),
         diaEspecial: fechaEnCuarto,
+        cumple: cumpleEnCuarto && !fotoPedida && !finalEnMarcha(),
         velitas: Fiestas.esNocheDeVelitas(),
         fiestas: Fiestas.estadoFiestas(),
         fiestaCo: FiestaCo.estadoParaPieza(),
@@ -1784,13 +1789,45 @@ function wireFechas() {
     if (!formFecha) {
         const lista = screenEl.querySelector(".lista-fechas");
         if (lista) {
-            const especial = todasLasFechas().find(f => ["cumple", "aniversario", "boda"].includes(f.tipo) && Fechas.diasHasta(f) === 0);
+            const especial = Fechas.cumpleHoy(todasLasFechas())[0] || todasLasFechas().find(f => ["cumple", "aniversario", "boda"].includes(f.tipo) && Fechas.diasHasta(f) === 0);
             const fila = document.createElement("li");
             const boton = document.createElement("button");
             boton.type = "button";
             boton.className = "boton chico";
             const saludo = especial?.tipo === "cumple" ? "Happy birthday" : especial ? "Happy anniversary" : "Thinking of you";
-            if (especial) {
+            if (especial?.tipo === "cumple") {
+                const hoy = claveDelDia();
+                const pastel = document.createElement("canvas");
+                pastel.width = 40;
+                pastel.height = 32;
+                pastel.style.cssText = "width:80px;height:64px;image-rendering:pixelated;vertical-align:middle";
+                const nombres = Fechas.cumpleHoy(todasLasFechas()).map(f => f.nombre).join(" · ");
+                const texto = document.createElement("div");
+                texto.textContent = "Happy birthday ♥ " + nombres;
+                fila.append(texto,pastel,boton);
+                const pintar = listo => {
+                    Fechas.pastel(pastel.getContext("2d"), hoy, !listo);
+                    boton.textContent = listo ? "Birthday card saved ♥" : "Make a wish";
+                    boton.disabled = listo;
+                    if (listo) texto.textContent = "Happy birthday ♥ " + nombres + " · A whole new year of little adventures together.";
+                };
+                pintar(postalesCumple.includes(hoy));
+                boton.onclick = () => {
+                    if (claveDelDia() !== hoy || postalesCumple.includes(hoy)) return renderFechasActual();
+                    const anterior = postalesCumple;
+                    postalesCumple = [hoy, ...anterior];
+                    if (!guardarTodo()) {
+                        postalesCumple = anterior;
+                        boton.textContent = "Couldn't save. Try again";
+                        return;
+                    }
+                    pintar(true);
+                    Sonido.sonar("guardado");
+                    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+                        pastel.animate?.([{transform:"scale(1)"},{transform:"scale(1.15)"},{transform:"scale(1)"}], {duration:480});
+                };
+                lista.prepend(fila);
+            } else if (especial) {
                 const regalo = document.createElement("img");
                 regalo.src = arte("fiesta/regalo_rojo.png");
                 regalo.alt = "";
@@ -1806,6 +1843,30 @@ function wireFechas() {
                 boton.textContent = "Open today's gift";
                 fila.append(boton);
                 lista.prepend(fila);
+            }
+            const antiguas = postalesCumple.filter(d => d !== claveDelDia() || especial?.tipo !== "cumple");
+            if (antiguas.length) {
+                const archivo = document.createElement("li");
+                const ver = document.createElement("button");
+                ver.className = "boton chico";
+                ver.textContent = "Birthday cards · " + antiguas.length;
+                const cartas = document.createElement("div");
+                cartas.hidden = true;
+                ver.onclick = () => {
+                    cartas.hidden = !cartas.hidden;
+                    if (cartas.childElementCount) return;
+                    for (const dia of antiguas) {
+                        const tarjeta = document.createElement("div");
+                        const dibujo = document.createElement("canvas");
+                        dibujo.width = 40;
+                        dibujo.height = 32;
+                        Fechas.pastel(dibujo.getContext("2d"),dia,false);
+                        tarjeta.append(dibujo," ♥ " + dia);
+                        cartas.append(tarjeta);
+                    }
+                };
+                archivo.append(ver,cartas);
+                lista.append(archivo);
             }
             const nota = document.createElement("li");
             const archivo = document.createElement("input");

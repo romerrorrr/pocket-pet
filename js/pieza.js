@@ -2065,7 +2065,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             ojo = "ojo_base_energia_baja.png";
             if (ahora > comp.parpadeo + 140) comp.parpadeo = ahora + 2600 + Math.random() * 3600;
         }
-        const capas = Personaje.capas(ojo, boca, pose, c.quien);
+        const capas = Personaje.capas(ojo, boca, pose, c.quien, e.cumple);
         compX.clearRect(0, 0, 96, 96);
         for (const capa of capas) {
             const i = img(capa.src);
@@ -2732,6 +2732,18 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         linea(rcx, rcy, rcx + Math.cos(aM) * 6, rcy + Math.sin(aM) * 6, "rgb(70,60,54)");
         linea(rcx, rcy, rcx + Math.cos(aH) * 4, rcy + Math.sin(aH) * 4, TINTA);
         const [cx0, cy0, cx1] = objetos.calendario;
+        if (e.cumple && !e.dormido) {
+            // Paper bunting above the window, below the ceiling trim.
+            const tonos = ["#af5250","#e3ab54","#628976","#d78669"];
+            for (let i=0;i<67;i++) {
+                const y = 10 + Math.round(4*Math.sin(i*Math.PI/66));
+                pixel(80+i,y,"#684438");
+                if (i%9 !== 6 || i>61) continue;
+                const alto = movimientoReducido?.matches ? 0 : Math.floor(ahora/600+i)%2;
+                for (let j=0;j<4;j++) for (let dx=j-3;dx<=3-j;dx++)
+                    pixel(80+i+dx,y+1+j+(j===3?alto:0),tonos[i%4]);
+            }
+        }
         if (e.diaEspecial && !e.dormido) {
             // Two tiny paper hearts flank the calendar without covering the date.
             const paso = movimientoReducido?.matches ? 0 : Math.floor(ahora / 420) % 4;
@@ -2967,7 +2979,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const ex = actor.estira ? 1 - .06 * actor.estira : 1;
         const pixelado = Personaje.estilo() === "pixel";
         if (pixelado) {
-            const capasP = Personaje.capas(e.ojos, e.boca, pose);
+            const capasP = Personaje.capas(e.ojos, e.boca, pose, Personaje.actual(), e.cumple);
             const cuerpo = imgOAnterior("cuerpo", capasP[0].src);
             act.clearRect(0, 0, 96, 96);
             if (listo(cuerpo)) act.drawImage(cuerpo, 0, 0);

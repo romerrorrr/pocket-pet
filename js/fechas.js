@@ -80,3 +80,32 @@ export function bodaEsHoy(lista, ahora = new Date) {
     const ref = ahora.getHours() < 4 ? new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() - 1) : ahora;
     return lista.some(f => f.tipo === "boda" && f.anio != null && f.anio === ref.getFullYear() && f.mes === ref.getMonth() + 1 && f.dia === ref.getDate());
 }
+// The local calendar day, including the existing February 29 fallback.
+export function cumpleHoy(lista, ahora = new Date) {
+    return lista.filter(f => f.tipo === "cumple" && diasHasta(f, ahora) === 0);
+}
+
+export function postalesValidas(lista) {
+    return [...new Set((Array.isArray(lista) ? lista : []).filter(d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().reverse();
+}
+
+export function pastel(ctx, dia, encendido) {
+    const color = ["#b95655","#477e74","#94618a","#c47739"][(+dia.slice(0,4)+ +dia.slice(5,7)+ +dia.slice(-2)) % 4];
+    const rect = (x,y,w,h,c) => { ctx.fillStyle = c; ctx.fillRect(x,y,w,h); };
+    const tinta = "#54312b", crema = "#fff0cb";
+    ctx.clearRect(0,0,40,32);
+    rect(3,26,34,2,tinta); rect(6,28,28,2,tinta); rect(5,26,30,1,"#c8d9c8");
+    rect(7,14,26,12,tinta); rect(9,12,22,2,tinta);
+    rect(8,15,24,10,"#d59058"); rect(8,20,24,2,color); rect(8,22,24,1,crema);
+    rect(8,14,24,3,crema); rect(10,13,20,1,crema);
+    for (let x=9;x<32;x+=5) rect(x,17,3,x%2?2:1,crema);
+    for (const x of [12,19,26]) {
+        rect(x,7,3,7,tinta); rect(x+1,8,1,5,color); rect(x+1,10,1,1,crema);
+        if (encendido) {
+            rect(x,4,3,3,"#d26336"); rect(x+1,2,1,4,"#f4aa38"); rect(x+1,5,1,2,"#ffea87");
+        }
+    }
+    for (const [x,y] of [[4,9],[34,5],[36,19],[2,21]]) {
+        rect(x,y,3,1,color); rect(x+1,y-1,1,3,color);
+    }
+}

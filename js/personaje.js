@@ -210,11 +210,12 @@ export function ponerAccesorioDeFiesta(a) {
 
 export const accesorioDeFiesta = () => accesorioFiesta;
 
-export function capas(archivoOjo, archivoBoca, pose = "parado", quien = id) {
+export function capas(archivoOjo, archivoBoca, pose = "parado", quien = id, cumple = false) {
     const puesta = {
         ...ropaDe(quien)
     };
     if (accesorioFiesta && !probando) puesta.cabeza = accesorioFiesta;
+    else if (cumple && !probando && pose !== "dormido") puesta.cabeza = "gorrofiesta";
     if (probando) puesta[zonaDe(probando)] = probando;
     return [ ...capasBase(archivoOjo, archivoBoca, pose, quien), ...capasDeRopa(puesta, quien, pose) ];
 }
