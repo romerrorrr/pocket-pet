@@ -869,22 +869,22 @@ function tarjetaPropia({attr: attr, id: id, nombre: nombre, vista: vista, puesta
 
 const grillaMia = l => `<div class="grilla-tienda grilla-mia">${l.join("")}</div>`;
 
-function misCuartos(tienda) {
+function misCuartos(tienda, filtro = () => true) {
     const l = [ {
         id: "depto",
         nombre: NOMBRE_DEPTO,
         tipo: "cuarto",
         arte: "tienda/cuarto_depto.png"
     }, ...tienda.cuartos().map(id => CATALOGO.find(c => c.id === id)) ];
-    return grillaMia(l.map(c => tarjetaPropia({
-        attr: "data-poner-cuarto",
+    return grillaMia(l.filter(c => c && filtro(c)).map(c => tarjetaPropia({
+        attr: "data-previsualizar-casa",
         id: c.id,
         nombre: c.nombre,
         vista: vistaTienda(c),
         puesta: tienda.cuarto === c.id,
         si: "You live here",
         no: "Move here",
-        lupa: c.id !== "depto",
+        lupa: false,
         clase: "es-cuarto"
     })));
 }
@@ -893,7 +893,7 @@ function misDecos(decos, peluche) {
     return grillaMia(decos.map(d => {
         const c = CATALOGO.find(x => x.id === d.id && x.tipo === "decoracion");
         return tarjetaPropia({
-            attr: "data-alternar-deco",
+            attr: "data-previsualizar-casa",
             id: d.id,
             nombre: d.nombre,
             vista: c ? vistaTienda(c, peluche) : `<span class="vista-tienda"><img class="cm-regalo" src="${arte(d.arte)}" alt="" draggable="false" /></span>`,
@@ -901,13 +901,13 @@ function misDecos(decos, peluche) {
             si: "In your room",
             no: "Stored",
             extra: !d.puesta && d.reemplaza?.length ? `<span class="texto-tienda deco-reemplaza">${esc("Replaces: "+d.reemplaza.join(", "))}</span>` : "",
-            lupa: !!c
+            lupa: false
         });
     }));
 }
 
-function misMascotas(tienda) {
-    return grillaMia(tienda.mascotas().map(id => {
+function misMascotas(tienda, filtro = null) {
+    return grillaMia(tienda.mascotas().filter(id=>!filtro || filtro.has(id)).map(id => {
         const c = CATALOGO.find(x => x.id === id), m = tienda.mascotitas, n = m.nivel(id), aqui = tienda.mascota === id;
         return tarjetaPropia({
             attr: "data-poner-mascota",
@@ -1002,53 +1002,96 @@ function cuerpoNuestro(lista, tienda, o, grilla, tieneYa) {
     return `${cabeza}${arribaEstudio}${bloques}${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}${estudio && tieneYa(estudio) ? `<div class="subtitulo-lista">The room</div>${grilla([ estudio ])}` : ""}`;
 }
 
+const MODOS_TIENDA = [["discover","Discover"],["catalog","Catalog"],["collection","My Collection"],["seasonal","Seasonal"]];
+const NOMBRES_COLECCION = {"china":"West Lake","colombia":"Colombia","cozy":"Cozy"};
+const TEMAS_FECHA = {"2026-12-21":"Dongzhi","2026-12-22":"Christmas","2027-01-23":"Spring Festival"};
+const SETS_TIENDA = [
+    ["Firefly Express", ["expreso","maletas","locomotora","pendulo","cartera_expreso","bufanda_expreso","gorra_expreso"]],
+    ["Pottery studio", ["ceramica","kintsugi","tanuki","furin","delantal","panuelo_indigo","pin_ume"]],
+    ["New Year", ["uvas","gafasfiesta","gorrofiesta","fuegos","anioviejo"]],
+    ["Christmas", ["manzana_paz","gorronoel","astas","navidad"]],
+    ["Winter", ["castanas","orejeras","bola_nieve","nieve","cabana","natilla","bufanda","velitas","estufa"]]
+];
+function temaProducto(c) {
+    const set = SETS_TIENDA.find(([,ids]) => ids.includes(c.id));
+    return set?.[0] || NOMBRES_COLECCION[c.tema] || TEMAS_FECHA[c.fecha] || (c.fecha ? "Release "+c.fecha : "Original collection");
+}
+function esTemporada(c) { return !!c.temporada || ["Christmas","Winter","New Year"].includes(temaProducto(c)) || ["2026-12-21","2026-12-22","2027-01-23"].includes(c.fecha); }
+const normalTienda = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function chipTienda(attr,id,n,sel) {
+    return `<button type="button" class="shop-chip ${sel===id?"puesto":""}" ${attr}="${esc(id)}" aria-pressed="${sel===id}">${esc(n)}</button>`;
+}
 export function renderTienda(container, tienda, opts = {}) {
-    const o = {
-        nuevas: new Set,
-        confirmar: null,
-        recien: null,
-        falta: null,
-        puestos: [],
-        peluche: "baozi",
-        ...opts
-    };
+    const o = {nuevas:new Set,confirmar:null,recien:null,falta:null,puestos:[],peluche:"baozi",...opts};
     const ahora = opts.ahora || Date.now();
     const todas = tienda.disponibles(ahora);
-    const semana = tienda.deEstaSemana(ahora).filter(c => todas.includes(c));
-    const faltan = tienda.quedanPorLlegar(ahora);
-    const items = cat => cat.id === "nuevo" ? semana : todas.filter(c => cat.tipos.includes(c.tipo));
-    const cats = CATEGORIAS_TIENDA.filter(cat => items(cat).length || cat.id === "nuevo" && tienda.ofertas(ahora).length || cat.id === "casa" && tienda.cuartos().length || cat.id === "mascotas" && tienda.mascotas().length);
-    let cat = cats.find(c => c.id === o.cat) || cats.find(c => c.id === (semana.length ? "nuevo" : "comida")) || cats[0];
-    const tieneYa = c => c.tipo !== "comida" && c.tipo !== "semilla" && tienda.tiene(c.id) && c.id !== o.recien;
-    const lista = items(cat);
-    const porComprar = cat.id === "nuevo" ? lista : lista.filter(c => !tieneYa(c));
-    const mias = cat.id === "nuevo" ? [] : lista.filter(tieneYa);
-    const grilla = l => `<div class="grilla-tienda">${l.map(c => tarjetaTienda(c, tienda, o)).join("")}</div>`;
-    const pestanas = `<div class="tabs-tienda" role="tablist" aria-label="Shop sections">${cats.map(c => {
-        const hayNuevo = c !== cat && c.id !== "nuevo" && items(c).some(x => o.nuevas.has(x.id));
-        return `<button class="tab-tienda ${c === cat ? "activa" : ""}" role="tab" aria-selected="${c === cat}" data-cat-tienda="${c.id}">${icono(c.id)}<span>${esc(c.nombre)}</span>${hayNuevo ? `<span class="punto-tienda" aria-label="new"></span>` : ""}</button>`;
-    }).join("")}</div>`;
-    const arriba = "";
-    const titulo = cat.id === "nuevo" ? "New this week" : arriba ? "To buy" : "";
-    let cuerpo = `${arriba}\n      ${porComprar.length ? `${titulo ? `<div class="subtitulo-lista">${titulo}</div>` : ""}${grilla(porComprar)}` : `<div class="vacio-suave">${lista.length ? "You have everything here ♥" : "Nothing here yet ♥"}</div>`}\n      ${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}`;
-    const ofertas = tienda.ofertas(ahora);
-    if (cat.id === "nuevo" && ofertas.length) cuerpo = `<div class="subtitulo-lista">Today only · 30% off</div>${grilla(ofertas)}${semana.length ? `<div class="subtitulo-lista">New this week</div>${grilla(semana)}` : ""}`;
-    let filtrosCasa = "";
-    if (cat.id === "casa") {
-        const decos = o.decos || [], hay = decos.length + tienda.cuartos().length;
-        const ver = o.recien && !tieneYa(CATALOGO.find(c => c.id === o.recien) || {}) ? "comprar" : o.subCasa || (hay ? "mio" : "comprar");
-        const cuartos = porComprar.filter(c => c.tipo === "cuarto"), cosas = porComprar.filter(c => c.tipo === "decoracion");
-        filtrosCasa = `<div class="tb-filtros tb-casa"><span class="tb-secciones" role="group" aria-label="Home">${[ [ "mio", "My things", hay ], [ "comprar", "To buy", porComprar.length ] ].map(([id, n, k]) => `<button class="tb-sec ${id === ver ? "puesto" : ""}" aria-pressed="${id === ver}" data-sub-casa="${id}">${n}<small>${k}</small></button>`).join("")}</span></div>`;
-        if (ver === "mio") cuerpo = `<div class="subtitulo-lista">Your room</div>${misCuartos(tienda)}${decos.length ? `<div class="subtitulo-lista">Decorations <span class="cm-cuenta">${decos.filter(d => d.puesta).length} of ${decos.length} out</span></div><div class="cm-ayuda">Tap a card to place or store it in this room. Shared spots are marked.</div>${misDecos(decos, o.peluche)}` : `<div class="vacio-suave">Your decorations will show up here ♥</div>`}`; else cuerpo = `${cuartos.length ? `<div class="subtitulo-lista">Rooms</div>${grilla(cuartos)}` : ""}${cosas.length ? `<div class="subtitulo-lista">Decorations</div>${grilla(cosas)}` : ""}${porComprar.length ? "" : `<div class="vacio-suave">You have everything here ♥</div>`}`;
+    const ofertas = tienda.ofertas(ahora).filter(c=>todas.includes(c) && !tienda.tiene(c.id));
+    const semana = tienda.deEstaSemana(ahora).filter(c=>todas.includes(c));
+    const tiene = c => c.tipo === "comida" ? tienda.cantidadComida(c.id)>0 : c.tipo === "semilla" ? tienda.cantidadSemillas(c.planta)>0 : tienda.tiene(c.id);
+    const decos = o.decos || [];
+    const modo = MODOS_TIENDA.some(([id])=>id===o.modo) ? o.modo : "discover";
+    const esCatalogo = modo === "catalog";
+    const esColeccion = modo === "collection";
+    const fuente = esColeccion ? CATALOGO.filter(tiene) : modo==="seasonal" ? todas.filter(esTemporada) : todas;
+    const cats = CATEGORIAS_TIENDA.filter(c=>c.id!=="nuevo" && (fuente.some(x=>c.tipos.includes(x.tipo)) || c.id==="casa"));
+    const cat = cats.find(c=>c.id===o.cat) || cats.find(c=>c.id==="casa") || cats[0];
+    const categoria = o.cat==="todos" ? null : cat;
+    const pestanas = `<div class="shop-modes" role="group" aria-label="Shop">${MODOS_TIENDA.map(([id,n])=>chipTienda("data-modo-tienda",id,n,modo)).join("")}</div>`;
+    const categorias = `<div class="shop-categories" role="group" aria-label="Categories">${chipTienda("data-cat-tienda","todos","All",categoria?.id||"todos")}${cats.map(c=>`<button type="button" class="shop-chip ${c===categoria?"puesto":""}" data-cat-tienda="${c.id}" aria-pressed="${c===categoria}">${icono(c.id)}${esc(c.nombre)}</button>`).join("")}</div>`;
+    const q=normalTienda(o.busqueda).trim(), tema=o.temaCatalogo||"", orden=o.ordenCatalogo||"new", estado=o.estadoCatalogo||"all";
+    const cal = c => (!q || normalTienda(c.nombre+" "+(c.texto||"")+" "+temaProducto(c)).includes(q)) && (!tema || temaProducto(c)===tema) &&
+        (!esCatalogo || estado==="all" || (estado==="owned" ? tiene(c) : !tiene(c)));
+    const ordenar = l=>l.slice().sort((a,b)=>orden==="price" ? tienda.precioDe(a,ahora)-tienda.precioDe(b,ahora) : orden==="name" ? a.nombre.localeCompare(b.nombre) : tienda.llegada(b,ahora)-tienda.llegada(a,ahora));
+    const grilla = l => `<div class="grilla-tienda">${l.map(c=>tarjetaTienda(c,tienda,o)).join("")}</div>`;
+    const bloque = (n,l)=>l.length?`<section class="shop-section"><div class="subtitulo-lista">${n}</div>${grilla(l)}</section>`:"";
+    const vacio = msg=>`<div class="vacio-suave">${msg}</div>`;
+    let cuerpo="", filtros="", home="";
+    if (modo==="discover") {
+        const usados=new Set([...ofertas,...semana].map(c=>c.id));
+        const antiguos=todas.filter(c=>!usados.has(c.id) && !tiene(c) && ["decoracion","cuarto","accesorio","mueble","estilo"].includes(c.tipo));
+        // Showcase only: rotation doesn't lock items, change prices or mutate the shop.
+        const dia=Math.floor(new Date(ahora).setHours(0,0,0,0)/864e5);
+        const seleccion=antiguos.length ? Array.from({length:Math.min(6,antiguos.length)},(_,i)=>antiguos[((dia*3+i)%antiguos.length+antiguos.length)%antiguos.length]) : [];
+        cuerpo=bloque("Today's offers",ofertas)+bloque("New this week",semana.filter(c=>!ofertas.includes(c)))+bloque("Back on the shelf",seleccion);
+        if (!cuerpo) cuerpo=vacio("Explore the catalog ♥");
+    } else {
+        const base=fuente.filter(c=>!categoria || categoria.tipos.includes(c.tipo));
+        const temas=[...new Set(base.map(temaProducto))].sort();
+        const sel=(v,n,actual)=>`<option value="${esc(v)}" ${actual===v?"selected":""}>${esc(n)}</option>`;
+        filtros=`<form class="shop-filters" data-shop-search><input name="q" type="search" value="${esc(o.busqueda||"")}" placeholder="Find an item" aria-label="Search items" maxlength="80"><button type="submit" class="shop-chip">Find</button><button type="button" data-shop-clear class="shop-chip" aria-label="Clear filters">Reset</button><select aria-label="Collection" data-shop-filter="temaCatalogo">${sel("","All collections",tema)}${temas.map(t=>sel(t,t,tema)).join("")}</select><select aria-label="Sort by" data-shop-filter="ordenCatalogo">${sel("new","Newest",orden)}${sel("price","Price",orden)}${sel("name","Name",orden)}</select>${esCatalogo?'<select aria-label="Ownership" data-shop-filter="estadoCatalogo">'+sel("all","All items",estado)+sel("buy","To buy",estado)+sel("owned","Owned",estado)+'</select>':""}</form>`;
+        const lista=ordenar(base.filter(cal));
+        if (categoria?.id==="casa") {
+            const grupo=o.subCasa|| (esColeccion?"rooms":"all");
+            if (esColeccion) {
+                const colocadas=decos.filter(d=>d.puesta), guardadas=decos.filter(d=>!d.puesta);
+                const actual=CATALOGO.find(c=>c.id===tienda.cuarto)||{id:"depto",nombre:NOMBRE_DEPTO,arte:"tienda/cuarto_depto.png",tipo:"cuarto"};
+                home=`<div class="shop-home"><button class="shop-room-preview" data-previsualizar-casa="${esc(actual.id)}">${vistaTienda(actual)}<span><small>Current room</small><b>${esc(actual.nombre)}</b><span>Preview room</span></span></button><div class="shop-home-tabs">${[["rooms","Rooms"],["placed","Placed · "+colocadas.length],["stored","Stored · "+guardadas.length]].map(([id,n])=>chipTienda("data-sub-casa",id,n,grupo)).join("")}</div></div>`;
+                const pasaDeco=d=>{const c=CATALOGO.find(x=>x.id===d.id);return c?cal(c):!tema&&(!q||normalTienda(d.nombre).includes(q));};
+                const d=(grupo==="placed"?colocadas:guardadas).filter(pasaDeco);
+                if(grupo==="rooms") { cuerpo=misCuartos(tienda,cal); if(!cuerpo.includes("data-previsualizar-casa")) cuerpo=vacio("No rooms match."); }
+                else cuerpo=d.length?misDecos(d,o.peluche):vacio("Nothing here yet ♥");
+                cuerpo+='<div class="cm-ayuda">Preview before placing or moving. Shared spots are marked; stored items are never lost.</div>';
+            } else {
+                home=`<div class="shop-home-tabs">${[["all","All"],["rooms","Rooms"],["decos","Decorations"]].map(([id,n])=>chipTienda("data-sub-casa",id,n,grupo)).join("")}</div>`;
+                const l=lista.filter(c=>grupo==="all"|| (grupo==="rooms"?c.tipo==="cuarto":c.tipo==="decoracion"));
+                cuerpo=bloque("Rooms",l.filter(c=>c.tipo==="cuarto"))+bloque("Decorations",l.filter(c=>c.tipo==="decoracion"));
+            }
+        } else if (categoria?.id==="nuestro") {
+            const tieneYa=c=>tienda.tiene(c.id);
+            cuerpo=cuerpoNuestro(lista,tienda,o,grilla,tieneYa);
+            home=o.filtros||"";
+        } else if (categoria?.id==="mascotas") {
+            const mis=lista.filter(tiene), otros=lista.filter(c=>!tiene(c));
+            cuerpo=(mis.length?misMascotas(tienda,new Set(mis.map(c=>c.id))):"")+bloque("More friends",otros);
+        } else {
+            cuerpo=esColeccion ? grilla(lista) : bloque("To buy",lista.filter(c=>!tiene(c)))+bloque("Yours",lista.filter(tiene));
+            if(esColeccion && !categoria) cuerpo+=`<button class="shop-chip" data-cat-tienda="casa">Rooms & decorations</button>`;
+        }
+        if(!cuerpo || cuerpo==='<div class="grilla-tienda"></div>') cuerpo=vacio(modo==="seasonal"?"No seasonal items match.":"No items match. Try clearing the filters.");
     }
-    if (cat.id === "mascotas") {
-        const mis = tienda.mascotas(), faltanM = lista.filter(c => !tienda.tiene(c.id));
-        cuerpo = `${mis.length ? `<div class="subtitulo-lista">Your pets</div><div class="cm-ayuda">Tap a card to choose who lives in your room.</div>${misMascotas(tienda)}` : ""}${faltanM.length ? `<div class="subtitulo-lista">${mis.length ? "More friends" : "Pick a friend"}</div>${grilla(faltanM)}` : ""}`;
-    }
-    const cMeta = tienda.meta && CATALOGO.find(c => c.id === tienda.meta), pMeta = cMeta && tienda.precioDe(cMeta);
-    if (cMeta) cuerpo = `<button type="button" class="tienda-meta" data-previa="${esc(cMeta.id)}"><span class="tm-arte">${vistaTienda(cMeta, o.peluche)}</span><span class="tm-datos"><b>Saving for: ${esc(cMeta.nombre)}</b><span class="tm-barra"><i style="width:${Math.min(100, Math.round(tienda.monedas / pMeta * 100))}%"></i></span><small>${tienda.monedas >= pMeta ? "You have enough! ♥" : `${tienda.monedas} / ${pMeta} · ${pMeta - tienda.monedas} to go`}</small></span></button>${cuerpo}`;
-    if (cat.id === "nuestro") cuerpo = cuerpoNuestro(lista, tienda, o, grilla, tieneYa);
-    container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-barra">\n        <div class="tb-linea"><div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>${pestanas}</div>\n        ${cat.id === "nuestro" ? o.filtros || "" : filtrosCasa}\n      </div>\n      ${cuerpo}\n      <div class="tienda-ayuda">${faltan ? "New things arrive every week ♥ " : ""}Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n    </div>`;
+    const cMeta=tienda.meta&&CATALOGO.find(c=>c.id===tienda.meta), pMeta=cMeta&&tienda.precioDe(cMeta);
+    if(cMeta && modo==="discover") cuerpo=`<button type="button" class="tienda-meta" data-previa="${esc(cMeta.id)}"><span class="tm-arte">${vistaTienda(cMeta,o.peluche)}</span><span class="tm-datos"><b>Saving for: ${esc(cMeta.nombre)}</b><span class="tm-barra"><i style="width:${Math.min(100,Math.round(tienda.monedas/pMeta*100))}%"></i></span><small>${tienda.monedas>=pMeta?"You have enough! ♥":tienda.monedas+" / "+pMeta}</small></span></button>`+cuerpo;
+    container.innerHTML=`${encabezado("Shop","btn-volver-consulta")}<div class="lista-journal tienda shop-v2"><div class="shop-counter"><span class="shop-title">Shop</span><span class="billetera"><img src="${arte("tienda/moneda.png")}" alt="coins"><b id="monedas-tienda">${tienda.monedas}</b></span></div>${pestanas}${modo==="discover"?"":categorias+filtros+home}<div class="shop-stock">${cuerpo}</div></div>`;
 }
 
 export function renderProgress(container, mascota, lugaresReg) {
