@@ -53,17 +53,21 @@
 .vista-tienda.vista-acc, .tarjeta-tienda .acc-vista { width: 92px; height: 52px; margin-block: 2px; }
 
 .cuaderno[data-pestana="colecciones"] .cuaderno-hoja { background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, .18)), url("../assets/ui/tex_madera.png") 0 0 / 128px 96px; box-shadow: 0 0 0 2px var(--tinta), inset 0 0 0 5px rgb(132, 86, 58), inset 0 0 0 7px rgb(58, 32, 26), 4px 5px 0 2px rgba(0, 0, 0, .3); }
-.cuaderno[data-pestana="colecciones"]:has(.col-grid) .cuaderno-contenido { padding: 16px 18px; }
+.cuaderno[data-pestana="colecciones"]:has(.col-grid) .cuaderno-contenido { display: flex; flex-direction: column; padding: 18px 20px; }
+.cuaderno .col-pagina { flex: 1; padding: 0; }
 .col-intro { display: none; }
-.col-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 14px; }
-.col-tarjeta { grid-template-columns: 1fr; grid-template-rows: 74px auto; gap: 0; padding: 0; background: rgb(44, 26, 24); box-shadow: 0 0 0 2px rgb(30, 16, 14), 0 0 0 4px rgb(156, 106, 70), 0 0 0 6px rgb(30, 16, 14); }
-.col-arte { height: 74px; background: linear-gradient(115deg, transparent 0 58%, rgba(255, 255, 255, .28) 58% 63%, transparent 63% 67%, rgba(255, 255, 255, .2) 67% 69%, transparent 69%), radial-gradient(ellipse at 50% 0, rgba(255, 240, 200, .75), transparent 75%), var(--fondo-col, rgb(244, 236, 222)); box-shadow: inset 0 -8px 0 rgba(90, 54, 34, .35); }
+.col-grid { flex: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 18px 16px; }
+.col-tarjeta { grid-template-columns: 1fr; grid-template-rows: minmax(74px, 1fr) auto; align-items: stretch; gap: 0; padding: 0; background: rgb(44, 26, 24); box-shadow: 0 0 0 2px rgb(30, 16, 14), 0 0 0 4px rgb(156, 106, 70), 0 0 0 6px rgb(30, 16, 14); }
+.col-arte { height: auto; min-height: 74px; padding-bottom: 8px; background: linear-gradient(115deg, transparent 0 58%, rgba(255, 255, 255, .28) 58% 63%, transparent 63% 67%, rgba(255, 255, 255, .2) 67% 69%, transparent 69%), radial-gradient(ellipse at 50% 0, rgba(255, 240, 200, .75), transparent 75%), var(--fondo-col, rgb(244, 236, 222)); box-shadow: inset 0 -8px 0 rgba(90, 54, 34, .35); }
 .col-datos { gap: 3px; padding: 7px 8px 8px; color: rgb(74, 46, 18); background: linear-gradient(rgb(246, 214, 128), rgb(214, 168, 78)); box-shadow: 0 -2px 0 rgb(30, 16, 14), inset 0 2px 0 rgba(255, 255, 255, .5); }
 .col-datos .col-que { display: none; }
 .col-nombre { font-size: 8px; }
 .col-barra i { height: 5px; background: rgba(90, 54, 14, .28); }
 .col-barra i.si { background: rgb(120, 62, 26); }
-.col-num { font-size: 12px; }
+.col-num { flex: none; font-size: 12px; line-height: 1; }
+.col-pie { display: flex; align-items: center; gap: 8px; min-height: 13px; }
+.col-pie .col-barra { flex: 1; margin: 0; }
+.col-datos .col-pie .col-que { display: block; flex: 1; min-width: 0; line-height: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cuaderno[data-pestana="colecciones"]:not(:has(.col-grid)) .cuaderno-contenido { margin: 9px; padding: 12px 14px; background: rgb(250, 244, 228); box-shadow: 0 0 0 2px rgb(30, 16, 14); }
 
 .cuaderno[data-pestana="stats"] .cuaderno-hoja { background: linear-gradient(transparent calc(100% - 34px), rgb(132, 92, 66) 0 calc(100% - 31px), rgb(190, 142, 104) 0), url("../assets/ui/tex_tapiz.png") 0 0 / 64px 64px; }
@@ -101,19 +105,21 @@
 .am-detalle .am-perfil { padding: 10px; background: rgb(255, 253, 247); box-shadow: 0 0 0 2px var(--tinta), 3px 5px 0 1px rgba(70, 40, 20, .35); }
 
 .cuaderno[data-pestana="ajustes"] .cuaderno-hoja { background: url("../assets/ui/tex_madera.png") 0 0 / 128px 96px; box-shadow: 0 0 0 2px var(--tinta), inset 0 4px 0 rgb(150, 98, 66), inset 0 -5px 0 rgb(66, 38, 30), 4px 5px 0 2px rgba(0, 0, 0, .3); }
-.aj { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; align-items: start; }
-.aj-radio { position: sticky; top: 0; display: grid; gap: 12px; }
-.aj-dial { position: relative; height: 46px; background: repeating-linear-gradient(90deg, transparent 0 11px, rgba(120, 70, 30, .55) 11px 13px) 8px 8px / calc(100% - 16px) 9px no-repeat, linear-gradient(rgb(150, 132, 104), rgb(122, 104, 80)); box-shadow: 0 0 0 2px var(--tinta), 0 0 0 5px rgb(222, 176, 84), 0 0 0 7px var(--tinta); }
+.cuaderno[data-pestana="ajustes"] .cuaderno-contenido { display: grid; align-content: safe center; padding-block: 8px 12px; }
+.aj { display: grid; gap: 9px; align-content: center; padding: 0; }
+.aj-radio { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 128px auto; align-items: center; gap: 16px; padding: 4px; }
+.aj-dial { position: relative; order: 1; height: 26px; background: repeating-linear-gradient(90deg, transparent 0 11px, rgba(120, 70, 30, .55) 11px 13px) 8px 8px / calc(100% - 16px) 9px no-repeat, linear-gradient(rgb(150, 132, 104), rgb(122, 104, 80)); box-shadow: 0 0 0 2px var(--tinta), 0 0 0 5px rgb(222, 176, 84), 0 0 0 7px var(--tinta); }
 .aj-dial.on { background: repeating-linear-gradient(90deg, transparent 0 11px, rgba(120, 70, 30, .7) 11px 13px) 8px 8px / calc(100% - 16px) 9px no-repeat, linear-gradient(rgb(255, 238, 176), rgb(248, 204, 110)); }
 .aj-dial span { position: absolute; top: 4px; bottom: 4px; left: 22%; width: 3px; background: rgb(214, 56, 50); }
 .aj-dial.on span { animation: aj-aguja 9s steps(24) infinite alternate; }
 @keyframes aj-aguja { 0% { left: 22%; } 40% { left: 48%; } 60% { left: 46%; } 100% { left: 78%; } }
-.aj-bocina { height: 132px; background: url("../assets/ui/tex_bocina.png") 0 0 / 12px 12px; box-shadow: 0 0 0 2px var(--tinta), inset 0 0 0 4px rgb(156, 106, 70), inset 0 0 0 6px rgb(58, 32, 26); image-rendering: pixelated; }
-.aj-perillas { display: flex; align-items: center; justify-content: space-between; }
+.aj-bocina { order: 3; height: 36px; background: url("../assets/ui/tex_bocina.png") 0 0 / 12px 12px; box-shadow: 0 0 0 2px var(--tinta), inset 0 0 0 4px rgb(156, 106, 70), inset 0 0 0 6px rgb(58, 32, 26); image-rendering: pixelated; }
+.aj-perillas { display: contents; }
 .aj-perillas i { width: 34px; height: 34px; border-radius: 17px; background: linear-gradient(rgb(60, 34, 26), rgb(60, 34, 26)) 50% 4px / 3px 11px no-repeat, radial-gradient(circle at 12px 10px, rgb(255, 236, 170), rgb(222, 176, 84) 55%, rgb(168, 118, 46)); box-shadow: 0 0 0 2px var(--tinta), 0 4px 0 1px rgba(0, 0, 0, .35); }
-.aj-perillas i:last-child { transform: rotate(50deg); }
-.aj-perillas b { font-family: var(--fuente-display); font-weight: 400; font-size: 8px; color: rgb(250, 220, 140); }
-.aj-lista { display: grid; gap: 10px; }
+.aj-perillas i:last-child { order: 4; transform: rotate(50deg); }
+.aj-perillas b { order: 2; font-family: var(--fuente-display); font-weight: 400; font-size: 8px; color: rgb(250, 220, 140); }
+.aj-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
+.ico-campana { background-image: url("../assets/ui/ico_campana.png"); }
 .aj-fila { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px 9px 10px; border: 0; text-align: left; color: var(--tinta); font-family: var(--fuente-cuerpo); background: rgb(250, 242, 224); box-shadow: 0 0 0 2px var(--tinta), inset 0 -3px 0 rgba(120, 78, 46, .22), 0 4px 0 2px rgba(0, 0, 0, .22); }
 button.aj-fila { cursor: pointer; }
 button.aj-fila:active { transform: translateY(2px); }
@@ -121,14 +127,21 @@ button.aj-fila:active { transform: translateY(2px); }
 .aj-texto { display: grid; gap: 2px; }
 .aj-texto b { font-size: 16px; font-weight: 700; }
 .aj-texto small { font-size: 12px; line-height: 1.3; color: rgba(22, 20, 22, .68); }
-.aj-backup { align-items: start; }
-.aj-botones { display: flex; gap: 8px; margin-top: 5px; }
+.aj-fila > .ico-campana { background-size: 32px 32px; background-position: 0 0; }
+.aj-export-controles .boton, .aj-botones .boton { padding-inline: 9px; }
+.aj-export-controles { gap: 6px; }
+.cuaderno .aj-export-controles select { padding-inline: 2px; font-size: 13px; }
+.aj-backup { grid-template-columns: 32px minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: start; padding-bottom: 11px; }
+.aj-botones, .aj-export-controles { grid-column: 1 / -1; }
+.aj-botones { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .aj-botones .boton { --relleno: rgb(255, 253, 247); cursor: pointer; }
 .aj-flecha { font-family: var(--fuente-display); font-size: 12px; }
 .aj-llave { position: relative; width: 50px; height: 26px; background: rgb(176, 166, 152); box-shadow: 0 0 0 2px var(--tinta), inset 0 3px 0 rgba(0, 0, 0, .18); }
 .aj-llave i { position: absolute; left: 0; top: 0; width: 22px; height: 26px; background: rgb(255, 253, 247); box-shadow: 0 0 0 2px var(--tinta), inset 0 -4px 0 rgba(0, 0, 0, .14); }
 .aj-llave.on { background: rgb(130, 186, 104); }
 .aj-llave.on i { left: 28px; }
+.aj .mensaje-backup { grid-column: 1 / -1; }
+.aj .mensaje-backup:empty { margin-top: -9px; }
 .aj .mensaje-backup:not(:empty) { padding: 6px 10px; color: var(--tinta); background: rgb(255, 243, 214); box-shadow: 0 0 0 2px var(--tinta); }
 
 .nc-escena { padding: 0; }
@@ -179,8 +192,9 @@ button.aj-fila:active { transform: translateY(2px); }
 @media (max-width: 700px) {
   .cuaderno-pestanas { width: 118px; }
   .pestana { font-size: 7px; letter-spacing: 0; }
-  .aj { grid-template-columns: 1fr; }
-  .aj-radio { display: none; }
+  .aj-radio { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .aj-bocina { display: none; }
+  .aj-fila { padding-inline: 8px; gap: 8px; }
   .col-grid { gap: 14px 12px; }
   .pestana-baozi .baozi-arriba { grid-template-columns: 170px 1fr; }
   .pestana-baozi .espejo { width: 150px; height: 160px; }
@@ -190,7 +204,8 @@ button.aj-fila:active { transform: translateY(2px); }
 }
 @media (max-width: 700px) and (max-height: 400px) { .nc-lado { gap: 6px; } .nc-bt { min-width: 52px; min-height: 42px; } }
 @media (prefers-reduced-motion: reduce) { .aj-dial.on span { animation: none; } }
-.col-datos { height: 100%; align-content: start; }
+.col-datos { align-content: center; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pestana-baozi > .subtitulo-lista { width: fit-content; }
 .nc-item b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: .95; text-overflow: clip; }
 .nc-item { width: 84px; }
@@ -899,9 +914,24 @@ button.look.vacio:disabled { opacity: .45; }
 
 
 /* Filtros de exportación en el cuaderno. */
-.aj-export-fotos { grid-template-columns: 32px minmax(0, 1fr); }
-.aj-export-controles { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 6px 0; }
+.aj-export-controles { display: flex; flex-wrap: wrap; align-items: center; align-content: end; gap: 8px; }
 .aj-export-controles label { display: grid; gap: 2px; min-width: 0; font-size: 12px; }
 .aj-export-controles label[hidden] { display: none; }
-.aj-export-controles select, .aj-export-controles input { max-width: 100%; min-width: 0; color: var(--tinta); background: #fffdf7; border: 1px solid var(--tinta); border-radius: 2px; font: inherit; font-size: 14px; min-height: 32px; padding: 4px 6px; }
+.aj-export-controles select, .aj-export-controles input { max-width: 100%; min-width: 0; color: var(--tinta); background: #fffdf7; border: 2px solid var(--tinta); border-radius: 0; font: inherit; font-size: 14px; min-height: 32px; padding: 4px 6px; }
 .aj-export-controles .boton { --relleno: rgb(255, 253, 247); min-height: 32px; }
+
+/* Tabletas: los mismos elementos, repartidos en toda la hoja. */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .cuaderno[data-pestana="ajustes"] .cuaderno-contenido { justify-items: center; }
+  .aj { width: min(100%, 860px); gap: 24px; }
+  .aj-lista { gap: 18px; }
+  .aj-fila { min-height: 76px; padding: 14px 18px; }
+  .aj-texto b { font-size: 18px; }
+  .aj-texto small { font-size: 14px; }
+  .col-grid { gap: 26px 24px; }
+  .col-arte img { transform: scale(2); }
+  .col-peces { gap: 34px; }
+  .col-datos { padding: 14px 16px; gap: 8px; }
+  .col-nombre { font-size: 12px; }
+  .col-num, .col-datos .col-pie .col-que { font-size: 15px; }
+}
