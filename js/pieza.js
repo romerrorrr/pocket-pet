@@ -117,6 +117,10 @@ export const CUARTOS = {
         lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
         decos:{anioviejo:[246,118],maletas:[35,119],locomotora:[82,101],pendulo:[222,25],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],poster:[182,62],cuadro:[213,65],tanuki:[34,122],te:[83,107]}
     },
+    libreria: {
+        luces: { farol: [ 246, 24, 92, [ 255, 206, 132 ] ] },
+        jardinera: [ 99, 72 ]
+    },
     observatorio: {
         luces: {farol:[246,24,92,[255,214,150]],lampara:null},
         jardinera:[98,73],repisa:[210,14],npcOffset:[8,12],
