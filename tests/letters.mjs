@@ -4,7 +4,8 @@ import {File} from 'node:buffer';
 import * as Fechas from '../js/fechas.js';
 const source = readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
 const wire = source.slice(source.indexOf('        const lista = screenEl.querySelector(".lista-fechas");'),source.indexOf('        $("btn-fechas-cerrar")'));
-const node = () => ({children:[],getContext:()=>({clearRect(){},fillRect(){}}),style:{},append(...a){this.children.push(...a)},prepend(x){this.children.unshift(x)},replaceWith(x){this.msg=x}});
+globalThis.Image = class {};
+const node = () => ({children:[],getContext:()=>({clearRect(){},fillRect(){},fillText(){}}),style:{},append(...a){this.children.push(...a)},prepend(x){this.children.unshift(x)},replaceWith(x){this.msg=x}});
 const list=node(), shared=[], errors=[], now=new Date();
 let saves=0;
 const content = '♥ 你好 <b>Hola</b>';
@@ -14,6 +15,9 @@ new Function('screenEl','document','window','navigator','Fechas','todasLasFechas
     {canShare:()=>true,share:async x=>shared.push(x)},Fechas,
     ()=>[{tipo:'cumple',dia:now.getDate(),mes:now.getMonth()+1}],x=>x,{sonar(){}},File,()=>"2027-01-01",()=>++saves>1,[]);
 const [gift,actions]=list.children;
+gift.children[2].onclick();
+assert.equal(gift.children[2].textContent,'Open your gift');
+assert.equal(saves,0);
 gift.children[2].onclick();
 assert.equal(gift.children[2].disabled,false);
 gift.children[2].onclick();

@@ -1798,22 +1798,26 @@ function wireFechas() {
             if (especial?.tipo === "cumple") {
                 const hoy = claveDelDia();
                 const pastel = document.createElement("canvas");
-                pastel.width = 40;
-                pastel.height = 32;
-                pastel.style.cssText = "width:80px;height:64px;image-rendering:pixelated;vertical-align:middle";
                 const nombres = Fechas.cumpleHoy(todasLasFechas()).map(f => f.nombre).join(" · ");
                 const texto = document.createElement("div");
                 texto.textContent = "Happy birthday ♥ " + nombres;
                 fila.append(texto,pastel,boton);
-                const pintar = listo => {
-                    Fechas.pastel(pastel.getContext("2d"), hoy, !listo);
-                    boton.textContent = listo ? "Birthday card saved ♥" : "Make a wish";
-                    boton.disabled = listo;
-                    if (listo) texto.textContent = "Happy birthday ♥ " + nombres + " · A whole new year of little adventures together.";
+                let paso = postalesCumple.includes(hoy) ? 2 : 0;
+                const mostrar = Fechas.montarPostal(pastel,hoy,paso);
+                const actualizar = () => {
+                    boton.textContent = ["Make a wish","Open your gift","Snow globe saved ♥"][paso];
+                    boton.disabled = paso === 2;
+                    if (paso === 2) texto.textContent = nombres + " ♥ Another year of little adventures together.";
                 };
-                pintar(postalesCumple.includes(hoy));
+                actualizar();
                 boton.onclick = () => {
                     if (claveDelDia() !== hoy || postalesCumple.includes(hoy)) return renderFechasActual();
+                    if (paso === 0) {
+                        mostrar(++paso);
+                        actualizar();
+                        Sonido.sonar("tocar");
+                        return;
+                    }
                     const anterior = postalesCumple;
                     postalesCumple = [hoy, ...anterior];
                     if (!guardarTodo()) {
@@ -1821,10 +1825,9 @@ function wireFechas() {
                         boton.textContent = "Couldn't save. Try again";
                         return;
                     }
-                    pintar(true);
+                    mostrar(++paso);
+                    actualizar();
                     Sonido.sonar("guardado");
-                    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-                        pastel.animate?.([{transform:"scale(1)"},{transform:"scale(1.15)"},{transform:"scale(1)"}], {duration:480});
                 };
                 lista.prepend(fila);
             } else if (especial) {
@@ -1858,9 +1861,7 @@ function wireFechas() {
                     for (const dia of antiguas) {
                         const tarjeta = document.createElement("div");
                         const dibujo = document.createElement("canvas");
-                        dibujo.width = 40;
-                        dibujo.height = 32;
-                        Fechas.pastel(dibujo.getContext("2d"),dia,false);
+                        Fechas.montarPostal(dibujo,dia,2,true);
                         tarjeta.append(dibujo," ♥ " + dia);
                         cartas.append(tarjeta);
                     }
