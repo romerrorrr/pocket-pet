@@ -61,7 +61,7 @@ import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
-import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
+import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -327,12 +327,12 @@ function cargarPesca(datos) {
         grande: {}
     };
     if (!datos || typeof datos !== "object") return;
-    for (const [id, cm] of Object.entries(datos.grande || {})) if (pezPorId(id) && Number.isFinite(cm) && cm > 0) pescaReg.grande[id] = Math.round(cm);
-    for (const [id, n] of Object.entries(datos.libro || {})) if (pezPorId(id) && Number.isFinite(n) && n > 0) pescaReg.libro[id] = Math.floor(n);
+    for (const [id, cm] of Object.entries(datos.grande || {})) if (esPezRegistrable(id) && Number.isFinite(cm) && cm > 0) pescaReg.grande[id] = Math.round(cm);
+    for (const [id, n] of Object.entries(datos.libro || {})) if (esPezRegistrable(id) && Number.isFinite(n) && n > 0) pescaReg.libro[id] = Math.floor(n);
     pescaReg.pecera = (datos.pecera || []).filter(id => PECES_DE_PECERA.has(id)).slice(-4);
     pescaReg.vistos = {};
     if (datos.vistos && typeof datos.vistos === "object") {
-        for (const id of Object.keys(datos.vistos)) if (pezPorId(id)) pescaReg.vistos[id] = 1;
+        for (const id of Object.keys(datos.vistos)) if (esPezRegistrable(id)) pescaReg.vistos[id] = 1;
     } else for (const id of Object.keys(pescaReg.libro)) pescaReg.vistos[id] = 1;
     if (datos.miticos && typeof datos.miticos === "object") {
         pescaReg.miticos = {};

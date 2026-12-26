@@ -6725,8 +6725,6 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 
 .pesca-revela { position: absolute; inset: 0; z-index: 7; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; padding: 10px 0 12px; background: radial-gradient(ellipse at 50% 62%, rgba(40, 90, 80, 0.86), rgba(6, 10, 18, 0.95) 70%); animation: pr-entra 0.6s ease-out both; cursor: pointer; }
 .pesca-revela.pr-mohan { background: radial-gradient(ellipse at 50% 62%, rgba(110, 70, 40, 0.82), rgba(10, 8, 6, 0.95) 70%); }
-.pesca-revela.pr-buey_dorado { background: radial-gradient(ellipse at 50% 62%, rgba(120, 90, 30, 0.84), rgba(12, 9, 4, 0.95) 70%); }
-.pesca-revela.pr-hombre_caiman { background: radial-gradient(ellipse at 50% 62%, rgba(60, 76, 34, 0.84), rgba(6, 9, 5, 0.95) 70%); }
 .pesca-revela.saliendo { animation: pr-sale 0.3s ease-in both; }
 @keyframes pr-entra { from { opacity: 0; } }
 @keyframes pr-sale { to { opacity: 0; } }
@@ -6734,15 +6732,11 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
   background: repeating-conic-gradient(rgba(150, 236, 190, 0.18) 0deg 6deg, transparent 6deg 14deg, rgba(255, 214, 110, 0.16) 14deg 20deg, transparent 20deg 30deg);
   -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%); mask: radial-gradient(circle, #000 10%, transparent 60%); animation: pesca-rayos-gira 14s linear infinite; }
 .pr-mohan .pr-rayos { background: repeating-conic-gradient(rgba(255, 190, 120, 0.16) 0deg 6deg, transparent 6deg 16deg); }
-.pr-buey_dorado .pr-rayos { background: repeating-conic-gradient(rgba(255, 214, 110, 0.17) 0deg 6deg, transparent 6deg 16deg); }
-.pr-hombre_caiman .pr-rayos { background: repeating-conic-gradient(rgba(190, 232, 130, 0.14) 0deg 6deg, transparent 6deg 16deg); }
 .pr-titulo { position: relative; font-family: var(--fuente-display); font-size: 15px; letter-spacing: 6px; color: rgb(244, 214, 122); text-shadow: 0 3px 0 rgba(0, 0, 0, 0.8); animation: pr-titulo 0.9s steps(3) 0.4s both; }
 @keyframes pr-titulo { from { opacity: 0; transform: scale(1.6); } }
 .pr-escena { position: relative; align-self: stretch; width: 100%; display: grid; place-items: end center; min-height: 0; }
 .pr-criatura { position: relative; z-index: 2; height: min(62vh, 300px); width: auto; image-rendering: auto; filter: drop-shadow(0 0 14px rgba(170, 255, 210, 0.45)) drop-shadow(0 6px 0 rgba(0, 0, 0, 0.4)); animation: pr-sube 1.3s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.2s both, pr-flota 2.4s ease-in-out 1.6s infinite; }
 .pr-mohan .pr-criatura { filter: drop-shadow(0 0 14px rgba(255, 200, 140, 0.35)) drop-shadow(0 6px 0 rgba(0, 0, 0, 0.4)); }
-.pr-buey_dorado .pr-criatura { filter: drop-shadow(0 0 16px rgba(255, 210, 110, 0.45)) drop-shadow(0 6px 0 rgba(0, 0, 0, 0.4)); }
-.pr-hombre_caiman .pr-criatura { filter: drop-shadow(0 0 14px rgba(190, 232, 140, 0.35)) drop-shadow(0 6px 0 rgba(0, 0, 0, 0.4)); }
 @keyframes pr-sube { from { transform: translateY(85%) scale(0.85); opacity: 0; } 40% { opacity: 1; } }
 @keyframes pr-flota { 50% { transform: translateY(-6px); } }
 .pr-onda { position: absolute; z-index: 3; bottom: -6px; left: 50%; width: 360px; height: 34px; margin-left: -180px; border-radius: 50%; border: 3px solid rgba(210, 240, 255, 0.85); border-left-color: transparent; border-right-color: transparent; animation: pr-onda 1.6s ease-out 0.3s infinite; }
@@ -6753,8 +6747,6 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .pr-pie { position: relative; z-index: 4; display: grid; justify-items: center; gap: 3px; text-align: center; color: rgb(250, 246, 236); animation: pr-entra 0.6s ease-out 1.2s both; }
 .pr-pie b { font-family: var(--fuente-display); font-size: 14px; font-weight: 400; color: rgb(160, 236, 196); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8); }
 .pr-mohan .pr-pie b { color: rgb(255, 210, 150); }
-.pr-buey_dorado .pr-pie b { color: rgb(255, 214, 130); }
-.pr-hombre_caiman .pr-pie b { color: rgb(196, 232, 150); }
 .pr-pie span { font-size: 13px; font-style: italic; }
 .pr-pie em { font-style: normal; font-family: var(--fuente-display); font-size: 12px; color: rgb(244, 214, 122); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8); }
 .pr-pie small { font-size: 11px; opacity: 0.6; animation: latido-suave 1.2s steps(2) 2s infinite; }
