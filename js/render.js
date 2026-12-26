@@ -869,14 +869,14 @@ function tarjetaPropia({attr: attr, id: id, nombre: nombre, vista: vista, puesta
 
 const grillaMia = l => `<div class="grilla-tienda grilla-mia">${l.join("")}</div>`;
 
-function misCuartos(tienda) {
+function misCuartos(tienda, filtro = () => true) {
     const l = [ {
         id: "depto",
         nombre: NOMBRE_DEPTO,
         tipo: "cuarto",
         arte: "tienda/cuarto_depto.png"
     }, ...tienda.cuartos().map(id => CATALOGO.find(c => c.id === id)) ];
-    return grillaMia(l.map(c => tarjetaPropia({
+    return grillaMia(l.filter(filtro).map(c => tarjetaPropia({
         attr: "data-poner-cuarto",
         id: c.id,
         nombre: c.nombre,
@@ -906,8 +906,8 @@ function misDecos(decos, peluche) {
     }));
 }
 
-function misMascotas(tienda) {
-    return grillaMia(tienda.mascotas().map(id => {
+function misMascotas(tienda, filtro = () => true) {
+    return grillaMia(tienda.mascotas().filter(id => filtro(CATALOGO.find(x => x.id === id))).map(id => {
         const c = CATALOGO.find(x => x.id === id), m = tienda.mascotitas, n = m.nivel(id), aqui = tienda.mascota === id;
         return tarjetaPropia({
             attr: "data-poner-mascota",
@@ -1002,6 +1002,88 @@ function cuerpoNuestro(lista, tienda, o, grilla, tieneYa) {
     return `${cabeza}${arribaEstudio}${bloques}${mias.length ? `<div class="subtitulo-lista">Yours</div>${grilla(mias)}` : ""}${estudio && tieneYa(estudio) ? `<div class="subtitulo-lista">The room</div>${grilla([ estudio ])}` : ""}`;
 }
 
+const COLECCIONES_TIENDA = [
+    [ "Firefly Express", [ "expreso", "maletas", "locomotora", "pendulo", "cartera_expreso", "bufanda_expreso", "gorra_expreso" ] ],
+    [ "Pottery studio", [ "ceramica", "kintsugi", "tanuki", "furin", "delantal", "panuelo_indigo", "pin_ume" ] ],
+    [ "New Year", [ "uvas", "gafasfiesta", "gorrofiesta", "fuegos", "anioviejo" ] ],
+    [ "Christmas", [ "manzana_paz", "gorronoel", "astas", "navidad" ] ],
+    [ "Winter", [ "castanas", "orejeras", "bola_nieve", "nieve", "cabana", "natilla", "bufanda", "velitas", "estufa" ] ]
+];
+
+const COLECCION_POR_TEMA = {
+    china: "West Lake",
+    colombia: "Colombia",
+    cozy: "Cozy"
+};
+
+const COLECCION_POR_FECHA = {
+    "2026-12-21": "Dongzhi",
+    "2026-12-22": "Christmas",
+    "2027-01-23": "Spring Festival"
+};
+
+const ORDENES_TIENDA = [ [ "", "Sort by" ], [ "nuevo", "Newest" ], [ "precio", "Price" ], [ "nombre", "Name" ] ];
+
+const ESTADOS_TIENDA = [ [ "", "All items" ], [ "comprar", "To buy" ], [ "mio", "Mine" ] ];
+
+const coleccionDe = c => (COLECCIONES_TIENDA.find(([, ids]) => ids.includes(c.id)) || [])[0] || COLECCION_POR_TEMA[c.tema] || COLECCION_POR_FECHA[c.fecha] || "";
+
+const sinTildes = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+// The words search the whole shop. The filters alone stay in the open section ("New" counts as the whole shop).
+function buscarEnTienda(cat, todas, tienda, o, ahora, grilla) {
+    const palabras = sinTildes(o.busqueda).split(/\s+/).filter(Boolean);
+    const coleccion = o.coleccion || "", orden = o.orden || "", estado = o.estado || "";
+    const tengo = c => c.tipo === "comida" ? tienda.cantidadComida(c.id) > 0 : c.tipo === "semilla" ? tienda.cantidadSemillas(c.planta) > 0 : tienda.tiene(c.id);
+    const enTodo = palabras.length > 0 || cat.id === "nuevo";
+    const secciones = CATEGORIAS_TIENDA.filter(s => s.tipos && (enTodo || s === cat));
+    const universo = CATALOGO.filter(c => (todas.includes(c) || tengo(c)) && secciones.some(s => s.tipos.includes(c.tipo)));
+    const colecciones = [ ...new Set([ ...universo.map(coleccionDe), coleccion ]) ].filter(Boolean).sort();
+    const opciones = (l, sel) => l.map(([id, n]) => `<option value="${esc(id)}" ${id === sel ? "selected" : ""}>${esc(n)}</option>`).join("");
+    const lista = (id, nombre, l, sel) => `<select class="${sel ? "puesto" : ""}" data-filtro-tienda="${id}" aria-label="${nombre}">${opciones(l, sel)}</select>`;
+    const fila = `<form class="tb-buscar" role="search"><input name="q" type="search" enterkeyhint="search" autocomplete="off" maxlength="60" value="${esc(o.busqueda || "")}" placeholder="Search the shop" aria-label="Search the shop" />${lista("coleccion", "Collection", [ [ "", "Collection" ], ...colecciones.map(n => [ n, n ]) ], coleccion)}${lista("estado", "Show", ESTADOS_TIENDA, estado)}${lista("orden", "Sort by", ORDENES_TIENDA, orden)}</form>`;
+    if (!palabras.length && !coleccion && !orden && !estado) return {
+        fila: fila,
+        cuerpo: null
+    };
+    const dice = texto => palabras.every(p => sinTildes(texto).includes(p));
+    const pasa = c => dice(`${c.nombre} ${c.texto || ""} ${coleccionDe(c)}`) && (!coleccion || coleccionDe(c) === coleccion) && (!estado || (estado === "mio") === tengo(c));
+    const comparar = {
+        precio: (a, b) => tienda.precioDe(a, ahora) - tienda.precioDe(b, ahora),
+        nombre: (a, b) => a.nombre.localeCompare(b.nombre),
+        nuevo: (a, b) => (tienda.llegada(b, ahora) || 0) - (tienda.llegada(a, ahora) || 0)
+    }[orden];
+    const ordenar = l => comparar ? l.slice().sort(comparar) : l;
+    const encontrados = ordenar(universo.filter(pasa));
+    // Rooms, decorations and pets you own keep their own cards, so they can still be placed from here.
+    const propia = c => [ "cuarto", "decoracion", "mascota" ].includes(c.tipo) && tienda.tiene(c.id) && c.id !== o.recien;
+    const bloques = secciones.map(s => {
+        const l = encontrados.filter(c => s.tipos.includes(c.tipo));
+        const sueltas = l.filter(c => !propia(c));
+        let mias = "", n = l.length;
+        if (s.id === "casa") {
+            const depto = estado !== "comprar" && !coleccion && dice(NOMBRE_DEPTO);
+            const deco = d => {
+                const c = CATALOGO.find(x => x.id === d.id && x.tipo === "decoracion");
+                return c ? l.includes(c) && propia(c) : estado !== "comprar" && !coleccion && dice(d.nombre);
+            };
+            const decos = (o.decos || []).filter(deco);
+            const sitio = d => encontrados.findIndex(c => c.id === d.id);
+            if (comparar) decos.sort((a, b) => sitio(a) - sitio(b));
+            const cuartos = l.filter(c => c.tipo === "cuarto" && propia(c));
+            if (depto || cuartos.length) mias += misCuartos(tienda, c => c.id === "depto" ? depto : cuartos.includes(c));
+            if (decos.length) mias += misDecos(decos, o.peluche);
+            n = sueltas.length + cuartos.length + decos.length + (depto ? 1 : 0);
+        } else if (s.id === "mascotas" && l.some(propia)) mias = misMascotas(tienda, c => l.includes(c) && propia(c));
+        return n ? `<div class="subtitulo-lista">${esc(s.nombre)} <span class="cm-cuenta">${n}</span></div>${sueltas.length ? grilla(sueltas) : ""}${mias}` : "";
+    }).join("");
+    return {
+        fila: fila,
+        cuerpo: bloques || `<div class="vacio-suave">Nothing matches. Try another word or filter ♥</div>`,
+        enTodo: enTodo
+    };
+}
+
 export function renderTienda(container, tienda, opts = {}) {
     const o = {
         nuevas: new Set,
@@ -1024,9 +1106,11 @@ export function renderTienda(container, tienda, opts = {}) {
     const porComprar = cat.id === "nuevo" ? lista : lista.filter(c => !tieneYa(c));
     const mias = cat.id === "nuevo" ? [] : lista.filter(tieneYa);
     const grilla = l => `<div class="grilla-tienda">${l.map(c => tarjetaTienda(c, tienda, o)).join("")}</div>`;
+    const busca = o.buscando ? buscarEnTienda(cat, todas, tienda, o, ahora, grilla) : null;
+    const marcada = c => c === cat && !(busca && busca.cuerpo && busca.enTodo);
     const pestanas = `<div class="tabs-tienda" role="tablist" aria-label="Shop sections">${cats.map(c => {
         const hayNuevo = c !== cat && c.id !== "nuevo" && items(c).some(x => o.nuevas.has(x.id));
-        return `<button class="tab-tienda ${c === cat ? "activa" : ""}" role="tab" aria-selected="${c === cat}" data-cat-tienda="${c.id}">${icono(c.id)}<span>${esc(c.nombre)}</span>${hayNuevo ? `<span class="punto-tienda" aria-label="new"></span>` : ""}</button>`;
+        return `<button class="tab-tienda ${marcada(c) ? "activa" : ""}" role="tab" aria-selected="${marcada(c)}" data-cat-tienda="${c.id}">${icono(c.id)}<span>${esc(c.nombre)}</span>${hayNuevo ? `<span class="punto-tienda" aria-label="new"></span>` : ""}</button>`;
     }).join("")}</div>`;
     const arriba = "";
     const titulo = cat.id === "nuevo" ? "New this week" : arriba ? "To buy" : "";
@@ -1048,7 +1132,9 @@ export function renderTienda(container, tienda, opts = {}) {
     const cMeta = tienda.meta && CATALOGO.find(c => c.id === tienda.meta), pMeta = cMeta && tienda.precioDe(cMeta);
     if (cMeta) cuerpo = `<button type="button" class="tienda-meta" data-previa="${esc(cMeta.id)}"><span class="tm-arte">${vistaTienda(cMeta, o.peluche)}</span><span class="tm-datos"><b>Saving for: ${esc(cMeta.nombre)}</b><span class="tm-barra"><i style="width:${Math.min(100, Math.round(tienda.monedas / pMeta * 100))}%"></i></span><small>${tienda.monedas >= pMeta ? "You have enough! ♥" : `${tienda.monedas} / ${pMeta} · ${pMeta - tienda.monedas} to go`}</small></span></button>${cuerpo}`;
     if (cat.id === "nuestro") cuerpo = cuerpoNuestro(lista, tienda, o, grilla, tieneYa);
-    container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-barra">\n        <div class="tb-linea"><div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>${pestanas}</div>\n        ${cat.id === "nuestro" ? o.filtros || "" : filtrosCasa}\n      </div>\n      ${cuerpo}\n      <div class="tienda-ayuda">${faltan ? "New things arrive every week ♥ " : ""}Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n    </div>`;
+    if (busca && busca.cuerpo) cuerpo = busca.cuerpo;
+    const lupa = `<button type="button" class="tb-lupa ${busca ? "puesta" : ""}" data-buscar-tienda aria-expanded="${!!busca}" aria-label="${busca ? "Close search and filters" : "Search and filter"}">${busca ? glifo("cerrar") : `<i class="lupa-tienda" aria-hidden="true"></i>`}</button>`;
+    container.innerHTML = `\n    ${encabezado("Shop", "btn-volver-consulta")}\n    <div class="lista-journal tienda">\n      <div class="tienda-barra">\n        <div class="tb-linea"><div class="billetera" aria-label="${tienda.monedas} coins"><img src="${arte("tienda/moneda.png")}" alt="" draggable="false" /><b id="monedas-tienda">${tienda.monedas}</b></div>${pestanas}${lupa}</div>\n        ${busca ? busca.fila : cat.id === "nuestro" ? o.filtros || "" : filtrosCasa}\n      </div>\n      ${cuerpo}\n      <div class="tienda-ayuda">${faltan ? "New things arrive every week ♥ " : ""}Earn coins by caring for Baozi, writing your diary, telling Baozi your steps, playing and taking photos.</div>\n    </div>`;
 }
 
 export function renderProgress(container, mascota, lugaresReg) {

@@ -4371,7 +4371,7 @@ function wireTienda() {
             ...cambios
         };
         const scroll = screenEl.querySelector(".cuaderno-contenido");
-        const y = cambios.sub || cambios.temaTienda ? 0 : scroll ? scroll.scrollTop : 0;
+        const y = cambios.sub || cambios.temaTienda || cambios.arriba ? 0 : scroll ? scroll.scrollTop : 0;
         const fila = screenEl.querySelector(".tb-filtros");
         const x = fila ? fila.scrollLeft : 0;
         renderConsulta();
@@ -4388,6 +4388,7 @@ function wireTienda() {
             Sonido.sonar("tocar");
             estadoTiendaUI = {
                 ...estadoTiendaUI,
+                busqueda: "",
                 confirmar: null,
                 recien: null,
                 falta: null
@@ -4396,6 +4397,36 @@ function wireTienda() {
             const scroll = screenEl.querySelector(".cuaderno-contenido");
             if (scroll) scroll.scrollTop = 0;
         });
+    }
+    const buscador = screenEl.querySelector(".tb-buscar");
+    const filtrar = cambios => repintar({
+        busqueda: buscador ? buscador.elements.q.value.trim() : "",
+        recien: null,
+        falta: null,
+        ...cambios,
+        arriba: true
+    });
+    screenEl.querySelector("[data-buscar-tienda]")?.addEventListener("click", () => {
+        Sonido.sonar("tecla");
+        filtrar({
+            buscando: !estadoTiendaUI.buscando,
+            busqueda: "",
+            coleccion: "",
+            orden: "",
+            estado: ""
+        });
+    });
+    if (buscador) {
+        buscador.addEventListener("submit", e => {
+            e.preventDefault();
+            filtrar({});
+        });
+        buscador.elements.q.addEventListener("input", e => {
+            if (!e.target.value && estadoTiendaUI.busqueda) filtrar({});
+        });
+        for (const f of buscador.querySelectorAll("[data-filtro-tienda]")) f.addEventListener("change", () => filtrar({
+            [f.dataset.filtroTienda]: f.value
+        }));
     }
     for (const b of screenEl.querySelectorAll("[data-sub-tienda], [data-tema-tienda]")) {
         b.addEventListener("click", () => {
