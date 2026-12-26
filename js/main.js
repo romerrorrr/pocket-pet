@@ -2482,7 +2482,7 @@ function climaEnFondo(despuesDe, ruta, w, h, clase, fin = "") {
     const cuarto = tienda.cuarto || "depto";
     ponerClimaAfuera(despuesDe, {
         tipo: climaDe(cuarto, Clima.tipo()),
-        ambiente: ["expreso","observatorio"].includes(cuarto) ? cuarto : cuarto === "ceramica",
+        ambiente: ["expreso","observatorio","libreria"].includes(cuarto) ? cuarto : cuarto === "ceramica",
         momento: momentoActual || "dia",
         mascara: arte(`${ruta}${cuarto}${fin}.png`),
         w: w,

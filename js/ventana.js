@@ -329,6 +329,19 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
         m.fillStyle = noche ? "rgba(120,130,170,0.16)" : "rgba(255,255,255,0.22)";
         for (let k = 0; k < 4; k++) px(m, x0 + ox + k * 3, y0 + 30 + k, 40 - k * 6, 1);
     }
+    const hojas = () => {
+        const L = { dia: ["#f2c55b", "#dc9a3a"], amanecer: ["#eeb068", "#cf8648"], atardecer: ["#ffcf7c", "#d06f32"], noche: ["#c69654", "#9a6b45"] }[momento];
+        for (let i = 0; i < 11; i++) {
+            const v = 3.4 + azar(i + 5) * 3, y = (seg * v + azar(i + 9) * 70) % 64, x = (azar(i + 17) * 90 - seg * (1 + azar(i) * 1.6) + Math.sin(seg * 1.3 + i) * 3 + 9000) % 74 - 3;
+            m.fillStyle = L[i % 2];
+            px(m, x0 + x, y0 + y - 2, Math.floor(seg * 3 + i) % 2 ? 2 : 1, Math.floor(seg * 3 + i) % 2 ? 1 : 2);
+        }
+        if (!deDia) {
+            m.fillStyle = `rgba(255,222,140,${.13 + .03 * Math.sin(seg * 2)})`;
+            const fx = x0 - VMC + datos.farola[0], fy = y0 - VMC + datos.farola[1];
+            px(m, fx - 5, fy - 2, 11, 5); px(m, fx - 3, fy - 4, 7, 9); px(m, fx - 1, fy + 5, 3, 14);
+        }
+    };
     const nieve = deCerca => {
         if (cuarto !== "cabana" || gris) return;
         m.fillStyle = noche ? "rgba(220,226,246,0.8)" : "rgba(255,255,255,0.9)";
@@ -362,6 +375,19 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
         }
     }
     const cm = capa("medio");
+    if (cuarto === "libreria" && !gris) {
+        const c = seg % 31;
+        if (c < 13) {
+            const x = cm.x + 78 - c / 13 * 84, y = cm.y + 60, g = Math.floor(seg * 5) % 2;
+            m.fillStyle = noche ? "rgb(16,18,42)" : "rgb(56,52,58)";
+            px(m, x, y - 1, 3, 1); px(m, x, y + 1, 3, 1); px(m, x - 1, y, 1, 1); px(m, x + 3, y, 1, 1);
+            px(m, x + 7, y - 1, 3, 1); px(m, x + 7, y + 1, 3, 1); px(m, x + 6, y, 1, 1); px(m, x + 10, y, 1, 1);
+            px(m, x + 2, y - 3, 6, 1); px(m, x + 1, y - 5, 1, 3); px(m, x + 4 + g, y - 2, 1, 2);
+            m.fillStyle = noche ? "rgb(110,52,60)" : "rgb(170,62,56)"; px(m, x + 4, y - 8, 3, 4); px(m, x + 2, y - 7, 2, 1);
+            m.fillStyle = noche ? "rgb(150,120,110)" : "rgb(236,190,150)"; px(m, x + 4, y - 10, 2, 2);
+            m.fillStyle = noche ? "rgb(30,28,50)" : "rgb(80,54,44)"; px(m, x + 4, y - 11, 3, 1);
+        }
+    }
     if (cuarto === "observatorio") {
         if (!deDia) {
             m.fillStyle = `rgba(255,214,130,${.16 + .08 * Math.sin(seg * 1.1)})`;
@@ -482,6 +508,7 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
         nieve(false);
     }
     capa("cerca");
+    if (cuarto === "libreria") hojas();
     if(cuarto === "ceramica" && !gris){
         m.fillStyle=noche?"rgba(200,147,165,.8)":"rgba(230,177,180,.95)";
         for(let i=0;i<3;i++){const t=(seg*5+i*17)%49; if(t>40)continue;

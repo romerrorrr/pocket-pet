@@ -1,6 +1,6 @@
 // Physical slots, not item ownership. A pair only conflicts when both use the
 // same visible space in that room. Functional furniture is never a slot.
-export const CUARTOS_DECO = Object.freeze(["depto","te","bote","cabana","finca","guatape","cartagena","chunjie","ceramica","expreso","observatorio"]);
+export const CUARTOS_DECO = Object.freeze(["depto","te","bote","cabana","finca","guatape","cartagena","chunjie","ceramica","expreso","observatorio","libreria"]);
 // Checked against opaque sprite pixels at their actual coordinates.
 const comunes = [
     ["cuadro","poster"], ["chiva","estufa"], ["tanuki","regalos"],

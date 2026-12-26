@@ -170,6 +170,7 @@ aurora:"Northern lights, but with fins ♥",eclipse:"It wears a ring of sunlight
 
 // ---------------------------------------------------------------- shop
 export const CATALOGO_SEMANAL = [
+{"id":"libreria","tipo":"cuarto","nombre":"Old bookshop","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_libreria.png","texto":"Shelves up to the ceiling and golden leaves outside."},
 {"id":"observatorio","tipo":"cuarto","nombre":"Cloudtop Observatory","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_observatorio.png","texto":"A round brass window above a sea of clouds."},
 {"id":"telescopio","tipo":"decoracion","nombre":"Brass telescope","precio":150,"fecha":"2026-12-26","semana":99,"arte":"tienda/deco_telescopio.png","texto":"Pointed at your favorite star."},
 {"id":"planetario","tipo":"decoracion","nombre":"Little orrery","precio":150,"fecha":"2026-12-26","semana":99,"arte":"tienda/deco_planetario.png","texto":"Two tiny planets that never stop turning."},
@@ -432,7 +433,7 @@ export const DONDE_SEMANALES = {
 
 // ---------------------------------------------------------------- shop previews (render.js) + closet
 export const TAM_SEMANALES = {
-    observatorio:[92,52],telescopio:[30,46],planetario:[28,26],movil_lunas:[25,36],expreso:[92,52],maletas:[25,28],locomotora:[24,16],pendulo:[13,28],
+    libreria:[92,52],observatorio:[92,52],telescopio:[30,46],planetario:[28,26],movil_lunas:[25,36],expreso:[92,52],maletas:[25,28],locomotora:[24,16],pendulo:[13,28],
     ceramica: [92, 52], tanuki: [25, 28], kintsugi: [19, 16], furin: [13, 28],
     yuanyang: [ 22, 12 ],
     xiaohan: [ 15, 19 ],
