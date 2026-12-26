@@ -805,6 +805,15 @@ button.look.vacio:disabled { opacity: .45; }
 .am-lado .relacion-amigo { max-width: 100%; box-sizing: border-box; white-space: normal; text-align: center; }
 
 .tb-casa { mask-image: none; -webkit-mask-image: none; }
+.tb-lupa { position: relative; flex: none; width: 34px; height: 38px; margin-left: -6px; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--tinta); cursor: pointer; }
+.tb-lupa .lupa-tienda { position: relative; right: auto; top: auto; }
+.tb-lupa:focus-visible, .tb-buscar :focus-visible { outline: 2px solid rgb(232, 170, 52); outline-offset: 1px; }
+.tb-buscar { display: flex; align-items: center; gap: 6px; margin: 7px 0 0; padding: 2px 0; }
+.tb-buscar input, .tb-buscar select { min-width: 0; height: 32px; margin: 0; padding: 3px 7px; border: 2px solid var(--tinta); border-radius: 0; font-family: var(--fuente-cuerpo); font-weight: 600; color: var(--tinta); background-color: rgb(255, 253, 247); }
+.tb-buscar input { flex: 1 1 130px; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.tb-buscar select { flex: 0 1 auto; max-width: 132px; font-size: 13px; cursor: pointer; }
+.tb-buscar select.puesto { color: #fff; background-color: var(--rosa-oscuro); }
+.tb-buscar select option { color: var(--tinta); background: rgb(255, 253, 247); }
 .tarjeta-tienda.carta-mia { background: rgb(232, 224, 208); }
 .tarjeta-tienda.carta-mia .vista-tienda { opacity: .5; filter: saturate(.45); }
 .tarjeta-tienda.carta-mia .nombre-tienda { opacity: .75; }

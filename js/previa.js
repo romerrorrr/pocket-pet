@@ -50,7 +50,7 @@ export function abrirPrevia(o) {
     raiz.setAttribute("role", "dialog");
     raiz.setAttribute("aria-label", `Preview: ${c.nombre}`);
     document.body.appendChild(raiz);
-    const tiene = o.propio || T !== "comida" && T !== "semilla" && tienda.tiene(c.id);
+    const tiene = T !== "comida" && T !== "semilla" && tienda.tiene(c.id);
     function donde() {
         return {
             accesorio: {
@@ -110,7 +110,7 @@ export function abrirPrevia(o) {
     };
     const moneda = `<img class="moneda-mini" src="${arte("tienda/moneda.png")}" alt="coins" draggable="false" />`;
     const precio = tienda.precioDe(c), falta = precio - tienda.monedas;
-    raiz.innerHTML = `\n      <div class="pv-escena"><div class="pv-lienzo" id="pv-lienzo"></div><div class="pv-botones"></div></div>\n      <div class="pv-ficha papel">\n        <button class="boton-icono pv-cerrar" data-pv="cerrar" aria-label="Close">✕</button>\n        <small class="pv-donde">${donde()}</small>\n        <div class="pv-nombre">${esc(c.nombre)}</div>\n        <div class="pv-texto">${esc(c.texto)}</div>\n        <div class="pv-datos">${datos()}</div>\n        <div class="pv-pie">\n          ${tiene ? `<div class="pv-tuyo">Yours ✓</div>${o.accionCasa ? `<button type="button" class="boton pv-comprar" data-pv="aplicar">${esc(o.accionCasa.texto)}</button>` : ""}` : `\n          <div class="pv-cuenta">${moneda}${precio < c.precio ? `<s>${c.precio}</s>` : ""}<b>${precio}</b><span>${falta > 0 ? `you need ${falta} more` : `you keep ${tienda.monedas - precio}`}</span></div>\n          <button class="boton pv-comprar" data-pv="comprar" ${falta > 0 ? "disabled" : ""}>${falta > 0 ? "Not enough coins yet" : `Buy for ${precio}`}</button>\n          ${T === "comida" || T === "semilla" ? "" : `<button class="pv-meta ${tienda.meta === c.id ? "puesta" : ""}" data-pv="meta">${tienda.meta === c.id ? "♥ Saving for this" : "♡ Save up for this"}</button>`}`}\n        </div>\n      </div>`;
+    raiz.innerHTML = `\n      <div class="pv-escena"><div class="pv-lienzo" id="pv-lienzo"></div><div class="pv-botones"></div></div>\n      <div class="pv-ficha papel">\n        <button class="boton-icono pv-cerrar" data-pv="cerrar" aria-label="Close">✕</button>\n        <small class="pv-donde">${donde()}</small>\n        <div class="pv-nombre">${esc(c.nombre)}</div>\n        <div class="pv-texto">${esc(c.texto)}</div>\n        <div class="pv-datos">${datos()}</div>\n        <div class="pv-pie">\n          ${tiene ? `<div class="pv-tuyo">Yours ✓</div>` : `\n          <div class="pv-cuenta">${moneda}${precio < c.precio ? `<s>${c.precio}</s>` : ""}<b>${precio}</b><span>${falta > 0 ? `you need ${falta} more` : `you keep ${tienda.monedas - precio}`}</span></div>\n          <button class="boton pv-comprar" data-pv="comprar" ${falta > 0 ? "disabled" : ""}>${falta > 0 ? "Not enough coins yet" : `Buy for ${precio}`}</button>\n          ${T === "comida" || T === "semilla" ? "" : `<button class="pv-meta ${tienda.meta === c.id ? "puesta" : ""}" data-pv="meta">${tienda.meta === c.id ? "♥ Saving for this" : "♡ Save up for this"}</button>`}`}\n        </div>\n      </div>`;
     const lienzo = raiz.querySelector("#pv-lienzo");
     const chips = raiz.querySelector(".pv-botones");
     const pintarChips = () => {
@@ -235,10 +235,6 @@ export function abrirPrevia(o) {
             o.sonar("tocar");
             return cerrar();
 
-          case "aplicar":
-            if (o.accionCasa?.aplicar()) return cerrar();
-            return;
-
           case "comprar":
             b.disabled = true;
             if (o.comprar(c)) return cerrar(true);
@@ -277,7 +273,7 @@ export function abrirPrevia(o) {
     if (T === "decoracion" || T === "mascota") {
         montar();
         luego(() => {
-            st.con = !o.accionCasa?.retirar;
+            st.con = true;
             vista.refrescar();
             pintarChips();
             brillar();
