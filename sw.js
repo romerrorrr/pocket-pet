@@ -1,4 +1,4 @@
-const VERSION = "baozi-eae84382cf";
+const VERSION = "baozi-7784db87d9";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -577,8 +577,8 @@ const HASHES = {
     "./assets/pesca/pez_mohan.png": "9dca2c701763",
     "./assets/pesca/pez_lata_te.png": "55fbf806eeee",
     "./assets/pesca/mitico_dragon_jade.webp": "acf11617258b",
-    "./assets/pesca/mitico_buey_dorado.webp": "73b141ddffc2",
-    "./assets/pesca/mitico_hombre_caiman.webp": "29006e0ea586",
+    "./assets/pesca/mitico_buey_dorado.webp": "c80e860aa0b1",
+    "./assets/pesca/mitico_hombre_caiman.webp": "60ea49ae5904",
     "./assets/pesca/pez_buey_dorado.png": "37de237f65b0",
     "./assets/pesca/pez_hombre_caiman.png": "326cb223f012",
     "./assets/pesca/pez_dormilon.png": "ad8a091c0888",
