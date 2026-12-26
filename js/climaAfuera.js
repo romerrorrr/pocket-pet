@@ -1,3 +1,4 @@
+import { costa } from "./costa.js";
 const VELO = {
     nublado: "rgba(150,156,170,0.38)",
     niebla: "rgba(200,204,212,0.55)",
@@ -29,8 +30,9 @@ export function climaDe(cuarto, tipo) {
 }
 
 export function ponerClimaAfuera(despuesDe, {tipo: tipo, momento: momento = "dia", mascara: mascara, w: w, h: h, clase: clase = "", ambiente: ambiente = false}) {
-    const claroCeramica = ambiente && !VELO[tipo];
-    if (!despuesDe || (!VELO[tipo] && !claroCeramica)) return null;
+    const tren = ambiente === "expreso";
+    const claroCeramica = ambiente && !tren && !VELO[tipo];
+    if (!despuesDe || (!VELO[tipo] && !claroCeramica && !tren)) return null;
     const lienzo = document.createElement("canvas");
     lienzo.width = w;
     lienzo.height = h;
@@ -55,6 +57,10 @@ export function ponerClimaAfuera(despuesDe, {tipo: tipo, momento: momento = "dia
         ultimo = t;
         g.globalCompositeOperation = "source-over";
         g.clearRect(0, 0, w, h);
+        if(tren){
+            costa(g,10,8,240,h===130?67:77,momento,quieto?9200:t);
+            if(!VELO[tipo]){g.globalCompositeOperation="destination-in";g.drawImage(vidrio,0,0);return}
+        }
         if(claroCeramica){
             g.fillStyle=noche?"rgba(171,191,199,.65)":"rgba(235,239,220,.72)";
             for(let i=0;i<8;i++){const f=(t/2300+i*.22)%1;if(f<.15||f>.85)continue;g.fillRect(Math.round(46+i*23+Math.sin(t/1100+i)*4), 61+i%3*3,3+Math.round(Math.sin(f*Math.PI)*3),1);}

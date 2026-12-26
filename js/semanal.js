@@ -150,9 +150,11 @@ PECES_SEMANALES.push(...[
     }
 ]);
 
-export const PECES_HD_SEMANALES = [ "koi_porcelana", "ryukin_cobre", "medaka_azul", "makou", "capitan", "tangyuan", "huangshan", "natilla", "koi_santan" ];
+PECES_SEMANALES.push(...[{"id": "ascua", "nombre": "Ascua", "lugar": "lago", "puntos": 12, "peso": 2.5, "rareza": 4, "cm": [25, 65], "fuerza": 0.52, "estilo": "tirones"}, {"id": "ciruela", "nombre": "Ciruela", "lugar": "lago", "puntos": 6, "peso": 4.5, "rareza": 3, "cm": [10, 24], "fuerza": 0.42, "estilo": "pesado"}, {"id": "lucero", "nombre": "Lucero", "lugar": "lago", "puntos": 3, "peso": 9, "rareza": 2, "cm": [3, 6], "fuerza": 0.3, "estilo": "nervioso"}]);
+export const PECES_HD_SEMANALES = [ "ascua","lucero","ciruela", "koi_porcelana", "ryukin_cobre", "medaka_azul", "makou", "capitan", "tangyuan", "huangshan", "natilla", "koi_santan" ];
 
 export const NOTAS_PECES_SEMANALES = {
+ascua:"Copper fins glowing like the last embers.",ciruela:"A plum-colored fan tail and long trailing fins.",lucero:"A silver stripe flecked with tiny lights.",
     koi_porcelana: "Cobalt blue markings, like hand-painted porcelain.",
     ryukin_cobre: "A little fan-shaped tail, the color of fired copper.",
     medaka_azul: "A tiny flash of blue in the shallows.",
@@ -166,6 +168,13 @@ export const NOTAS_PECES_SEMANALES = {
 
 // ---------------------------------------------------------------- shop
 export const CATALOGO_SEMANAL = [
+{"id": "expreso", "tipo": "cuarto", "nombre": "Firefly Express", "precio": 900, "fecha": "2026-12-26", "semana": 99, "arte": "tienda/cuarto_expreso.png", "texto": "A sleeper carriage passing a lighthouse by the sea."},
+{"id": "maletas", "tipo": "decoracion", "nombre": "Vintage luggage", "precio": 150, "fecha": "2026-12-26", "semana": 99, "arte": "tienda/deco_maletas.png", "texto": "Two travel cases and a ticket home."},
+{"id": "locomotora", "tipo": "decoracion", "nombre": "Tin locomotive", "precio": 130, "fecha": "2026-12-26", "semana": 99, "arte": "tienda/deco_locomotora.png", "texto": "A little brass and enamel steam train."},
+{"id": "pendulo", "tipo": "decoracion", "nombre": "Station clock", "precio": 140, "fecha": "2026-12-26", "semana": 99, "arte": "tienda/deco_pendulo.png", "texto": "A hanging brass clock with a swinging pendulum."},
+{"id": "cartera_expreso", "tipo": "accesorio", "nombre": "Ticket satchel", "precio": 150, "fecha": "2026-12-26", "semana": 99, "arte": "tienda/acc_cartera_expreso.png", "texto": "A leather shoulder bag for train tickets."},
+{"id": "bufanda_expreso", "tipo": "accesorio", "nombre": "Railway scarf", "precio": 90, "fecha": "2026-12-26", "semana": 99, "arte": "tienda/acc_bufanda_expreso.png", "texto": "A crimson scarf with a gold stripe."},
+{"id": "gorra_expreso", "tipo": "accesorio", "nombre": "Conductor cap", "precio": 90, "fecha": "2026-12-26", "semana": 99, "arte": "tienda/acc_gorra_expreso.png", "texto": "Forest green with a brass star."},
 {
     "id": "ceramica",
     "tipo": "cuarto",
@@ -348,6 +357,7 @@ export const CATALOGO_SEMANAL = [
 // ---------------------------------------------------------------- room (pieza.js)
 // [x, y] in the 360×160 room, top-left corner of the sprite.
 export const DECOS_SEMANALES = {
+    maletas:[35,119], locomotora:[82,101], pendulo:[222,25],
     tanuki: [34, 122],
     kintsugi: [120, 97],
     furin: [63, 36],
@@ -361,6 +371,7 @@ export const DECOS_SEMANALES = {
 
 // Same shape as ANIM_DECO in pieza.js: n frames in tienda/anim_<id>.png.
 export const ANIM_SEMANALES = {
+    pendulo:{n:4,cuadro:t=>Math.floor(t/400)%4},
     furin: {n: 4, cuadro: t => [0,1,2,3,2,1][Math.floor(t/450)%6]},
     yuanyang: {
         n: 3,
@@ -398,6 +409,7 @@ export const ANIM_SEMANALES = {
 
 // Our Room (nuestroCuarto.js): where each one goes.
 export const DONDE_SEMANALES = {
+    maletas:"piso", locomotora:"piso", pendulo:"techo",
     tanuki: "piso", kintsugi: "piso", furin: "techo",
     yuanyang: "piso",
     xiaohan: "pared",
@@ -409,6 +421,7 @@ export const DONDE_SEMANALES = {
 
 // ---------------------------------------------------------------- shop previews (render.js) + closet
 export const TAM_SEMANALES = {
+    expreso:[92,52],maletas:[25,28],locomotora:[24,16],pendulo:[13,28],
     ceramica: [92, 52], tanuki: [25, 28], kintsugi: [19, 16], furin: [13, 28],
     yuanyang: [ 22, 12 ],
     xiaohan: [ 15, 19 ],
@@ -419,6 +432,7 @@ export const TAM_SEMANALES = {
 };
 
 export const VISTA_ACC_SEMANALES = {
+    cartera_expreso:-60, bufanda_expreso:-51, gorra_expreso:1,
     delantal: -60, panuelo_indigo: -51, pin_ume: 1,
     cascabel: -57,
     corbatin: -57,
@@ -426,6 +440,7 @@ export const VISTA_ACC_SEMANALES = {
 };
 
 export const ACC_MANTOU_SEMANALES = {
+cartera_expreso:"tienda/acc_cartera_expreso_mantou.png",gorra_expreso:"tienda/acc_gorra_expreso_mantou.png",bufanda_expreso:"tienda/acc_bufanda_expreso_mantou.png",
     delantal: "tienda/acc_delantal_mantou.png",
     panuelo_indigo: "tienda/acc_panuelo_indigo_mantou.png",
     pin_ume: "tienda/acc_pin_ume_mantou.png",

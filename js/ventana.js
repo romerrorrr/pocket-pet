@@ -1,3 +1,4 @@
+import { costa } from "./costa.js";
 import { arte } from "./arte.js";
 
 import { VENTANA } from "./ventana_datos.js";
@@ -38,6 +39,7 @@ const listo = i => i && i.complete && i.naturalWidth > 0;
 const rutaCapa = (cuarto, c, momento) => cuarto === "depto" ? `pieza/ventana/${c}_${momento}.png` : `pieza/${cuarto}/ventana/${c}_${momento}.png`;
 
 export function ventanaLista(momento, cuarto = "depto") {
+    if (cuarto === "expreso") return true;
     if (cuarto !== "depto" && !(VENTANAS.cuartos[cuarto] && VENTANAS.cuartos[cuarto][momento])) return false;
     return (cuarto === "depto" ? CAPAS : CAPAS_CUARTO).every((c => listo(img(rutaCapa(cuarto, c, momento)))));
 }
@@ -99,6 +101,7 @@ export function dibujarVentana(m, x0, y0, w, h, momento, ahora, {gris: gris = fa
     x: 0,
     y: 0
 }, alfa: alfa = 1, cuarto: cuarto = "depto"} = {}) {
+    if (cuarto === "expreso") return costa(m,x0,y0,w,h,momento,typeof matchMedia==="function" && matchMedia("(prefers-reduced-motion: reduce)").matches ? 9200 : ahora,gris,alfa);
     if (cuarto !== "depto") return dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {
         gris: gris,
         off: off,

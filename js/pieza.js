@@ -111,6 +111,12 @@ const [VX0, VY0, VX1, VY1] = PIEZA.vidrio;
 
 export const CUARTOS = {
     depto: {},
+    expreso: {
+        luces: {farol:[249,32,92,[255,193,120]],lampara:null},
+        jardinera:[100,71],repisa:[210,14],npcOffset:[8,12],
+        lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
+        decos:{anioviejo:[246,118],maletas:[35,119],locomotora:[82,101],pendulo:[222,25],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],poster:[182,62],cuadro:[213,65],tanuki:[34,122],te:[83,107]}
+    },
     ceramica: {
         luces: { farol: [249, 32, 92, [255, 196, 141]], lampara: null },
         jardinera: [115, 71],
@@ -1282,6 +1288,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m.drawImage(enVentana || i, k * w, 0, w, i.naturalHeight, d[0] - 1, d[1] - 1 + (a.dy ? a.dy(ahora) : 0), w, i.naturalHeight);
     }
     const COLOR_PEZ = {
+        ascua:["#ee823b","#ffdda4"],lucero:["#5ea8bb","#fcf5c1"],ciruela:["#a8557a","#ffd3ac"],
         koi_porcelana: ["rgb(238,233,214)", "rgb(68,105,147)"],
         ryukin_cobre: ["rgb(210,132,87)", "rgb(236,183,114)"],
         medaka_azul: ["rgb(111,164,185)", "rgb(201,220,216)"],
@@ -2659,7 +2666,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
         }
         for (const [id, caja] of Object.entries(PIEZA.objetos)) {
-            let rel = id === "cartel" && cuarto !== "ceramica" ? "pieza/cartel.png" : rutaCuarto(`${id}.png`);
+            let rel = id === "cartel" && cuarto !== "ceramica" && cuarto !== "expreso" ? "pieza/cartel.png" : rutaCuarto(`${id}.png`);
             if (id === "farol" && !lamparas) rel = rutaCuarto("farol_apagado.png");
             if (id === "radio" && (!e.sonido || e.dormido)) rel = rutaCuarto("radio_apagada.png");
             let dx = 0;
@@ -2882,7 +2889,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 m.restore();
             }
         }
-        const farolPolvo = cuarto === "ceramica" ? lucesDelCuarto().farol : LUCES.farol;
+        const farolPolvo = ["ceramica","expreso"].includes(cuarto) ? lucesDelCuarto().farol : LUCES.farol;
         if (lamparas && farolPolvo) {
             const [lx, ly] = farolPolvo;
             for (const p of polvo) {
