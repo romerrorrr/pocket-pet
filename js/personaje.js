@@ -52,6 +52,7 @@ let id = "baozi";
 export const ZONAS = [ [ "cuerpo", "Clothes" ], [ "cuello", "Neck" ], [ "cara", "Glasses" ], [ "cabeza", "Head" ] ];
 
 const ZONA_DE = {
+    delantal: "cuerpo", panuelo_indigo: "cuello", pin_ume: "cabeza",
     lentes: "cara",
     gafascorazon: "cara",
     gafasfiesta: "cara",
@@ -77,7 +78,7 @@ const ZONA_DE = {
 
 export const zonaDe = a => ZONA_DE[a] || "cabeza";
 
-const POR_POSE = new Set([ "sueter", "camiseta", "overol", "chaleco", "hanfu", "tangzhuang", "impermeable", "pijama", "pollera", "conejito", "astronauta", "pintor", "opera" ]);
+const POR_POSE = new Set([ "delantal", "sueter", "camiseta", "overol", "chaleco", "hanfu", "tangzhuang", "impermeable", "pijama", "pollera", "conejito", "astronauta", "pintor", "opera" ]);
 
 let ropa = {
     baozi: {},

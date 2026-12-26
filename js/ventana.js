@@ -338,6 +338,15 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
         }
     };
     const cm = capa("medio");
+    if (cuarto === "ceramica" && !gris) {
+        m.fillStyle = noche ? "rgba(171,191,199,.60)" : "rgba(233,238,220,.65)";
+        for(let i=0;i<6;i++){
+            const fase=(seg*.35+i*.23)%1;
+            if(fase<.18||fase>.83) continue;
+            const x=cm.x+14+i*8+Math.sin(seg*.8+i)*2;
+            px(m,x,cm.y+datos.agua[0]+(i*3)%11,2+Math.round(Math.sin(fase*Math.PI)*3),1);
+        }
+    }
     if (cuarto === "bote") {
         const [a0, a1] = datos.agua;
         const col = noche ? "rgb(230,232,214)" : momento === "atardecer" ? "rgb(255,196,120)" : momento === "amanecer" ? "rgb(255,214,170)" : "rgb(255,250,230)";
@@ -442,6 +451,11 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
         nieve(false);
     }
     capa("cerca");
+    if(cuarto === "ceramica" && !gris){
+        m.fillStyle=noche?"rgba(200,147,165,.8)":"rgba(230,177,180,.95)";
+        for(let i=0;i<3;i++){const t=(seg*5+i*17)%49; if(t>40)continue;
+            px(m,x0+58-i*4-t*.37+Math.sin(t/5+i)*1.5,y0+13+t,1+(i===1),1);}
+    }
     nieve(true);
     if (cuarto === "finca" && (noche || momento === "atardecer")) {
         for (const b of BICHITOS) {

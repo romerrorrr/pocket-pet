@@ -25,7 +25,7 @@ export const SEMANAS = [ {
 }, {
     fecha: "2026-12-22",
     tema: "Nochebuena"
-} ];
+}, { fecha: "2026-12-26", tema: "Pottery studio" } ];
 
 // ---------------------------------------------------------------- fish
 export const PECES_SEMANALES = [ {
@@ -105,9 +105,57 @@ export const PECES_SEMANALES = [ {
     }
 } ];
 
-export const PECES_HD_SEMANALES = [ "makou", "capitan", "tangyuan", "huangshan", "natilla", "koi_santan" ];
+PECES_SEMANALES.push(...[
+    {
+        "id": "koi_porcelana",
+        "nombre": "Porcelain koi",
+        "lugar": "lago",
+        "puntos": 12,
+        "peso": 2.5,
+        "rareza": 4,
+        "cm": [
+            25,
+            65
+        ],
+        "fuerza": 0.52,
+        "estilo": "tirones"
+    },
+    {
+        "id": "ryukin_cobre",
+        "nombre": "Copper ryukin",
+        "lugar": "lago",
+        "puntos": 6,
+        "peso": 4.5,
+        "rareza": 3,
+        "cm": [
+            10,
+            24
+        ],
+        "fuerza": 0.42,
+        "estilo": "pesado"
+    },
+    {
+        "id": "medaka_azul",
+        "nombre": "Blue medaka",
+        "lugar": "lago",
+        "puntos": 3,
+        "peso": 9,
+        "rareza": 2,
+        "cm": [
+            3,
+            6
+        ],
+        "fuerza": 0.3,
+        "estilo": "nervioso"
+    }
+]);
+
+export const PECES_HD_SEMANALES = [ "koi_porcelana", "ryukin_cobre", "medaka_azul", "makou", "capitan", "tangyuan", "huangshan", "natilla", "koi_santan" ];
 
 export const NOTAS_PECES_SEMANALES = {
+    koi_porcelana: "Cobalt blue markings, like hand-painted porcelain.",
+    ryukin_cobre: "A little fan-shaped tail, the color of fired copper.",
+    medaka_azul: "A tiny flash of blue in the shallows.",
     makou: "马口鱼 · All dressed up in blue and orange",
     capitan: "Bogotá's very own catfish",
     tangyuan: "汤圆 · Round like a reunion ♥",
@@ -117,7 +165,77 @@ export const NOTAS_PECES_SEMANALES = {
 };
 
 // ---------------------------------------------------------------- shop
-export const CATALOGO_SEMANAL = [ {
+export const CATALOGO_SEMANAL = [
+{
+    "id": "ceramica",
+    "tipo": "cuarto",
+    "nombre": "Pottery studio",
+    "precio": 900,
+    "fecha": "2026-12-26",
+    "semana": 99,
+    "arte": "tienda/cuarto_ceramica.png",
+    "texto": "A quiet pottery studio: blue-and-white ceramics, handmade tiles and a window over the lake."
+},
+{
+    "id": "tanuki",
+    "tipo": "decoracion",
+    "nombre": "Ceramic tanuki",
+    "precio": 150,
+    "fecha": "2026-12-26",
+    "semana": 99,
+    "arte": "tienda/deco_tanuki.png",
+    "texto": "A cheerful little pottery tanuki with a straw hat."
+},
+{
+    "id": "kintsugi",
+    "tipo": "decoracion",
+    "nombre": "Kintsugi bowl",
+    "precio": 130,
+    "fecha": "2026-12-26",
+    "semana": 99,
+    "arte": "tienda/deco_kintsugi.png",
+    "texto": "A blue ceramic bowl with a fine golden repair."
+},
+{
+    "id": "furin",
+    "tipo": "decoracion",
+    "nombre": "Porcelain wind chime",
+    "precio": 140,
+    "fecha": "2026-12-26",
+    "semana": 99,
+    "arte": "tienda/deco_furin.png",
+    "texto": "A hand-painted wind bell that gently sways."
+},
+{
+    "id": "delantal",
+    "tipo": "accesorio",
+    "nombre": "Potter apron",
+    "precio": 150,
+    "fecha": "2026-12-26",
+    "semana": 99,
+    "arte": "tienda/acc_delantal.png",
+    "texto": "An indigo apron with a pocket for pottery tools."
+},
+{
+    "id": "panuelo_indigo",
+    "tipo": "accesorio",
+    "nombre": "Indigo neckerchief",
+    "precio": 90,
+    "fecha": "2026-12-26",
+    "semana": 99,
+    "arte": "tienda/acc_panuelo_indigo.png",
+    "texto": "A little blue scarf with a hand-printed pattern."
+},
+{
+    "id": "pin_ume",
+    "tipo": "accesorio",
+    "nombre": "Ume hairpin",
+    "precio": 90,
+    "fecha": "2026-12-26",
+    "semana": 99,
+    "arte": "tienda/acc_pin_ume.png",
+    "texto": "A tiny plum blossom hairpin."
+}, {
     id: "yuanyang",
     tipo: "decoracion",
     nombre: "Mandarin ducks",
@@ -230,6 +348,9 @@ export const CATALOGO_SEMANAL = [ {
 // ---------------------------------------------------------------- room (pieza.js)
 // [x, y] in the 360×160 room, top-left corner of the sprite.
 export const DECOS_SEMANALES = {
+    tanuki: [34, 122],
+    kintsugi: [120, 97],
+    furin: [63, 36],
     yuanyang: [ 212, 45 ],
     xiaohan: [ 41, 86 ],
     bebedero: [ 123, 41 ],
@@ -240,6 +361,7 @@ export const DECOS_SEMANALES = {
 
 // Same shape as ANIM_DECO in pieza.js: n frames in tienda/anim_<id>.png.
 export const ANIM_SEMANALES = {
+    furin: {n: 4, cuadro: t => [0,1,2,3,2,1][Math.floor(t/450)%6]},
     yuanyang: {
         n: 3,
         cuadro: t => {
@@ -276,6 +398,7 @@ export const ANIM_SEMANALES = {
 
 // Our Room (nuestroCuarto.js): where each one goes.
 export const DONDE_SEMANALES = {
+    tanuki: "piso", kintsugi: "piso", furin: "techo",
     yuanyang: "piso",
     xiaohan: "pared",
     bebedero: "techo",
@@ -286,6 +409,7 @@ export const DONDE_SEMANALES = {
 
 // ---------------------------------------------------------------- shop previews (render.js) + closet
 export const TAM_SEMANALES = {
+    ceramica: [92, 52], tanuki: [25, 28], kintsugi: [19, 16], furin: [13, 28],
     yuanyang: [ 22, 12 ],
     xiaohan: [ 15, 19 ],
     bebedero: [ 20, 24 ],
@@ -295,12 +419,16 @@ export const TAM_SEMANALES = {
 };
 
 export const VISTA_ACC_SEMANALES = {
+    delantal: -60, panuelo_indigo: -51, pin_ume: 1,
     cascabel: -57,
     corbatin: -57,
     gafascorazon: -29
 };
 
 export const ACC_MANTOU_SEMANALES = {
+    delantal: "tienda/acc_delantal_mantou.png",
+    panuelo_indigo: "tienda/acc_panuelo_indigo_mantou.png",
+    pin_ume: "tienda/acc_pin_ume_mantou.png",
     cascabel: "tienda/acc_cascabel_mantou.png",
     corbatin: "tienda/acc_corbatin_mantou.png"
 };

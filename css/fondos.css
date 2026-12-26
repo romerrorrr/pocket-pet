@@ -92,3 +92,9 @@ html[data-cuarto="chunjie"][data-momento="noche"] .pantalla-encuentro { --vista:
 }
 .nc-puerta::before { content: ""; position: absolute; inset: -7px; width: auto; height: auto; background: none; border: 0; }
 .nc-puerta:active { transform: translateY(1px); filter: drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.35)); }
+
+/* Taller de cerámica: misma oclusión del NPC y alféizar del resto. */
+html[data-cuarto="ceramica"] .pantalla-encuentro { --vista: url("../assets/encuentro/ceramica_dia.png"); --alf: 76; }
+html[data-cuarto="ceramica"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/ceramica_amanecer.png"); }
+html[data-cuarto="ceramica"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/ceramica_atardecer.png"); }
+html[data-cuarto="ceramica"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/ceramica_noche.png"); }

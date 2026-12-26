@@ -10,7 +10,7 @@ import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
 export const W = 360, H = 160, PISO_Y = 118;
 
-export const ESTILOS = [ [ "depto", "Apartment" ], [ "te", "Tea house" ], [ "bote", "Houseboat" ], [ "cabana", "Cabin" ], [ "finca", "Finca" ], [ "guatape", "Guatapé" ], [ "cartagena", "Cartagena" ], [ "chunjie", "Festival" ] ];
+export const ESTILOS = [ [ "depto", "Apartment" ], [ "te", "Tea house" ], [ "bote", "Houseboat" ], [ "cabana", "Cabin" ], [ "finca", "Finca" ], [ "guatape", "Guatapé" ], [ "cartagena", "Cartagena" ], [ "chunjie", "Festival" ], [ "ceramica", "Pottery studio" ] ];
 
 const NOMBRE_ESTILO = Object.fromEntries(ESTILOS);
 
@@ -23,16 +23,16 @@ export const PESTANAS = [ "All", "Furniture", "Seating", "Lights", "Plants", "Wa
 export const TEMAS_FILTRO = [ [ "todos", "All styles" ], [ "china", "West Lake" ], [ "colombia", "Colombia" ], [ "cozy", "Cozy" ], [ "cuartos", "From your rooms" ] ];
 
 const VARIANTES = {
-    heladera: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie" ],
-    tele: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie" ],
-    mesita: [ "depto", "te", "cabana", "finca", "guatape", "chunjie" ],
-    radio: [ "depto", "finca", "guatape", "chunjie" ],
-    balde: [ "depto", "te", "bote", "finca", "guatape" ],
-    farol: [ "depto", "te", "bote", "cabana", "finca", "guatape" ],
-    corcho: [ "depto", "te", "cabana", "guatape", "chunjie" ],
-    calendario: [ "depto", "guatape" ],
-    botiquin: [ "depto", "te", "bote", "guatape", "chunjie" ],
-    camara: [ "depto" ]
+    heladera: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie", "ceramica" ],
+    tele: [ "depto", "te", "bote", "cabana", "finca", "guatape", "chunjie", "ceramica" ],
+    mesita: [ "depto", "te", "cabana", "finca", "guatape", "chunjie", "ceramica" ],
+    radio: [ "depto", "finca", "guatape", "chunjie", "ceramica" ],
+    balde: [ "depto", "te", "bote", "finca", "guatape", "ceramica" ],
+    farol: [ "depto", "te", "bote", "cabana", "finca", "guatape", "ceramica" ],
+    corcho: [ "depto", "te", "cabana", "guatape", "chunjie", "ceramica" ],
+    calendario: [ "depto", "guatape", "ceramica" ],
+    botiquin: [ "depto", "te", "bote", "guatape", "chunjie", "ceramica" ],
+    camara: [ "depto", "ceramica" ]
 };
 
 const PARECIDO = {
@@ -56,6 +56,7 @@ export function aliasPieza(id) {
 const NC_ESTILO_NOMBRE = Object.fromEntries(NC_ESTILOS.map(([, id, n]) => [ id, n ]));
 
 const MUEBLES_FONDO = {
+    ceramica: [ [ "ventana", "Pottery window & bench", "Furniture", "piso" ] ],
     depto: [ [ "ventana", "Window & sideboard", "Furniture", "piso" ] ],
     te: [ [ "ventana", "Moon window", "Furniture", "piso" ], [ "biombo", "Folding screen", "Furniture", "piso" ], [ "persiana", "Bamboo blind", "Wall", "pared" ], [ "rollo", "Scroll", "Wall", "pared" ] ],
     bote: [ [ "ventana", "Arch window & chest", "Furniture", "piso" ], [ "red", "Fishing net", "Wall", "pared" ], [ "remos", "Oars", "Furniture", "piso" ] ],
@@ -89,6 +90,7 @@ const FOCOS = {
     "guatape:farol": farolDe(CALIDA),
     "cartagena:farol": farolDe(CALIDA),
     "chunjie:farol": farolDe(ROJA, 22),
+    "ceramica:farol": farolDe(CALIDA, 32),
     "x:depto_ventana": lamparaDe(14, 58, 27, 69),
     "x:te_ventana": lamparaDe(8, 56, 18, 69),
     "x:bote_ventana": lamparaDe(12, 56, 18, 71),
@@ -572,7 +574,7 @@ export function abrirNuestroCuarto(o) {
             const ci = cat.get(p.id);
             let dd = d, sx = 0, fw = w, fh = h, ox = 0, oy = 0;
             if ((ci.base === "ventana" || ci.deNoche) && nocheAhora()) {
-                const v = img(ci.src.replace(".png", nocheAhora() === 1 ? "_noche.png" : "_atardecer.png"));
+                const v = img(ci.src.replace(".png", nocheAhora() === 1 ? "_noche.png" : ci.id === "x:ceramica_ventana" && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png"));
                 if (listo(v)) dd = v;
             }
             if (ci.anim) {
@@ -774,7 +776,7 @@ export function abrirNuestroCuarto(o) {
             if (!c) continue;
             const [w, h] = tam(p.id), px = x => p.f ? p.x + w - 1 - x : p.x + x;
             if (c.base === "ventana" || c.deNoche) {
-                const dia = pixelesDe(img(c.src)), otra = pixelesDe(img(c.src.replace(".png", n === 1 ? "_noche.png" : "_atardecer.png")));
+                const dia = pixelesDe(img(c.src)), otra = pixelesDe(img(c.src.replace(".png", n === 1 ? "_noche.png" : c.id === "x:ceramica_ventana" && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png")));
                 if (!dia || !otra) falta = true; else for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
                     const o = (y * w + x) * 4, X = px(x), Y = p.y + y;
                     if (dia[o + 3] < 200 || X < 0 || X >= W || Y < 0 || Y >= H) continue;

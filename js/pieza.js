@@ -110,6 +110,14 @@ const [VX0, VY0, VX1, VY1] = PIEZA.vidrio;
 
 export const CUARTOS = {
     depto: {},
+    ceramica: {
+        luces: { farol: [249, 32, 92, [255, 196, 141]], lampara: null },
+        jardinera: [115, 71],
+        repisa: [210, 14],
+        npcOffset: [8, 12],
+        cojin: true,
+        decos: {"tanuki":[77,85],"kintsugi":[116,97],"furin":[63,36],"maceta":[94,64],"pecera":[194,42],"bola_nieve":[185,46],"yuanyang":[212,49],"cuadro":[213,65],"poster":[182,62],"postal":[219,93],"ovni":[309,67],"bonsai":[80,64],"gato_suerte":[144,67],"luces":[255,4],"banderin":[28,0],"te":[103,103],"chiva":[272,130],"estufa":[296,129],"peluche":[147,119],"saco":[242,101],"anioviejo":[224,106]}
+    },
     te: {
         luces: {
             farol: [ 246, 26, 92, [ 255, 178, 130 ] ]
@@ -1271,6 +1279,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m.drawImage(enVentana || i, k * w, 0, w, i.naturalHeight, d[0] - 1, d[1] - 1 + (a.dy ? a.dy(ahora) : 0), w, i.naturalHeight);
     }
     const COLOR_PEZ = {
+        koi_porcelana: ["rgb(238,233,214)", "rgb(68,105,147)"],
+        ryukin_cobre: ["rgb(210,132,87)", "rgb(236,183,114)"],
+        medaka_azul: ["rgb(111,164,185)", "rgb(201,220,216)"],
         nativo: [ "rgb(244,122,44)", "rgb(255,170,90)" ],
         dorado: [ "rgb(244,132,44)", "rgb(255,180,100)" ],
         koi: [ "rgb(246,244,240)", "rgb(230,70,60)" ],
@@ -2617,7 +2628,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 m.rect(vx0, vy0, vx1 - vx0 + 1, vy1 - vy0 + 1);
                 m.clip();
                 const toc = Math.floor(ahora / 300) % 4 === 0 ? -1 : 0;
-                m.drawImage(amigoTenido(n, e.npc, e.momento), vx0 + 18 + toc, vy0 + 12 - bordeDeArriba(n) + Math.round(Math.sin(ahora / 500)));
+                m.drawImage(amigoTenido(n, e.npc, e.momento), vx0 + (datosCuarto.npcOffset || [18,12])[0] + toc, vy0 + (datosCuarto.npcOffset || [18,12])[1] - bordeDeArriba(n) + Math.round(Math.sin(ahora / 500)));
                 m.restore();
             }
         }
@@ -2635,15 +2646,17 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (cuarto === "depto") petalosDelFlorero(ahora);
         const recuerdos = (e.recuerdos || []).filter(id => RANURAS[id]);
         if (recuerdos.length) {
-            sprite("pieza/repisa_recuerdos.png", REPISA[0], REPISA[1]);
+            const repisa = datosCuarto.repisa || REPISA;
+            const dx = repisa[0] - REPISA[0], dy = repisa[1] - REPISA[1];
+            sprite("pieza/repisa_recuerdos.png", repisa[0], repisa[1]);
             for (const id of recuerdos) {
                 const r = RANURAS[id];
                 const s = img(`pieza/recuerdo_${id}.png`);
-                if (listo(s)) m.drawImage(s, r[0] - Math.floor(s.naturalWidth / 2), r[1] - s.naturalHeight + 1);
+                if (listo(s)) m.drawImage(s, r[0] + dx - Math.floor(s.naturalWidth / 2), r[1] + dy - s.naturalHeight + 1);
             }
         }
         for (const [id, caja] of Object.entries(PIEZA.objetos)) {
-            let rel = id === "cartel" ? "pieza/cartel.png" : rutaCuarto(`${id}.png`);
+            let rel = id === "cartel" && cuarto !== "ceramica" ? "pieza/cartel.png" : rutaCuarto(`${id}.png`);
             if (id === "farol" && !lamparas) rel = rutaCuarto("farol_apagado.png");
             if (id === "radio" && (!e.sonido || e.dormido)) rel = rutaCuarto("radio_apagada.png");
             let dx = 0;
@@ -2866,8 +2879,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 m.restore();
             }
         }
-        if (lamparas && LUCES.farol) {
-            const [lx, ly] = LUCES.farol;
+        const farolPolvo = cuarto === "ceramica" ? lucesDelCuarto().farol : LUCES.farol;
+        if (lamparas && farolPolvo) {
+            const [lx, ly] = farolPolvo;
             for (const p of polvo) {
                 const yy = ly + 18 + (p.y + ahora / 1e3 * p.v * 3) % 64;
                 const xx = lx + p.x + Math.sin(ahora / 900 + p.f) * 3;
