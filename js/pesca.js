@@ -1519,15 +1519,19 @@ export function dibujarNudo(g, x, y, r, e = 0, escala = 1) {
     g.restore();
 }
 
+// La cinemática celestial se pinta a media resolución y se agranda sin suavizar: un píxel suyo mide 2 px, como
+// los de las criaturas.
+const PIXEL_CINE = .5;
+
 function hacerPrologo(cv, pez, arte) {
-    const g = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const g = cv.getContext("2d"), dpr = PIXEL_CINE;
     const suave = u => (u = Math.max(0, Math.min(1, u)), u * u * (3 - 2 * u));
     const lerp = (a, b, u) => a + (b - a) * u;
     const serp = pez.id === "bai_suzhen";
     let img = null;
     if (serp) {
         img = new Image;
-        img.src = arte(`pesca/celestial_${pez.id}_pintura.png`);
+        img.src = arte(`pesca/celestial_${pez.id}_cerca.png`);
     }
     const bokeh = Array.from({
         length: 26
@@ -1640,7 +1644,7 @@ function hacerPrologo(cv, pez, arte) {
             g.fillStyle = "#0b1020";
             g.fillRect(0, 0, W, H);
             if (t < 1.7) {
-                plano(W, H, lerp(170, 330, suave(t / 1.7)), lerp(470, 490, t / 1.7), 290, -.05);
+                plano(W, H, lerp(90, 190, suave(t / 1.7)), lerp(288, 300, t / 1.7), 163, -.05);
                 g.globalCompositeOperation = "lighter";
                 const bx = lerp(-.3, 1.3, t / 1.7) * W, gr = g.createLinearGradient(bx - W * .2, 0, bx + W * .2, H);
                 gr.addColorStop(0, "rgba(255,215,140,0)");
@@ -1651,17 +1655,17 @@ function hacerPrologo(cv, pez, arte) {
                 g.globalCompositeOperation = "source-over";
             } else if (t < 2.9) {
                 const u = (t - 1.7) / 1.2;
-                plano(W, H, lerp(380, 270, suave(u)), lerp(585, 565, u), lerp(250, 220, u), .06 - u * .05);
+                plano(W, H, lerp(240, 135, suave(u)), lerp(246, 260, u), lerp(140, 124, u), .06 - u * .05);
                 corte = t - 1.7;
             } else {
-                const u = (t - 2.9) / 2.1, z = t < 4.5 ? lerp(215, 175, suave(u * 1.3)) : lerp(175, 30, Math.pow((t - 4.5) / .5, 2));
-                const cx = t < 4.5 ? 202 : lerp(202, 175, suave((t - 4.5) / .5)), cy = t < 4.5 ? 196 : lerp(196, 204, suave((t - 4.5) / .5));
+                const u = (t - 2.9) / 2.1, z = t < 4.5 ? lerp(140, 112, suave(u * 1.3)) : lerp(112, 17, Math.pow((t - 4.5) / .5, 2));
+                const cx = t < 4.5 ? 111 : lerp(111, 91, suave((t - 4.5) / .5)), cy = t < 4.5 ? 112 : lerp(112, 119, suave((t - 4.5) / .5));
                 plano(W, H, cx, cy, z);
                 const k = W / z, ojo = (x, y) => [ W / 2 + (x - cx) * k, H / 2 + (y - cy) * k ];
                 g.globalCompositeOperation = "lighter";
                 const brillo = suave((t - 3.3) / .4) * (.75 + .25 * Math.sin(t * 9));
-                for (const [x, y] of [ ojo(175, 204), ojo(228, 204) ]) {
-                    const rr = 8 * k, gr = g.createRadialGradient(x, y, 0, x, y, rr);
+                for (const [x, y] of [ ojo(91, 119), ojo(131, 119) ]) {
+                    const rr = 6 * k, gr = g.createRadialGradient(x, y, 0, x, y, rr);
                     gr.addColorStop(0, `rgba(255,90,70,${.9 * brillo})`);
                     gr.addColorStop(1, "rgba(255,40,40,0)");
                     g.fillStyle = gr;
@@ -1669,7 +1673,7 @@ function hacerPrologo(cv, pez, arte) {
                 }
                 const fl = suave((t - 3.7) / .2) * (1 - suave((t - 4.1) / .4));
                 if (fl > 0) {
-                    const [x, y] = ojo(201, 168);
+                    const [x, y] = ojo(111, 87);
                     g.fillStyle = `rgba(255,240,220,${fl})`;
                     g.fillRect(x - 60 * dpr, y - .8 * dpr, 120 * dpr, 1.6 * dpr);
                     g.fillRect(x - .8 * dpr, y - 30 * dpr, 1.6 * dpr, 60 * dpr);
@@ -1758,10 +1762,14 @@ function hacerPrologo(cv, pez, arte) {
         const lt = suave(t / .6) * (1 - suave((t - 1.35) / .35));
         if (lt > 0) {
             g.fillStyle = `rgba(255,240,225,${.85 * lt})`;
-            g.font = `italic ${Math.round(H * .045)}px Georgia, serif`;
+            g.font = '8px "Press Start 2P"';
             g.textAlign = "center";
             g.letterSpacing = `${Math.round(H * .012)}px`;
-            g.fillText(lugar, W / 2, H * .83);
+            const claro = g.fillStyle, ly = Math.round(H * .83);
+            g.fillStyle = `rgba(16,10,22,${.8 * lt})`;
+            for (const [a, b] of [ [ 1, 1 ], [ -1, 0 ], [ 1, 0 ], [ 0, -1 ], [ 0, 1 ] ]) g.fillText(lugar, Math.round(W / 2) + a, ly + b);
+            g.fillStyle = claro;
+            g.fillText(lugar, Math.round(W / 2), ly);
             g.letterSpacing = "0px";
         }
         const vg = g.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .65);
@@ -2280,7 +2288,7 @@ export function iniciarPesca(contenedor, opts) {
     m.imageSmoothingEnabled = false;
     const fondoDe = () => E.img(`pesca/fondo_${lugar === "rio" ? "rio_" : ""}${momento}.png`);
     for (const p of PECES) E.img(`pesca/pez_${p.id}.png`);
-    for (const p of PECES) if (p.mitico && !p.celestial) E.img(`pesca/mitico_${p.id}.webp`);
+    for (const p of PECES) if (p.mitico && !p.celestial) E.img(`pesca/mitico_${p.id}.png`);
     const ctxPesca = () => ({
         lugar: lugar,
         momento: momento,
@@ -2585,10 +2593,9 @@ export function iniciarPesca(contenedor, opts) {
         };
         const serpiente = pez.id === "bai_suzhen", esHilo = pez.id === "hilo_rojo";
         const kanji = serpiente ? "白蛇" : esHilo ? "红线" : pez.nombre;
-        const src = arte(`pesca/celestial_${pez.id}.png`);
         const div = document.createElement("div");
         div.className = `pesca-cine cine-${pez.id}${PROLOGO ? " en-prologo" : ""}`;
-        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · a souvenir for Our Room</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
+        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : ""}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · a souvenir for Our Room</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
         area.appendChild(div);
         let pintarSerpiente = null;
         if (serpiente) {
@@ -2619,7 +2626,7 @@ export function iniciarPesca(contenedor, opts) {
                     dmax = Math.max(...[ [ 0, 0 ], [ w, 0 ], [ 0, h ], [ w, h ] ].map(([x, y]) => Math.hypot(x - cx, y - cy)));
                 }
                 const p = Math.max(0, Math.min(1, (e - 2.9) / 1.8));
-                const R = p * p * (3 - 2 * p) * (dmax + 60);
+                const R = p * p * (3 - 2 * p) * dmax * 1.16;
                 const brillo = e > 5.4 ? (e - 5.4) / 2.8 % 1 * 340 - 40 : -999;
                 const clave = p < 1 ? -2 : Math.round(brillo);
                 if (clave === ultimoBrillo && p >= 1) return;
@@ -2627,7 +2634,7 @@ export function iniciarPesca(contenedor, opts) {
                 const o = salida.data;
                 for (let j = 0, i = 0; j < dist.length; j++, i += 4) {
                     const a = base[i + 3];
-                    const f = Math.max(0, Math.min(1, (R - dist[j]) / 70));
+                    const f = Math.max(0, Math.min(1, (R - dist[j]) / (dmax * .16)));
                     if (!a || !f) {
                         o[i + 3] = 0;
                         continue;
@@ -2677,7 +2684,7 @@ export function iniciarPesca(contenedor, opts) {
             if (pc) pc.remove();
         };
         const cv = div.querySelector(".cine-particulas"), g = cv.getContext("2d");
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = PIXEL_CINE;
         const ajustar = () => {
             cv.width = Math.round(cv.clientWidth * dpr);
             cv.height = Math.round(cv.clientHeight * dpr);
@@ -2859,6 +2866,8 @@ export function iniciarPesca(contenedor, opts) {
         let pintarHilo = null;
         if (esHilo) {
             const hv = div.querySelector(".cine-hilo"), hg = hv.getContext("2d");
+            const nudoSprite = new Image;
+            nudoSprite.src = arte("pesca/celestial_nudo.png");
             const VUELO = [ [ .5, .7 ], [ .5, .56 ], [ .55, .32 ], [ .7, .15 ], [ .9, .16 ], [ 1.08, .38 ], [ .95, .62 ], [ .7, .71 ], [ .4, .65 ], [ .15, .5 ], [ -.08, .3 ], [ .08, .1 ], [ .32, .06 ], [ .52, .14 ], [ .64, .3 ], [ .58, .46 ], [ .44, .42 ], [ .4, .24 ], [ .47, .13 ], [ .5, .22 ], [ .5, .344 ] ];
             const F0 = 2.3, F1 = 3.95, F2 = 4.6;
             let geo = null;
@@ -2928,7 +2937,7 @@ export function iniciarPesca(contenedor, opts) {
                 if (!geo || geo.w !== w || geo.h !== h) construir(w, h);
                 hg.clearRect(0, 0, w, h);
                 if (e < F0) return;
-                const {Lf: Lf, Lh: Lh} = geo, grosor = 2.3 * dpr, cola = Math.min(.85 * w, 900 * dpr);
+                const {Lf: Lf, Lh: Lh} = geo, grosor = Math.max(2, 2.3 * dpr), cola = Math.min(.85 * w, 900 * dpr);
                 if (e < F2 + .3) {
                     let sH, sT;
                     if (e < F1) {
@@ -2991,7 +3000,7 @@ export function iniciarPesca(contenedor, opts) {
                         const [x, y] = corazonPunto(j / 200 * Math.PI * 2);
                         pts.push([ cx + x * kk * late, cy + y * kk * late ]);
                     }
-                    const tip = [ cx, cy + 17 * kk * late ], r = 4.6 * kk;
+                    const tip = [ cx, cy + 17 * kk * late ], r = nudoSprite.naturalWidth / 2 || 13;
                     const almas = e > 5.2 ? [ 0, Math.PI ].map((f, i) => {
                         const a = (e - 5.2) * 1.7 + f, en = Math.min(1, (e - 5.2) / .8);
                         const p = [ cx + Math.cos(a) * 22 * kk, cy + 2 * kk + Math.sin(a) * 6 * kk - Math.cos(a) * 3 * kk ];
@@ -3057,7 +3066,12 @@ export function iniciarPesca(contenedor, opts) {
                         hg.globalCompositeOperation = "source-over";
                     }
                     const q = Math.min(1, (e - F2 - .12) / .45);
-                    if (q > 0) dibujarNudo(hg, tip[0], tip[1], r, e, q < 1 ? 1 + Math.sin(q * Math.PI) * .25 - (1 - q) * .9 : 1);
+                    if (q > 0 && nudoSprite.naturalWidth) {
+                        const k = q < 1 ? 1 + Math.sin(q * Math.PI) * .25 - (1 - q) * .9 : 1;
+                        const nw = Math.round(nudoSprite.naturalWidth * k), nh = Math.round(nudoSprite.naturalHeight * k);
+                        hg.imageSmoothingEnabled = false;
+                        if (nw > 0) hg.drawImage(nudoSprite, Math.round(tip[0] - nw / 2), Math.round(tip[1] - 1), nw, nh);
+                    }
                     almas.filter(q => q.delante).forEach(alma);
                 }
                 hg.globalCompositeOperation = "lighter";
@@ -3181,7 +3195,7 @@ export function iniciarPesca(contenedor, opts) {
         };
         const div = document.createElement("div");
         div.className = `pesca-revela pr-${pez.id}`;
-        div.innerHTML = `<i class="pr-rayos" aria-hidden="true"></i>\n          <div class="pr-titulo">✦ MYTHIC CATCH ✦</div>\n          <div class="pr-escena">\n            <i class="pr-onda" aria-hidden="true"></i><i class="pr-onda pr-onda2" aria-hidden="true"></i>\n            <img class="pr-criatura" src="${arte(`pesca/mitico_${pez.id}.webp`)}" alt="${pez.nombre}" draggable="false" />\n            ${Array.from({
+        div.innerHTML = `<i class="pr-rayos" aria-hidden="true"></i>\n          <div class="pr-titulo">✦ MYTHIC CATCH ✦</div>\n          <div class="pr-escena">\n            <i class="pr-onda" aria-hidden="true"></i><i class="pr-onda pr-onda2" aria-hidden="true"></i>\n            <img class="pr-criatura" src="${arte(`pesca/mitico_${pez.id}.png`)}" alt="${pez.nombre}" draggable="false" />\n            ${Array.from({
             length: 10
         }, (_, j) => `<i class="pr-gota" style="--x:${j * 37 % 100}%;--d:${(j * .13).toFixed(2)}s;--h:${40 + j * 23 % 50}px"></i>`).join("")}\n          </div>\n          <div class="pr-pie"><b>${pez.nombre}</b><span>${LEYENDA_MITICO[pez.id] || ""}</span><em>+${pez.monedas} coins${cm ? ` · ${(cm / 100).toFixed(1)} m` : ""}</em><small>tap to continue</small></div>`;
         area.appendChild(div);
