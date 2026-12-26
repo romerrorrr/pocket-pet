@@ -17,7 +17,8 @@ diferente**. Los demás siguen la vibra y las temáticas de los cuartos de refer
   Finca, Guatapé, Cartagena, Festival y Old bookshop. El modelo es el estilo que comparten todos, no uno
   en particular. Old bookshop es más nuevo, pero está hecho en esa misma línea.
 - **Su vibra:** lugares reales, cotidianos y acogedores, de los que uno querría visitar o habitar.
-- **Temática diferente ya hecha:** Cloudtop Observatory. Con 12 cuartos, el 15% son uno o dos, así que
+- **Temática diferente ya hecha:** Cloudtop Observatory. También le gustó mucho a la persona dueña de la app: es el
+  ejemplo de cómo hacer uno diferente con la misma calidad y las mismas reglas de dibujo. Con 12 cuartos, el 15% son uno o dos, así que
   los siguientes deben seguir a los de referencia.
 
 Antes de proponer un cuarto, cuenta cuántos hay y cuántos se salen de esa vibra. Si uno más pasa del 15%,
@@ -38,8 +39,10 @@ propón uno en la línea de los de referencia.
 - **Un objeto con historia en la esquina derecha:** los costales de café de Finca, la silla de mimbre de
   Cartagena, el fichero con ginkgo de Old bookshop.
 - **Un tapete** con el cojín de la mascota encima.
-- **Los objetos de siempre con el material del cuarto:** la nevera, la tele, la mesita y los demás conservan
-  su tamaño y su lugar. Cambian la madera, el color y algún detalle.
+- **Los objetos de siempre, hechos para ese cuarto:** la nevera, la tele, la mesa y los demás pueden cambiar
+  bastante de forma y de tamaño, siempre con la misma estética. La nevera puede ser una mini nevera, como la de
+  Firefly Express con su samovar encima, y la mesa puede ser alta. Se tienen que reconocer de un vistazo.
+  Nunca copies los objetos de otro cuarto.
 - **Contornos:** los fondos casi no llevan contorno negro. El contorno oscuro es para los objetos que se
   tocan.
 - **El mismo lugar en todas las vistas:** el balcón y la vista de las visitas muestran el mismo paisaje y
@@ -52,6 +55,23 @@ propón uno en la línea de los de referencia.
 - Míralo al amanecer, de día, al atardecer y de noche, con las dos mascotas, y en las demás pantallas.
 - **Muestra las capturas a la persona dueña de la app y espera su visto bueno.** Hasta entonces el cuarto vive
   en una rama: lo que entra a `main` se publica solo.
+
+## Toda la app se siente como una sola
+
+Lo más importante para la persona dueña de la app: que no parezca una reconstrucción de mil cosas diferentes.
+Vale para cualquier pantalla, no solo para los cuartos.
+
+- **Una sola mano:** pixel art dibujado a tamaño real, con pocos tonos por material y trama en vez de degradados
+  lisos. Nada de imágenes pintadas o generadas y luego achicadas, ni transparencias a medias en los bordes.
+- **Un solo tamaño de píxel por pantalla.** Se agranda parejo y sin suavizar (`image-rendering: pixelated`). Nunca
+  estires un dibujo a una medida que deja unos píxeles más anchos que otros.
+- **Letras:** Press Start 2P para títulos (`--fuente-display`) y Pixelify Sans para lo demás (`--fuente-cuerpo`).
+- **Tarjetas y botones:** papel crema, contorno oscuro de 2 px, sombra dura y esquinas rectas. Usa las variables de
+  `css/style.css` (`--papel`, `--crema`, `--tinta`…) antes de inventar un color.
+- **El cuarto acompaña:** la nevera, los juegos, las cartas, el balcón y las visitas muestran el cuarto puesto.
+- **Todos los balcones son un porche de frente:** techo, puerta a la izquierda, dos postes, baranda, ventana con
+  jardinera a la derecha, banca, tapete y un objeto. `herramientas/cuartos/porches.py` ya tiene esa construcción.
+- **Miniaturas:** recortes a tamaño real, nunca una captura reducida.
 
 ## Al agregar otras cosas (decoraciones, accesorios, peces)
 

@@ -60,7 +60,10 @@ export function ponerClimaAfuera(despuesDe, {tipo: tipo, momento: momento = "dia
         g.globalCompositeOperation = "source-over";
         g.clearRect(0, 0, w, h);
         if(tren){
-            costa(g,10,8,240,h===130?67:77,momento,quieto?9200:t);
+            // A tamaño real: el cielo y la orilla se alargan para llenar el resto del vidrio.
+            costa(g,0,12,260,61,momento,quieto?9200:t);
+            g.drawImage(lienzo,1,12,1,1,0,0,260,12);
+            g.drawImage(lienzo,0,72,260,1,0,73,260,h-73);
             if(!VELO[tipo]){g.globalCompositeOperation="destination-in";g.drawImage(vidrio,0,0);return}
         }
         if (nubes) {
@@ -87,10 +90,10 @@ export function ponerClimaAfuera(despuesDe, {tipo: tipo, momento: momento = "dia
             g.globalCompositeOperation = "destination-in"; g.drawImage(vidrio, 0, 0); return;
         }
         if(claroCeramica){
-            g.fillStyle=noche?"rgba(171,191,199,.65)":"rgba(235,239,220,.72)";
+            g.fillStyle=noche?"rgba(118,140,184,.65)":"rgba(235,239,220,.72)";
             for(let i=0;i<8;i++){const f=(t/2300+i*.22)%1;if(f<.15||f>.85)continue;g.fillRect(Math.round(46+i*23+Math.sin(t/1100+i)*4), 61+i%3*3,3+Math.round(Math.sin(f*Math.PI)*3),1);}
-            g.fillStyle=noche?"rgba(200,147,165,.8)":"rgba(230,177,180,.95)";
-            for(let i=0;i<3;i++){const f=(t/100+i*15)%43;g.fillRect(Math.round(224-i*8-f*.55+Math.sin(f/5)*2),Math.round(24+f),2,1);}
+            g.fillStyle=noche?"rgba(132,98,134,.85)":"rgba(230,177,180,.95)";
+            for(let i=0;i<3;i++){const f=(t/100+i*15)%43;g.fillRect(Math.round(214-i*8-f*.55+Math.sin(f/5)*2),Math.round(24+f),2,1);}
             g.globalCompositeOperation="destination-in";g.drawImage(vidrio,0,0);return;
         }
         g.fillStyle = (noche ? VELO_NOCHE : VELO)[tipo];

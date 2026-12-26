@@ -35,9 +35,30 @@ OBJETOS = {
 }
 
 
+# Se salen de la vibra a propósito (la regla del 15%): sus medidas se muestran, pero no cuentan como falla.
+DIFERENTES = {"observatorio"}
+# js/costa.js pinta su ventana en movimiento, así que no tiene capas.
+SIN_CAPAS = {"expreso"}
+
+
+def objetos(c):
+    """Tamaño de cada objeto. Manda la caja propia del cuarto, si tiene una en js/pieza.js."""
+    cuarto = re.search(rf"\n    {c}: \{{.*?\n    \}}", (RAIZ / "js/pieza.js").read_text(), re.S)
+    propios = re.search(r"objetos: ?\{(.*?)\}", cuarto[0], re.S) if cuarto else None
+    tam = dict(OBJETOS)
+    for o, *caja in re.findall(
+        r"(\w+): ?\[ ?(\d+), ?(\d+), ?(\d+), ?(\d+) ?\]", propios[1] if propios else ""
+    ):
+        x0, y0, x1, y1 = map(int, caja)
+        tam[o] = (x1 - x0 + 1, y1 - y0 + 1)
+        for gemelo in {"farol": ["farol_apagado"], "radio": ["radio_apagada"]}.get(o, []):
+            tam[gemelo] = tam[o]
+    return tam
+
+
 def archivos(c):
     """Ruta y tamaño de todo lo que necesita un cuarto."""
-    a = {f"pieza/{c}/{o}.png": t for o, t in OBJETOS.items()}
+    a = {f"pieza/{c}/{o}.png": t for o, t in objetos(c).items()}
     a[f"pieza/{c}/fondo.png"] = a[f"pieza/{c}/cortinas.png"] = (360, 160)
     a[f"pieza/{c}/heladera_adentro.png"] = (260, 112)
     a[f"jardin/vidrio_{c}.png"] = (260, 112)
@@ -51,7 +72,7 @@ def archivos(c):
         a[f"jardin/balcon_{c}_{m}.png"] = (260, 112)
         a[f"encuentro/{c}_{m}.png"] = (260, 130)
         a[f"cuarto2/{c}_ventana{'' if m == 'dia' else '_' + m}.png"] = None
-        for capa in ("cielo", "lejos", "medio", "cerca"):
+        for capa in () if c in SIN_CAPAS else ("cielo", "lejos", "medio", "cerca"):
             a[f"pieza/{c}/ventana/{capa}_{m}.png"] = (75, 69)
     return a
 
@@ -140,7 +161,7 @@ def revisar(c):
         if f"./assets/{f}" not in sw:
             problemas.append(f"FALTA  assets/{f} en sw.js (corre actualizar_sw.py)")
     for donde, esta in registro(c).items():
-        if not esta:
+        if not esta and not (c in SIN_CAPAS and donde == "js/ventana_cuartos_datos.js"):
             problemas.append(f"FALTA  registrar en {donde}")
     fondo = ASSETS / f"pieza/{c}/fondo.png"
     if fondo.exists():
@@ -160,12 +181,10 @@ def revisar(c):
             holgura = max(0.1 * (alto - bajo), 0.05 * abs(alto))
             lejos = v < bajo - holgura or v > alto + holgura
             print(f"{k:30}{v:14.0f}{bajo:11.0f} a {alto:.0f}{'   LEJOS' if lejos else ''}")
-            if lejos:
+            if lejos and c not in DIFERENTES:
                 problemas.append(f"LEJOS  {k}: {v:.0f}, los de referencia van de {bajo:.0f} a {alto:.0f}")
-    print(
-        "\n"
-        + ("\n".join(problemas) if problemas else f"BIEN: {c} está completo y mide como los de referencia")
-    )
+    bien = "es de temática diferente a propósito" if c in DIFERENTES else "mide como los de referencia"
+    print("\n" + ("\n".join(problemas) if problemas else f"BIEN: {c} está completo y {bien}"))
     return not problemas
 
 
