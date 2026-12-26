@@ -7254,3 +7254,5 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .libro-lista .libro-seccion:not(.oculto) { margin-top: 0; }
 .libro-filtros ~ .libro-lista .libro-pez:not(.leyenda):not(.mitico) { min-height: 64px; padding: 3px 2px; gap: 1px; }
 .libro-filtros ~ .libro-lista .libro-pez:not(.leyenda):not(.mitico) img { max-height: 28px; }
+
+.deco-reemplaza { color: #925a36; font-size: .78em; line-height: 1.3; overflow-wrap: anywhere; }

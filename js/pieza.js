@@ -3,6 +3,7 @@ import { MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
 import { crearFiestaPieza } from "./fiesta_pieza.js";
 
 import { DECOS_SEMANALES, ANIM_SEMANALES } from "./semanal.js";
+import { posicionDeco } from "./decoEspacios.js";
 
 import { arte } from "./arte.js";
 
@@ -115,6 +116,8 @@ export const CUARTOS = {
         jardinera: [115, 71],
         repisa: [210, 14],
         npcOffset: [8, 12],
+        lados: {baozi: 168, mantou: 220},
+        compPaso: 6,
         cojin: true,
         decos: {"tanuki":[77,85],"kintsugi":[116,97],"furin":[63,36],"maceta":[94,64],"pecera":[194,42],"bola_nieve":[185,46],"yuanyang":[212,49],"cuadro":[213,65],"poster":[182,62],"postal":[219,93],"ovni":[309,67],"bonsai":[80,64],"gato_suerte":[144,67],"luces":[255,4],"banderin":[28,0],"te":[103,103],"chiva":[272,130],"estufa":[296,129],"peluche":[147,119],"saco":[242,101],"anioviejo":[224,106]}
     },
@@ -576,7 +579,7 @@ const DECORACIONES = {
     anioviejo: [ 142, 117 ]
 };
 
-const decoPos = id => (CUARTOS[cuarto].decos || {})[id] || DECORACIONES[id];
+const decoPos = id => posicionDeco(cuarto,id) || (CUARTOS[cuarto].decos || {})[id] || DECORACIONES[id];
 
 const DECOS_TIENDA = new Set([ "luces", "farolitos", "poster", "pecera", "bonsai", "peluche", "banderin", "orquidea", "chiva", "saco", "estufa", "bola_nieve", "postal", "gato_suerte", "fu", "anioviejo" ]);
 
@@ -2019,7 +2022,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 comp.pose = "sentado";
                 comp.prox = ahora + 3e4 + Math.random() * 4e4;
             } else {
-                x = COMP_X + LADO_COMP * Math.round(16 * Math.sin(Math.PI * t));
+                x = COMP_X + LADO_COMP * Math.round((CUARTOS[cuarto].compPaso ?? 16) * Math.sin(Math.PI * t));
                 volteado = LADO_COMP > 0 ? t < .5 : t >= .5;
             }
         }

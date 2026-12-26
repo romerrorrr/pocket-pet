@@ -11,6 +11,7 @@ import * as storage from "./storage.js";
 import { ejecutarItemMenu, ControladorVistas, MOTIVOS_ACCION_FALLIDA } from "./gameController.js";
 
 import * as R from "./render.js";
+import * as Recordatorios from "./recordatorios.js";
 
 import * as FotoDia from "./fotoDia.js";
 
@@ -3884,7 +3885,8 @@ function renderConsulta() {
         });
     } else if (tipo === "ajustes" || tipo === "backup") tmp.innerHTML = R.htmlAjustes(Sonido.sonidoHabilitado(), Donde.activo(), {
         fotos: Camara.cantidadDeFotos(),
-        conVideo: Final.dijoQueSi()
+        conVideo: Final.dijoQueSi(),
+        recordatorios: Recordatorios.estadoRecordatorios()
     }); else R.renderProgress(tmp, mascota, lugaresReg);
     const cabecera = tmp.querySelector(".encabezado-vista");
     if (cabecera) cabecera.remove();
@@ -4055,6 +4057,11 @@ function renderConsulta() {
     }
     if (tipo === "ajustes" || tipo === "backup") {
         wireBackup();
+        const btnRecordar=document.getElementById("btn-ajuste-recordatorios");
+        btnRecordar?.addEventListener("click",async()=>{
+            await Recordatorios.alternarRecordatorios();
+            if (controller.consultaActual === "ajustes" || controller.consultaActual === "backup") renderConsulta();
+        });
         document.getElementById("btn-ver-tutorial").addEventListener("click", () => conTransicion(() => abrirTutorial(() => {
             controller.abrirConsulta("ajustes");
             controller.vista = "consulta";
@@ -4103,9 +4110,12 @@ function decosDelCuarto() {
         nombre: r.nombre,
         arte: r.id === "cuadro" ? `amigos/deco_cuadro_${Personaje.actual()}.png` : r.arte
     }));
-    return [ ...compradas, ...regaladas ].map(d => ({
+    const todas = [...compradas,...regaladas];
+    const ids = todas.map(d=>d.id);
+    return todas.map(d => ({
         ...d,
-        puesta: tienda.estaPuesta(d.id)
+        puesta: tienda.estaPuesta(d.id),
+        reemplaza: tienda.reemplazaDeco(d.id,ids).map(id=>todas.find(x=>x.id===id)?.nombre || id)
     }));
 }
 
@@ -4400,7 +4410,11 @@ function wireTienda() {
     for (const b of screenEl.querySelectorAll("[data-comprar], [data-previa]")) b.addEventListener("click", () => verPrevia(b.dataset.comprar || b.dataset.previa, repintar));
     for (const b of screenEl.querySelectorAll("[data-alternar-deco]")) {
         b.addEventListener("click", () => {
-            const puesta = tienda.alternarDeco(b.dataset.alternarDeco);
+            const id = b.dataset.alternarDeco;
+            const propias = decosDelCuarto(), d = propias.find(x=>x.id===id);
+            if (!d) return;
+            if (!d.puesta && d.reemplaza.length && !window.confirm(`Place ${d.nombre}? ${d.reemplaza.join(", ")} will go into storage in this room. Nothing will be lost.`)) return;
+            const puesta = tienda.alternarDeco(id,propias.map(x=>x.id));
             guardarTodo();
             Sonido.sonar(puesta ? "guardado" : "tocar");
             repintar({
@@ -4478,6 +4492,7 @@ let previaAbierta = null;
 
 function comprarEnTienda(c) {
     if (!c || tienda.comprar(c.id) !== "ok") return false;
+    if (c.tipo === "decoracion") tienda.recibirDeco(c.id,[...amigos.decoraciones(),...tienda.decoraciones()]);
     if (c.tipo === "accesorio") {
         amigos.poner(c.acc || c.id, Personaje.actual());
         Personaje.vestir(amigos.ropa);
@@ -4541,6 +4556,7 @@ function verPrevia(id, repintar = () => {}) {
         stats: () => mascota.stats,
         canaActual: () => ORDEN_CANAS.filter(q => q === "bambu" || tienda.tiene(q)).pop(),
         estadoPieza: estadoPieza,
+        decos: decosDelCuarto(),
         nuestro: nuestroDePrueba,
         foto: () => {
             const f = Camara.todasLasFotos().filter(x => x.dataUrl && x.tipo !== "final");
@@ -6005,10 +6021,12 @@ function renderEncuentro() {
 
 function darRegaloDeAmigo(r) {
     if (!r) return;
+    if (r.tipo === "decoracion") tienda.recibirDeco(r.id,[...amigos.decoraciones(),...tienda.decoraciones()]);
     if (r.tipo === "monedas") tienda.ganar("mision", r.n); else if (r.tipo === "comida") tienda.darComida(r.id, r.n); else if (r.tipo === "semilla") tienda.darSemillas(r.planta, r.n); else if (r.tipo === "tienda") {
         if (tienda.tiene(r.id)) tienda.ganar("mision", 150); else {
             tienda.compradas.add(r.id);
             tienda.vistas.add(r.id);
+            if (productoTienda(r.id)?.tipo === "decoracion") tienda.recibirDeco(r.id,[...amigos.decoraciones(),...tienda.decoraciones()]);
         }
     }
 }
@@ -6522,6 +6540,15 @@ function tick() {
     revisarClima();
     sonidoDelClima();
     musicaDeFondo();
+    if (document.hidden && Recordatorios.estadoRecordatorios().activo) {
+        void Recordatorios.talVezRecordar(new Date(ahora),{
+            enPrimerPlano:!document.hidden, dormido:mascota.dormida,
+            eventoDelicado:finalEnMarcha() || finalOcupado(),
+            nombre:Personaje.nombre(), enferma:mascota.enferma, hambre:mascota.stats.hambre, sed:mascota.stats.sed,
+            cosecha:jardin.hayCosecha(claveDelDia()), visita:!!visita,
+            diarioPendiente:!!diario && !diario.hoyEscrito()
+        });
+    }
     if (controller.vista === "cara" && !especialActiva) renderVistaActual();
     if (guardadoAuto.deberiaGuardar(ahora)) {
         if (guardarTodo()) guardadoAuto.marcarGuardado(ahora);

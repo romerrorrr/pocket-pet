@@ -3,6 +3,7 @@ import { Mascotas, MASCOTAS, PRECIO_PIEL } from "./mascotas.js";
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
 import { CATALOGO_SEMANAL } from "./semanal.js";
+import { CUARTOS_DECO, compartenEspacio } from "./decoEspacios.js";
 
 export const SEMANA_MS = 7 * 864e5;
 
@@ -1203,6 +1204,7 @@ export class Tienda {
         this.semillas = {};
         this.usadoHoy = {};
         this.guardadas = new Set;
+        this.decosPorCuarto = {};
     }
     cuartos() {
         return CATALOGO.filter(c => c.tipo === "cuarto" && this.tiene(c.id)).map(c => c.id);
@@ -1255,6 +1257,7 @@ export class Tienda {
     consumir(id) {
         this.compradas.delete(id);
         this.guardadas.delete(id);
+        for (const d of Object.values(this.decosPorCuarto)) delete d[id];
     }
     ultimaEntrega(ahora = Date.now()) {
         const t = this.disponibles(ahora).map(c => this.llegada(c));
@@ -1420,13 +1423,29 @@ export class Tienda {
     decoraciones() {
         return CATALOGO.filter(c => c.tipo === "decoracion" && this.tiene(c.id)).map(c => c.id);
     }
-    estaPuesta(id) {
-        return !this.guardadas.has(id);
+    estaPuesta(id, cuarto = this.cuarto) {
+        return this.decosPorCuarto[cuarto]?.[id] ?? !this.guardadas.has(id);
     }
-    alternarDeco(id) {
-        if (typeof id !== "string" || !id) return false;
-        if (this.guardadas.has(id)) this.guardadas.delete(id); else this.guardadas.add(id);
-        return !this.guardadas.has(id);
+    reemplazaDeco(id, ids = [], cuarto = this.cuarto) {
+        return [...new Set(ids)].filter(d => d !== id && this.estaPuesta(d,cuarto) && compartenEspacio(cuarto,id,d));
+    }
+    guardarDeco(id, puesta, cuarto = this.cuarto) {
+        if (!CUARTOS_DECO.includes(cuarto) || !/^[a-z_]{1,30}$/.test(id)) return;
+        (this.decosPorCuarto[cuarto] ??= Object.create(null))[id] = !!puesta;
+    }
+    alternarDeco(id, ids = this.decoraciones()) {
+        if (typeof id !== "string" || !/^[a-z_]{1,30}$/.test(id)) return false;
+        const puesta = !this.estaPuesta(id);
+        if (puesta) for (const d of this.reemplazaDeco(id,ids)) this.guardarDeco(d,false);
+        this.guardarDeco(id,puesta);
+        return puesta;
+    }
+    // Buying/receiving an item never removes an existing decoration.
+    recibirDeco(id, ids = this.decoraciones()) {
+        this.guardadas.delete(id);
+        for (const cuarto of CUARTOS_DECO) {
+            this.guardarDeco(id, this.reemplazaDeco(id,ids,cuarto).length === 0,cuarto);
+        }
     }
     accesorios() {
         return CATALOGO.filter(c => c.tipo === "accesorio" && this.tiene(c.id)).map(c => c.acc || c.id);
@@ -1455,7 +1474,8 @@ export class Tienda {
             usadoHoy: this.usadoHoy,
             meta: this.meta,
             rebajas: this.rebajas,
-            guardadas: [ ...this.guardadas ]
+            guardadas: [ ...this.guardadas ],
+            decosPorCuarto: this.decosPorCuarto
         };
     }
     static desdeObjeto(datos, ahora = Date.now()) {
@@ -1471,6 +1491,11 @@ export class Tienda {
         }
         t.vistas = new Set((datos.vistas || []).filter(id => porId(id)));
         t.guardadas = new Set((Array.isArray(datos.guardadas) ? datos.guardadas : []).filter(id => typeof id === "string" && /^[a-z_]{1,24}$/.test(id)));
+        for (const cuarto of CUARTOS_DECO) {
+            const d = datos.decosPorCuarto?.[cuarto];
+            if (!d || typeof d !== "object") continue;
+            for (const [id,puesta] of Object.entries(d)) if (typeof puesta === "boolean") t.guardarDeco(id,puesta,cuarto);
+        }
         for (const [planta, n] of Object.entries(datos.semillas || {})) {
             if (CATALOGO.some(c => c.tipo === "semilla" && c.planta === planta) && entero(n) > 0) t.semillas[planta] = entero(n);
         }

@@ -1,4 +1,5 @@
 import { crearPieza, ponerCuarto } from "./pieza.js";
+import { sustituirEnPrevia } from "./decoEspacios.js";
 
 import { abrirNuestroCuarto } from "./nuestroCuarto.js";
 
@@ -72,6 +73,11 @@ export function abrirPrevia(o) {
     }
     function datos() {
         const L = [];
+        if (T === "decoracion") {
+            const decos = o.decos || [];
+            const reemplaza = tienda.reemplazaDeco(c.id,decos.map(d=>d.id)).map(id=>decos.find(d=>d.id===id)?.nombre || id);
+            if (reemplaza.length) L.push(`<div class="pv-dato pv-ojo">${esc("Shares a spot with "+reemplaza.join(", ")+". "+(tiene?"Placing it stores the other item.":"Buying it keeps your current decoration in place."))}</div>`);
+        }
         if (T === "comida") {
             const ahora = o.stats();
             for (const [k, n] of Object.entries(c.efecto || {})) {
@@ -138,7 +144,7 @@ export function abrirPrevia(o) {
                     mascota: T === "mascota" ? st.con ? c.id : null : e.mascota,
                     mascotaPiel: T === "mascota" ? piel : e.mascotaPiel,
                     mascotaCuidar: false,
-                    decoraciones: T === "decoracion" ? [ ...e.decoraciones.filter(d => d !== c.id), ...st.con ? [ c.id ] : [] ] : e.decoraciones
+                    decoraciones: T === "decoracion" ? sustituirEnPrevia(e.cuarto,e.decoraciones,c.id,st.con) : T === "cuarto" && st.con ? (o.decos || []).map(d=>d.id).filter(id=>tienda.estaPuesta(id,c.id)) : e.decoraciones
                 };
             },
             alTocar: () => {},
