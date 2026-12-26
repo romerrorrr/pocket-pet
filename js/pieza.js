@@ -113,7 +113,8 @@ export const CUARTOS = {
     depto: {},
     expreso: {
         luces: {farol:[249,32,92,[255,193,120]],lampara:null},
-        jardinera:[100,71],repisa:[210,14],npcOffset:[8,12],
+        objetos: {heladera:[33,57,62,119]},
+        jardinera:[100,71],jardineraColor:[[231,175,89],[38,80,84],[24,56,62]],repisa:[210,14],npcOffset:[8,12],
         lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
         decos:{anioviejo:[246,118],maletas:[35,119],locomotora:[82,101],pendulo:[222,25],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],poster:[182,62],cuadro:[213,65],tanuki:[34,122],te:[83,107]}
     },
@@ -123,13 +124,14 @@ export const CUARTOS = {
     },
     observatorio: {
         luces: {farol:[246,24,92,[255,214,150]],lampara:null},
-        jardinera:[98,73],repisa:[210,14],npcOffset:[8,12],
+        jardinera:[98,73],jardineraColor:[[255,223,142],[181,121,59],[122,74,44]],repisa:[210,14],npcOffset:[8,12],
         lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
         decos:{telescopio:[33,104],planetario:[84,95],movil_lunas:[210,9],anioviejo:[246,118],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],poster:[182,62],cuadro:[213,65],tanuki:[34,122],te:[83,107]}
     },
     ceramica: {
         luces: { farol: [249, 32, 92, [255, 196, 141]], lampara: null },
         jardinera: [115, 71],
+        jardineraColor: [[118,152,170],[69,107,131],[52,84,109]],
         repisa: [210, 14],
         npcOffset: [8, 12],
         lados: {baozi: 168, mantou: 220},
@@ -207,12 +209,19 @@ const lucesDelCuarto = () => ({
     ...CUARTOS[cuarto].luces || {}
 });
 
+// Un cuarto puede cambiar la forma o el lugar de un objeto dando su propia caja en `objetos`.
+const objetosDelCuarto = () => ({
+    ...PIEZA.objetos,
+    ...CUARTOS[cuarto].objetos || {}
+});
+
 const LUCES = PIEZA.luces || {};
 
-const PANTALLA_TELE = (() => {
-    const [tx0, ty0, tx1] = PIEZA.objetos.tele;
-    return [ tx0 + 8, ty0 + 11, tx1 - 15, ty0 + 34 ];
-})();
+// La pantalla siempre mide 38x24. `pantalla` es su esquina, contada desde la esquina de la tele.
+function pantallaTele() {
+    const [tx0, ty0] = objetosDelCuarto().tele, [dx, dy] = CUARTOS[cuarto].pantalla || [ 8, 11 ];
+    return [ tx0 + dx, ty0 + dy, tx0 + dx + 37, ty0 + dy + 23 ];
+}
 
 let inclinacionHaz = .55;
 
@@ -318,7 +327,7 @@ function formaDelFarol() {
     if (farolEmite.has(cuarto)) return farolEmite.get(cuarto);
     const f = img(rutaCuarto("farol.png"));
     if (!listo(f)) return null;
-    const [ox, oy] = PIEZA.objetos.farol, w = f.naturalWidth, h = f.naturalHeight;
+    const [ox, oy] = objetosDelCuarto().farol, w = f.naturalWidth, h = f.naturalHeight;
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
@@ -370,6 +379,7 @@ function mascara(clave, amb, lamparas, tele, fuego = 0) {
     clave = `${cuarto}|${clave}|${fuego}`;
     if (mascaras.has(clave)) return mascaras.get(clave);
     const LUCES = lucesDelCuarto();
+    const tv = pantallaTele();
     const h = lamparas > 0 && !formaDelFarol() ? null : huecoVentana();
     const claveSin = `${clave}|sinHueco`;
     if (!h && mascaras.has(claveSin)) return mascaras.get(claveSin);
@@ -429,7 +439,7 @@ function mascara(clave, amb, lamparas, tele, fuego = 0) {
                 bl += (v[2] - bl) * q;
             }
             const vidrio = h ? h[y * MW + x] === 1 : x >= VX0 && x <= VX1 && y >= VY0 && y <= VY1;
-            const pantalla = tele && x >= PANTALLA_TELE[0] && x <= PANTALLA_TELE[2] && y >= PANTALLA_TELE[1] && y <= PANTALLA_TELE[3];
+            const pantalla = tele && x >= tv[0] && x <= tv[2] && y >= tv[1] && y <= tv[3];
             if (vidrio || pantalla) {
                 r = 255;
                 g = 255;
@@ -740,9 +750,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const toques = raiz.querySelector(".pieza-toques");
     const globo = raiz.querySelector("#linea-mochi");
     const globoComp = raiz.querySelector("#linea-companero");
-    const cajas = {
-        ...PIEZA.objetos
-    };
+    const cajas = objetosDelCuarto();
     const [vx0, vy0, vx1, vy1] = PIEZA.vidrio;
     cajas.ventana = [ vx0, vy0, vx1, vy1 ];
     const [bcx0, bcy] = PIEZA.baozi;
@@ -1591,9 +1599,12 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 if (p.planta === "bambu") px(x + 2, Y0 - 8, 1, 1, verde); else px(x, Y0 - alto - 1, 3, 2, c);
             }
         });
-        px(X0, Y0, 30, 6, noche ? "120,72,48" : "176,104,66");
-        px(X0, Y0, 30, 1, noche ? "146,92,64" : "206,134,92");
-        px(X0, Y0 + 5, 30, 1, noche ? "88,52,36" : "130,74,48");
+        const [brillo, base, sombra] = (CUARTOS[cuarto].jardineraColor || [ [ 206, 134, 92 ], [ 176, 104, 66 ], [ 130, 74, 48 ] ]).map(c => c.map(v => Math.round(noche ? v * .68 : v)));
+        px(X0 - 1, Y0, 32, 7, noche ? "26,20,30" : "48,36,38");
+        px(X0, Y0, 30, 6, base);
+        px(X0, Y0, 30, 1, brillo);
+        px(X0, Y0 + 5, 30, 1, sombra);
+        for (let i = 0; i < 4; i++) px(X0 + 6 + i * 6, Y0 + 2, 1, 2, sombra);
     }
     const MS_ENTRE_VELAS = 110;
     function velitas(ahora) {
@@ -2553,8 +2564,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
     }
     function brilloDeLaTele(rgb, fuerza) {
-        const clave = rgb.join(",");
-        let c = brillosTele.get(clave);
+        const clave = rgb.join(","), guardado = `${cuarto}|${clave}`;
+        let c = brillosTele.get(guardado);
         if (!c) {
             const L = lucesDelCuarto().tele;
             if (!L) return;
@@ -2576,7 +2587,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 }
             }
             if (brillosTele.size > 24) brillosTele.clear();
-            brillosTele.set(clave, c);
+            brillosTele.set(guardado, c);
         }
         m.globalAlpha = fuerza;
         m.drawImage(c, 0, 0);
@@ -2676,7 +2687,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 if (listo(s)) m.drawImage(s, r[0] + dx - Math.floor(s.naturalWidth / 2), r[1] + dy - s.naturalHeight + 1);
             }
         }
-        for (const [id, caja] of Object.entries(PIEZA.objetos)) {
+        const objetos = objetosDelCuarto();
+        for (const [id, caja] of Object.entries(objetos)) {
             let rel = id === "cartel" && !["ceramica","expreso","observatorio"].includes(cuarto) ? "pieza/cartel.png" : rutaCuarto(`${id}.png`);
             if (id === "farol" && !lamparas) rel = rutaCuarto("farol_apagado.png");
             if (id === "radio" && (!e.sonido || e.dormido)) rel = rutaCuarto("radio_apagada.png");
@@ -2710,14 +2722,14 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (f && f.listo) m.drawImage(f.c, MARCO[0] + 2, MARCO[1] + 2);
         }
         const ahoraFecha = new Date;
-        const [rx0, ry0, rx1, ry1] = PIEZA.objetos.reloj;
+        const [rx0, ry0, rx1, ry1] = objetos.reloj;
         const rcx = (rx0 + rx1) / 2;
         const rcy = (ry0 + ry1) / 2 + offsetGolpe("reloj", ahora);
         const aH = (ahoraFecha.getHours() % 12 + ahoraFecha.getMinutes() / 60) / 12 * Math.PI * 2 - Math.PI / 2;
         const aM = ahoraFecha.getMinutes() / 60 * Math.PI * 2 - Math.PI / 2;
         linea(rcx, rcy, rcx + Math.cos(aM) * 6, rcy + Math.sin(aM) * 6, "rgb(70,60,54)");
         linea(rcx, rcy, rcx + Math.cos(aH) * 4, rcy + Math.sin(aH) * 4, TINTA);
-        const [cx0, cy0, cx1] = PIEZA.objetos.calendario;
+        const [cx0, cy0, cx1] = objetos.calendario;
         const texto = String(e.dia);
         const ancho = texto.length * 4 - 1;
         let x = Math.round((cx0 + cx1) / 2 - ancho / 2);
@@ -2734,13 +2746,12 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             pixel(cx1 - 3, cy0 + 20, "rgb(230,180,70)");
         }
         if (e.sonido && !e.dormido) {
-            const [dx0, dy0] = PIEZA.objetos.radio;
+            const [dx0, dy0] = objetos.radio;
             const a = ahora / 160;
             pixel(dx0 + 11 + Math.cos(a) * 7, dy0 + 4 + Math.sin(a) * 2, "rgb(96,96,108)");
         }
-        const [tx0, ty0] = PIEZA.objetos.tele;
         const tv = offsetGolpe("tele", ahora);
-        const [px0, py0, px1, py1] = PANTALLA_TELE;
+        const [px0, py0, px1, py1] = pantallaTele();
         if (teleViva) {
             Tele.dibujar(m, px0, py0 + tv, ahora, {
                 clima: e.clima,
@@ -2776,7 +2787,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 colorTele = null;
             }
         }
-        const [kx0, ky0, kx1, ky1] = PIEZA.objetos.corcho;
+        const [kx0, ky0, kx1, ky1] = objetos.corcho;
         const mp = PIEZA.mapa;
         const kw = kx1 - kx0 - 17;
         const kh = ky1 - ky0 - 15;
@@ -2910,7 +2921,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
         }
         if (!e.dormido) {
-            const [mx0, my0] = PIEZA.objetos.mesita;
+            const [mx0, my0] = objetos.mesita;
             for (let i = 0; i < 3; i++) {
                 const t = (ahora / 1400 + i / 3) % 1;
                 const yy = my0 + 2 - t * 10;

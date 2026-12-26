@@ -28,8 +28,8 @@ suavizar, antes de dibujar.
 
 ![Plantilla](plantilla.png)
 
-El cuarto mide **360x160 píxeles** y la app lo agranda sin suavizar. Nada de esto se mueve, porque la app pinta y
-hace tocables los objetos en esas posiciones (`js/pieza_datos.js`).
+El cuarto mide **360x160 píxeles** y la app lo agranda sin suavizar. Estas son las zonas de partida. Los objetos
+pueden cambiar de forma y de caja en cada cuarto (mira "Objetos con forma propia" en la sección 5).
 
 | Zona | Medida |
 | --- | --- |
@@ -96,7 +96,7 @@ Todo va en `assets/`. `<m>` es `amanecer`, `dia`, `atardecer` y `noche`.
 | `pieza/<id>/cortinas.png` | 360x160 | Lo que va delante de la ventana. Puede ir vacío |
 | `pieza/<id>/ventana/<capa>_<m>.png` | 75x69 | Capas `cielo`, `lejos`, `medio` y `cerca`, con 4 px de margen por lado |
 | `pieza/<id>/cielo_<m>.png` | 67x61 | Las cuatro capas juntas, sin el margen |
-| `pieza/<id>/<objeto>.png` | igual al original | `heladera`, `tele`, `mesita`, `balde`, `radio`, `radio_apagada`, `farol`, `farol_apagado`, `corcho`, `calendario`, `botiquin`, `camara`, `reloj` |
+| `pieza/<id>/<objeto>.png` | el de su caja | `heladera`, `tele`, `mesita`, `balde`, `radio`, `radio_apagada`, `farol`, `farol_apagado`, `corcho`, `calendario`, `botiquin`, `camara`, `reloj` |
 | `pieza/<id>/heladera_adentro.png` | 260x112 | La nevera abierta. A los lados se ve la pared y el piso de **este** cuarto |
 | `pieza/<id>/vista_<m>.png` | 260x108 | La ventana de las visitas, sin la parte de abajo |
 | `jardin/balcon_<id>_<m>.png` | 260x112 | El balcón, con puerta, baranda y banca en el mismo lugar que los demás |
@@ -108,12 +108,41 @@ Todo va en `assets/`. `<m>` es `amanecer`, `dia`, `atardecer` y `noche`.
 | `cuarto2/<id>_<pieza>.png` | recorte | La pared protagonista y el objeto de la esquina, como muebles |
 | `tienda/cuarto_<id>.png` | 92x52 | Recorte de la ventana a tamaño real, sin reducir |
 
-- **Los objetos conservan tamaño, posición y silueta general.** Cambian material, color y algún detalle.
+- **Dibuja los objetos para este cuarto.** No copies los de otro: Firefly Express tenía la lámpara y el reloj azules
+  de Pottery studio, y se sentía armado con piezas sueltas.
 - **El letrero rojo de la pared** (`cartel.png`) es el mismo en todos. No lo dibujes.
 - **La pantalla de la tele, la hoja del calendario, las manecillas y el centro del corcho los pinta la app.**
   Deja esas zonas como en el original.
 - **El balcón y la ventana de las visitas son el mismo lugar que el cuarto:** mismo paisaje, misma pared y mismos
   materiales. De noche se encienden las ventanas y el farol.
+
+### Objetos con forma propia
+
+La nevera puede ser una mini nevera, la mesa puede ser alta y la tele puede ir en otro mueble. Si un objeto cambia
+de tamaño o de lugar, pon su caja (x inicial, y inicial, x final, y final) en `js/pieza.js`:
+
+```js
+expreso: {
+    objetos: { heladera: [ 33, 57, 62, 119 ] },   // la original es [ 33, 38, 62, 119 ]
+    pantalla: [ 8, 11 ],                          // opcional: esquina de la pantalla dentro de la tele
+```
+
+La app dibuja el objeto ahí y mueve su zona para tocar. Las cajas originales están en `js/pieza_datos.js`. El
+ejemplo completo es `herramientas/cuartos/expreso.py`. Límites:
+
+- El PNG mide exactamente lo que su caja, y `revisar.py` lo comprueba.
+- Lo que va en el piso se apoya donde antes: nevera en y 119, tele en 127, mesa en 134 y canasta en 129.
+- No tapes a las mascotas ni la ventana, y deja a cada objeto su propio espacio para tocarlo.
+- La pantalla de la tele mide siempre 38x24. El reloj necesita 21x21 con el centro libre. El calendario lleva el
+  número 11 px debajo de su borde superior. El corcho deja libre su interior, a 8 px de los lados.
+- Si algo queda vacío, úsalo: sobre la mini nevera del tren hay un samovar y un vaso de té.
+- Revisa el cuarto con todas las decoraciones puestas. Si una choca, muévela en `decos` de ese cuarto.
+
+### El balcón y la nevera abierta
+
+- `porches.py` dibuja el balcón. Agrega el cuarto a `CUARTOS` con sus colores y las funciones de su techo, zócalo,
+  puerta, baranda y objeto, y pon el paisaje de 260x72 en `paisajes/<id>_<m>.png`.
+- `neveras.py` hace la nevera abierta con el marco, los estantes, la pared y el piso del cuarto.
 
 ## 6. Dibújalo con las herramientas
 
@@ -139,7 +168,7 @@ Busca `libreria` en cada archivo para ver el ejemplo real.
 
 | Archivo | Qué agregar |
 | --- | --- |
-| `js/pieza.js` | En `CUARTOS`: `<id>: { luces: { farol: [ 246, 24, 92, [ 255, 206, 132 ] ] }, jardinera: [ 99, 72 ] }`. El farol es x, y, radio y color de la luz. `jardinera` es donde la app pinta las plantas del balcón vistas por la ventana: cuatro en fila, cada 7 px, apoyadas en esa y |
+| `js/pieza.js` | En `CUARTOS`: `<id>: { luces: { farol: [ 246, 24, 92, [ 255, 206, 132 ] ] }, jardinera: [ 99, 72 ] }`. El farol es x, y, radio y color de la luz. `jardinera` es donde la app pinta las plantas del balcón vistas por la ventana: cuatro en fila, cada 7 px, apoyadas en esa y. Opcionales: `jardineraColor` (brillo, base y sombra de la matera), `objetos` y `pantalla` |
 | `js/ventana_cuartos_datos.js` | `<id>` con un objeto por momento. Guarda ahí las posiciones que use la animación |
 | `js/ventana.js` | En `dibujarCuarto`: uno o dos movimientos pequeños, entre las capas |
 | `js/semanal.js` | La ficha en `CATALOGO_SEMANAL` (nombre y texto en inglés, precio 900, `semana` 99 y en `fecha` el día en que sale a la venta) y `<id>:[92,52]` en `TAM_SEMANALES` |

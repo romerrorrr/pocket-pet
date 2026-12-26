@@ -396,7 +396,7 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
         if (!gris) bruma(47, 2, 2, 0);
     }
     if (cuarto === "ceramica" && !gris) {
-        m.fillStyle = noche ? "rgba(171,191,199,.60)" : "rgba(233,238,220,.65)";
+        m.fillStyle = noche ? "rgba(118,140,184,.60)" : "rgba(233,238,220,.65)";
         for(let i=0;i<6;i++){
             const fase=(seg*.35+i*.23)%1;
             if(fase<.18||fase>.83) continue;
@@ -510,7 +510,7 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
     capa("cerca");
     if (cuarto === "libreria") hojas();
     if(cuarto === "ceramica" && !gris){
-        m.fillStyle=noche?"rgba(200,147,165,.8)":"rgba(230,177,180,.95)";
+        m.fillStyle=noche?"rgba(132,98,134,.85)":"rgba(230,177,180,.95)";
         for(let i=0;i<3;i++){const t=(seg*5+i*17)%49; if(t>40)continue;
             px(m,x0+58-i*4-t*.37+Math.sin(t/5+i)*1.5,y0+13+t,1+(i===1),1);}
     }
