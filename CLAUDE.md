@@ -49,5 +49,9 @@ propón uno en la línea de los de referencia.
   `js/ventana_cuartos_datos.js`, `js/nuestroCuarto.js`, `js/decoEspacios.js` y `css/fondos.css`.
 - Un cuarto necesita además su balcón (`assets/jardin`), la vista de las visitas (`assets/encuentro`), sus
   piezas para Our Room (`assets/cuarto2`) y la miniatura de la tienda (`assets/tienda`).
+- Las pantallas con el cuarto borroso detrás (nevera, menú de juegos, cartas, palabra del día, primeros
+  planos y el borde del balcón) toman el fondo de `.con-cuarto::before` en `css/style.css`. Cada cuarto
+  necesita su línea ahí, o se ve Apartment.
+- `node tests/fondos-cuartos.mjs` revisa que cada cuarto tenga su fondo en todas las pantallas.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash. `node tests/service-worker.mjs` revisa los del
   código.

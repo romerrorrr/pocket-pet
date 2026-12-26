@@ -1,4 +1,4 @@
-const VERSION = "baozi-41e45debc9";
+const VERSION = "baozi-3a016df34e";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -1691,7 +1691,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "355ed022dd0f",
+    "./css/style.css": "d72c9329cde4",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "90e51bac66b6",
@@ -2009,7 +2009,7 @@ const HASHES = {
     "./assets/pieza/libreria/farol_apagado.png": "e731db1fb63f",
     "./assets/pieza/libreria/fondo.png": "6d101990ab44",
     "./assets/pieza/libreria/heladera.png": "a99286a3d321",
-    "./assets/pieza/libreria/heladera_adentro.png": "d2725c07a199",
+    "./assets/pieza/libreria/heladera_adentro.png": "3efdbc3efe42",
     "./assets/pieza/libreria/mesita.png": "e01c920bf7f1",
     "./assets/pieza/libreria/radio.png": "67e508d8315d",
     "./assets/pieza/libreria/radio_apagada.png": "8199e359867d",

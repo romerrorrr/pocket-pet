@@ -2738,6 +2738,10 @@ html[data-momento="noche"] .pantalla-encuentro .npc-grande:not(.npc-sombra) { fi
 :root[data-cuarto="guatape"] .con-cuarto::before { background-image: url("../assets/pieza/guatape/fondo.png"); }
 :root[data-cuarto="cartagena"] .con-cuarto::before { background-image: url("../assets/pieza/cartagena/fondo.png"); }
 :root[data-cuarto="chunjie"] .con-cuarto::before { background-image: url("../assets/pieza/chunjie/fondo.png"); }
+:root[data-cuarto="ceramica"] .con-cuarto::before { background-image: url("../assets/pieza/ceramica/fondo.png"); }
+:root[data-cuarto="expreso"] .con-cuarto::before { background-image: url("../assets/pieza/expreso/fondo.png"); }
+:root[data-cuarto="observatorio"] .con-cuarto::before { background-image: url("../assets/pieza/observatorio/fondo.png"); }
+:root[data-cuarto="libreria"] .con-cuarto::before { background-image: url("../assets/pieza/libreria/fondo.png"); }
 :root[data-momento="noche"] .con-cuarto::before { filter: blur(3px) brightness(0.32) saturate(0.8) hue-rotate(-8deg); }
 :root[data-momento="atardecer"] .con-cuarto::before { filter: blur(3px) brightness(0.42) sepia(0.2); }
 
