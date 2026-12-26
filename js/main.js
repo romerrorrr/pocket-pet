@@ -318,7 +318,7 @@ let pescaReg = {
     grande: {}
 };
 
-const PECES_DE_PECERA = new Set([ "dorado", "koi", "koi_dorado", "koi_porcelana", "ryukin_cobre", "medaka_azul", "ascua", "lucero", "ciruela" ]);
+const PECES_DE_PECERA = new Set([ "dorado", "koi", "koi_dorado", "koi_porcelana", "ryukin_cobre", "medaka_azul", "ascua", "lucero", "ciruela", "eclipse", "perla_celeste" ]);
 
 function cargarPesca(datos) {
     pescaReg = {
@@ -2482,7 +2482,7 @@ function climaEnFondo(despuesDe, ruta, w, h, clase, fin = "") {
     const cuarto = tienda.cuarto || "depto";
     ponerClimaAfuera(despuesDe, {
         tipo: climaDe(cuarto, Clima.tipo()),
-        ambiente: cuarto === "expreso" ? "expreso" : cuarto === "ceramica",
+        ambiente: ["expreso","observatorio"].includes(cuarto) ? cuarto : cuarto === "ceramica",
         momento: momentoActual || "dia",
         mascara: arte(`${ruta}${cuarto}${fin}.png`),
         w: w,

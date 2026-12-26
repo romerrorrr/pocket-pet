@@ -99,6 +99,10 @@ html[data-cuarto="ceramica"][data-momento="amanecer"] .pantalla-encuentro { --vi
 html[data-cuarto="ceramica"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/ceramica_atardecer.png"); }
 html[data-cuarto="ceramica"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/ceramica_noche.png"); }
 
+html[data-cuarto="observatorio"] .pantalla-encuentro { --vista: url("../assets/encuentro/observatorio_dia.png"); --alf: 76; }
+html[data-cuarto="observatorio"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/observatorio_amanecer.png"); }
+html[data-cuarto="observatorio"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/observatorio_atardecer.png"); }
+html[data-cuarto="observatorio"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/observatorio_noche.png"); }
 html[data-cuarto="expreso"] .pantalla-encuentro { --vista: url("../assets/encuentro/expreso_dia.png"); --alf: 76; }
 html[data-cuarto="expreso"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/expreso_amanecer.png"); }
 html[data-cuarto="expreso"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/expreso_atardecer.png"); }

@@ -31,8 +31,9 @@ export function climaDe(cuarto, tipo) {
 
 export function ponerClimaAfuera(despuesDe, {tipo: tipo, momento: momento = "dia", mascara: mascara, w: w, h: h, clase: clase = "", ambiente: ambiente = false}) {
     const tren = ambiente === "expreso";
-    const claroCeramica = ambiente && !tren && !VELO[tipo];
-    if (!despuesDe || (!VELO[tipo] && !claroCeramica && !tren)) return null;
+    const nubes = ambiente === "observatorio" && !VELO[tipo];
+    const claroCeramica = ambiente === true && !VELO[tipo];
+    if (!despuesDe || (!VELO[tipo] && !claroCeramica && !nubes && !tren)) return null;
     const lienzo = document.createElement("canvas");
     lienzo.width = w;
     lienzo.height = h;
@@ -60,6 +61,20 @@ export function ponerClimaAfuera(despuesDe, {tipo: tipo, momento: momento = "dia
         if(tren){
             costa(g,10,8,240,h===130?67:77,momento,quieto?9200:t);
             if(!VELO[tipo]){g.globalCompositeOperation="destination-in";g.drawImage(vidrio,0,0);return}
+        }
+        if (nubes) {
+            const [sombra, luz] = { dia: ["rgba(180,203,230,.8)", "rgba(255,255,255,.9)"], amanecer: ["rgba(207,166,192,.8)", "rgba(255,241,226,.85)"], atardecer: ["rgba(179,108,139,.8)", "rgba(255,217,168,.8)"], noche: ["rgba(76,89,150,.75)", "rgba(169,182,230,.7)"] }[momento];
+            for (let i = 0; i < 6; i++) {
+                const x = Math.round((t / 1000 * (1.6 + i % 3 * .7) + i * 53) % 310 - 40), y = 48 + i * 7 % 19;
+                g.fillStyle = sombra; g.fillRect(x + 3, y + 2, 32, 1);
+                g.fillStyle = luz; g.fillRect(x, y + 1, 35, 1); g.fillRect(x + 6, y, 20, 1); g.fillRect(x + 11, y - 1, 9, 1);
+            }
+            const f = t / 1000 % 16;
+            if (noche && f < 1) {
+                const n = Math.floor(t / 16000), x = 60 + n * 47 % 90 + f * 46, y = 16 + n * 5 % 9 + f * 17;
+                for (let k = 0; k < 8; k++) { g.fillStyle = k ? `rgba(200,214,255,${.8 - k * .1})` : "#fff"; g.fillRect(Math.round(x - k * 2), Math.round(y - k * .8), k < 3 ? 2 : 1, 1); }
+            }
+            g.globalCompositeOperation = "destination-in"; g.drawImage(vidrio, 0, 0); return;
         }
         if(claroCeramica){
             g.fillStyle=noche?"rgba(171,191,199,.65)":"rgba(235,239,220,.72)";
