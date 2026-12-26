@@ -1299,7 +1299,13 @@ let proximoMimoConEfectoMs = 0;
 
 let toquesReloj = [];
 
+let proximaRevisionFecha = 0, fechaEnCuarto = false;
 function estadoPieza() {
+    const relojFecha = performance.now();
+    if (relojFecha >= proximaRevisionFecha) {
+        fechaEnCuarto = diaEspecialHoy();
+        proximaRevisionFecha = relojFecha + 1000;
+    }
     const estado = estadoCara(mascota);
     const fotoPedida = Final.fotoPedida();
     const [ojos, boca] = R.archivosCara(mascota, estado, {
@@ -1350,7 +1356,7 @@ function estadoPieza() {
         fotoAnillo: Final.dijoQueSi() ? fotoDelAnillo() : null,
         clima: Clima.tipo(),
         temperatura: Clima.temperatura(),
-        diaEspecial: diaEspecialHoy(),
+        diaEspecial: fechaEnCuarto,
         velitas: Fiestas.esNocheDeVelitas(),
         fiestas: Fiestas.estadoFiestas(),
         fiestaCo: FiestaCo.estadoParaPieza(),
@@ -1801,21 +1807,67 @@ function wireFechas() {
                 fila.append(boton);
                 lista.prepend(fila);
             }
-            if (navigator.share) {
-                const nota = document.createElement("li");
-                const enviar = document.createElement("button");
-                enviar.className = "boton chico";
-                enviar.type = "button";
-                enviar.textContent = "Share a little note";
-                enviar.onclick = async () => {
-                    const texto = window.prompt("Write a note to share", saludo + " ♥");
-                    if (!texto?.trim()) return;
-                    try { await navigator.share({text:texto.trim()}); }
-                    catch (e) { if (e.name !== "AbortError") window.alert("Couldn't share this note."); }
-                };
-                nota.append(enviar);
-                lista.append(nota);
-            }
+            const nota = document.createElement("li");
+            const archivo = document.createElement("input");
+            archivo.type = "file";
+            archivo.accept = ".txt,text/plain";
+            archivo.hidden = true;
+            const accion = (titulo, fn) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "boton chico";
+                b.textContent = titulo;
+                b.onclick = fn;
+                nota.append(b, " ");
+            };
+            const prefijo = "Baozi & Mantou ♥\n";
+            if (navigator.share) accion("Share a note", async () => {
+                const texto = window.prompt("Write up to 500 characters. Only this note will be shared.", saludo + " ♥")?.trim();
+                if (!texto) return;
+                if (texto.length > 500) return window.alert("Please keep your note under 501 characters.");
+                try { await navigator.share({text:texto}); }
+                catch (e) { if (e.name !== "AbortError") window.alert("Couldn't share this note."); }
+            });
+            accion("Send a letter", async () => {
+                const texto = window.prompt("Send a .txt letter to open in Our dates. Up to 500 characters.", saludo + " ♥")?.trim();
+                if (!texto) return;
+                if (texto.length > 500) return window.alert("Please use 500 characters or fewer.");
+                try {
+                    const file = new File([prefijo + texto], "Baozi-letter.txt", {type:"text/plain"});
+                    if (navigator.canShare?.({files:[file]})) await navigator.share({files:[file]});
+                    else {
+                        const link = document.createElement("a");
+                        link.href = URL.createObjectURL(file);
+                        link.download = file.name;
+                        link.click();
+                        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+                    }
+                } catch (e) { if (e.name !== "AbortError") window.alert("Couldn't send your letter."); }
+            });
+            accion("Open letter", () => archivo.click());
+            archivo.onchange = async () => {
+                const file = archivo.files[0];
+                archivo.value = "";
+                if (!file) return;
+                try {
+                    if (file.size > 4096) throw Error();
+                    const raw = await file.text();
+                    const body = raw.slice(prefijo.length).trim();
+                    if (!raw.startsWith(prefijo) || !body || body.length > 500) throw Error();
+                    const carta = document.createElement("li");
+                    carta.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;padding:8px";
+                    carta.textContent = body + "\n";
+                    const cerrar = document.createElement("button");
+                    cerrar.className = "boton chico";
+                    cerrar.textContent = "Close letter";
+                    cerrar.onclick = () => carta.remove();
+                    carta.append(cerrar);
+                    lista.prepend(carta);
+                    lista.scrollTop = 0;
+                } catch { window.alert("Choose a Baozi letter made with Send a letter."); }
+            };
+            nota.append(archivo);
+            lista.append(nota);
         }
         $("btn-fechas-cerrar").addEventListener("click", () => conTransicion(irACasa));
         const agregar = $("btn-fecha-agregar");
