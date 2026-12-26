@@ -3872,8 +3872,8 @@ function renderConsulta() {
     }); else if (tipo === "shop") {
         if (!estadoTiendaUI.nuevas) {
             estadoTiendaUI.nuevas = new Set(tienda.nuevas().map(c => c.id));
-            catTienda = "todos";
-            estadoTiendaUI.modo = "discover";
+            if (estadoTiendaUI.nuevas.size) catTienda = "nuevo";
+            if ([ ...estadoTiendaUI.nuevas ].some(id => /^(nc_|estilo_)/.test(id))) catTienda = "nuestro";
         }
         tienda.marcarVistas();
         R.renderTienda(tmp, tienda, {
@@ -4371,7 +4371,7 @@ function wireTienda() {
             ...cambios
         };
         const scroll = screenEl.querySelector(".cuaderno-contenido");
-        const y = cambios.sub || cambios.temaTienda || cambios.modo || cambios.subCasa || cambios.busqueda !== undefined || cambios.temaCatalogo !== undefined || cambios.ordenCatalogo || cambios.estadoCatalogo ? 0 : scroll ? scroll.scrollTop : 0;
+        const y = cambios.sub || cambios.temaTienda ? 0 : scroll ? scroll.scrollTop : 0;
         const fila = screenEl.querySelector(".tb-filtros");
         const x = fila ? fila.scrollLeft : 0;
         renderConsulta();
@@ -4380,29 +4380,23 @@ function wireTienda() {
         const fila2 = screenEl.querySelector(".tb-filtros");
         if (fila2) fila2.scrollLeft = x;
     };
-    const resetFiltros = {busqueda:"",temaCatalogo:"",ordenCatalogo:"new",estadoCatalogo:"all",subCasa:null,sub:"All",temaTienda:"todos",confirmar:null,recien:null,falta:null};
-    for (const b of screenEl.querySelectorAll("[data-modo-tienda]")) b.addEventListener("click", () => {
-        catTienda = b.dataset.modoTienda === "collection" ? "casa" : "todos";
-        Sonido.sonar("tocar");
-        repintar({...resetFiltros,modo:b.dataset.modoTienda});
-    });
-    for (const b of screenEl.querySelectorAll("[data-cat-tienda]")) b.addEventListener("click", () => {
-        catTienda = b.dataset.catTienda;
-        Sonido.sonar("tocar");
-        repintar(resetFiltros);
-        const scroll = screenEl.querySelector(".cuaderno-contenido");
-        if (scroll) scroll.scrollTop = 0;
-    });
-    const buscar = screenEl.querySelector("[data-shop-search]");
-    if (buscar) buscar.addEventListener("submit", e => {
-        e.preventDefault();
-        repintar({busqueda:buscar.elements.q.value.trim()});
-    });
-    for (const f of screenEl.querySelectorAll("[data-shop-filter]")) f.addEventListener("change",()=> {
-        const q=buscar?.elements.q.value.trim()||"";
-        repintar({busqueda:q,[f.dataset.shopFilter]:f.value});
-    });
-    screenEl.querySelector("[data-shop-clear]")?.addEventListener("click",()=>repintar({...resetFiltros,subCasa:estadoTiendaUI.subCasa}));
+    for (const b of screenEl.querySelectorAll("[data-cat-tienda]")) {
+        b.addEventListener("click", () => {
+            if (catTienda === b.dataset.catTienda && b.classList.contains("activa")) return;
+            for (const t of screenEl.querySelectorAll("[data-producto]")) if (catTienda !== "nuevo" && estadoTiendaUI.nuevas) estadoTiendaUI.nuevas.delete(t.dataset.producto);
+            catTienda = b.dataset.catTienda;
+            Sonido.sonar("tocar");
+            estadoTiendaUI = {
+                ...estadoTiendaUI,
+                confirmar: null,
+                recien: null,
+                falta: null
+            };
+            renderConsulta();
+            const scroll = screenEl.querySelector(".cuaderno-contenido");
+            if (scroll) scroll.scrollTop = 0;
+        });
+    }
     for (const b of screenEl.querySelectorAll("[data-sub-tienda], [data-tema-tienda]")) {
         b.addEventListener("click", () => {
             Sonido.sonar("tecla");
@@ -4414,9 +4408,35 @@ function wireTienda() {
         });
     }
     for (const b of screenEl.querySelectorAll("[data-comprar], [data-previa]")) b.addEventListener("click", () => verPrevia(b.dataset.comprar || b.dataset.previa, repintar));
-    for (const b of screenEl.querySelectorAll("[data-previsualizar-casa],[data-alternar-deco],[data-poner-cuarto]")) b.addEventListener("click", () => {
-        verPrevia(b.dataset.previsualizarCasa || b.dataset.alternarDeco || b.dataset.ponerCuarto, repintar, true);
-    });
+    for (const b of screenEl.querySelectorAll("[data-alternar-deco]")) {
+        b.addEventListener("click", () => {
+            const id = b.dataset.alternarDeco;
+            const propias = decosDelCuarto(), d = propias.find(x=>x.id===id);
+            if (!d) return;
+            if (!d.puesta && d.reemplaza.length && !window.confirm(`Place ${d.nombre}? ${d.reemplaza.join(", ")} will go into storage in this room. Nothing will be lost.`)) return;
+            const puesta = tienda.alternarDeco(id,propias.map(x=>x.id));
+            guardarTodo();
+            Sonido.sonar(puesta ? "guardado" : "tocar");
+            repintar({
+                confirmar: null,
+                recien: null,
+                falta: null
+            });
+        });
+    }
+    for (const b of screenEl.querySelectorAll("[data-poner-cuarto]")) {
+        b.addEventListener("click", () => {
+            if (!tienda.ponerCuarto(b.dataset.ponerCuarto)) return;
+            aplicarCuarto();
+            guardarTodo();
+            Sonido.sonar("guardado");
+            repintar({
+                confirmar: null,
+                recien: null,
+                falta: null
+            });
+        });
+    }
     for (const b of screenEl.querySelectorAll("[data-jardin-mascota]")) b.addEventListener("click", () => abrirJardinMascota(b.dataset.jardinMascota));
     for (const b of screenEl.querySelectorAll("[data-sub-casa]")) {
         b.addEventListener("click", () => {
@@ -4523,35 +4543,14 @@ function nuestroDePrueba({con: con, c: c, muestra: muestra}) {
     };
 }
 
-function verPrevia(id, repintar = () => {}, casa = false) {
-    const d = decosDelCuarto().find(x=>x.id===id);
-    let c = productoTienda(id);
-    if (!c && casa && id==="depto") c={id,nombre:"Apartment",tipo:"cuarto",arte:"tienda/cuarto_depto.png",texto:"Your original home.",precio:0};
-    if (!c && casa && d) c={id,nombre:d.nombre,tipo:"decoracion",arte:d.arte,texto:"A gift for your room.",precio:0};
+function verPrevia(id, repintar = () => {}) {
+    const c = productoTienda(id);
     if (!c || previaAbierta) return null;
-    const propio = !!d || id==="depto" || tienda.tiene(id);
-    const gestion = propio && ["cuarto","decoracion"].includes(c.tipo);
-    const accionCasa = !gestion ? null : c.tipo==="cuarto" ? (tienda.cuarto===id ? null : {texto:"Move here",aplicar:()=>tienda.ponerCuarto(id)}) : !d ? null : {
-        texto:d.puesta?"Put away":"Place in room",
-        retirar:d.puesta,
-        aplicar:()=>{
-            const propias=decosDelCuarto(), actual=propias.find(x=>x.id===id);
-            if(!actual || actual.puesta!==d.puesta) return false;
-            if(!actual.puesta && actual.reemplaza.length && !window.confirm(`Place ${actual.nombre}? ${actual.reemplaza.join(", ")} will go into storage in this room. Nothing will be lost.`)) return false;
-            tienda.alternarDeco(id,propias.map(x=>x.id));
-            return true;
-        }
-    };
     Sonido.sonar("hoja");
     previaAbierta = abrirPrevia({
         c: c,
         tienda: tienda,
         arte: arte,
-        propio: gestion,
-        accionCasa: accionCasa && {...accionCasa, aplicar:()=>{
-            if(!accionCasa.aplicar()) return false;
-            aplicarCuarto(); guardarTodo(); Sonido.sonar("guardado"); return true;
-        }},
         sprite: (ojo, boca, clase = "", opts = {}) => R.spriteCara(ojo, boca, false, clase, opts),
         sonar: n => Sonido.sonar(n),
         stats: () => mascota.stats,
