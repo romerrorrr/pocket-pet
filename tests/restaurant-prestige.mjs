@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {Restaurante,RECETAS,recetaPorId,temporadaRestaurante,armarDia} from '../js/restaurante.js';
+const r=Restaurante.desdeObjeto({version:3,fama:530,turnos:43,compradas:["jiaozi","dongpo"],decor:["farolitos"],niveles:{asientos:2},libro:{jiaozi:{mejor:3,vendidos:10}}});
+assert.equal(r.estrellasFama(),5);assert.equal(r.fama,530);assert.equal(r.turnos,43);assert.equal(r.prestigio.nivel,-1);
+assert.ok(r.decor.has("farolitos"));assert.equal(r.nivel("asientos"),2);assert.ok(r.compradas.has("dongpo"));
+const ids=RECETAS.filter(q=>!q.desbloqueo||q.desbloqueo.fama).slice(0,12).map(q=>q.id);
+const date=i=>new Date(2027,0,1+i,12).getTime();
+let crit=0,guest=0, last=-1;
+for(let i=0;i<48;i++){
+  const visita=r.visitaPrestigio(true);
+  const platos=ids.map(receta=>({receta,nota:3}));
+  const before=r.prestigio.dias;
+  const input={cuenta:true,completo:true,visita,notas:[3],platos,ahora:date(i),momento:"noche"};
+  r.cerrarPrestigio({...input,completo:false});
+  r.cerrarPrestigio({...input,cuenta:false});
+  assert.equal(r.prestigio.dias,before);
+  if(visita==="critico")crit++;else if(visita)guest++;
+  r.cerrarPrestigio(input);
+  assert.equal(r.prestigio.dias,before+1);
+  const hist=r.prestigio.historial.length;
+  assert.equal(r.cerrarPrestigio(input),"");
+  assert.equal(r.prestigio.historial.length,hist);
+  assert.ok(r.prestigio.nivel>=last);last=r.prestigio.nivel;
+}
+assert.equal(r.prestigio.nivel,3);assert.ok(crit>=7);assert.ok(guest>=5);
+assert.ok(r.compradas.has("bao_osmanto")&&r.compradas.has("tinto_canela")&&r.compradas.has("tangyuan_jardin")&&r.compradas.has("arepa_dulce"));
+assert.ok(r.decor.has("ceramica_prestigio")&&r.prestigio.mercado);const tienda={monedas:200};assert.ok(r.comprarDecor("tetera_prestigio",tienda));assert.equal(tienda.monedas,80);
+assert.ok(r.prestigio.historial.some(x=>x.tipo==="photo"));
+assert.equal(r.recibirPlato({tipo:"baozi-restaurant-gift-v1",dia:"2027-01-02",receta:"jiaozi"},date(1)),true);
+assert.equal(r.recibirPlato({tipo:"baozi-restaurant-gift-v1",dia:"2027-01-02",receta:"jiaozi"},date(1)),false);
+assert.equal(r.recibirPlato({tipo:"baozi-restaurant-gift-v1",dia:"2027-01-02",receta:"jiaozi"},date(2)),false);
+assert.equal(r.recibirPlato({tipo:"baozi-restaurant-gift-v1",dia:"2027-01-03",receta:"invalid"},date(2)),false);
+assert.deepEqual(JSON.parse(JSON.stringify(Restaurante.desdeObjeto(JSON.parse(JSON.stringify(r.aObjeto()))).prestigio)),JSON.parse(JSON.stringify(r.prestigio)));
+const q=Restaurante.desdeObjeto({version:3,fama:280});
+q.cerrarPrestigio({completo:true,cuenta:true,platos:[{receta:"arepa",nota:3},{receta:"arepa",nota:3}],ahora:date(0)});
+assert.equal(q.prestigio.firma.arepa,1);
+q.cerrarPrestigio({completo:true,cuenta:true,visita:"critico",notas:[1.1],platos:[],ahora:date(1)});
+assert.equal(q.prestigio.nivel,-1);
+assert.equal(q.visitaPrestigio(true),null);
+assert.equal(q.visitaPrestigio(false),null);
+assert.equal(armarDia(r.menu(),{fama:5,asientos:2}).length,9);
+for(let m=0;m<12;m++){assert.ok(temporadaRestaurante(new Date(2027,m,15)).platos.every(id=>recetaPorId(id)),m);}
+console.log("PASS: save compatibility, full day progression, permanent distinction, rewards, guests, seasonal menus, mastery deduplication, gifts and round-trip");

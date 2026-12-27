@@ -4860,6 +4860,7 @@ function abrirElRestaurante() {
     Musica.detener(.3);
     restaurante = abrirRestaurante(screenEl, {
         arte: arte,
+        clima: () => Clima.tipo(),
         sprite: (ojo, boca) => R.spriteCara(ojo, boca),
         cambiarCara: (el, ojo, boca) => R.cambiarCara(el, ojo, boca),
         sonar: n => Sonido.sonar(n),
