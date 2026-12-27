@@ -2035,17 +2035,17 @@ export const DECOR = [
     id: "farolitos",
     nombre: "Red lanterns",
     precio: 80,
-    arte: "tienda/deco_farolitos.png"
+    arte: "restaurante/deco_farolitos_local.png"
 }, {
     id: "bonsai",
     nombre: "Bonsai",
     precio: 60,
-    arte: "tienda/deco_bonsai.png"
+    arte: "restaurante/deco_bonsai_local.png"
 }, {
     id: "orquidea",
     nombre: "Orchid",
     precio: 70,
-    arte: "tienda/deco_orquidea.png"
+    arte: "restaurante/deco_orquidea_local.png"
 }, {
     id: "banderin",
     nombre: "Bunting",
@@ -2055,12 +2055,12 @@ export const DECOR = [
     id: "luces",
     nombre: "Fairy lights",
     precio: 100,
-    arte: "tienda/deco_luces.png"
+    arte: "restaurante/deco_luces_local.png"
 }, {
     id: "saco",
     nombre: "Coffee sack",
     precio: 60,
-    arte: "tienda/deco_saco.png"
+    arte: "restaurante/deco_saco_local.png"
 }, {
     id: "coplas",
     nombre: "Spring couplets",
@@ -2219,7 +2219,15 @@ function semilla(str) {
 
 export const DISTINCIONES = ["Hefang recommended","One Michelin star","Two Michelin stars","Three Michelin stars"];
 const VISITAS = ["chef","coleccionista","fotografo","habitual","comerciante"];
-const NOMBRES_VISITAS = {critico:"The quiet guest",chef:"Chef Sol",coleccionista:"Lina",fotografo:"Ming",habitual:"A familiar face",comerciante:"Auntie Mei"};
+const NOMBRES_VISITAS = {critico:"Mr. Lin",chef:"Chef Sol",coleccionista:"Lina",fotografo:"Ming",habitual:"A familiar face",comerciante:"Auntie Mei"};
+const PRESENTACIONES_VISITAS = {
+    critico:{titulo:"HEFANG FOOD CRITIC",texto:"Hello, chef. I'd love to see how you prepare your food. Take your time.",detalle:"A counted visit for the food guide. Your review arrives at closing."},
+    chef:{titulo:"TRAVELING CHEF",texto:"Hello! I brought a little recipe from my travels.",detalle:"A lovely meal may lead to a new recipe."},
+    coleccionista:{titulo:"SPECIAL COLLECTOR",texto:"I found something beautiful for a little shop like yours.",detalle:"Serve a lovely meal to receive a keepsake."},
+    fotografo:{titulo:"FOOD PHOTOGRAPHER",texto:"What a charming shop! May I take a picture after lunch?",detalle:"A postcard may join the shop journal."},
+    comerciante:{titulo:"TRAVELING MERCHANT",texto:"I have a little treasure from the old market.",detalle:"A good meal may reveal something new in Decorate."},
+    habitual:{titulo:"A FAMILIAR FACE",texto:"I'm back! I missed your cooking.",detalle:"A favorite dish for a familiar guest."}
+};
 const DIAS_CRITICO = [3,4,5];
 const NECESARIAS = [1,1,2,3];
 const MIN_DOMINIO = [0,3,6,9];
@@ -2844,7 +2852,8 @@ export function abrirRestaurante(contenedor, opts) {
         const prog = progresoFama(reg.fama);
         const cuenta = reg.cuentaHoy();
         const famaHud = `<span class="juego-chip rest-fama con-barra" id="rest-fama-card" title="Fame"><span class="rest-fama-estr">${estrellas(reg.estrellasFama(), 5)}</span><span class="rest-barra-fama"><i style="width:${prog ? Math.round(prog.f * 100) : 100}%"></i></span><small class="rest-fama-txt">${prog ? `${prog.puntos} / ${prog.hasta} to ${"★".repeat(prog.estrella + 1)}` : reg.prestigio.nivel<0?"Hefang · Prestige awaits":reg.prestigio.nivel===0?"Hefang recommended":"Michelin "+"✿".repeat(reg.prestigio.nivel)} · ${reg.relajado ? `<span class="rest-practica">RELAXED</span>` : cuenta ? `<span class="rest-cuenta">Today counts! ♥</span>` : `<span class="rest-practica">PRACTICE DAY</span>`}</small></span>`;
-        contenedor.innerHTML = `\n      <div class="pantalla-rest local">\n        ${frente(`<div class="rest-baozi-ventana">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>`)}\n        ${HTML_VOLVER}\n        ${hud(`${nombre.toUpperCase()}'S SHOP · DAY ${reg.turnos + 1}`, famaHud)}\n        ${u ? `<div class="rest-ultima" aria-live="polite"><b>Last time:</b> ${u.felices} happy customer${u.felices === 1 ? "" : "s"} · +${u.ganado}${u.resenas.length ? `<small>“${esc(u.resenas[0].texto)}” — ${esc(u.resenas[0].quien)}</small>` : ""}</div>` : ""}\n        <div class="rest-col izq compacta">\n          ${esp ? `<div class="papel rest-card rest-especial-mini"><div class="rest-sub">TODAY'S SPECIAL</div><div class="rest-especial">${imgPlato(esp)}<span>${esc(recetaPorId(esp).nombre)}<b>pays ×2</b></span></div></div>` : ""}\n          ${!u && reg.turnos === 0 ? `<div class="papel rest-card rest-bienvenida"><div class="rest-sub">WELCOME</div><small>Friends come with a ticket. Cook each dish step by step, at your own pace. Better dishes, happier customers.</small></div>` : ""}\n        </div>\n        <div class="rest-col der compacta">\n          ${mensaje ? `<div class="rest-aviso">${esc(mensaje)}</div>` : ""}\n          <button class="boton rest-abrir" id="btn-rest-abrir" type="button">Open the shop ♥</button>\n          <div class="rest-fila-botones">\n            <button class="boton boton-fantasma" id="btn-rest-libro" type="button">Recipes <small class="rest-cuantas">${menu.length}/${recetasVisibles().length}</small>${recetasVisibles().some(r => reg.sePuedeComprar(r.id)) ? `<span class="rest-nueva">NEW</span>` : ""}</button>\n            <button class="boton boton-fantasma" id="btn-rest-mejoras" type="button">Upgrades</button>\n            <button class="boton boton-fantasma" id="btn-rest-decor" type="button">Decorate</button>
+        contenedor.innerHTML = `\n      <div class="pantalla-rest local">\n        ${frente(`<div class="rest-baozi-ventana">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>`)}\n        ${HTML_VOLVER}\n        ${hud(`${nombre.toUpperCase()}'S SHOP · DAY ${reg.turnos + 1}`, famaHud)}\n        ${u ? `<div class="rest-ultima" aria-live="polite"><b>Last time:</b> ${u.felices} happy customer${u.felices === 1 ? "" : "s"} · +${u.ganado}${u.resenas.length ? `<small>“${esc(u.resenas[0].texto)}” — ${esc(u.resenas[0].quien)}</small>` : ""}</div>` : ""}\n        <div class="rest-col izq compacta">\n          ${reg.visitaPrestigio(cuenta)==="critico"?`<div class="papel rest-card rest-reserva"><div class="rest-sub">FOOD GUIDE</div><small>A special reservation today.</small></div>`:""}
+          ${esp ? `<div class="papel rest-card rest-especial-mini"><div class="rest-sub">TODAY'S SPECIAL</div><div class="rest-especial">${imgPlato(esp)}<span>${esc(recetaPorId(esp).nombre)}<b>pays ×2</b></span></div></div>` : ""}\n          ${!u && reg.turnos === 0 ? `<div class="papel rest-card rest-bienvenida"><div class="rest-sub">WELCOME</div><small>Friends come with a ticket. Cook each dish step by step, at your own pace. Better dishes, happier customers.</small></div>` : ""}\n        </div>\n        <div class="rest-col der compacta">\n          ${mensaje ? `<div class="rest-aviso">${esc(mensaje)}</div>` : ""}\n          <button class="boton rest-abrir" id="btn-rest-abrir" type="button">Open the shop ♥</button>\n          <div class="rest-fila-botones">\n            <button class="boton boton-fantasma" id="btn-rest-libro" type="button">Recipes <small class="rest-cuantas">${menu.length}/${recetasVisibles().length}</small>${recetasVisibles().some(r => reg.sePuedeComprar(r.id)) ? `<span class="rest-nueva">NEW</span>` : ""}</button>\n            <button class="boton boton-fantasma" id="btn-rest-mejoras" type="button">Upgrades</button>\n            <button class="boton boton-fantasma" id="btn-rest-decor" type="button">Decorate</button>
             <button class="rest-relajado ${reg.relajado ? "si" : ""}" id="btn-rest-relajado" type="button" aria-pressed="${reg.relajado}"><span class="rest-sw"><i></i></span>Relaxed</button>\n            <button class="boton boton-fantasma" id="btn-rest-album" type="button">Shop journal</button>\n          </div>\n        </div>\n      </div>`;
         blindarToques(contenedor.querySelector(".pantalla-rest"));
         cablearVolver(contenedor, () => vivo && alSalir());
@@ -3068,6 +3077,7 @@ export function abrirRestaurante(contenedor, opts) {
         reg.hoy.esp = (reg.hoy.esp || 0) + pedidos.filter(q => q.receta === esp).length;
         guardar();
         dia = {
+            visitaPresentada:false,
             pedidos: pedidos,
             i: 0,
             ganado: 0,
@@ -3081,12 +3091,34 @@ export function abrirRestaurante(contenedor, opts) {
         };
         cliente();
     }
+    function presentarVisita(p) {
+        const datos=PRESENTACIONES_VISITAS[p.visita];
+        const critico=p.visita==="critico";
+        const src=arte(p.quien.amigo?`npcs/npc_${p.quien.id}.png`:`restaurante/cliente_${p.quien.id}.png`);
+        contenedor.innerHTML=`<div class="pantalla-rest local servir rest-visita-pantalla ${critico?"rest-visita-critico":""}">
+            ${frente(`<div class="rest-baozi-ventana">${sprite("ojo_base_energia_alta.png","boca_base_feliz.png")}</div>`,`<div class="rest-sombra-cliente"></div><img class="rest-cliente-servido rest-visita-personaje" src="${src}" alt="${esc(p.quien.nombre)}" draggable="false">`)}
+            ${HTML_VOLVER}${hud(critico?"FOOD GUIDE VISIT":"SPECIAL GUEST")}
+            <div class="papel rest-resena rest-visita-carta" role="region" aria-label="${esc(datos.titulo)}">
+              <div class="rest-visita-encabezado"><span class="rest-visita-sello" aria-hidden="true">${critico?`<img src="${arte("restaurante/sello_guia.png")}" alt="">`:"♥"}</span><div class="rest-visita-rol">${esc(datos.titulo)}</div></div>
+              <b class="rest-visita-nombre">${esc(p.quien.nombre)}</b>
+              <div class="rest-resena-texto">“${esc(datos.texto)}”</div>
+              <small>${esc(datos.detalle)}</small>
+              <button class="boton" id="btn-rest-recibir-visita" type="button">Welcome ♥</button>
+            </div></div>`;
+        blindarToques(contenedor.querySelector(".pantalla-rest"));
+        cablearVolver(contenedor,()=>terminarDia(false));
+        sonar(critico?"hito":"hallazgo");if(critico)vibrar([25,60,25]);
+        contenedor.querySelector("#btn-rest-recibir-visita").addEventListener("click",()=>{
+            dia.visitaPresentada=true;sonar("tocar");cliente();
+        });
+    }
     function cliente() {
         const p = dia.pedidos[dia.i];
+        if(p.visita&&PRESENTACIONES_VISITAS[p.visita]&&!dia.visitaPresentada&&!PRUEBA)return presentarVisita(p);
         const r = recetaPorId(p.receta);
         p.notas = [];
         p.k = 0;
-        contenedor.innerHTML = `\n      <div class="pantalla-rest cocina">\n        ${HTML_VOLVER}\n        ${hud(PRUEBA ? `KITCHEN TEST · ${r.nombre.toUpperCase()}` : `DAY ${reg.turnos + 1} · CUSTOMER ${dia.i + 1} OF ${dia.pedidos.length}`)}\n        <div class="rest-pasos" id="rest-pasos">${r.pasos.map((x, k) => `<span class="rest-paso" data-k="${k}">${nombrePaso(x)}</span>`).join("")}</div>\n        <div class="rest-ticket">\n          <div class="rest-ticket-quien"><img src="${arte(p.quien.amigo ? `npcs/npc_${p.quien.id}.png` : `restaurante/cliente_${p.quien.id}.png`)}" alt="" draggable="false" /><span>${esc(p.quien.nombre)}<small>“${esc(p.frase)}”</small></span></div>\n          <div class="rest-ticket-plato">${dia.degustacion&&dia.i<3?`<small>COURSE ${dia.i+1}/3</small>`:""}${imgPlato(r.id)}<b>${esc(r.nombre)}</b>${p.receta === dia.especial ? `<span class="rest-tag">SPECIAL ×2</span>` : ""}</div>\n          <div class="rest-ticket-extras" id="rest-ticket-extras">${[ ...p.toppings || [], ...p.frutas || [], ...p.extras ].map(x => `<span><img src="${arte(`restaurante/extra_${x}.png`)}" alt="" draggable="false" />${esc(EXTRAS[x].nombre)}</span>`).join("") || `<span class="sin">plain, please</span>`}</div>\n          ${p.recordar ? `<div class="rest-recordar" id="rest-recordar">Remember this order! ♥</div>` : ""}\n        </div>\n        ${dia.combo ? `<div class="rest-combo">PERFECT ×${dia.combo}</div>` : ""}\n        <div class="rest-tabla" id="rest-tabla"></div>\n        <div class="rest-lado">\n          <div class="papel rest-card"><div class="rest-sub">THIS DISH</div><span class="rest-estr" id="rest-estr-plato">☆☆☆</span><small id="rest-notas-pasos"></small></div>\n          <button class="boton rest-accion oculto" id="rest-accion" type="button"></button>\n          <div class="rest-baozi" id="rest-baozi">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n        </div>\n        <div class="rest-ayuda" id="rest-ayuda"></div>\n        <button class="rest-como" id="btn-rest-como" type="button" aria-label="Show me how">${PLAY_SVG}<span>HOW?</span></button>\n      </div>`;
+        contenedor.innerHTML = `\n      <div class="pantalla-rest cocina">\n        ${HTML_VOLVER}\n        ${hud(PRUEBA ? `KITCHEN TEST · ${r.nombre.toUpperCase()}` : `DAY ${reg.turnos + 1} · CUSTOMER ${dia.i + 1} OF ${dia.pedidos.length}`)}\n        <div class="rest-pasos" id="rest-pasos">${r.pasos.map((x, k) => `<span class="rest-paso" data-k="${k}">${nombrePaso(x)}</span>`).join("")}</div>\n        <div class="rest-ticket ${p.visita==="critico"?"rest-ticket-critico":""}">\n          ${p.visita&&PRESENTACIONES_VISITAS[p.visita]?`<div class="rest-ticket-visita">${p.visita==="critico"?`<img src="${arte("restaurante/sello_guia.png")}" alt="">`:"♥ "}${esc(PRESENTACIONES_VISITAS[p.visita].titulo)}</div>`:""}\n          <div class="rest-ticket-quien"><img src="${arte(p.quien.amigo ? `npcs/npc_${p.quien.id}.png` : `restaurante/cliente_${p.quien.id}.png`)}" alt="" draggable="false" /><span>${esc(p.quien.nombre)}<small>“${esc(p.frase)}”</small></span></div>\n          <div class="rest-ticket-plato">${dia.degustacion&&dia.i<3?`<small>COURSE ${dia.i+1}/3</small>`:""}${imgPlato(r.id)}<b>${esc(r.nombre)}</b>${p.receta === dia.especial ? `<span class="rest-tag">SPECIAL ×2</span>` : ""}</div>\n          <div class="rest-ticket-extras" id="rest-ticket-extras">${[ ...p.toppings || [], ...p.frutas || [], ...p.extras ].map(x => `<span><img src="${arte(`restaurante/extra_${x}.png`)}" alt="" draggable="false" />${esc(EXTRAS[x].nombre)}</span>`).join("") || `<span class="sin">plain, please</span>`}</div>\n          ${p.recordar ? `<div class="rest-recordar" id="rest-recordar">Remember this order! ♥</div>` : ""}\n        </div>\n        ${dia.combo ? `<div class="rest-combo">PERFECT ×${dia.combo}</div>` : ""}\n        <div class="rest-tabla" id="rest-tabla"></div>\n        <div class="rest-lado">\n          <div class="papel rest-card"><div class="rest-sub">THIS DISH</div><span class="rest-estr" id="rest-estr-plato">☆☆☆</span><small id="rest-notas-pasos"></small></div>\n          <button class="boton rest-accion oculto" id="rest-accion" type="button"></button>\n          <div class="rest-baozi" id="rest-baozi">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n        </div>\n        <div class="rest-ayuda" id="rest-ayuda"></div>\n        <button class="rest-como" id="btn-rest-como" type="button" aria-label="Show me how">${PLAY_SVG}<span>HOW?</span></button>\n      </div>`;
         const area = contenedor.querySelector(".pantalla-rest");
         blindarToques(area);
         quitarPausa();
@@ -3437,9 +3469,10 @@ export function abrirRestaurante(contenedor, opts) {
         guardar();
         paso = null;
         const src = arte(p.quien.amigo ? `npcs/npc_${p.quien.id}_saludo.png` : `restaurante/cliente_${p.quien.id}_saludo.png`);
-        contenedor.innerHTML = `\n      <div class="pantalla-rest local servir">\n        ${frente(`<div class="rest-baozi-ventana entrega">${sprite(nv === 3 ? "ojo_especial_euforico.png" : "ojo_base_energia_alta.png", nv === 3 ? "boca_especial_euforico.png" : "boca_base_feliz.png")}</div>`, `${imgPlato(r.id, "rest-plato-servido")}<div class="rest-sombra-cliente"></div><img class="rest-cliente-servido" src="${src}" alt="" draggable="false" />`)}\n        ${HTML_VOLVER}\n        ${hud(PRUEBA ? `KITCHEN TEST · ${r.nombre.toUpperCase()}` : `DAY ${reg.turnos + 1} · CUSTOMER ${dia.i + 1} OF ${dia.pedidos.length}`)}\n        <div class="papel rest-resena">\n          <div class="rest-estr grande">${estrellasNota(e)}</div>\n          <div class="rest-resena-texto">“${esc(texto)}”<small>— ${esc(p.quien.nombre)}</small></div>\n          <div class="rest-fin-monedas">${moneda()}+${pago}</div>\n          ${esp || nv === 3 ? `<small class="rest-extra-pago">${[ esp ? "special ×2" : "", nv === 3 ? `+${3 + 2 * reg.nivel("propinas")} tip` : "", memoria ? "good memory +2" : "" ].filter(Boolean).join(" · ")}</small>` : ""}\n          ${combo ? `<div class="rest-combo-fin"><span class="rest-baila">${sprite("ojo_especial_euforico.png", "boca_especial_euforico.png")}</span><b>PERFECT ×${dia.combo}!</b><small>Baozi is dancing · +5</small></div>` : ""}\n          ${PRUEBA ? `<small class="rest-probar-notas">${esc(p.notas.map((x, k) => `${nombrePaso(r.pasos[k])[0]}${nombrePaso(r.pasos[k]).slice(1).toLowerCase()} ${x.toFixed(1)}`).join(" · "))}</small>` : ""}\n          <button class="boton" id="btn-rest-siguiente" type="button">${PRUEBA ? "Try another recipe" : dia.i + 1 < dia.pedidos.length ? "Next customer" : "Close the shop"}</button>\n        </div>\n      </div>`;
+        contenedor.innerHTML = `\n      <div class="pantalla-rest local servir">\n        ${frente(`<div class="rest-baozi-ventana entrega">${sprite(nv === 3 ? "ojo_especial_euforico.png" : "ojo_base_energia_alta.png", nv === 3 ? "boca_especial_euforico.png" : "boca_base_feliz.png")}</div>`, `${imgPlato(r.id, "rest-plato-servido")}<div class="rest-sombra-cliente"></div><img class="rest-cliente-servido" src="${src}" alt="" draggable="false" />`)}\n        ${HTML_VOLVER}\n        ${hud(PRUEBA ? `KITCHEN TEST · ${r.nombre.toUpperCase()}` : `DAY ${reg.turnos + 1} · CUSTOMER ${dia.i + 1} OF ${dia.pedidos.length}`)}\n        <div class="papel rest-resena ${p.visita==="critico"?"rest-resena-critico":""}">\n          ${p.visita==="critico"?`<div class="rest-visita-rol">FOOD GUIDE REVIEW</div>`:""}\n          <div class="rest-estr grande">${estrellasNota(e)}</div>\n          <div class="rest-resena-texto">“${esc(texto)}”<small>— ${esc(p.quien.nombre)}</small></div>\n          <div class="rest-fin-monedas">${moneda()}+${pago}</div>\n          ${esp || nv === 3 ? `<small class="rest-extra-pago">${[ esp ? "special ×2" : "", nv === 3 ? `+${3 + 2 * reg.nivel("propinas")} tip` : "", memoria ? "good memory +2" : "" ].filter(Boolean).join(" · ")}</small>` : ""}\n          ${p.visita==="critico"?`<small class="rest-review-pending">Your food guide review arrives at closing.</small>`:""}
+          ${combo ? `<div class="rest-combo-fin"><span class="rest-baila">${sprite("ojo_especial_euforico.png", "boca_especial_euforico.png")}</span><b>PERFECT ×${dia.combo}!</b><small>Baozi is dancing · +5</small></div>` : ""}\n          ${PRUEBA ? `<small class="rest-probar-notas">${esc(p.notas.map((x, k) => `${nombrePaso(r.pasos[k])[0]}${nombrePaso(r.pasos[k]).slice(1).toLowerCase()} ${x.toFixed(1)}`).join(" · "))}</small>` : ""}\n          <button class="boton" id="btn-rest-siguiente" type="button">${PRUEBA ? "Try another recipe" : dia.i + 1 < dia.pedidos.length ? "Next customer" : "Close the shop"}</button>\n        </div>\n      </div>`;
         blindarToques(contenedor.querySelector(".pantalla-rest"));
-        cablearVolver(contenedor, () => terminarDia(true));
+        cablearVolver(contenedor, () => terminarDia(dia.resenas.length===dia.pedidos.length));
         sonar(nv === 3 ? "hallazgo" : nv === 2 ? "hito" : "mimo");
         vibrar(nv === 3 ? [ 20, 40, 20 ] : 20);
         contenedor.querySelector("#btn-rest-siguiente").addEventListener("click", () => {
@@ -3456,6 +3489,7 @@ export function abrirRestaurante(contenedor, opts) {
         quitarPausa();
         const {ganado: ganado, felices: felices, resenas: resenas, cuenta: cuenta, famaAntes: famaAntes} = dia;
         const servidos = dia.resenas.length;
+        const nivelAntes=reg.prestigio.nivel, visita=dia.visita, notasVisita=dia.notasVisita||[];
         const mensajePrestigio=reg.cerrarPrestigio({completo,cuenta,visita:dia.visita,notas:dia.notasVisita,platos:dia.platos,momento:dia.momento,degustacion:dia.degustacion});
         dia = null;
         if (!servidos) return local();
@@ -3477,10 +3511,30 @@ export function abrirRestaurante(contenedor, opts) {
         contenedor.innerHTML = `\n      <div class="pantalla-rest local">\n        ${frente()}\n        ${hud("SHOP CLOSED")}\n        <div class="rest-fin">\n          <div class="papel rest-fin-carta">\n            <div class="rest-sub">${record ? "BEST DAY EVER!" : completo ? "WHAT A DAY!" : "CLOSED EARLY"}</div>\n            <div class="rest-fin-titulo">${felices} happy customer${felices === 1 ? "" : "s"}</div>\n            ${mensajePrestigio?`<div class="rest-fin-texto rest-prestigio-msg">${esc(mensajePrestigio)}</div>`:""}
             ${resenas[0] ? `<div class="rest-fin-texto">“${esc(resenas[0].texto)}” — ${esc(resenas[0].quien)}</div>` : ""}\n            <div class="rest-fin-texto">Fame ${estrellas(reg.estrellasFama(), 5)} · ${cuenta ? `${famaGanada >= 0 ? "+" : ""}${famaGanada} fame` : reg.relajado ? "relaxed day, no fame" : "practice day, no fame"}</div>\n            ${progresoFama(reg.fama) ? `<div class="rest-barra-fama"><i style="width:${Math.round(progresoFama(reg.fama).f * 100)}%"></i></div>` : ""}\n            ${paga !== ganado ? `<div class="rest-fin-texto"><small>The shop made ${ganado}, you keep ${paga} (one full day per day)</small></div>` : ""}\n            <div class="rest-fin-monedas">${moneda()}+${paga}</div>\n            <button class="boton" id="btn-rest-volver" type="button">Back to the shop</button>\n          </div>\n        </div>\n      </div>`;
         sonar(felices ? "hallazgo" : "mimo");
+        if(visita==="critico"&&mensajePrestigio)mostrarEvaluacion(mensajePrestigio,nivelAntes,notasVisita);
         contenedor.querySelector("#btn-rest-volver").addEventListener("click", () => {
             sonar("tocar");
             if (reg.carta) cartaCritico(); else local();
         });
+    }
+    function mostrarEvaluacion(mensaje,nivelAntes,notas) {
+        const nuevo=reg.prestigio.nivel>nivelAntes,nivel=reg.prestigio.nivel;
+        const media=notas.length?notas.reduce((a,b)=>a+b,0)/notas.length:0;
+        contenedor.insertAdjacentHTML("beforeend",`<div class="rest-carta rest-review-overlay" role="dialog" aria-modal="true" aria-label="Food guide review">
+          <div class="papel rest-carta-hoja rest-review-letter ${nuevo?"rest-review-award":""}">
+            <div class="rest-review-letterhead"><span>HEFANG FOOD GUIDE</span><img src="${arte("restaurante/sello_guia.png")}" alt=""></div>
+            <div class="rest-review-content"><img src="${arte(media>=2.3?"restaurante/cliente_critico_saludo.png":"restaurante/cliente_critico.png")}" alt="Mr. Lin"><div>
+              <div class="rest-sub">${nuevo?"A NEW DISTINCTION!":"YOUR CRITIC'S REVIEW"}</div>
+              <b>${nuevo?esc(DISTINCIONES[nivel]):"A letter from Mr. Lin"}</b>
+              <p>${esc(mensaje)}</p><small>Tasting score: ${media.toFixed(1)} / 3</small>
+            </div></div>
+            ${nuevo&&nivel>0?`<div class="rest-review-medal"><img src="${arte(`restaurante/placa_${nivel}.png`)}" alt="${esc(DISTINCIONES[nivel])}"><small>New plaque & recipe unlocked!</small></div>`:""}
+            <button class="boton" id="btn-rest-review-close" type="button">Keep in journal ♥</button>
+          </div></div>`);
+        const cerrar=contenedor.querySelector("#btn-rest-review-close");
+        if(nuevo){sonar("hallazgo");vibrar([30,45,30,45,55]);}
+        cerrar.addEventListener("click",()=>{sonar("tocar");contenedor.querySelector(".rest-review-overlay")?.remove();});
+        cerrar.focus?.();
     }
     const CARTAS = {
         2: "A little bird told me about the bao on Hefang Street. I came, I ate, I came back. Two stars, and climbing.",

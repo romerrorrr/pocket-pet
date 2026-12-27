@@ -7288,3 +7288,81 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 :is(:root[data-momento="amanecer"],:root[data-momento="atardecer"],:root[data-momento="noche"]) .rest-fachada-dia{display:none}
 :root[data-momento="amanecer"] .rest-fachada-amanecer,:root[data-momento="atardecer"] .rest-fachada-atardecer,:root[data-momento="noche"] .rest-fachada-noche{display:block}
 .rest-album-nav{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;gap:5px;}.rest-album-nav small{color:var(--papel);}
+
+/* Special restaurant visitors use the same cream paper, hard borders and fonts as the game. */
+.rest-reserva.papel { border-left:4px solid #af8c51; }
+.rest-reserva .rest-sub {color:#805636;}
+.rest-visita-encabezado { display:flex;align-items:center;gap:7px;padding-bottom:5px;border-bottom:2px solid #bda179;}
+.rest-visita-sello { display:grid;place-items:center;flex:none;width:26px;height:26px;background:#826b4d;color:#f9e4aa;border:2px solid var(--tinta);font-size:19px;font-family:var(--fuente-cuerpo); }
+.rest-visita-critico .rest-visita-sello {background:#7f403a;color:#ffe7a5;}
+.rest-visita-rol { font-family:var(--fuente-display);font-size:8px;line-height:1.55;color:#805637; }
+.rest-visita-nombre {font-family:var(--fuente-cuerpo);font-size:19px;line-height:1.1;}
+.rest-visita-carta.papel { border-top:4px solid #a78d58;gap:7px;max-height:calc(100% - var(--arr) - 65px);overflow:auto;}
+.rest-visita-critico .rest-visita-carta.papel {border-top-color:#8b493e;box-shadow:0 0 0 2px var(--tinta),4px 5px 0 1px rgba(0,0,0,.3),inset 0 0 0 2px #d9bd86;}
+.rest-visita-carta small {font-size:12px;line-height:1.25;}
+.rest-visita-personaje {height:47%;bottom:4%;left:30%;}
+.rest-ticket-visita {font-family:var(--fuente-display);font-size:7px;color:#754f35;line-height:1.4;background:#ebdbba;padding:4px; }
+.rest-ticket-critico {box-shadow:0 0 0 2px #795038,3px 4px 0 1px rgba(0,0,0,.3);}
+.rest-ticket-critico .rest-ticket-visita {background:#884b40;color:#fff0c8;}
+.rest-resena-critico {border-top:4px solid #884b40;}
+.rest-review-pending {font-size:11px;color:#795038;}
+.rest-review-letter.papel {max-height:calc(100% - 24px);overflow:auto;border:2px solid #a78a54;padding:12px 16px;gap:6px;}
+.rest-review-letterhead {display:flex;justify-content:space-between;align-items:center;background:#884b40;color:#fff0cf;padding:7px 8px;font-family:var(--fuente-display);font-size:9px;}
+.rest-review-letterhead span:last-child {font-size:17px;font-family:var(--fuente-cuerpo);}
+.rest-review-content {display:grid;grid-template-columns:65px minmax(0,1fr);gap:10px;align-items:center;text-align:left;}
+.rest-review-content img {width:65px;height:65px;image-rendering:pixelated;}
+.rest-review-content b {font-size:17px;display:block;margin:3px 0;}
+.rest-review-content p {font-size:13px;line-height:1.2;}
+.rest-review-medal {display:flex;align-items:center;justify-content:center;gap:8px;color:#795638;}
+.rest-review-medal img {width:57px;height:30px;image-rendering:pixelated;}
+.rest-review-award .rest-review-letterhead {background:#7e4239;}
+.rest-review-award .rest-review-medal img {animation:rest-award-shine 1s steps(4,end) 2;}
+@keyframes rest-award-shine {50%{filter:brightness(1.25)}}
+@media(prefers-reduced-motion:reduce){.rest-review-award .rest-review-medal img,.rest-visita-personaje{animation:none}}
+
+.rest-visita-sello img,.rest-review-letterhead img {width:18px;height:18px;image-rendering:pixelated;}
+.rest-ticket-visita img {width:12px;height:12px;vertical-align:middle;margin-right:4px;image-rendering:pixelated;}
+
+/* Restaurant-exclusive sprites, anchored to the 240 × 112 native pixel grid. */
+.rest-hefang .rest-deco-banderin { left: 21.2500%; top: 33.9286%; width: 37.9167%; bottom: auto; }
+.rest-hefang .rest-deco-farolitos { left: 61.6667%; top: 33.9286%; width: 24.1667%; bottom: auto; }
+.rest-hefang .rest-deco-luces { left: 32.5000%; top: 50.0000%; width: 29.1667%; bottom: auto; }
+.rest-hefang .rest-deco-bonsai { left: 11.6667%; top: 69.6429%; width: 7.9167%; bottom: auto; }
+.rest-hefang .rest-deco-orquidea { left: 2.5000%; top: 64.2857%; width: 7.0833%; bottom: auto; }
+.rest-hefang .rest-deco-saco { left: 30.0000%; top: 77.6786%; width: 7.5000%; bottom: auto; }
+.rest-hefang .rest-deco-copla-izq { left: 30.0000%; top: 51.7857%; width: 2.0833%; bottom: auto; }
+.rest-hefang .rest-deco-copla-der { left: 67.9167%; top: 51.7857%; width: 2.0833%; bottom: auto; }
+.rest-hefang .rest-deco-fu { left: 22.5000%; top: 64.2857%; width: 5.4167%; bottom: auto; }
+.rest-hefang .rest-deco-vaporeras { left: 33.3333%; top: 60.7143%; width: 6.6667%; bottom: auto; }
+.rest-hefang .rest-deco-chiva { left: 58.3333%; top: 62.5000%; width: 7.5000%; bottom: auto; }
+.rest-hefang .rest-deco-pizarra { left: 19.1667%; top: 76.7857%; width: 7.5000%; bottom: auto; }
+.rest-hefang .rest-deco-sombrero { left: 86.6667%; top: 62.5000%; width: 10.8333%; bottom: auto; }
+.rest-hefang .rest-deco-paraguas { left: 81.6667%; top: 76.7857%; width: 10.8333%; bottom: auto; }
+.rest-hefang .rest-deco-osmanto { left: 92.5000%; top: 75.0000%; width: 7.5000%; bottom: auto; }
+.rest-hefang .rest-deco-mesita { left: 65.8333%; top: 81.2500%; width: 14.1667%; bottom: auto; }
+.rest-hefang .rest-deco-campanilla { left: 15.0000%; top: 37.5000%; width: 3.7500%; bottom: auto; }
+.rest-hefang .rest-deco-ceramica_prestigio { left: 73.7500%; top: 53.5714%; width: 5.8333%; bottom: auto; }
+.rest-hefang .rest-deco-tetera_prestigio { left: 2.5000%; top: 49.1071%; width: 9.1667%; bottom: auto; }
+.rest-hefang .rest-deco-urracas { left: 58.3333%; top: 20.5357%; width: 17.0833%; bottom: auto; }
+.rest-hefang .rest-deco-guacamaya { left: 67.9167%; top: 19.6429%; width: 5.0000%; bottom: auto; }
+.rest-classic .rest-deco-banderin { width: 37.9167%; }
+.rest-classic .rest-deco-farolitos { width: 24.1667%; }
+.rest-classic .rest-deco-luces { width: 29.1667%; }
+.rest-classic .rest-deco-bonsai { width: 7.9167%; }
+.rest-classic .rest-deco-orquidea { width: 7.0833%; }
+.rest-classic .rest-deco-saco { width: 7.5000%; }
+.rest-classic .rest-deco-copla-izq { width: 2.0833%; }
+.rest-classic .rest-deco-copla-der { width: 2.0833%; }
+.rest-classic .rest-deco-fu { width: 5.4167%; }
+.rest-classic .rest-deco-vaporeras { width: 6.6667%; }
+.rest-classic .rest-deco-chiva { width: 7.5000%; }
+.rest-classic .rest-deco-pizarra { width: 7.5000%; }
+.rest-classic .rest-deco-sombrero { width: 10.8333%; }
+.rest-classic .rest-deco-paraguas { width: 10.8333%; }
+.rest-classic .rest-deco-osmanto { width: 7.5000%; }
+.rest-classic .rest-deco-mesita { width: 14.1667%; }
+.rest-classic .rest-deco-campanilla { width: 3.7500%; }
+.rest-classic .rest-deco-ceramica_prestigio { width: 5.8333%; }
+.rest-classic .rest-deco-tetera_prestigio { width: 9.1667%; }
+.rest-classic .rest-deco-urracas { width: 17.0833%; }
+.rest-classic .rest-deco-guacamaya { width: 5.0000%; }

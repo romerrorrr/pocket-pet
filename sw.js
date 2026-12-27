@@ -1,4 +1,4 @@
-const VERSION = "baozi-3407628cae";
+const VERSION = "baozi-de6921055e";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -1411,20 +1411,20 @@ const HASHES = {
     "./assets/pieza/vista_dia.png": "84131ce3a949",
     "./assets/pieza/vista_noche.png": "d71f452a2aab",
     "./assets/restaurante/cocina.png": "f7b2a034be59",
-    "./assets/restaurante/deco_aves.png": "245ea3911325",
-    "./assets/restaurante/deco_banderin_local.png": "6780b0abdb07",
-    "./assets/restaurante/deco_campanilla.png": "038565409345",
-    "./assets/restaurante/deco_chiva_local.png": "824c64d275d8",
-    "./assets/restaurante/deco_copla.png": "54f2ed523afa",
-    "./assets/restaurante/deco_fu.png": "55e297494485",
-    "./assets/restaurante/deco_guacamaya.png": "ce2d381cee0c",
-    "./assets/restaurante/deco_mesita.png": "425a1c436a1a",
-    "./assets/restaurante/deco_osmanto.png": "2316e18211f6",
-    "./assets/restaurante/deco_paraguas.png": "14fcf0da3261",
-    "./assets/restaurante/deco_pizarra.png": "5622d99c0fd1",
-    "./assets/restaurante/deco_sombrero.png": "436b00e7d48d",
-    "./assets/restaurante/deco_urracas.png": "60f3f0cee0a1",
-    "./assets/restaurante/deco_vaporeras.png": "ac310176c6c5",
+    "./assets/restaurante/deco_aves.png": "9c284d14dbea",
+    "./assets/restaurante/deco_banderin_local.png": "954218f0b6f7",
+    "./assets/restaurante/deco_campanilla.png": "6e18c4e9c2aa",
+    "./assets/restaurante/deco_chiva_local.png": "8f4667612e74",
+    "./assets/restaurante/deco_copla.png": "20827a120930",
+    "./assets/restaurante/deco_fu.png": "7025f5fa013e",
+    "./assets/restaurante/deco_guacamaya.png": "ec0d83d21a50",
+    "./assets/restaurante/deco_mesita.png": "15de09074aea",
+    "./assets/restaurante/deco_osmanto.png": "2e473b58c054",
+    "./assets/restaurante/deco_paraguas.png": "68e42ae6d7be",
+    "./assets/restaurante/deco_pizarra.png": "16dff8aecb45",
+    "./assets/restaurante/deco_sombrero.png": "13625e50cca2",
+    "./assets/restaurante/deco_urracas.png": "dbbd9f4578cf",
+    "./assets/restaurante/deco_vaporeras.png": "3427237030aa",
     "./assets/restaurante/extra_aguacate.png": "c4fe6c98c745",
     "./assets/restaurante/extra_aji.png": "6c76ad77fd1e",
     "./assets/restaurante/extra_alcaparras.png": "3ec90ce3e0af",
@@ -1687,7 +1687,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "c509d3c105cb",
+    "./css/style.css": "20107e5cf9fc",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "90e51bac66b6",
@@ -1744,7 +1744,7 @@ const HASHES = {
     "./js/pregunta.js": "75865efc6a8d",
     "./js/preguntas.js": "d05d83bc165f",
     "./js/render.js": "3a0ab6031ad2",
-    "./js/restaurante.js": "c8cbc1057a43",
+    "./js/restaurante.js": "bf476e4e39ca",
     "./js/sensores.js": "15eacf4f7fb2",
     "./js/sonido.js": "6f7dba1905ca",
     "./js/storage.js": "03ee1d9fe71d",
@@ -2036,31 +2036,37 @@ const HASHES = {
     "./assets/ui/col_meses.png": "6689361e61ee",
     "./assets/ui/col_palabras.png": "5bcbe93493d5",
     "./assets/ui/ico_campana.png": "17d9e46ff8f9",
-    "./assets/restaurante/cliente_chef.png": "7ef484245403",
-    "./assets/restaurante/cliente_chef_saludo.png": "6df7370eceaf",
-    "./assets/restaurante/cliente_coleccionista.png": "5aa6dcd9aee1",
-    "./assets/restaurante/cliente_coleccionista_saludo.png": "472740cc5f1f",
-    "./assets/restaurante/cliente_comerciante.png": "f05479d43d5d",
-    "./assets/restaurante/cliente_comerciante_saludo.png": "1f59f82c2d8c",
-    "./assets/restaurante/cliente_critico.png": "38be21a1bba3",
-    "./assets/restaurante/cliente_critico_saludo.png": "d59104dc50db",
-    "./assets/restaurante/cliente_fotografo.png": "3eb80b64a113",
-    "./assets/restaurante/cliente_fotografo_saludo.png": "e765e8ee1225",
+    "./assets/restaurante/cliente_chef.png": "e0457392e170",
+    "./assets/restaurante/cliente_chef_saludo.png": "dc960af9d099",
+    "./assets/restaurante/cliente_coleccionista.png": "bb27c7e537f7",
+    "./assets/restaurante/cliente_coleccionista_saludo.png": "3001f86ea25b",
+    "./assets/restaurante/cliente_comerciante.png": "ec110bf1081f",
+    "./assets/restaurante/cliente_comerciante_saludo.png": "81d64ae88603",
+    "./assets/restaurante/cliente_critico.png": "ead0e0c4213f",
+    "./assets/restaurante/cliente_critico_saludo.png": "686d48b7ddf8",
+    "./assets/restaurante/cliente_fotografo.png": "5e4006fe4a09",
+    "./assets/restaurante/cliente_fotografo_saludo.png": "ad59fea1062d",
     "./assets/restaurante/clima_rain.png": "bce242906b7a",
     "./assets/restaurante/clima_snow.png": "64ade448d49e",
-    "./assets/restaurante/deco_ceramica_prestigio.png": "ba9bb749c564",
-    "./assets/restaurante/deco_tetera_prestigio.png": "66c091139ba6",
-    "./assets/restaurante/fachada_hefang.png": "666220536035",
-    "./assets/restaurante/fachada_hefang_amanecer.png": "ec2cbd18856b",
-    "./assets/restaurante/fachada_hefang_atardecer.png": "c5f41ac636e1",
-    "./assets/restaurante/fachada_hefang_noche.png": "b668364f965a",
+    "./assets/restaurante/deco_ceramica_prestigio.png": "43390db32856",
+    "./assets/restaurante/deco_tetera_prestigio.png": "d38c1aab623b",
+    "./assets/restaurante/fachada_hefang.png": "fb8c63674972",
+    "./assets/restaurante/fachada_hefang_amanecer.png": "03c2ff0be7ae",
+    "./assets/restaurante/fachada_hefang_atardecer.png": "750528aacca4",
+    "./assets/restaurante/fachada_hefang_noche.png": "47cabd748799",
     "./assets/restaurante/placa_1.png": "4bdda35d8865",
     "./assets/restaurante/placa_2.png": "3b09f5cc2a13",
     "./assets/restaurante/placa_3.png": "0b1ed33ba94f",
     "./assets/restaurante/plato_arepa_dulce.png": "b945adee7e75",
     "./assets/restaurante/plato_bao_osmanto.png": "c7cbd9769585",
     "./assets/restaurante/plato_tangyuan_jardin.png": "92db7ee7642f",
-    "./assets/restaurante/plato_tinto_canela.png": "c471c6fd777b"
+    "./assets/restaurante/plato_tinto_canela.png": "c471c6fd777b",
+    "./assets/restaurante/sello_guia.png": "7bc19c3b1eb0",
+    "./assets/restaurante/deco_bonsai_local.png": "6ca476a22ffa",
+    "./assets/restaurante/deco_farolitos_local.png": "d4930e55eba2",
+    "./assets/restaurante/deco_luces_local.png": "b7541216c8c4",
+    "./assets/restaurante/deco_orquidea_local.png": "116a0671e75c",
+    "./assets/restaurante/deco_saco_local.png": "df9f1c4a513d"
 };
 
 const SHELL = [ "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/glifos.css", "./css/fondos.css", "./js/main.js", "./js/arte.js", "./js/config.js", "./js/oculto.js", "./js/tele.js", "./js/tele_canales.js", "./js/pregunta.js", "./js/dondeEstuvimos.js", "./js/mapaDia.js", "./js/corchoReal.js", "./js/visorMapa.js", "./js/fechas.js", "./js/fiestas.js", "./js/clips.js", "./js/preguntas.js", "./js/juegoComun.js", "./js/torre.js", "./js/tejo.js", "./js/petState.js", "./js/mundo.js", "./js/storage.js", "./js/gameController.js", "./js/render.js", "./js/sensores.js", "./js/actuadores.js", "./js/sonido.js", "./js/musica.js", "./js/diario.js", "./js/cartas.js", "./js/camara.js", "./js/lente.js", "./js/dialogo.js", "./js/final.js", "./js/escena.js", "./js/escena_datos.js", "./js/escena_cuarto_datos.js", "./js/costa.js", "./js/ventana.js", "./js/ventana_datos.js", "./js/ventana_cuartos_datos.js", "./js/pieza.js", "./js/pieza_datos.js", "./js/clima.js", "./js/director.js", "./js/despierto.js", "./js/personaje.js", "./js/personajes_datos.js", "./js/juego.js", "./js/mapa_final.js", "./js/amigos.js", "./js/grabacion.js", "./js/galeria.js", "./js/exportarFotos.js", "./js/zipFotos.js", "./js/tienda.js", "./js/decoEspacios.js", "./js/recordatorios.js", "./js/deseos.js", "./js/pesca.js", "./js/jardin.js", "./js/estiloDiario.js", "./js/decorar.js", "./js/palabras.js", "./js/album.js", "./js/nuestroMes.js", "./js/restaurante.js", "./js/cocina.js", "./js/coccion.js", "./js/pixelar.js", "./js/gestos.js", "./js/faroles.js", "./icons/mochi-192.png", "./icons/mochi-512.png", "./js/fiesta_datos.js", "./js/fiesta_pieza.js", "./js/fiesta_escena.js", "./js/fiesta_co.js", "./js/rana.js", "./js/libro.js", "./js/fotoDia.js", "./js/gestos_v114.js", "./js/gestos_v115c.js", "./js/gestos_v115a.js", "./js/gestos_v115b.js", "./js/nuestroCuarto.js", "./js/ambiente.js", "./js/nuestroCatalogo.js", "./js/semanal.js", "./js/libroColeccion.js", "./js/pecesNuevos.js", "./js/guiones.js", "./js/lecciones.js", "./js/climaAfuera.js", "./js/ensenar.js", "./css/lugares.css", "./js/previa.js", "./js/bar.js", "./js/barArte.js", "./js/cocteles.js", "./js/retos.js", "./js/torreCielo.js", "./js/mascotas.js", "./js/mascotaVista.js" ];
@@ -2072,6 +2078,9 @@ ARTE.push(...["./assets/cuarto2/observatorio_ventana.png", "./assets/cuarto2/obs
 ARTE.push(...["./assets/cuarto2/libreria_fichero.png", "./assets/cuarto2/libreria_librero.png", "./assets/cuarto2/libreria_ventana.png", "./assets/cuarto2/libreria_ventana_amanecer.png", "./assets/cuarto2/libreria_ventana_atardecer.png", "./assets/cuarto2/libreria_ventana_noche.png", "./assets/cuarto2/pared_libreria.png", "./assets/cuarto2/piso_libreria.png", "./assets/cuarto2/zocalo_libreria.png", "./assets/encuentro/libreria_amanecer.png", "./assets/encuentro/libreria_atardecer.png", "./assets/encuentro/libreria_dia.png", "./assets/encuentro/libreria_noche.png", "./assets/encuentro/libreria_vidrio.png", "./assets/jardin/balcon_libreria_amanecer.png", "./assets/jardin/balcon_libreria_atardecer.png", "./assets/jardin/balcon_libreria_dia.png", "./assets/jardin/balcon_libreria_noche.png", "./assets/jardin/vidrio_libreria.png", "./assets/pieza/libreria/balde.png", "./assets/pieza/libreria/botiquin.png", "./assets/pieza/libreria/calendario.png", "./assets/pieza/libreria/camara.png", "./assets/pieza/libreria/cielo_amanecer.png", "./assets/pieza/libreria/cielo_atardecer.png", "./assets/pieza/libreria/cielo_dia.png", "./assets/pieza/libreria/cielo_noche.png", "./assets/pieza/libreria/corcho.png", "./assets/pieza/libreria/cortinas.png", "./assets/pieza/libreria/farol.png", "./assets/pieza/libreria/farol_apagado.png", "./assets/pieza/libreria/fondo.png", "./assets/pieza/libreria/heladera.png", "./assets/pieza/libreria/heladera_adentro.png", "./assets/pieza/libreria/mesita.png", "./assets/pieza/libreria/radio.png", "./assets/pieza/libreria/radio_apagada.png", "./assets/pieza/libreria/reloj.png", "./assets/pieza/libreria/tele.png", "./assets/pieza/libreria/ventana/cerca_amanecer.png", "./assets/pieza/libreria/ventana/cerca_atardecer.png", "./assets/pieza/libreria/ventana/cerca_dia.png", "./assets/pieza/libreria/ventana/cerca_noche.png", "./assets/pieza/libreria/ventana/cielo_amanecer.png", "./assets/pieza/libreria/ventana/cielo_atardecer.png", "./assets/pieza/libreria/ventana/cielo_dia.png", "./assets/pieza/libreria/ventana/cielo_noche.png", "./assets/pieza/libreria/ventana/lejos_amanecer.png", "./assets/pieza/libreria/ventana/lejos_atardecer.png", "./assets/pieza/libreria/ventana/lejos_dia.png", "./assets/pieza/libreria/ventana/lejos_noche.png", "./assets/pieza/libreria/ventana/medio_amanecer.png", "./assets/pieza/libreria/ventana/medio_atardecer.png", "./assets/pieza/libreria/ventana/medio_dia.png", "./assets/pieza/libreria/ventana/medio_noche.png", "./assets/pieza/libreria/vista_amanecer.png", "./assets/pieza/libreria/vista_atardecer.png", "./assets/pieza/libreria/vista_dia.png", "./assets/pieza/libreria/vista_noche.png", "./assets/tienda/cuarto_libreria.png"]);
 ARTE.push(...["./assets/ui/col_cartas.png", "./assets/ui/col_meses.png", "./assets/ui/col_palabras.png", "./assets/ui/ico_campana.png"]);
 ARTE.push(...["./assets/restaurante/cliente_chef.png", "./assets/restaurante/cliente_chef_saludo.png", "./assets/restaurante/cliente_coleccionista.png", "./assets/restaurante/cliente_coleccionista_saludo.png", "./assets/restaurante/cliente_comerciante.png", "./assets/restaurante/cliente_comerciante_saludo.png", "./assets/restaurante/cliente_critico.png", "./assets/restaurante/cliente_critico_saludo.png", "./assets/restaurante/cliente_fotografo.png", "./assets/restaurante/cliente_fotografo_saludo.png", "./assets/restaurante/clima_rain.png", "./assets/restaurante/clima_snow.png", "./assets/restaurante/deco_ceramica_prestigio.png", "./assets/restaurante/deco_tetera_prestigio.png", "./assets/restaurante/fachada_hefang.png", "./assets/restaurante/fachada_hefang_amanecer.png", "./assets/restaurante/fachada_hefang_atardecer.png", "./assets/restaurante/fachada_hefang_noche.png", "./assets/restaurante/placa_1.png", "./assets/restaurante/placa_2.png", "./assets/restaurante/placa_3.png", "./assets/restaurante/plato_arepa_dulce.png", "./assets/restaurante/plato_bao_osmanto.png", "./assets/restaurante/plato_tangyuan_jardin.png", "./assets/restaurante/plato_tinto_canela.png"]);
+ARTE.push(...["./assets/restaurante/sello_guia.png"]);
+
+ARTE.push(...["./assets/restaurante/deco_bonsai_local.png", "./assets/restaurante/deco_farolitos_local.png", "./assets/restaurante/deco_luces_local.png", "./assets/restaurante/deco_orquidea_local.png", "./assets/restaurante/deco_saco_local.png"]);
 
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 

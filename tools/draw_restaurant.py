@@ -9,6 +9,7 @@ def palette(c,m,inside=False):
     else: f,o={'dia':(1,(0,0,0)),'amanecer':(.87,(15,4,6)),'atardecer':(.83,(20,4,0)),'noche':(.48,(4,6,27))}[m]
     return tuple(max(0,min(255,int(x*f+y))) for x,y in zip(v,o))
 for m in ('dia','amanecer','atardecer','noche'):
+    rng=random.Random(28)
     suffix='' if m=='dia' else '_'+m
     im=Image.open(root/('fachada'+suffix+'.png')).convert('RGB'); d=ImageDraw.Draw(im)
     def r(x,y,w,h,c,inside=False): d.rectangle((x,y,x+w-1,y+h-1),fill=palette(c,m,inside))
@@ -40,14 +41,26 @@ for m in ('dia','amanecer','atardecer','noche'):
         x=rng.randrange(42,197); y=rng.randrange(39,89); r(x,y,1,1,'cbba9e')
     for x in (40,72,166,196):
         r(x,36,5,60,'604336');r(x+1,36,1,60,'8d6248')
-    # Roof swept upward at corners; rows of staggered tiles.
-    poly([(31,29),(41,32),(52,26),(61,22),(177,22),(188,26),(199,32),(209,29),(203,39),(37,39)],'3d3e40')
-    poly([(34,30),(44,32),(59,24),(180,24),(195,32),(205,30),(200,36),(40,36)],'55565a')
-    for yy,left,right in [(25,60,180),(28,53,188),(31,47,194),(34,40,201)]:
-        r(left,yy,right-left,1,'76736e')
-        for x in range(left+(yy%2)*2,right-1,5):r(x,yy+1,1,2,'373b40')
-    r(57,22,126,2,'555458');r(63,20,114,2,'45454a')
-    r(38,38,164,2,'40302c');r(42,40,156,2,'8d6044')
+    # Jiangnan roof with layered slate tiles, raised ridge ends and exposed bracket work.
+    poly([(28,27),(33,30),(42,30),(51,25),(60,21),(179,21),(189,25),(198,30),(207,30),(212,27),(207,34),(201,37),(39,37),(33,34)],'343a40')
+    poly([(33,29),(43,31),(53,26),(62,23),(177,23),(187,26),(197,31),(207,29),(200,35),(40,35)],'58646b')
+    for j,(yy,left,right) in enumerate([(24,62,178),(27,54,186),(30,47,193),(33,40,200)]):
+        r(left,yy,right-left,1,'788087')
+        for x in range(left+(j%2)*3,right-2,6):
+            r(x,yy+1,4,1,'606971');r(x+4,yy,1,3,'3b444b');r(x,yy+2,4,1,'4f5960')
+    poly([(57,22),(57,19),(53,16),(55,16),(62,20),(178,20),(185,16),(187,16),(183,19),(183,22)],'454c52')
+    r(62,19,116,1,'85827a');r(62,21,116,1,'34373c')
+    for x in (57,179):
+        r(x,18,3,2,'757c7d');r(x+1,17,2,1,'58636a')
+    r(37,36,166,2,'30343a')
+    for x in range(40,200,5):
+        r(x,36,3,1,'777b79');r(x+1,37,2,1,'565b60')
+    r(40,38,160,3,'4f382e');r(42,39,156,1,'946b47')
+    # Ornate bracket ends above each wooden column
+    for x in (44,71,168,195):
+        r(x-3,40,7,2,'795037');r(x-2,42,5,2,'a77a4d');r(x-1,44,3,2,'5b4132')
+    for x in range(79,163,8):
+        r(x,41,5,1,'a37b54');r(x+1,42,3,1,'624536')
     # Entrance, teal wood panels and noren
     r(46,45,23,46,'644b3d');r(48,47,19,43,'3a4e4b')
     r(50,49,15,23,'34403c')
@@ -101,64 +114,199 @@ for m in ('dia','amanecer','atardecer','noche'):
                 if dx+xx<239:r(xx+dx,yy,3,1,'c2b29b')
     # engraved medallion on the door, no text baked into the art
     r(50,66,15,2,'34463f')
+    # Wood grain and inlay on the door and counter.
+    for yy in (75,83):
+        r(52,yy+1,11,3,'345b57');r(53,yy+1,9,1,'709185')
+        r(55,yy+2,5,1,'97aea0')
+    r(49,65,18,1,'cca474');r(50,67,16,1,'7b9f90')
+    for x in range(81,164,14):
+        r(x+2,87,6,1,'c09461');r(x+2,89,6,1,'6e4a38')
+        r(x+5,88,1,1,'d1ad76')
+    # Recessed kitchen with tilework, a back wall and a darker rim to show the depth.
+    r(79,58,85,4,'745039',True);r(80,62,83,17,'ad895f',True)
+    for yy in (65,71,77):
+        r(82,yy,79,1,'c6a67b',True)
+        for xx in range(82+(yy%2)*3,160,7):r(xx,yy+1,1,4,'96754f',True)
+    r(80,61,2,19,'5a4235',True);r(161,61,2,19,'715139',True)
+    r(82,63,2,17,'d5b27e',True);r(158,63,2,17,'bf9768',True)
+    # Back shelves at the edges, allowing the pet's face to remain clear.
+    for xx in (84,142):
+        r(xx,68,16,2,'765039',True);r(xx,68,16,1,'d0a16a',True)
+    for xx,jar in ((84,'c5b1a0'),(89,'a99372'),(94,'b77c50'),(142,'bd9972'),(147,'cbba91'),(153,'9b8c6f')):
+        r(xx,64,4,4,jar,True);r(xx+1,63,2,1,'e7d0a2',True);r(xx,67,4,1,'735942',True)
+    # Layered kitchen shelves, small bowls, jars and a copper tea urn.
+    r(80,59,83,1,'7c573c',True)
+    for x in (85,97,141,153):
+        r(x,62,4,1,'f3dfae',True);r(x+1,63,2,2,'ac804b',True)
+    for x in (96,144):
+        r(x,73,5,4,'6d4a35',True);r(x+1,72,3,1,'d0a064',True);r(x+1,73,1,3,'bc8e54',True)
+    r(79,80,85,2,'edc28c',True);r(79,82,85,1,'7b5538')
+    # Fabric doorway panels: cream stitched border, a tiny steaming bowl motif.
+    for xx in (49,59):
+        r(xx,51,8,13,'6c8c80');r(xx,51,8,1,'b7c4aa')
+        r(xx,62,8,1,'b3b69c');r(xx+7,52,1,11,'41665f')
+        r(xx+1,57,5,1,'e8d6ad');r(xx+2,58,3,1,'e8d6ad')
+        r(xx+3,55,1,1,'e8d6ad');r(xx+4,54,1,1,'e8d6ad')
+    # A deeper sign frame, raised gold corners, simple carved ornament at each end.
+    r(90,44,59,13,'573c30');r(92,45,55,11,'b18a58')
+    r(94,47,51,7,'3d3229');r(95,48,49,5,'4c392a')
+    for x in (92,144):
+        r(x,46,2,2,'e0bd7c');r(x,53,2,2,'d4ab6b')
+    # Side buildings: exposed brick set into plaster, timber window ledges.
+    for ox in (0,201):
+        for x,y,w in [(ox+2,41,7),(ox+25,43,8),(ox+6,91,8),(ox+28,86,5)]:
+            r(x,y,w,2,'b5a48c');r(x+1,y, max(1,w-2),1,'e4d7bc')
+        for yy in (74,84,92):
+            r(ox,yy,39,1,'8d8277')
+            for xx in range(ox+(yy%5),ox+38,8): r(xx,yy+1,1,3,'b6aa96')
+    # Recessed window sills; the purchased kettle and vase sit on these ledges.
+    r(3,70,28,2,'98785a');r(4,70,26,1,'cfb18a')
+    r(171,78,25,2,'815f43');r(172,78,23,1,'c8a471')
+    # A little diagonal cobblestone edging and shadows under the shop.
+    for x in range(3,238,9):
+        r(x,103,6,1,'91887d');r(x+3,107,5,1,'c1b5a2')
+        if x%3==0:r(x,108,1,3,'80776d')
     # step and street, preserve pavement perspective
     r(38,96,164,3,'b2a18c');r(37,99,166,2,'877a6b')
     # subtle stone segmentation
     for x in range(42,202,15):r(x,96,1,3,'85776b')
     im.save(root/('fachada_hefang'+suffix+'.png'))
-# Original NPCs use black one-pixel outlines and broad solid forms, 80px canvas.
+# Individual native 80px portraits, 1px contours and limited local palettes.
 def guest(kind,smile):
     im=Image.new('RGBA',(80,80));d=ImageDraw.Draw(im)
-    ink='#191510'; skin,shadow,coat,lapel={
-        'critico':('#b5b3ad','#888781','#597064','#9aaf9f'),
-        'chef':('#e2b58b','#ba886a','#d9d0b9','#a7654f'),
-        'coleccionista':('#ceb08b','#a1866b','#6c7897','#a9b7c4'),
-        'fotografo':('#bba68e','#98806b','#92704d','#c9af78'),
-        'comerciante':('#d5a475','#aa7758','#955748','#d1aa6d'),
-    }[kind]
-    def poly(p,c):d.polygon(p,fill=c,outline=ink)
+    ink='#211b19'
+    def poly(p,c,line=ink):d.polygon(p,fill=c,outline=line)
     def rect(x,y,w,h,c):d.rectangle((x,y,x+w-1,y+h-1),fill=c)
-    poly([(29,50),(51,50),(58,58),(63,73),(62,79),(17,79),(17,72),(22,58)],coat)
-    poly([(29,52),(38,61),(31,68),(26,57)],lapel);poly([(51,52),(42,61),(49,68),(54,57)],lapel)
-    rect(38,61,4,19,'#e3d9c5');rect(39,67,2,2,ink);rect(39,73,2,2,ink)
-    if kind=="critico":
-        poly([(24,39),(20,16),(23,10),(37,22),(45,22),(57,10),(60,15),(58,39),(53,49),(44,54),(34,54),(25,48)],skin)
-        d.polygon([(23,16),(26,17),(32,24),(25,26)],fill=shadow);d.polygon([(56,16),(48,25),(55,26)],fill=shadow)
-    elif kind=="chef":
-        d.ellipse((18,19,62,54),fill=skin,outline=ink)
-        d.ellipse((15,29,25,43),fill=shadow,outline=ink);d.ellipse((55,29,65,43),fill=shadow,outline=ink)
-    elif kind=="fotografo":
-        skin="#95ae78";shadow="#688755"
-        poly([(21,41),(19,32),(24,23),(28,19),(35,19),(39,25),(44,25),(48,19),(55,19),(61,26),(61,41),(55,49),(46,54),(34,54),(24,49)],skin)
-    elif kind=="coleccionista":
-        d.ellipse((18,13,32,29),fill=shadow,outline=ink);d.ellipse((49,13,63,29),fill=shadow,outline=ink)
-        d.ellipse((20,21,60,55),fill=skin,outline=ink)
-        d.polygon([(24,29),(35,29),(40,35),(36,41),(25,39)],fill="#806853")
-        d.polygon([(56,29),(45,29),(40,35),(44,41),(55,39)],fill="#806853")
-    else:
-        skin="#e2dac8";shadow="#b8b0a2"
-        d.ellipse((16,14,31,29),fill="#48423c",outline=ink);d.ellipse((49,14,64,29),fill="#48423c",outline=ink)
-        d.ellipse((20,20,60,55),fill=skin,outline=ink)
-        d.ellipse((27,29,38,42),fill="#51483f");d.ellipse((43,29,54,42),fill="#51483f")
-    rect(26,43,3,5,shadow);rect(50,48,3,3,shadow)
-    for x in (30,45):
-        if kind=='critico':
-            d.rectangle((x-3,31,x+7,40),outline=ink,fill='#d8d7ca');rect(x+1,33,3,5,ink)
-        else:rect(x+1,33,4,6,ink);rect(x+1,33,1,1,'#fff5e3')
-    if kind=='critico':rect(38,34,4,2,ink)
-    rect(38,42,4,2,'#6d504a');rect(39,44,2,2,ink)
-    if smile:rect(36,47,8,1,ink);rect(37,48,6,2,'#a26257')
-    else:rect(37,47,6,1,ink)
-    if kind=='chef':
-        poly([(22,25),(23,17),(19,14),(19,8),(25,4),(32,5),(40,2),(47,5),(55,4),(61,8),(61,15),(57,18),(57,25)],'#f0e5cf');rect(24,22,33,2,'#b4a996')
-    elif kind=='critico':
-        poly([(20,66),(34,63),(37,76),(24,79)],'#594139');rect(23,66,10,1,'#d9b884')
-    elif kind=='fotografo':
-        d.rectangle((30,63,49,74),fill='#514942',outline=ink);d.ellipse((37,65,45,72),fill='#94a9b3',outline=ink);rect(32,64,4,2,'#d8c6a2')
+    def ell(x,y,w,h,c,line=None):d.ellipse((x,y,x+w-1,y+h-1),fill=c,outline=line)
+    def line(p,c,w=1):d.line(p,fill=c,width=w)
+    def eye(x,y,c='#2c2725'):
+        rect(x,y,4,5,c);rect(x,y,1,1,'#fbf0d7')
+        rect(x+1,y+5,2,1,c)
+    def mouth(x,y):
+        rect(x-2,y,5,1,ink)
+        if smile: rect(x-1,y+1,3,1,'#bc766b');rect(x,y+2,1,1,ink)
+    if kind=='critico':
+        # An upright grey cat in a tailored moss-green overcoat and a wine scarf.
+        poly([(28,48),(52,48),(61,56),(65,69),(63,78),(17,78),(15,69),(20,56)],'#526b61')
+        poly([(20,58),(27,57),(31,68),(25,77),(17,77),(16,69)],'#3d514c')
+        poly([(53,52),(59,56),(64,69),(62,77),(54,77),(52,61)],'#3d514c')
+        poly([(29,50),(40,61),(50,50),(54,57),(47,67),(40,64),(33,67),(26,57)],'#a0afa0')
+        poly([(32,54),(40,57),(49,53),(48,60),(43,64),(44,77),(38,77),(38,63),(33,61)],'#865755')
+        line([(34,57),(40,60),(46,57)],'#bb8074');rect(39,65,3,10,'#ad746a')
+        for y in (67,73):rect(46,y,2,2,'#d3b174')
+        rect(22,70,7,1,'#99aa90')
+        poly([(25,44),(22,31),(21,15),(24,10),(35,21),(45,21),(57,10),(60,14),(59,33),(55,45),(48,52),(35,53),(27,49)],'#b8b6b0')
+        poly([(22,15),(26,17),(31,24),(24,27)],'#8b8583',None);poly([(57,15),(50,23),(57,26)],'#8b8583',None)
+        poly([(22,32),(26,30),(28,40),(33,48),(39,52),(34,52),(28,48),(25,43)],'#91908a',None)
+        poly([(28,25),(32,24),(35,28),(31,29)],'#d7d4c9',None)
+        line([(38,22),(39,27),(40,28)],'#817f7c');line([(47,23),(45,27)],'#84827d')
+        for x in (28,44):
+            poly([(x,31),(x+8,31),(x+10,33),(x+10,38),(x+8,40),(x,40),(x-2,38),(x-2,33)],'#e1dfd0','#3e3833')
+            rect(x+2,33,3,4,'#272827');rect(x+2,33,1,1,'#fff5df');rect(x-1,32,2,1,'#f7eed8')
+        rect(38,34,5,2,'#55483c')
+        ell(31,41,18,10,'#ded7c9');rect(38,42,4,2,'#755553');rect(39,44,2,1,ink);mouth(40,47)
+        for x in (26,49):line([(x,42),(x+4,43)],'#777670');line([(x,45),(x+4,45)],'#777670')
+        # pocket notebook with brass clasp and pencil, held in one paw
+        poly([(23,63),(35,60),(41,73),(28,77)],'#58443b')
+        poly([(25,63),(34,61),(38,73),(28,75)],'#e5cba0',None)
+        poly([(23,63),(32,62),(37,74),(28,77)],'#826044')
+        line([(26,65),(33,64)],'#c6a476');line([(28,68),(33,67)],'#ae8a5c')
+        rect(35,69,3,2,'#d3b06a');line([(34,62),(40,71)],'#ad7546');rect(38,69,2,2,'#e2c38c')
+        ell(18,67,7,7,'#aaa6a0',ink)
+        # watch chain on the opposite lapel
+        line([(50,64),(51,67),(54,69),(57,67)],'#d9b87a');rect(54,69,2,2,'#ceb16d')
+    elif kind=='chef':
+        # Capybara-like chef with broad muzzle, folded hat, neckerchief and apron.
+        poly([(25,48),(54,48),(61,55),(64,75),(59,78),(20,78),(16,73),(20,56)],'#e5ddc7')
+        poly([(19,57),(25,55),(29,75),(20,77),(17,73)],'#b5ad9d',None)
+        poly([(52,52),(58,56),(63,73),(59,77),(53,76)],'#c7bea9',None)
+        poly([(31,53),(48,53),(47,59),(40,63),(33,59)],'#a45b4b')
+        rect(39,59,3,8,'#bd7761');rect(39,66,2,1,'#7c483f')
+        poly([(27,61),(51,61),(55,77),(25,77)],'#b9c8ba','#746c5b')
+        rect(29,63,20,2,'#d8ded0');rect(32,68,15,7,'#8ea89a');rect(33,69,13,1,'#d1dccc')
+        for y in (60,66):rect(23,y,2,2,'#947f68')
+        # rounded warm fur, tiny ears and square nose
+        ell(18,24,44,31,'#d5a77e',ink);ell(15,27,11,13,'#a87960',ink);ell(55,27,11,13,'#a87960',ink)
+        ell(18,30,6,7,'#d5a188');ell(57,30,6,7,'#d5a188')
+        poly([(21,34),(24,38),(26,47),(32,52),(41,54),(31,54),(24,50),(20,44)],'#b18162',None)
+        ell(27,37,27,16,'#e9c6a2');eye(29,31);eye(47,31)
+        rect(35,28,4,1,'#987252');rect(46,28,4,1,'#987252')
+        poly([(36,40),(44,40),(45,43),(42,46),(38,46),(35,43)],'#78513c')
+        rect(36,40,5,1,'#ad8061');mouth(40,48)
+        rect(25,43,3,1,'#cd967e');rect(52,43,3,1,'#cd967e')
+        poly([(22,25),(23,18),(18,14),(18,9),(22,5),(31,5),(36,2),(44,2),(49,5),(57,5),(62,10),(62,15),(57,19),(57,25)],'#f1e9d3')
+        poly([(20,10),(22,14),(27,16),(27,21),(54,21),(59,13),(59,17),(56,20),(56,24),(23,24),(23,18),(19,15)],'#c9c4b4',None)
+        for xx in (30,40,50):line([(xx,7),(xx-2,12),(xx,17)],'#d6cfbe')
+        rect(23,23,34,2,'#ad9d84');rect(25,24,30,1,'#e0d5bd')
+        # wooden tasting spoon
+        ell(51,60,10,12,'#9e754e',ink);ell(53,62,6,7,'#c4935d');line([(53,69),(48,77)],'#65472f',3)
+        ell(48,69,7,7,'#d8ac84',ink)
     elif kind=='coleccionista':
-        poly([(52,62),(59,65),(60,76),(50,77),(47,67)],'#a56d47')
+        # Raccoon, indigo cardigan, patterned scarf, gift wrapped in cloth.
+        poly([(25,48),(53,48),(62,59),(63,75),(57,78),(19,78),(16,71),(20,58)],'#62758f')
+        poly([(19,61),(25,56),(29,68),(25,77),(18,76),(17,70)],'#455a74',None)
+        poly([(54,54),(61,59),(62,75),(55,78),(52,67)],'#41566f',None)
+        poly([(27,52),(39,57),(52,51),(55,57),(47,64),(42,60),(42,77),(35,77),(34,64),(28,61)],'#bf9f72')
+        for x,y in [(31,55),(47,55),(36,59),(39,64),(38,71)]:rect(x,y,2,2,'#e9d4a5')
+        ell(18,13,15,17,'#8e7868',ink);ell(48,13,15,17,'#8e7868',ink);ell(21,16,9,10,'#d1b49a');ell(51,16,9,10,'#d1b49a')
+        poly([(21,32),(24,25),(32,20),(46,20),(56,26),(60,35),(57,46),(50,52),(30,54),(23,46)],'#bba28b')
+        poly([(23,29),(31,27),(38,31),(39,36),(35,41),(25,40),(21,36)],'#665b58',None)
+        poly([(57,29),(49,27),(42,31),(41,36),(45,41),(55,40),(59,36)],'#665b58',None)
+        poly([(27,41),(32,37),(40,39),(48,37),(53,42),(49,50),(40,53),(31,50)],'#ecdec5',None)
+        eye(29,32);eye(47,32);rect(30,32,2,1,'#fff3da');rect(47,32,2,1,'#fff3da')
+        poly([(36,42),(44,42),(43,45),(40,47),(36,45)],'#4e3e38');mouth(40,48)
+        line([(30,23),(33,22),(35,25)],'#e2c7ac');line([(25,45),(28,47)],'#977c69')
+        # wrapped ceramic parcel with knot, held close
+        poly([(49,64),(54,60),(60,64),(62,72),(57,77),(47,76),(45,70)],'#a77761')
+        line([(49,64),(57,72),(61,72)],'#d2aa8d');line([(58,64),(49,72)],'#d2aa8d')
+        poly([(53,62),(49,58),(52,57),(55,60),(59,57),(61,59),(57,63)],'#e1ba97')
+        ell(43,67,7,7,'#bfa48c',ink)
+    elif kind=='fotografo':
+        # Frog with a fisherman's vest, round cheeks, brass-and-leather camera.
+        poly([(25,48),(55,48),(62,57),(63,74),(59,78),(20,78),(16,72),(20,57)],'#987b52')
+        poly([(18,60),(26,55),(28,75),(20,77),(17,71)],'#6f654a',None)
+        poly([(53,52),(60,57),(62,73),(55,76),(52,63)],'#74664b',None)
+        poly([(28,52),(39,59),(51,52),(54,57),(50,73),(31,74),(26,57)],'#b8b090')
+        line([(29,54),(37,66),(47,76)],'#55463a',2);line([(51,54),(44,65),(34,76)],'#55463a',2)
+        poly([(21,39),(18,33),(20,26),(25,20),(31,19),(36,23),(39,27),(43,27),(47,22),(53,19),(59,23),(62,32),(60,41),(54,49),(45,54),(34,53),(24,48)],'#9cb784')
+        poly([(21,34),(24,35),(25,43),(32,48),(39,52),(34,52),(25,48),(21,42)],'#718d62',None)
+        ell(25,27,14,13,'#b9cd9a');ell(43,27,14,13,'#b9cd9a')
+        eye(29,31);eye(47,31)
+        ell(27,40,26,11,'#cbd7a9');rect(37,41,2,1,'#647a52');rect(43,41,2,1,'#647a52')
+        if smile:line([(31,45),(35,48),(45,48),(49,45)],'#466044')
+        else:line([(33,46),(47,46)],'#466044')
+        rect(23,42,3,2,'#c3977d');rect(54,42,3,2,'#c3977d')
+        # camera body, glass lens and visible strap hardware
+        poly([(29,62),(34,62),(37,59),(46,59),(48,62),(53,62),(53,75),(29,75)],'#544d46')
+        rect(30,63,22,2,'#ae9b78');rect(31,66,5,7,'#705844')
+        ell(37,64,12,11,'#313a3c',ink);ell(39,66,8,7,'#728f98');ell(41,67,4,4,'#40575d');rect(40,66,2,1,'#c6d9ca')
+        rect(48,63,3,2,'#e4c6a6');ell(24,67,7,8,'#a4b989',ink)
     else:
-        d.rectangle((21,64,35,78),fill='#b78c58',outline=ink);rect(23,65,10,2,'#e0bd8d')
+        # Panda merchant with embroidered jacket, woven satchel and folded fan.
+        poly([(25,48),(54,48),(62,57),(64,73),(60,78),(19,78),(16,71),(20,57)],'#98584b')
+        poly([(19,60),(26,53),(29,66),(26,77),(19,77),(17,70)],'#713f3e',None)
+        poly([(53,53),(61,58),(63,72),(59,77),(53,77)],'#6e3e3a',None)
+        poly([(29,51),(40,56),(51,51),(54,56),(46,64),(41,60),(42,77),(36,77),(35,64),(27,56)],'#d5b579')
+        line([(31,54),(40,59),(50,54)],'#eed69c')
+        for y in (64,70,75):rect(43,y,6,1,'#edcb87');rect(45,y-1,2,3,'#c99f61')
+        for x,y in [(23,57),(25,60),(56,58),(54,62)]:rect(x,y,1,2,'#e2b875')
+        ell(16,13,15,17,'#484442',ink);ell(49,13,15,17,'#484442',ink)
+        ell(19,16,8,9,'#68605b');ell(52,16,8,9,'#68605b')
+        poly([(21,31),(25,24),(32,20),(48,20),(56,25),(60,34),(57,45),(50,52),(30,54),(23,47)],'#e5ddce')
+        poly([(22,34),(26,38),(27,46),(34,51),(40,53),(30,53),(23,47)],'#b8afa2',None)
+        ell(26,29,13,14,'#534e49');ell(42,29,13,14,'#534e49')
+        eye(31,33,'#1c1b19');eye(46,33,'#1c1b19')
+        ell(33,40,14,11,'#f3e9d5');poly([(37,42),(44,42),(43,45),(40,46),(37,45)],'#4a413a');mouth(40,48)
+        line([(27,44),(29,45)],'#c9a291');line([(53,44),(55,45)],'#c9a291')
+        # textured rattan bag and oil-paper fan peeking out
+        poly([(20,64),(33,63),(36,75),(31,78),(20,77),(18,71)],'#c09960')
+        for yy in (66,69,72,75):
+            line([(21,yy),(32,yy)],'#957043')
+            for xx in range(22+(yy%2),32,4):rect(xx,yy+1,2,1,'#dfba7e')
+        line([(22,64),(23,60),(30,60),(32,64)],'#6e533b',2)
+        poly([(49,64),(51,59),(55,58),(61,61),(61,65),(55,71)],'#d6b18a')
+        for x,y in [(51,61),(55,60),(59,62)]:line([(x,y),(55,70)],'#987453')
+        ell(49,69,7,7,'#d7cfbf',ink)
     return im
 for k in ('critico','chef','coleccionista','fotografo','comerciante'):
     for smile in (False,True):guest(k,smile).save(root/('cliente_'+k+('_saludo' if smile else '')+'.png'))
@@ -221,3 +369,9 @@ for kind in ('rain','snow'):
         if kind=='rain':d.line((x,y,x-1,y+3),fill='#c6d8dc')
         else:d.point((x,y),fill='#f4eee3');d.point((x+1,y),fill='#d3e1e8')
     im.save(root/f'clima_{kind}.png')
+# Guide seal, a native 16-pixel rosette used in every special critic screen.
+im=Image.new('RGBA',(16,16));d=ImageDraw.Draw(im)
+d.polygon([(6,0),(9,0),(9,2),(12,1),(14,3),(13,6),(15,6),(15,9),(13,9),(14,12),(12,14),(9,13),(9,15),(6,15),(6,13),(3,14),(1,12),(2,9),(0,9),(0,6),(2,6),(1,3),(3,1),(6,2)],fill='#ad793e',outline='#6d492f')
+d.polygon([(7,2),(8,2),(8,5),(11,3),(13,4),(11,7),(14,7),(14,8),(11,8),(13,11),(11,12),(8,10),(8,14),(7,14),(7,10),(4,12),(3,10),(5,8),(2,8),(2,7),(5,7),(3,4),(4,3),(7,5)],fill='#efd28e')
+d.rectangle((6,6,9,9),fill='#b17d45');d.rectangle((7,7,8,8),fill='#fff1bf')
+im.save(root/'sello_guia.png')
