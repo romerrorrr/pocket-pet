@@ -7366,3 +7366,20 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .rest-classic .rest-deco-tetera_prestigio { width: 9.1667%; }
 .rest-classic .rest-deco-urracas { width: 17.0833%; }
 .rest-classic .rest-deco-guacamaya { width: 5.0000%; }
+
+/* Hefang guests: readable order portrait, using the native pixel-art crop. */
+.am-oficio { color: #765941; font-size: 11px; line-height: 1.15; }
+.rest-ticket-quien > img { image-rendering: pixelated; }
+.rest-ticket-invitado { gap: 7px; padding: 3px; background: #f0e4ce; border: 1px solid #c0a682; }
+.rest-ticket-invitado > img { width: 48px; height: 48px; background: #e4d2ae; border: 1px solid var(--tinta); object-fit: contain; }
+.rest-ticket-invitado b { font-family: var(--fuente-cuerpo); font-size: 15px; line-height: 1.05; overflow-wrap: anywhere; }
+.rest-ticket-critico .rest-ticket-invitado { background: #ead7ba; border-color: #9c6452; }
+.rest-ticket-critico .rest-ticket-invitado > img { background: #dfc49a; border-color: #874b42; }
+@media (max-height: 380px) {
+  .rest-ticket-invitado > img { width: 38px; height: 38px; }
+  .rest-ticket-invitado b { font-size: 13px; }
+}
+
+.rest-visita-identidad { display:flex; align-items:center; gap:8px; }
+.rest-visita-identidad img { width:44px; height:44px; border:1px solid #80684d; background:#e8d8b9; image-rendering:pixelated; object-fit:contain; }
+@media (max-height:380px) { .rest-visita-identidad img {width:34px;height:34px;} }

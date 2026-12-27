@@ -32,6 +32,7 @@ root.querySelector("#btn-rest-abrir").click();
 assert.match(html,/FOOD GUIDE VISIT/);
 assert.match(html,/HEFANG FOOD CRITIC/);
 assert.match(html,/cliente_critico\.png/);
+assert.match(html,/retrato_critico\.png/);
 assert.match(html,/Welcome ♥/);
 assert.equal(reg.prestigio.dias,before);
 root.querySelector("[data-juego-volver]").click({stopPropagation(){}});

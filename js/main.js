@@ -4869,7 +4869,7 @@ function abrirElRestaurante() {
         tienda: tienda,
         sellados: lugaresReg.desbloqueados,
         nombreLugar: nombreDeLugar,
-        amigos: NPCS.map(n => ({
+        amigos: NPCS.filter(n => !n.hefang).map(n => ({
             id: n.id,
             nombre: n.nombre,
             conocido: (npcsReg.vecesEncontrado[n.id] || 0) > 0
@@ -4877,7 +4877,12 @@ function abrirElRestaurante() {
         nombre: Personaje.nombre(),
         guardar: () => guardarTodo(),
         alSalir: () => conTransicion(irACasa),
-        alCerrarTurno: ({paga: paga, felices: felices, sobras: sobras}) => {
+        alCerrarTurno: ({paga: paga, felices: felices, sobras: sobras, visita, completo, platos, notasVisita}) => {
+            // Meeting a special guest at the restaurant introduces them in Friends once.
+            const invitado = NPCS.find(n => n.hefang && n.id === visita);
+            const nuevoAmigo = !!(invitado && notasVisita?.length && !npcsReg.vecesEncontrado[invitado.id]);
+            if (nuevoAmigo) npcsReg.vecesEncontrado[invitado.id] = 1;
+            if (completo) eventoAmigos({tipo:"hacer", ev:{tipo:"restaurante", completo, felices, platos:platos||[]}}, {sinVisita:true});
             if (paga) tienda.ganar("restaurante", paga);
             for (const id of sobras) tienda.darComida(id, 1);
             if (felices) {
@@ -4885,6 +4890,7 @@ function abrirElRestaurante() {
                 diario.anotarJuego(paga);
             }
             if (paga) setTimeout(() => mostrarMonedas(paga), 400);
+            return nuevoAmigo ? invitado.nombre : null;
         }
     });
 }
@@ -4911,7 +4917,7 @@ function abrirCocinaDePrueba() {
         },
         sellados: new Set,
         nombreLugar: nombreDeLugar,
-        amigos: NPCS.map(n => ({
+        amigos: NPCS.filter(n => !n.hefang).map(n => ({
             id: n.id,
             nombre: n.nombre,
             conocido: true
@@ -6077,7 +6083,7 @@ function talVezCartaAtrasada() {
     if (performance.now() - abiertaDesdeMs < 1e4) return false;
     const boda = bodaEsHoy() && !cartasEntregadas.includes("boda");
     if (huboCartaHoy() && !boda) return false;
-    const enamorado = NPCS.some(n => (npcsReg.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
+    const enamorado = NPCS.some(n => !n.hefang && (npcsReg.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
     const carta = boda ? cartaAtrasada(cartasEntregadas, {
         boda: true
     }) : cartaAtrasada(cartasEntregadas, {

@@ -433,6 +433,87 @@ const RECUERDA = {
     chagee: [ "Darling, the show must go on: {m}!", "The audience is waiting, darling: {m}.", "Don't keep a diva waiting: {m}." ]
 };
 
+
+// Hefang friends are visitors at home as well as special guests at the shop.
+// Every story is playable anywhere: no new GPS-only or hidden-map requirements.
+const hacer = (id, resumen, pide, gracias, regalo, cumple, meta) => ({
+    id, tipo: "hacer", resumen, pide, gracias, regalo, cumple, ...(meta ? {meta} : {})
+});
+const turno = ev => ev.tipo === "restaurante" && ev.completo;
+const buenos = ev => turno(ev) ? ev.felices || 0 : 0;
+const perfectos = ev => turno(ev) ? (ev.platos || []).filter(p => p.nota >= 2.7).length : 0;
+const foto = ev => ev.tipo === "foto";
+const diario = ev => ev.tipo === "diario";
+const regar = ev => ev.tipo === "regar";
+const pesca = ev => ev.tipo === "pesca";
+const contarPeces = suma(pesca, ev => (ev.peces || []).length);
+const comida = ev => ev.tipo === "comer";
+const contarTurnos = suma(turno);
+const MISIONES_HEFANG = {
+    critico: [
+        hacer("critico_servicio","Finish a restaurant shift","Good cooking begins with showing up. Finish one whole shift, at your own pace.","A complete service. Well done! Keep this little portrait.", "sticker:critico", turno),
+        hacer("critico_paginas","Write 2 diary pages","I keep notes so I remember a good day. Write two pages of your own.","The quiet details matter most.", "monedas:80", suma(diario), 2),
+        hacer("critico_clientes","Make 6 customers happy","A shop is as good as its happy customers. Give six of them a lovely meal.","Six smiling faces! That is a review worth keeping.", "comida:longjing:3", (ev,p) => p+buenos(ev), 6),
+        {id:"critico_pasos",tipo:"pasos",meta:3000,resumen:"Walk 3,000 steps in a day",pide:"My best ideas come when I walk. A little 3,000-step outing?",gracias:"Fresh air puts everything in perspective. Take my bow tie!",regalo:"tienda:corbatin"},
+        hacer("critico_variedad","Serve 2 different great dishes in one shift","Show me two dishes rated at least 2.7 in the same service. No rush.","Such attention to detail. I am impressed.", "monedas:120", ev => turno(ev) && new Set((ev.platos||[]).filter(p=>p.nota>=2.7).map(p=>p.receta)).size>=2),
+        hacer("critico_cierre","Finish 3 restaurant shifts","Consistency matters more than a single review. Three more shifts!","I am proud to be your friend, not just your critic.", "comida:osmanto:3", contarTurnos, 3)
+    ],
+    chef: [
+        hacer("chef_clientes","Make 2 customers happy in one shift","The best recipe is a happy guest. Can you make two people smile in one service?","Two happy guests! Here is my sticker.", "sticker:chef", ev => buenos(ev)>=2),
+        hacer("chef_pesca","Catch 6 fish","Let's visit the lake! Bring six fish stories back to the kitchen.","The lake always has something to teach us.", "comida:arepa:3", contarPeces, 6),
+        hacer("chef_perfectos","Serve 3 great dishes (2.7 or higher)","Three carefully cooked plates, whenever you have time.","You have earned a chef's hat!", "tienda:chef", (ev,p)=>p+perfectos(ev), 3),
+        hacer("chef_plantas","Water your plants 4 times","A little garden makes the best kitchen. Water your plants four times.","Look at them grow! These seeds are for your balcony.", "semilla:semilla_osmanto:2", suma(regar), 4),
+        hacer("chef_torre","Stack 18 steamers","A tall stack of steamers makes me smile. Can you reach eighteen floors?","I can almost smell the bao from here.", "monedas:100", ev=>ev.tipo==="torre"&&(ev.pisos||0)>=18),
+        hacer("chef_turnos","Finish 3 restaurant shifts","Three more cozy shifts. There is always something new to learn.","Your kitchen feels like home. Here is a little Colombian treat.", "comida:bunuelos:3", contarTurnos, 3)
+    ],
+    coleccionista: [
+        hacer("coleccionista_fotos","Take 3 photos","Keep three little moments. Ordinary things become precious with time.","Three memories for your album! Add my sticker too.", "sticker:coleccionista", suma(foto), 3),
+        {id:"coleccionista_retrato",tipo:"foto",sticker:"npc-coleccionista",resumen:"Take a photo with Lina's sticker",pide:"Could I have a place in your album? Use my sticker on a photo.",gracias:"A memory of us! I found a little bonsai for your room.",regalo:"tienda:bonsai"},
+        hacer("coleccionista_plantas","Water the plants 3 times","I collect little pots, but the plants need care. Water yours three times.","They look very happy.", "semilla:semilla_loto:2", suma(regar), 3),
+        hacer("coleccionista_diario","Write 3 diary pages","Objects tell stories. So do diary pages. Write three more?","A collection of days, just as lovely as porcelain.", "monedas:80", suma(diario), 3),
+        hacer("coleccionista_pesca","Catch 8 fish","I wonder which colors live under the lake. Catch eight fish.","I love the variety. Take a little flower for your home.", "tienda:orquidea", contarPeces, 8),
+        hacer("coleccionista_tejo","Beat Lina at Tejo","I have a collection of tejo discs, but not many wins. Play with me?","What a match! Let us keep this memory too.", "monedas:120", ev=>ev.tipo==="tejo"&&ev.gano&&ev.rival==="coleccionista")
+    ],
+    fotografo: [
+        hacer("fotografo_fotos","Take 2 photos","Find two moments worth keeping. They need not be perfect.","Beautiful! Put me in your next photograph if you like.", "sticker:fotografo", suma(foto), 2),
+        {id:"fotografo_retrato",tipo:"foto",filtro:"color",sticker:"npc-fotografo",resumen:"A COLOR photo with Ming's sticker",pide:"Let's take a COLOR photo together! Use my sticker.",gracias:"That one belongs in a little album.",regalo:"monedas:80"},
+        {id:"fotografo_atardecer",tipo:"foto",momento:"atardecer",resumen:"Take a photo at sunset (anywhere)",pide:"Catch the warm light at sunset, wherever you happen to be.",gracias:"Golden light! Here is a little keepsake for you.",regalo:"comida:osmanto:3"},
+        hacer("fotografo_noche","Take 3 night photos","Night has a beautiful quiet color. Take three photos when it is dark.","Like a little film. I love the mood.", "tienda:luces", suma(ev=>foto(ev)&&ev.momento==="noche"), 3),
+        hacer("fotografo_diario","Write 3 diary pages","Pictures hold a moment; words hold the feeling. Write three pages.","You captured the feeling perfectly.", "monedas:100", suma(diario), 3),
+        hacer("fotografo_turnos","Finish 2 restaurant shifts","I like photographing the everyday rhythm of the shop. Finish two shifts.","The warmest little shop in my album.", "comida:longjing:3", contarTurnos, 2)
+    ],
+    comerciante: [
+        {id:"comerciante_pasos",tipo:"pasos",meta:2500,resumen:"Walk 2,500 steps in a day",pide:"Walk a little, like I do at the market. 2,500 steps, anywhere!",gracias:"A good little outing. Here, a sticker to remember me.",regalo:"sticker:comerciante"},
+        hacer("comerciante_plantas","Water your plants 3 times","The flower market is full of thirsty plants. Care for yours three times.","I saved these coffee seeds for you.", "semilla:semilla_cafe:2", suma(regar), 3),
+        hacer("comerciante_comer","Feed Baozi or Mantou 4 times","A full belly makes a happy home. Give your little friends four treats.","Lovely. Here are some treats from my basket.", "comida:bunuelos:3", suma(comida), 4),
+        hacer("comerciante_pesca","Catch 6 fish","I always stop at the lake between market trips. Catch six fish for your book.","A nice catch! Take this little coffee sack for home.", "tienda:saco", contarPeces, 6),
+        hacer("comerciante_turnos","Finish 2 restaurant shifts","A small business needs patience. Finish two shifts at your shop.","You are doing beautifully. A little extra for the till.", "monedas:100", contarTurnos, 2),
+        hacer("comerciante_tejo","Beat Auntie Mei at Tejo","Aiya! I learned tejo in Colombia. Want to challenge me?","You win! Next time I will bring snacks.", "comida:arepa:3", ev=>ev.tipo==="tejo"&&ev.gano&&ev.rival==="comerciante")
+    ]
+};
+const FAVORES_HEFANG = {
+    critico:[["turno","Finish a restaurant shift",0,turno,"Another cozy service?"],["diario","Write 2 diary pages",2,suma(diario),"Keep a note of the good days."],["plato","Serve a great dish",0,ev=>perfectos(ev)>0,"Make something you are proud of."]],
+    chef:[["turno","Finish a restaurant shift",0,turno,"Back to the kitchen?"],["peces","Catch 4 fish",4,contarPeces,"A little trip to the lake?"],["regar","Water the plants twice",2,suma(regar),"The garden misses you."]],
+    coleccionista:[["foto","Take 2 photos",2,suma(foto),"Two more little memories?"],["regar","Water the plants twice",2,suma(regar),"The little pots look thirsty."],["diario","Write 2 diary pages",2,suma(diario),"Keep two more stories."]],
+    fotografo:[["foto","Take 2 photos",2,suma(foto),"I have room for two more prints."],["noche","Take a night photo",0,ev=>foto(ev)&&ev.momento==="noche","The evening light is beautiful."],["diario","Write 2 diary pages",2,suma(diario),"Remember how those pictures felt."]],
+    comerciante:[["comer","Feed a pet 3 times",3,suma(comida),"A little food for our friends."],["regar","Water the plants twice",2,suma(regar),"Look after your flowers."],["turno","Finish a restaurant shift",0,turno,"Another trip to the shop?"]]
+};
+const CHARLA_HEFANG = {
+    critico:["The best meals are the ones shared with someone.","I left my notebook at home today. No reviews, just tea.","There is a little beauty in every ordinary day."],
+    chef:["I learned a new trick for folding dumplings today.","Today I made soup for a neighbor.","I think your kitchen has the nicest atmosphere."],
+    coleccionista:["I found a tiny ceramic bird at the market.","A chipped cup can still hold good memories.","I love the little things you have put in your room."],
+    fotografo:["The window changes color every hour. I could watch it all day.","I took a photo of a puddle. It looked like a different world.","Sometimes the best picture is the one you keep in your head."],
+    comerciante:["The flower stalls were lovely this morning.","I brought an extra bun, just in case someone visits.","The best thing I bring home from my travels is a good story."]
+};
+for (const n of NPCS.filter(n=>n.hefang)) {
+    const id=n.id;
+    REGALOS["sticker:"+id]={tipo:"sticker",npc:id,nombre:n.nombre+" sticker",arte:"npcs/npc_"+id+".png"};
+    AMIGOS[id]={linea:n.linea,lineaReencuentro:n.lineaReencuentro,lineaEnamorado:n.lineaMejorAmigo,lineaMejorAmigo:n.lineaMejorAmigo,secretos:[],misiones:MISIONES_HEFANG[id]};
+    FAVORES[id]=FAVORES_HEFANG[id];
+    CHARLA[id]=CHARLA_HEFANG[id];
+    RECUERDA[id]=["Whenever you have a little time: {m}.","No hurry. I am looking forward to this: {m}."];
+}
+
 for (const id of Object.keys(AMIGOS)) {
     AMIGOS[id].misiones.push(...MAS_MISIONES[id] || []);
     AMIGOS[id].charla = CHARLA[id];
