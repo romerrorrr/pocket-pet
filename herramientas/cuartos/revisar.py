@@ -140,7 +140,7 @@ def registro(c):
     return {
         "js/pieza.js: CUARTOS": re.search(rf"\n    {c}: \{{", t("js/pieza.js")),
         "js/ventana_cuartos_datos.js": re.search(rf"\b{c}:", t("js/ventana_cuartos_datos.js")),
-        "js/decoEspacios.js: CUARTOS_DECO": lista(t("js/decoEspacios.js").split("\n// Checked")[0]),
+        "js/decoEspacios.js: CUARTOS_DECO": lista(t("js/decoEspacios.js").split("export function")[0]),
         "js/semanal.js: CATALOGO_SEMANAL": re.search(
             rf'"id": ?"{c}"', t("js/semanal.js") + t("js/tienda.js")
         ),
