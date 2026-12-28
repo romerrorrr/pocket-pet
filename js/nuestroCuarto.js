@@ -661,17 +661,7 @@ export function abrirNuestroCuarto(o) {
         if (!st.editando) {
             noche();
             halosDeObjetos();
-            if (nocheAhora()) cosas.forEach((c, k) => {
-                if (!c.a || c.a.tipo !== "personaje" || c.a.quien !== "baozi") return;
-                const tapa = cosas.slice(k + 1).some(o => {
-                    const q = o.p || {
-                        x: o.a.x - 20,
-                        y: o.a.pie - 50
-                    }, [w, h] = o.p ? tam(o.p.id) : [ 40, 50 ];
-                    return q.x < c.a.x + 34 && q.x + w > c.a.x - 34 && q.y < c.a.pie && q.y + h > c.a.pie - 70;
-                });
-                if (!tapa) dibujarActor(c.a);
-            });
+
         }
         for (const c of corazones) {
             const t = (performance.now() - c.t0) / 1e3;

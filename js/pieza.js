@@ -1,5 +1,5 @@
 import { CUARTOS_2027 } from "./cuartos2027.js";
-import { luzCuarto, LUCES_DECORACION, LUCES_FIJAS, colorDeFoco, pulsoDeLuz } from "./iluminacion.js";
+import { luzCuarto, LUCES_DECORACION, LUCES_FIJAS, colorDeFoco, pulsoDeLuz, luzDePersonaje, tenirPersonaje } from "./iluminacion.js";
 import { MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
 
 import { crearFiestaPieza, PESEBRE, REGALOS } from "./fiesta_pieza.js";
@@ -318,6 +318,7 @@ function amigoTenido(im, id, momento) {
 }
 
 const mascaras = new Map;
+const mapasLuz = new WeakMap; // mismo mapa ambiental ya calculado, sin leer el canvas cada cuadro
 
 const emisivos = new Map;
 
@@ -499,6 +500,7 @@ function mascara(clave, amb, lamparas, tele, fuego = 0, extras = []) {
         }
     }
     ctx.putImageData(im, 0, 0);
+    mapasLuz.set(c, d);
     mascaras.set(h ? clave : claveSin, c);
     while (mascaras.size > 10) mascaras.delete(mascaras.keys().next().value);
     if (h) for (const k of mascaras.keys()) if (k.startsWith(`${clave}|`)) mascaras.delete(k);
@@ -2079,7 +2081,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         corazon: 0,
         proxCorazon: performance.now() + 12e3
     };
-    function dibujarCompanero(e, ahora) {
+    function dibujarCompanero(e, ahora, luzActor) {
         const c = e.companero;
         const b = botones.companero;
         if (b) b.el.hidden = !c;
@@ -2119,20 +2121,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
         const rimC = BORDE_LUZ[luzDe(e)];
         if (rimC) luzDeBorde(compC, compX, compTinX, rimC, volteado ? -rimC.lado : rimC.lado, rimC.a * (e.clima && e.clima !== "despejado" ? .5 : 1));
-        const luz = c.quien === "mantou" ? LUZ_CLARO[dormido ? e.momento === "noche" ? "dormido" : "siesta" : e.momento] : null;
-        if (luz) {
-            compTinX.globalCompositeOperation = "source-over";
-            compTinX.clearRect(0, 0, 96, 96);
-            compTinX.fillStyle = `rgb(${luz.join(",")})`;
-            compTinX.fillRect(0, 0, 96, 96);
-            compTinX.globalCompositeOperation = "destination-in";
-            compTinX.drawImage(compC, 0, 0);
-            compX.globalCompositeOperation = "multiply";
-            compX.drawImage(compTin, 0, 0);
-            compX.globalCompositeOperation = "source-over";
-        }
         const fig = Personaje.figura(pose === "parado" ? "parado" : "sentado", c.quien);
         const respira = pose === "sentado" && Math.floor(ahora / 760) % 3 === 1 ? -1 : 0;
+        tenirPersonaje(compX, compTinX, luzActor(x, PIE - 23 + respira));
         m.save();
         m.translate(x, 0);
         m.scale(volteado ? -1 : 1, 1);
@@ -2986,7 +2977,14 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 pixel(xx, yy, `rgba(236,236,244,${(.55 * (1 - t)).toFixed(2)})`);
             }
         }
-        dibujarCompanero(e, ahora);
+        // Ambos reciben exactamente el mismo cálculo según su posición y el fundido del cuarto.
+        const luzActor = (x,y) => {
+            const actual = luzDePersonaje(mapasLuz.get(mas),MW,MH,x,y,e.dormido);
+            if (!fundiendo) return actual;
+            const anterior = luzDePersonaje(mapasLuz.get(luzAntes.mascara),MW,MH,x,y,e.dormido);
+            return actual.map((v,i)=>Math.round(anterior[i]*(1-k)+v*k));
+        };
+        dibujarCompanero(e, ahora, luzActor);
         const dt = ultimoDibujo ? Math.min(250, ahora - ultimoDibujo) : 0;
         ultimoDibujo = ahora;
         moverActor(e, ahora, dt);
@@ -3042,18 +3040,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
             const rim = BORDE_LUZ[luzDe(e)];
             if (rim) luzDeBorde(actC, act, tin, rim, volteado ? -rim.lado : rim.lado, rim.a * (gris ? .5 : 1));
-            const luz = Personaje.esMantou() ? LUZ_CLARO[luzDe(e)] : null;
-            if (luz) {
-                tin.globalCompositeOperation = "source-over";
-                tin.clearRect(0, 0, 96, 96);
-                tin.fillStyle = `rgb(${luz.join(",")})`;
-                tin.fillRect(0, 0, 96, 96);
-                tin.globalCompositeOperation = "destination-in";
-                tin.drawImage(actC, 0, 0);
-                act.globalCompositeOperation = "multiply";
-                act.drawImage(tinC, 0, 0);
-                act.globalCompositeOperation = "source-over";
-            }
+            tenirPersonaje(act, tin, luzActor(x0 + 48, y0 + fig.pies - 23));
             m.save();
             m.translate(x0 + 48, y0 + fig.pies);
             m.scale(volteado ? -ex : ex, ey);

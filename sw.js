@@ -1,7 +1,7 @@
-const VERSION = "baozi-65dfd34b88";
+const VERSION = "baozi-67d2dea6e6";
 
 const HASHES = {
-    "./js/iluminacion.js": "049a3ce2531b",
+    "./js/iluminacion.js": "49086a84489a",
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
     "./assets/mascotas/tina_atras.png": "41d630a17b04",
     "./assets/mascotas/prado_noche.png": "661389eb62ba",
@@ -573,7 +573,7 @@ const HASHES = {
     "./assets/pesca/celestial_sellado.png": "f98aa06f80a1",
     "./assets/pesca/pez_bai_suzhen.png": "8a87284f7ecd",
     "./assets/pesca/mitico_sellado.png": "0ef592bd99b6",
-    "./js/nuestroCuarto.js": "99094236f9f4",
+    "./js/nuestroCuarto.js": "6964ab053b35",
     "./assets/pesca/pez_picuda.png": "ac5deea764b4",
     "./assets/pesca/pez_caracol.png": "21feb10ad928",
     "./assets/pesca/pez_huagu.png": "681c19700ad7",
@@ -1742,7 +1742,7 @@ const HASHES = {
     "./js/personajes_datos.js": "1e07aa1bcd0e",
     "./js/pesca.js": "7d225ee463cb",
     "./js/petState.js": "4c8afd29ccc1",
-    "./js/pieza.js": "95281d7a3536",
+    "./js/pieza.js": "67b0cabc9ec4",
     "./js/pieza_datos.js": "bb4ebcf16e65",
     "./js/pixelar.js": "783661a7613b",
     "./js/pregunta.js": "75865efc6a8d",
