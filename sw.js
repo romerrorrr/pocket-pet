@@ -1,4 +1,4 @@
-const VERSION = "baozi-928d3bad7b";
+const VERSION = "baozi-23c937d97e";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -60,19 +60,19 @@ const HASHES = {
     "./assets/juegos/poder_reloj.png": "460dd854cd7b",
     "./assets/juegos/poder_doble.png": "40ce8865bd1c",
     "./assets/tienda/acc_camiseta_mantou_sentado.png": "f6baa1c1fe70",
-    "./assets/tienda/acc_pollera_sentado.png": "bc1f9d3f12e8",
+    "./assets/tienda/acc_pollera_sentado.png": "ea3ccc81cd27",
     "./assets/tienda/acc_conejito.png": "be532f6fcbb2",
     "./assets/tienda/acc_chaleco_mantou_sentado.png": "5ad7126f2d21",
     "./assets/tienda/acc_hanfu.png": "218bba5c24ed",
-    "./assets/tienda/acc_hanfu_sentado.png": "ef7b44b4f890",
+    "./assets/tienda/acc_hanfu_sentado.png": "ff9acb15dbac",
     "./assets/tienda/acc_pijama_mantou.png": "8ba380db62f0",
     "./assets/tienda/acc_lentes_mantou.png": "9cdc7a62ed2e",
     "./assets/tienda/acc_hanfu_mantou.png": "6516419d0b78",
-    "./assets/tienda/acc_overol_sentado.png": "8f7f3451c2cb",
-    "./assets/tienda/acc_astronauta_sentado.png": "c9449796402a",
+    "./assets/tienda/acc_overol_sentado.png": "cee220c8747e",
+    "./assets/tienda/acc_astronauta_sentado.png": "589540fcf20b",
     "./assets/tienda/acc_pintor_mantou_sentado.png": "da9dd463fcc5",
     "./assets/tienda/acc_sueter_mantou_sentado.png": "6827e556389e",
-    "./assets/tienda/acc_tangzhuang_sentado.png": "8e26cc33f3a2",
+    "./assets/tienda/acc_tangzhuang_sentado.png": "488f8c08d66e",
     "./assets/tienda/acc_astronauta.png": "3e0b8e0fcaab",
     "./assets/tienda/acc_impermeable_mantou.png": "8870565b91d8",
     "./assets/tienda/acc_chaleco_mantou.png": "c62ed2296eec",
@@ -80,12 +80,12 @@ const HASHES = {
     "./assets/tienda/acc_impermeable.png": "a46134ecd815",
     "./assets/tienda/acc_pintor_mantou.png": "155fd2171df5",
     "./assets/tienda/acc_pollera_mantou.png": "ad5182c5e812",
-    "./assets/tienda/acc_conejito_sentado.png": "afd1627369d0",
+    "./assets/tienda/acc_conejito_sentado.png": "747183f460b7",
     "./assets/tienda/acc_tangzhuang_mantou_sentado.png": "e82d2ce04f04",
-    "./assets/tienda/acc_pijama_sentado.png": "7fdd8769182f",
+    "./assets/tienda/acc_pijama_sentado.png": "73cc146a7e8f",
     "./assets/tienda/acc_pollera_mantou_sentado.png": "ea423d759dbf",
-    "./assets/tienda/acc_chaleco_sentado.png": "bf1882f1fbd6",
-    "./assets/tienda/acc_sueter_sentado.png": "64b316d3be90",
+    "./assets/tienda/acc_chaleco_sentado.png": "37e52c4506b7",
+    "./assets/tienda/acc_sueter_sentado.png": "aef3e82d279b",
     "./assets/tienda/acc_conejito_mantou.png": "d486f66486d1",
     "./assets/tienda/acc_pintor.png": "ed201f70b302",
     "./assets/tienda/acc_overol.png": "3445ebf3baed",
@@ -97,20 +97,20 @@ const HASHES = {
     "./assets/tienda/acc_gafascorazon_mantou.png": "da4004019452",
     "./assets/tienda/acc_astronauta_mantou_sentado.png": "93014314ab7a",
     "./assets/tienda/acc_hanfu_mantou_sentado.png": "ff36f9bb1c3e",
-    "./assets/tienda/acc_opera_sentado.png": "da66f752cc91",
+    "./assets/tienda/acc_opera_sentado.png": "f5c804a05a6a",
     "./assets/tienda/acc_opera_mantou_sentado.png": "80841e7111c1",
     "./assets/tienda/acc_pijama_mantou_sentado.png": "d96a21bdb592",
-    "./assets/tienda/acc_camiseta_sentado.png": "6d86413e0f8b",
+    "./assets/tienda/acc_camiseta_sentado.png": "b29462cd5f09",
     "./assets/tienda/acc_impermeable_mantou_sentado.png": "d7a58bebf0a7",
     "./assets/tienda/acc_gafasfiesta_mantou.png": "86dac69910ad",
     "./assets/tienda/acc_conejito_mantou_sentado.png": "b7d4ec9ca944",
     "./assets/tienda/acc_sueter.png": "b322c378786f",
     "./assets/tienda/acc_overol_mantou.png": "9919039af4db",
     "./assets/tienda/acc_tangzhuang.png": "c1e1d15bfd31",
-    "./assets/tienda/acc_pintor_sentado.png": "1bde4f3468c9",
+    "./assets/tienda/acc_pintor_sentado.png": "268393dea939",
     "./assets/tienda/acc_camiseta.png": "04f5a39bf3b6",
     "./assets/tienda/acc_overol_mantou_sentado.png": "ed1b48b5774b",
-    "./assets/tienda/acc_impermeable_sentado.png": "ffb39d3c9c99",
+    "./assets/tienda/acc_impermeable_sentado.png": "2a4fd8927fee",
     "./assets/tienda/acc_opera.png": "6838c50cc7bf",
     "./assets/tienda/acc_sueter_mantou.png": "4790fabcfcf7",
     "./assets/tienda/acc_astronauta_mantou.png": "75067b9fe45e",
@@ -1734,7 +1734,7 @@ const HASHES = {
     "./js/nuestroMes.js": "92792d6559fc",
     "./js/oculto.js": "60ca0f0316de",
     "./js/palabras.js": "e77905a22bc8",
-    "./js/personaje.js": "c069a8729cd6",
+    "./js/personaje.js": "d78b665b5f19",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
     "./js/pesca.js": "97e92201f635",
     "./js/petState.js": "4c8afd29ccc1",
@@ -1823,7 +1823,7 @@ const HASHES = {
     "./assets/tienda/acc_delantal.png": "e72dc88e7e45",
     "./assets/tienda/acc_delantal_mantou.png": "c9dbeca86355",
     "./assets/tienda/acc_delantal_mantou_sentado.png": "c9dbeca86355",
-    "./assets/tienda/acc_delantal_sentado.png": "605fb420f0c9",
+    "./assets/tienda/acc_delantal_sentado.png": "17bd9f334717",
     "./assets/tienda/acc_panuelo_indigo.png": "63d2fbb91e86",
     "./assets/tienda/acc_panuelo_indigo_mantou.png": "095c091a2037",
     "./assets/tienda/acc_pin_ume.png": "fe5166a836d7",
@@ -1886,7 +1886,7 @@ const HASHES = {
     "./assets/tienda/acc_cartera_expreso.png": "686623643ccb",
     "./assets/tienda/acc_cartera_expreso_mantou.png": "1cd4e5c57a7d",
     "./assets/tienda/acc_cartera_expreso_mantou_sentado.png": "9a44e41b66b1",
-    "./assets/tienda/acc_cartera_expreso_sentado.png": "898eab98f428",
+    "./assets/tienda/acc_cartera_expreso_sentado.png": "d233bbc98792",
     "./assets/tienda/acc_gorra_expreso.png": "4eb481dedc9c",
     "./assets/tienda/acc_gorra_expreso_mantou.png": "6b851b6dd524",
     "./assets/tienda/anim_pendulo.png": "da7cf2b05414",
@@ -1960,7 +1960,7 @@ const HASHES = {
     "./assets/tienda/acc_capa_estrellas.png": "44ac2664b124",
     "./assets/tienda/acc_capa_estrellas_mantou.png": "0c0247367b2c",
     "./assets/tienda/acc_capa_estrellas_mantou_sentado.png": "44e73f5f906d",
-    "./assets/tienda/acc_capa_estrellas_sentado.png": "079a7d6ee314",
+    "./assets/tienda/acc_capa_estrellas_sentado.png": "1d658e2cc47c",
     "./assets/tienda/acc_collar_saturno.png": "df27675f5e9d",
     "./assets/tienda/acc_collar_saturno_mantou.png": "744d3af71952",
     "./assets/tienda/acc_gorro_astronomo.png": "d4c553e570d3",
@@ -2097,7 +2097,10 @@ const HASHES = {
     "./assets/tienda/deco_flores_secas.png": "7b0416bf0b87",
     "./assets/tienda/deco_regadera_ramo.png": "e8a6afcba9ef",
     "./assets/tienda/acc_collar_margaritas_mantou_sentado.png": "d6b1a314ab59",
-    "./assets/tienda/acc_collar_margaritas_sentado.png": "9955cb9bf2a9"
+    "./assets/tienda/acc_collar_margaritas_sentado.png": "9955cb9bf2a9",
+    "./assets/tienda/acc_collar_saturno_sentado.png": "a6420a4168cc",
+    "./assets/tienda/acc_mochila_sentado.png": "e06dbc53e494",
+    "./assets/tienda/acc_ruana_sentado.png": "1e01bbfb0b1e"
 };
 
 const SHELL = [ "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/glifos.css", "./css/fondos.css", "./js/main.js", "./js/arte.js", "./js/config.js", "./js/oculto.js", "./js/tele.js", "./js/tele_canales.js", "./js/pregunta.js", "./js/dondeEstuvimos.js", "./js/mapaDia.js", "./js/corchoReal.js", "./js/visorMapa.js", "./js/fechas.js", "./js/fiestas.js", "./js/clips.js", "./js/preguntas.js", "./js/juegoComun.js", "./js/torre.js", "./js/tejo.js", "./js/petState.js", "./js/mundo.js", "./js/storage.js", "./js/gameController.js", "./js/render.js", "./js/sensores.js", "./js/actuadores.js", "./js/sonido.js", "./js/musica.js", "./js/diario.js", "./js/cartas.js", "./js/camara.js", "./js/lente.js", "./js/dialogo.js", "./js/final.js", "./js/escena.js", "./js/escena_datos.js", "./js/escena_cuarto_datos.js", "./js/costa.js", "./js/ventana.js", "./js/ventana_datos.js", "./js/ventana_cuartos_datos.js", "./js/pieza.js", "./js/pieza_datos.js", "./js/clima.js", "./js/director.js", "./js/despierto.js", "./js/personaje.js", "./js/personajes_datos.js", "./js/juego.js", "./js/mapa_final.js", "./js/amigos.js", "./js/grabacion.js", "./js/galeria.js", "./js/exportarFotos.js", "./js/zipFotos.js", "./js/tienda.js", "./js/decoEspacios.js", "./js/recordatorios.js", "./js/deseos.js", "./js/pesca.js", "./js/jardin.js", "./js/estiloDiario.js", "./js/decorar.js", "./js/palabras.js", "./js/album.js", "./js/nuestroMes.js", "./js/restaurante.js", "./js/cocina.js", "./js/coccion.js", "./js/pixelar.js", "./js/gestos.js", "./js/faroles.js", "./icons/mochi-192.png", "./icons/mochi-512.png", "./js/fiesta_datos.js", "./js/fiesta_pieza.js", "./js/fiesta_escena.js", "./js/fiesta_co.js", "./js/rana.js", "./js/libro.js", "./js/fotoDia.js", "./js/gestos_v114.js", "./js/gestos_v115c.js", "./js/gestos_v115a.js", "./js/gestos_v115b.js", "./js/nuestroCuarto.js", "./js/ambiente.js", "./js/nuestroCatalogo.js", "./js/semanal.js", "./js/libroColeccion.js", "./js/pecesNuevos.js", "./js/guiones.js", "./js/lecciones.js", "./js/climaAfuera.js", "./js/ensenar.js", "./css/lugares.css", "./js/previa.js", "./js/bar.js", "./js/barArte.js", "./js/cocteles.js", "./js/retos.js", "./js/torreCielo.js", "./js/mascotas.js", "./js/mascotaVista.js" ];
@@ -2116,6 +2119,7 @@ ARTE.push(...["./assets/restaurante/deco_bonsai_local.png", "./assets/restaurant
 ARTE.push(...["./assets/npcs/npc_critico.png", "./assets/npcs/npc_critico_saludo.png", "./assets/npcs/npc_chef.png", "./assets/npcs/npc_chef_saludo.png", "./assets/npcs/npc_coleccionista.png", "./assets/npcs/npc_coleccionista_saludo.png", "./assets/npcs/npc_fotografo.png", "./assets/npcs/npc_fotografo_saludo.png", "./assets/npcs/npc_comerciante.png", "./assets/npcs/npc_comerciante_saludo.png", "./assets/restaurante/retrato_critico.png", "./assets/restaurante/retrato_chef.png", "./assets/restaurante/retrato_coleccionista.png", "./assets/restaurante/retrato_fotografo.png", "./assets/restaurante/retrato_comerciante.png"]);
 ARTE.push(...["./assets/tienda/acc_capa_hojas.png", "./assets/tienda/acc_capa_hojas_mantou.png", "./assets/tienda/acc_capa_hojas_mantou_sentado.png", "./assets/tienda/acc_capa_hojas_sentado.png", "./assets/tienda/acc_collar_margaritas.png", "./assets/tienda/acc_collar_margaritas_mantou.png", "./assets/tienda/acc_gorro_tulipan.png", "./assets/tienda/acc_gorro_tulipan_mantou.png", "./assets/tienda/anim_carrito_flores.png", "./assets/tienda/anim_flores_secas.png", "./assets/tienda/anim_regadera_ramo.png", "./assets/tienda/deco_carrito_flores.png", "./assets/tienda/deco_flores_secas.png", "./assets/tienda/deco_regadera_ramo.png"]);
 ARTE.push(...["./assets/tienda/acc_collar_margaritas_mantou_sentado.png", "./assets/tienda/acc_collar_margaritas_sentado.png"]);
+ARTE.push(...["./assets/tienda/acc_collar_saturno_sentado.png", "./assets/tienda/acc_mochila_sentado.png", "./assets/tienda/acc_ruana_sentado.png"]);
 
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 

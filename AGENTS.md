@@ -78,5 +78,8 @@ Vale para cualquier pantalla, no solo para los cuartos.
 
 - Se registran en `js/semanal.js`. Una decoración que se cruza con otra en el mismo espacio va como par en
   `js/decoEspacios.js`.
+- **Baozi sentado estira un pie hacia el frente y ese pie va delante de la ropa.** Al dibujar una prenda sentada, pásala
+  por `detras_del_pie` de `herramientas/arte/mercado_flores.py`. Si la prenda usa el mismo dibujo de pie y sentado,
+  agrégala a `TRAS_EL_PIE` en `js/personaje.js`.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash: `python3 herramientas/cuartos/actualizar_sw.py`.
 - Pruebas: `for t in tests/*.mjs; do node "$t"; done`
