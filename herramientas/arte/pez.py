@@ -204,7 +204,7 @@ def pez(
         aleta(l, pts, (px(p), yy), aletas, 8, orla, marca_aleta)
         for x, y in P:
             if (x, y + 1) not in P and l.hay(x, y + 1):
-                l.punto(x, y + 1, mezcla(l.p[x, y + 1], X, 0.45))
+                l.punto(x, y + 1, mezcla(l.p[x, y + 1], aletas[0], 0.6))
     if delante:
         delante(l, F)
     l.contorno(X)
