@@ -83,8 +83,12 @@ Vale para cualquier pantalla, no solo para los cuartos.
   `js/ventanas2027.js`. Las semanas 35 a 44 (tanda china) salen de los archivos `*_china.py` de `herramientas/arte/`;
   sus fechas van en `FECHAS`, en `calendario_2027.py`. Las 45 a 48 (Zhuhai, Shanghái, Chengdu y Harbin) salen de los
   `*_ciudades.py`.
-- Lo demás se registra en `js/semanal.js`. Una decoración que se cruza con otra en el mismo espacio va como par en
-  `js/decoEspacios.js`.
+- Lo demás se registra en `js/semanal.js`.
+- **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
+  va ahí. Los sitios libres están en `ESPACIOS`, en `herramientas/arte/mueble.py`.
+- **Dos decoraciones nunca se enciman: una reemplaza a la otra.** Después de agregar o mover una, corre
+  `node herramientas/cuartos/choques.cjs --escribir`: mide todas en todos los cuartos, escribe los pares que se turnan en
+  `js/choquesDeco.js` y avisa si alguna queda detrás de un personaje.
 - **Baozi sentado estira un pie hacia el frente y ese pie va delante de la ropa.** Al dibujar una prenda sentada, pásala
   por `detras_del_pie` de `herramientas/arte/mercado_flores.py`. Si la prenda usa el mismo dibujo de pie y sentado,
   agrégala a `TRAS_EL_PIE` en `js/personaje.js`.

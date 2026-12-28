@@ -1,10 +1,10 @@
 import { CUARTOS_2027 } from "./cuartos2027.js";
 import { MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
 
-import { crearFiestaPieza } from "./fiesta_pieza.js";
+import { crearFiestaPieza, PESEBRE, REGALOS } from "./fiesta_pieza.js";
 
 import { DECOS_SEMANALES, ANIM_SEMANALES } from "./semanal.js";
-import { posicionDeco } from "./decoEspacios.js";
+import { enRepisa, hayRecuerdos, ponerRecuerdos, posicionDeco } from "./decoEspacios.js";
 
 import { arte } from "./arte.js";
 
@@ -117,7 +117,7 @@ export const CUARTOS = {
         objetos: {heladera:[33,57,62,119]},
         jardinera:[100,71],jardineraColor:[[231,175,89],[38,80,84],[24,56,62]],repisa:[210,14],npcOffset:[8,12],
         lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
-        decos:{anioviejo:[246,118],maletas:[35,119],locomotora:[82,101],pendulo:[222,25],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],poster:[182,62],cuadro:[213,65],tanuki:[34,122],te:[83,107]}
+        decos:{poster:[37,35],anioviejo:[246,118],maletas:[35,119],locomotora:[82,101],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122],te:[83,107]}
     },
     libreria: {
         luces: { farol: [ 246, 24, 92, [ 255, 206, 132 ] ] },
@@ -127,7 +127,7 @@ export const CUARTOS = {
         luces: {farol:[246,24,92,[255,214,150]],lampara:null},
         jardinera:[98,73],jardineraColor:[[255,223,142],[181,121,59],[122,74,44]],repisa:[210,14],npcOffset:[8,12],
         lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
-        decos:{telescopio:[33,104],planetario:[84,95],movil_lunas:[210,9],anioviejo:[246,118],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],poster:[182,62],cuadro:[213,65],tanuki:[34,122],te:[83,107]}
+        decos:{telescopio:[33,104],planetario:[84,95],anioviejo:[246,118],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122],te:[83,107]}
     },
     ceramica: {
         luces: { farol: [249, 32, 92, [255, 196, 141]], lampara: null },
@@ -138,7 +138,7 @@ export const CUARTOS = {
         lados: {baozi: 168, mantou: 220},
         compPaso: 6,
         cojin: true,
-        decos: {"tanuki":[77,85],"kintsugi":[116,97],"furin":[63,36],"maceta":[94,64],"pecera":[194,42],"bola_nieve":[185,46],"yuanyang":[212,49],"cuadro":[213,65],"poster":[182,62],"postal":[219,93],"ovni":[309,67],"bonsai":[80,64],"gato_suerte":[144,67],"luces":[255,4],"banderin":[28,0],"te":[103,103],"chiva":[272,130],"estufa":[296,129],"peluche":[147,119],"saco":[242,101],"anioviejo":[224,106]}
+        decos: {"tanuki":[77,85],"kintsugi":[116,97],"furin":[63,36],"maceta":[94,64],"pecera":[194,42],"bola_nieve":[185,46],"yuanyang":[212,49],"ovni":[309,67],"bonsai":[80,64],"luces":[255,4],"banderin":[28,0],"te":[103,103],"chiva":[272,130],"estufa":[296,129],"peluche":[115,131],"saco":[274,126]}
     },
     te: {
         luces: {
@@ -592,19 +592,19 @@ const BAYER = [ [ 0, 8, 2, 10 ], [ 12, 4, 14, 6 ], [ 3, 11, 1, 9 ], [ 15, 7, 13,
 const DECORACIONES = {
     maceta: [ 108, 71 ],
     ovni: [ 311, 65 ],
-    cuadro: [ 222, 60 ],
+    cuadro: [ 85, 91 ],
     te: [ 83, 107 ],
     luces: [ 258, 12 ],
     farolitos: [ 86, 10 ],
-    poster: [ 218, 62 ],
+    poster: [ 36, 72 ],
     pecera: [ 194, 42 ],
-    bonsai: [ 270, 68 ],
+    bonsai: [ 279, 68 ],
     peluche: [ 146, 110 ],
     banderin: [ 28, 10 ],
     orquidea: [ 61, 9 ],
-    chiva: [ 274, 117 ],
-    saco: [ 242, 101 ],
-    estufa: [ 294, 113 ],
+    chiva: [ 296, 134 ],
+    saco: [ 297, 130 ],
+    estufa: [ 293, 119 ],
     bola_nieve: [ 185, 45 ],
     postal: [ 304, 46 ],
     gato_suerte: [ 299, 69 ],
@@ -612,11 +612,15 @@ const DECORACIONES = {
     anioviejo: [ 142, 117 ]
 };
 
-const decoPos = id => posicionDeco(cuarto,id) || (CUARTOS[cuarto].decos || {})[id] || DECORACIONES[id];
+function decoPos(id) {
+    const d = posicionDeco(cuarto, id) || (CUARTOS[cuarto].decos || {})[id] || DECORACIONES[id];
+    // The souvenir cabinet hangs over the right end of the shelf: with it there, that spot moves next to the camera.
+    return d && hayRecuerdos() && enRepisa(id) ? [ d[0] - 25, d[1] - (cuarto === "ceramica" ? 4 : 0) ] : d;
+}
 
 const DECOS_TIENDA = new Set([ "luces", "farolitos", "poster", "pecera", "bonsai", "peluche", "banderin", "orquidea", "chiva", "saco", "estufa", "bola_nieve", "postal", "gato_suerte", "fu", "anioviejo" ]);
 
-const MARCO = [ 158, 64 ];
+const MARCO = [ 152, 64 ];
 
 const REPISA = [ 212, 14 ];
 
@@ -626,6 +630,21 @@ const RANURAS = {
     lingyin: [ REPISA[0] + 8, REPISA[1] + 32 ],
     leifeng: [ REPISA[0] + 22, REPISA[1] + 32 ]
 };
+
+// Para herramientas/cuartos/choques.cjs: dónde y con qué dibujo queda una decoración en un cuarto.
+export function medidasDeco(id, enCuarto, repisa = false) {
+    const antes = cuarto;
+    const teniaRepisa = hayRecuerdos();
+    ponerRecuerdos(repisa);
+    cuarto = cuartoValido(enCuarto);
+    const lado = CUARTOS[cuarto].lados;
+    const r = { lugar: decoPos(id), src: srcDeco(id, {}), cuadros: ANIM_DECO[id]?.n || 1, anim: ANIM_DECO[id] ? srcAnim(id, {}) : null, objetos: objetosDelCuarto(), lados: lado || null };
+    cuarto = antes;
+    ponerRecuerdos(teniaRepisa);
+    return r;
+}
+
+export const TODAS_LAS_DECOS = () => Object.keys(DECORACIONES);
 
 function srcDeco(id, e) {
     if (id === "cuadro") return `amigos/deco_cuadro_${Personaje.actual()}.png`;
@@ -1297,6 +1316,18 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     function sprite(rel, x, y) {
         const i = img(rel);
         if (listo(i)) m.drawImage(i, Math.round(x), Math.round(y));
+    }
+    // El árbol, los regalos, el pesebre y la valija usan el piso por unos días: mientras están, lo que queda debajo se guarda.
+    function tapaLaFiesta(id, e, fi) {
+        const d = decoPos(id), fc = e.fiestaCo || {}, i = img(srcDeco(id, e));
+        if (!d || !listo(i)) return false;
+        const sitios = [];
+        if (fi.navidad) sitios.push([ ARBOL.x, ARBOL.y, ARBOL.x + ARBOL.ancho, ARBOL.y + ARBOL.alto ], REGALOS);
+        if (fc.pesebre) sitios.push(PESEBRE);
+        if (fc.maleta) sitios.push([ 79, 131, 94, 150 ]);
+        if (fc.anioViejo && id !== "anioviejo") { const [ x, y ] = decoPos("anioviejo"); sitios.push([ x, y, x + 22, y + 32 ]); }
+        if (e.companero && e.companero.valija) { const x = LADO_COMP > 0 ? COMP_X + 28 : COMP_X - 46; sitios.push([ x, 114, x + 16, 128 ]); }
+        return sitios.some(([ x0, y0, x1, y1 ]) => Math.min(x1, d[0] + i.naturalWidth) - Math.max(x0, d[0]) > 2 && Math.min(y1, d[1] + i.naturalHeight) - Math.max(y0, d[1]) > 2);
     }
     function dibujarDeco(id, e, ahora) {
         const d = decoPos(id);
@@ -2134,6 +2165,14 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
     }
     const LUGARES_MASCOTA = CUARTOS[cuarto].mascotas || [ 152, 52, 306 ];
+    // La mascota descansa donde no haya una decoración; si casi todo está ocupado, también entre los dos personajes.
+    function lugaresLibres(e) {
+        const cajasD = (e.decoraciones || []).map(id => [ decoPos(id), img(srcDeco(id, e)) ]).filter(([ d, i ]) => d && listo(i));
+        const libre = x => !cajasD.some(([ d, i ]) => d[1] + i.naturalHeight > 128 && x + 11 > d[0] && x - 11 < d[0] + i.naturalWidth);
+        const r = LUGARES_MASCOTA.filter(libre);
+        for (const x of [ Math.round((bcx + COMP_X) / 2), 262 ]) if (r.length < 2 && libre(x)) r.push(x);
+        return r.length ? r : LUGARES_MASCOTA;
+    }
     const PIE_MASCOTA = 147;
     const mas = {
         id: null,
@@ -2157,7 +2196,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             mas.id = id;
             ultimoCuadro = null;
             if (id) tira(id, e.mascotaPiel);
-            mas.x = LUGARES_MASCOTA[0];
+            mas.x = lugaresLibres(e)[0];
             mas.pose = "quieta";
             mas.destino = null;
             mas.prox = ahora + 9e3 + Math.random() * 9e3;
@@ -2175,10 +2214,10 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (Math.abs(obj - mas.x) > 8) mas.destino = obj;
         }
         if (mas.destino == null && mas.pose !== "dormida" && ahora > mas.prox) {
-            const r = Math.random();
-            if (r < .5) {
-                const otros = LUGARES_MASCOTA.filter(l => Math.abs(l - mas.x) > 20);
-                mas.destino = otros[Math.floor(Math.random() * otros.length)];
+            const r = Math.random(), libres = lugaresLibres(e);
+            if (r < .5 || !libres.some(l => Math.abs(l - mas.x) < 4)) {
+                const otros = libres.filter(l => Math.abs(l - mas.x) > 4);
+                if (otros.length) mas.destino = otros[Math.floor(Math.random() * otros.length)];
             } else if (r < .75) {
                 mas.pose = "dormida";
                 mas.siesta = ahora + 18e3 + Math.random() * 25e3;
@@ -2705,8 +2744,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (id === "farol") dx = Math.floor(ahora / 1400) % 4 === 1 ? 1 : Math.floor(ahora / 1400) % 4 === 3 ? -1 : 0;
             sprite(rel, caja[0] + dx, caja[1] + offsetGolpe(id, ahora));
         }
-        for (const id of e.decoraciones || []) dibujarDeco(id, e, ahora);
-        vidaDecos(e.decoraciones || [], e, ahora, clave);
+        const decosVisibles = (e.decoraciones || []).filter(id => !tapaLaFiesta(id, e, fi));
+        for (const id of decosVisibles) dibujarDeco(id, e, ahora);
+        vidaDecos(decosVisibles, e, ahora, clave);
         if (fi.navidad) navidadMuebles(!!(e.fiestaCo && e.fiestaCo.regalosAbiertos));
         fiesta.muebles(e, ahora, clave);
         if (CUARTOS[cuarto].cojin) {
@@ -2873,7 +2913,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m.restore();
         if (fuego) llamas(datosCuarto.fuego, ahora, e.dormido);
         if (clave !== "dia" && clave !== "dormido" && clave !== "siesta") {
-            const decos = e.decoraciones || [];
+            const decos = decosVisibles;
             const halo = (x, y, rgb, a) => {
                 m.save();
                 m.globalCompositeOperation = "screen";
