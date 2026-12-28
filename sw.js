@@ -1,4 +1,4 @@
-const VERSION = "baozi-31e4b228d7";
+const VERSION = "baozi-d30141899f";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -426,8 +426,8 @@ const HASHES = {
     "./assets/encuentro/te_noche.png": "f8398e3e5c5f",
     "./js/cuartos2027.js": "82e5106d84d7",
     "./js/ventanas2027.js": "93596e65b208",
-    "./js/calendario2027.js": "594a23eeae14",
-    "./js/semanal.js": "0a6f85cb725e",
+    "./js/calendario2027.js": "4cd2796fd926",
+    "./js/semanal.js": "a8d07c39bbb6",
     "./assets/pesca/pez_makou.png": "d7ccdaf2fd57",
     "./assets/pesca/pez_capitan.png": "3d64569fb569",
     "./assets/pesca/pez_tangyuan.png": "aa699d738e2f",
@@ -1729,7 +1729,7 @@ const HASHES = {
     "./js/juego.js": "480c0fae76d5",
     "./js/juegoComun.js": "ad522bf7a84a",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "4181eeef2580",
+    "./js/main.js": "75dbce1c9382",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
@@ -1741,7 +1741,7 @@ const HASHES = {
     "./js/personajes_datos.js": "1e07aa1bcd0e",
     "./js/pesca.js": "e3b794e17e51",
     "./js/petState.js": "4c8afd29ccc1",
-    "./js/pieza.js": "43917faef0ba",
+    "./js/pieza.js": "d482febe071f",
     "./js/pieza_datos.js": "bb4ebcf16e65",
     "./js/pixelar.js": "783661a7613b",
     "./js/pregunta.js": "75865efc6a8d",
@@ -1754,7 +1754,7 @@ const HASHES = {
     "./js/tejo.js": "c24a7da5a64b",
     "./js/tele.js": "ae0d51aa5cd8",
     "./js/tele_canales.js": "4808183c56bd",
-    "./js/tienda.js": "2e0dee4c28e9",
+    "./js/tienda.js": "e338d96582cc",
     "./js/torre.js": "4a0589dcd622",
     "./js/ventana.js": "543fdb4a2ba0",
     "./js/ventana_cuartos_datos.js": "596afc0e697b",
@@ -1836,7 +1836,7 @@ const HASHES = {
     "./assets/tienda/deco_furin.png": "b5e55d305e73",
     "./assets/tienda/deco_kintsugi.png": "1d80b1f86ebb",
     "./assets/tienda/deco_tanuki.png": "c987043c6227",
-    "./js/decoEspacios.js": "839763887ede",
+    "./js/decoEspacios.js": "0dbac0c94e4f",
     "./js/recordatorios.js": "66001569d6d8",
     "./assets/cuarto2/expreso_ventana.png": "5c9162ffd40c",
     "./assets/cuarto2/expreso_ventana_amanecer.png": "9e79948461fb",

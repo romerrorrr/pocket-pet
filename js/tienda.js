@@ -3,7 +3,7 @@ import { Mascotas, MASCOTAS, PRECIO_PIEL } from "./mascotas.js";
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
 import { CATALOGO_SEMANAL } from "./semanal.js";
-import { CUARTOS_DECO, compartenEspacio } from "./decoEspacios.js";
+import { CUARTOS_DECO, compartenEspacio, hayRecuerdos, sinChoques } from "./decoEspacios.js";
 
 export const SEMANA_MS = 7 * 864e5;
 
@@ -1444,6 +1444,17 @@ export class Tienda {
     guardarDeco(id, puesta, cuarto = this.cuarto) {
         if (!CUARTOS_DECO.includes(cuarto) || !/^[a-z_]{1,30}$/.test(id)) return;
         (this.decosPorCuarto[cuarto] ??= Object.create(null))[id] = !!puesta;
+    }
+    // Decorations placed together before they were known to overlap: the older one goes to storage.
+    decosVisibles(ids, cuarto = this.cuarto) {
+        const puestas = [...new Set(ids)].filter(id => this.estaPuesta(id,cuarto));
+        const clave = [cuarto,hayRecuerdos(),...puestas].join();
+        if (this.ultimasDecos?.clave !== clave) {
+            const quedan = sinChoques(cuarto,puestas);
+            for (const id of puestas) if (!quedan.includes(id)) this.guardarDeco(id,false,cuarto);
+            this.ultimasDecos = { clave: [cuarto,hayRecuerdos(),...quedan].join(), quedan };
+        }
+        return this.ultimasDecos.quedan;
     }
     alternarDeco(id, ids = this.decoraciones()) {
         if (typeof id !== "string" || !/^[a-z_]{1,30}$/.test(id)) return false;

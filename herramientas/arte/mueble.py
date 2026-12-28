@@ -23,10 +23,11 @@ MIEL = r("7c4408 b8700c e8a020 fcc848 fff0a0")
 PIEDRA = r("54505c 7c7884 a4a0a8 c8c4c8 e8e4e0")
 
 # Cada espacio: (x del centro, y de la base, lo más ancho, lo más alto). Dos decoraciones nuevas del mismo espacio se
-# turnan. Los de techo se miden desde arriba.
+# turnan. Los de techo se miden desde arriba. Los dos personajes ocupan de x 170 a 280 hasta el piso (y 135): ahí no va nada.
+# Después de agregar o mover algo: node herramientas/cuartos/choques.cjs --escribir
 ESPACIOS = {
     "izquierda": (51, 150, 42, 50),
-    "derecha": (256, 149, 36, 42),
+    "derecha": (308, 151, 36, 42),
     "frente": (103, 151, 40, 20),
     "rincon": (306, 151, 44, 28),
     "estante": (198, 57, 23, 18),

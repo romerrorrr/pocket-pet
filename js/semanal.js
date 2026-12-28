@@ -375,9 +375,9 @@ export const CATALOGO_SEMANAL = [
 // ---------------------------------------------------------------- room (pieza.js)
 // [x, y] in the 360×160 room, top-left corner of the sprite.
 export const DECOS_SEMANALES = {
-    carrito_flores:[31,101],regadera_ramo:[240,115],flores_secas:[151,4],
-    telescopio:[33,104],planetario:[84,95],movil_lunas:[210,9],
-    maletas:[35,119], locomotora:[82,101], pendulo:[222,25],
+    carrito_flores:[31,101],regadera_ramo:[293,115],flores_secas:[94,6],
+    telescopio:[33,104],planetario:[84,95],movil_lunas:[101,7],
+    maletas:[35,119], locomotora:[82,101], pendulo:[150,11],
     tanuki: [34, 122],
     kintsugi: [120, 97],
     furin: [63, 36],
@@ -386,7 +386,7 @@ export const DECOS_SEMANALES = {
     bebedero: [ 123, 41 ],
     grullas: [ 151, 4 ],
     regalos: [ 31, 124 ],
-    kumquat: [ 247, 123 ]
+    kumquat: [ 299, 126 ]
 };
 
 // Same shape as ANIM_DECO in pieza.js: n frames in tienda/anim_<id>.png.

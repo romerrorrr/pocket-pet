@@ -45,6 +45,8 @@ import { FINAL, FECHAS, DESEOS_PROPIOS, MUDANZA } from "./config.js";
 
 import { Deseos } from "./deseos.js";
 
+import { ponerRecuerdos } from "./decoEspacios.js";
+
 import { crearPieza, posicionEnMapa, dentroDelDibujo, ponerCuarto, reencenderVelitas } from "./pieza.js";
 
 import * as Clima from "./clima.js";
@@ -1345,7 +1347,7 @@ function estadoPieza() {
         mascotaCuidar: !dormido && !fotoPedida && !finalOcupado(),
         avisos: fotoPedida ? [] : [ ...new Set([ ...dormido ? [] : R.necesidades(mascota).map(n => n.objeto).filter(Boolean), ...esHoraDeEscribir() && diario && !diario.hoyEscrito() ? [ "mesita" ] : [], ...puedeComentar() && !finalEnMarcha() && !palabras.vioLaDeHoy(claveDelDia()) ? [ "calendario" ] : [], ...visita && visita.regalo ? [ "ventana" ] : [], ...puedeComentar() && !finalEnMarcha() && (jardin.hayCosecha(claveDelDia()) || jardin.quiereAgua(claveDelDia()) && (new Date).getHours() >= 8) ? [ "ventana" ] : [], ...puedeComentar() && ![ "armado", "pedido", "en_curso" ].includes(Final.fase()) && tienda.nuevas().length ? [ "mesita" ] : [] ]) ],
         npc: visita ? visita.npc.id : null,
-        decoraciones: [ ...amigos.decoraciones(), ...tienda.decoraciones() ].filter(id => tienda.estaPuesta(id)),
+        decoraciones: (ponerRecuerdos(lugaresReg.desbloqueados.size), tienda.decosVisibles([ ...amigos.decoraciones(), ...tienda.decoraciones() ])),
         deseo: deseos.estado === "nuevo" && !fotoPedida && !finalEnMarcha() && !enCalma("deseo") ? "nuevo" : null,
         peluche: Personaje.IDS.find(q => q !== Personaje.actual()) || "baozi",
         pecera: tienda.tiene("pecera") ? pescaReg.pecera : [],

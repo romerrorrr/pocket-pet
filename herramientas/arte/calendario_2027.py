@@ -3,7 +3,8 @@
 Sale un set cada lunes, menos siete de los chinos, que ya están disponibles (ver FECHAS).
 
 Uso: python3 herramientas/arte/calendario_2027.py     escribe js/calendario2027.js
-Después: python3 herramientas/cuartos/actualizar_sw.py
+Después: node herramientas/cuartos/choques.cjs --escribir (decoraciones que se turnan) y
+         python3 herramientas/cuartos/actualizar_sw.py
 
 Aquí se cambian fechas, nombres, precios y textos. El orden de las piezas es el de peces_2027.py, accesorios_2027.py y
 decoraciones_2027.py: la semana 1 toma las tres primeras de cada archivo, y así hasta la 34. De la 35 a la 44 siguen
@@ -23,7 +24,6 @@ import accesorios_ciudades  # noqa: F401
 import decoraciones_2027
 import decoraciones_china  # noqa: F401
 import decoraciones_ciudades  # noqa: F401
-import numpy as np
 import peces_china  # noqa: F401
 import peces_ciudades  # noqa: F401
 from accesorios_2027 import A
@@ -592,45 +592,6 @@ def pez(f, dia):
     return p, nota
 
 
-def cajas_viejas():
-    """Decoraciones de antes: qué espacios nuevos pisan, medido en píxeles pintados."""
-    import re
-
-    js = (RAIZ / "js/pieza.js").read_text() + (RAIZ / "js/semanal.js").read_text()
-    lugares = {}
-    for bloque in (r"const DECORACIONES = \{(.*?)\n\}", r"DECOS_SEMANALES = \{(.*?)\n\}"):
-        for id, x, y in re.findall(r"(\w+): ?\[ ?(\d+), ?(\d+) ?\]", re.search(bloque, js, re.S)[1]):
-            lugares[id] = (int(x), int(y))
-    s = {}
-    for id, xy in lugares.items():
-        f = next((ASSETS / r for r in (f"tienda/deco_{id}.png", f"tienda/deco_{id}_baozi.png", f"amigos/deco_{id}.png", f"amigos/deco_{id}_baozi.png") if (ASSETS / r).exists()), None)
-        if f:
-            s[id] = pintado(f, xy)
-    return s
-
-
-def pintado(f, xy):
-    m = np.zeros((220, 460), bool)
-    a = np.asarray(Image.open(f).convert("RGBA"))[..., 3] > 100
-    m[xy[1] : xy[1] + a.shape[0], xy[0] : xy[0] + a.shape[1]] = a
-    return m
-
-
-def cruces():
-    """Pares que comparten sitio: una decoración nueva con una vieja o con una nueva de otro espacio."""
-    nuevas = {id: pintado(ASSETS / f"tienda/deco_{id}.png", lugar(id)) for id in D}
-    viejas, pares = cajas_viejas(), {}
-    todas = {**viejas, **nuevas}
-    for a in D:
-        for b, m in todas.items():
-            if b == a or (b in D and (D[b][0] == D[a][0] or b < a)):
-                continue
-            junto = (nuevas[a] & m).sum()
-            if junto > 0.1 * min(nuevas[a].sum(), m.sum()):
-                pares.setdefault(a, []).append(b)
-    return pares
-
-
 def main():
     semanas = leer()
     ids = [list(P), list(A), list(D)]
@@ -685,7 +646,6 @@ def main():
             arreglo("COLECCIONES_2027", colecciones),
             tabla("DECOS_2027", {id: lugar(id) for id in D}, "// Top-left corner in the 360×160 room.\n"),
             tabla("ESPACIO_2027", {id: D[id][0] for id in D}, "// Decorations with the same spot take turns.\n"),
-            tabla("CRUCES_2027", cruces(), "// Other pairs that share visible pixels.\n"),
             tabla("ANIM_2027", anim, "// [frames, ms per frame, pause]. With a pause it stays still and plays once every `pause` ms.\n"),
             tabla("TAM_2027", {id: list(Image.open(ASSETS / f"tienda/deco_{id}.png").size) for id in D}),
             tabla("ZONA_2027", {id: z for id, (z, _) in A.items()}),
@@ -695,7 +655,7 @@ def main():
         ]
     )
     (RAIZ / "js/calendario2027.js").write_text(texto)
-    print(len(peces), "peces,", len(catalogo), "cosas de tienda,", sum(len(v) for v in cruces().values()), "cruces")
+    print(len(peces), "peces,", len(catalogo), "cosas de tienda")
 
 
 if __name__ == "__main__":
