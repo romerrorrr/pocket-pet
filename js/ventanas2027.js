@@ -59,19 +59,43 @@ const DETRAS = {
         if (c < 12) ciclista(f, 170 - c / 12 * 90, 65, seg, n, [ "#4c8a7e", "#2a4650" ]);
     },
     ovni(f, seg, n) {
-        const c = seg % 26, x = 122 + Math.sin(seg * .7) * 2, y = c > 20 ? 14 - (c - 20) * 6 : 14 + Math.sin(seg * 1.6);
-        if (c > 5 && c < 19) {
-            for (let j = 0; j < 34; j += 2) f(x - 3 - j / 8, y + 6 + j, 7 + j / 4, 1, n ? "rgba(255,244,160,.5)" : "rgba(255,246,176,.75)");
-            const s = Math.min(1, (c - 6) / 11), vy = 52 - s * (44 - y) + 6;
-            if (c > 6) {
-                const o = n ? "#4a3a5a" : "#5a4450", b = n ? "#c8c8e0" : "#fff8f0";
-                f(x - 4, vy - 4, 8, 4, b); f(x - 2, vy - 4, 2, 2, o); f(x + 2, vy - 2, 2, 1, o);
-                f(x - 6, vy - 5, 3, 3, b); f(x - 6, vy - 3, 2, 1, "#f2a0a8"); f(x - 3, vy, 1, 2, o); f(x + 2, vy, 1, 2, o);
-            }
+        // Cada 50 segundos: la vaca pasta con calma, llega la nave, se la lleva y al rato la vaca vuelve caminando.
+        const c = seg % 50, suelo = 57, xNave = 134;
+        const pasos = [ [ 0, 116 ], [ 5, 116 ], [ 8, 122 ], [ 14, 122 ], [ 17, 128 ], [ 22, 128 ], [ 24, 133 ], [ 43, 133 ] ];
+        let x = 133, anda = false;
+        for (let i = 1; i < pasos.length; i++) {
+            const [ a, xa ] = pasos[i - 1], [ b, xb ] = pasos[i];
+            if (c >= a && c < b) { x = Math.round(xa + (xb - xa) * (c - a) / (b - a)); anda = xa !== xb; }
         }
-        f(x - 3, y - 4, 7, 1, n ? "#7cc0c8" : "#c8f4ec"); f(x - 4, y - 3, 9, 3, n ? "#5aa0ac" : "#a4e4dc");
-        f(x - 1, y - 2, 3, 2, "#6db35a"); f(x - 9, y, 19, 2, n ? "#8a78c0" : "#d9cdf3"); f(x - 7, y + 2, 15, 1, n ? "#5e4e92" : "#ab97d6");
-        for (let k = 0; k < 5; k++) f(x - 7 + k * 3.5, y + 1, 1, 1, (Math.floor(seg * 4) + k) % 3 ? "#f584b0" : "#fff2a8");
+        if (c >= 43) { x = Math.round(92 + (c - 43) / 7 * 24); anda = true; }
+        const sube = c < 43 ? Math.min(1, Math.max(0, (c - 31) / 6)) : 0, y = Math.round(suelo - sube * 30);
+        const llega = Math.min(1, Math.max(0, (c - 26) / 3)), sale = Math.max(0, c - 38.5);
+        const nx = Math.round(xNave - (1 - llega) ** 2 * 60 + sale * sale * 14), ny = Math.round(18 - (1 - llega) * 12 - sale * sale * 5 + Math.sin(seg * 2));
+        const luz = c > 29.5 && c < 37.6;
+        if (luz) {
+            const largo = Math.min(1, (c - 29.5) / .8) * 40;
+            for (let j = 0; j < largo; j += 2) f(nx - 3 - j / 6, ny + 4 + j, 7 + j / 3, 1, n ? "rgba(255,244,160,.5)" : "rgba(255,246,176,.75)");
+        }
+        if (c < 37 || c >= 43) {
+            const vuela = sube > 0, alza = vuela || anda || c > 26 || c % 6 > 4.6;
+            const o = n ? "#3e3252" : "#4b3a4a", b = n ? "#c4c0e0" : "#fff8f0", s = n ? "#948cbc" : "#d9c8c8", r = n ? "#a87498" : "#f2a0a8";
+            const g = Math.floor(seg * (vuela ? 6 : 4)) % 2, vx = x + (vuela ? Math.round(Math.sin(seg * 3)) : 0);
+            f(vx - 6, y - 8, 11, 5, b); f(vx - 6, y - 4, 11, 1, s);
+            f(vx - 4, y - 8, 3, 2, o); f(vx, y - 6, 3, 2, o); f(vx + 1, y - 3, 2, 1, r);
+            f(vx - 7, y - 8, 1, 3, s); f(vx - 8, y - 6 + (Math.floor(seg * 1.5) % 2), 1, 2, o);
+            for (const [ k, a ] of [ [ -6, 0 ], [ -4, 1 ], [ 1, 1 ], [ 4, 0 ] ]) f(vx + k + ((anda || vuela) && a === g ? 1 : 0), y - 3, 1, 3, s);
+            // La cabeza baja a comer y mastica; con la nave encima, mira hacia arriba.
+            const hx = vx + 5, hy = alza ? y - 11 : y - 5 + (Math.floor(seg * 2.5) % 2);
+            f(hx - 1, alza ? y - 8 : y - 7, 2, 3, b);
+            f(hx, hy, 4, 4, b); f(hx - 1, hy, 1, 1, o); f(hx + 1, hy - 1, 1, 1, "#ffab63"); f(hx + 2, hy + 1, 1, 1, "#2a2030"); f(hx + 1, hy + 3, 4, 1, r);
+            if (!alza) f(hx + 4, hy + 3, 1, 1, n ? "#4a7a5a" : "#4c9c3c");
+        }
+        if (c > 26 && c < 42) {
+            f(nx - 3, ny - 5, 7, 1, n ? "#7cc0c8" : "#c8f4ec"); f(nx - 4, ny - 4, 9, 4, n ? "#5aa0ac" : "#a4e4dc");
+            f(nx - 2, ny - 3, 5, 3, "#a4dc52"); f(nx - 1, ny - 2, 1, 1, "#231a3c"); f(nx + 1, ny - 2, 1, 1, "#231a3c");
+            f(nx - 9, ny, 19, 2, n ? "#8a78c0" : "#d9cdf3"); f(nx - 7, ny + 2, 15, 1, n ? "#5e4e92" : "#ab97d6");
+            for (let k = 0; k < 5; k++) f(nx - 7 + k * 3.5, ny + 1, 1, 1, (Math.floor(seg * 4) + k) % 3 ? "#f584b0" : "#fff2a8");
+        }
     },
     correo(f, seg, n) {
         brillos(f, seg, 92, 158, 46, 56, n ? "#5a76a8" : "#f4fbfa", 6);

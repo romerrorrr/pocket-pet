@@ -11,14 +11,14 @@ const lunes = f => new Date(`${f}T00:00:00`).getTime();
 const cuartos = CATALOGO_2027.filter(c => c.tipo === "cuarto");
 
 assert.equal(SEMANAS_2027.length, 48);
-// Cinco sets chinos salieron juntos el día que se publicaron; los demás, uno por lunes y sin saltarse ninguno.
+// Siete sets chinos salieron juntos el día que se publicaron; los demás, uno por lunes y sin saltarse ninguno.
 const YA = "2026-12-28", fechas = [ ...new Set(SEMANAS_2027.map(s => s.fecha)) ].sort();
-assert.equal(SEMANAS_2027.filter(s => s.fecha === YA).length, 5);
-assert.deepEqual(cuartos.filter(c => c.fecha === YA).map(c => c.id), [ "suzhou", "xian" ]);
-assert.equal(fechas.length, 44);
+assert.equal(SEMANAS_2027.filter(s => s.fecha === YA).length, 7);
+assert.deepEqual(cuartos.filter(c => c.fecha === YA).map(c => c.id), [ "suzhou", "xian", "zhuhai", "shanghai" ]);
+assert.equal(fechas.length, 42);
 for (let i = 1; i < fechas.length; i++) assert.equal(Math.round((lunes(fechas[i]) - lunes(fechas[i - 1])) / 864e5), 7, fechas[i]);
 for (const fecha of fechas) {
-    const n = fecha === YA ? 15 : 3;
+    const n = fecha === YA ? 21 : 3;
     assert.equal(new Date(lunes(fecha)).getDay(), 1, `${fecha} no es lunes`);
     const de = tipo => CATALOGO_2027.filter(c => c.fecha === fecha && c.tipo === tipo).length;
     assert.deepEqual([ de("accesorio"), de("decoracion"), PECES_2027.filter(p => p.fecha === fecha).length ], [ n, n, n ], fecha);
@@ -57,9 +57,9 @@ for (const [id, [x, y]] of Object.entries(DECOS_2027)) assert.ok(x >= 30 && y >=
 
 // Los peces entran en su semana y cada rareza conserva su probabilidad.
 const suma = () => PECES.filter(p => !p.mitico).reduce((s, p) => (s[p.lugar + p.rareza] = (s[p.lugar + p.rareza] || 0) + p.peso, s), {});
-assert.equal(PECES_2027.filter(p => p.fecha === YA && PECES.includes(p)).length, 15);
+assert.equal(PECES_2027.filter(p => p.fecha === YA && PECES.includes(p)).length, 21);
 const total = PECES.length, antes = suma(), afuera = PECES_2027.filter(p => !PECES.includes(p)).length;
-if (Date.now() < lunes("2027-01-04")) assert.equal(afuera, 129);
+if (Date.now() < lunes("2027-01-04")) assert.equal(afuera, 123);
 assert.equal(soltarPeces(0), 0);
 soltarPeces(lunes("2027-11-01"));
 assert.equal(PECES.length, total + afuera);

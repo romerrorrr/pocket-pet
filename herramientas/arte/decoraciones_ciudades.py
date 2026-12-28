@@ -75,25 +75,33 @@ def _(l, k):
     l.rect(6, 31, 23, 1, PAJA[4])
 
 
-@deco("puente_mar", "frente", 40, 20)
+@deco("cesta_playa", "frente", 38, 20)
 def _(l, k):
-    for x in (10, 29):
-        for j in range(1, 5):
-            for s in (-1, 1):
-                l.linea([(x, 1 + j), (x + s * (2 + j * 1.9), 12)], "a8bcd0")
-        l.rect(x - 1, 0, 3, 17, "f4f8fc")
-        l.rect(x + 1, 0, 1, 17, "9cb0c4")
-        l.rect(x - 2, 9, 5, 1, "d4e0ec")
-    l.rect(0, 12, 40, 3, "d4e0ec")
-    l.rect(0, 12, 40, 1, "ffffff")
-    l.rect(0, 14, 40, 1, "8c9cb4")
-    for x, c in ((4, ROJO[2]), (17, ORO[3]), (22, "5cacd8"), (35, "ffffff")):
-        l.rect(x, 10, 4, 2, c)
-        l.punto(x + 1, 10, "3c5468")
-    l.rect(0, 17, 40, 3, "3c94b0")
-    for x in range(0, 40, 6):
-        l.rect(x, 17, 3, 1, "e4fcfc")
-        l.rect(x + 3, 18, 2, 1, "74c4cc")
+    """Bolso de playa con la toalla enrollada, y las sandalias al lado."""
+    M = r("245468 3c7c90 64a8b4 a4d4d4 e0f4ec")
+    l.linea([(6, 9), (8, 2), (13, 0), (18, 2), (20, 9)], MADERA[1], 1)
+    l.rect(4, 4, 8, 6, "f8f4e4")  # toalla
+    for x in (5, 8, 11):
+        l.rect(x, 4, 1, 6, M[2])
+    elipse(l, 18, 8, 3.6, 4, M)  # termo
+    l.rect(16, 3, 5, 2, "f8f4e4")
+    for j in range(11):
+        a = 2 + j // 5
+        l.rect(a, 9 + j, 24 - a * 2 + 1, 1, PAJA[2])
+        for x in range(a, 25 - a):
+            if (x // 2 + j // 2) % 2:
+                l.punto(x, 9 + j, PAJA[3])
+        l.punto(a, 9 + j, PAJA[4])
+        l.rect(24 - a - 1, 9 + j, 2, 1, PAJA[1])
+    l.rect(1, 9, 25, 2, PAJA[1])
+    l.rect(1, 9, 25, 1, PAJA[4])
+    l.rect(3, 13, 21, 3, M[1])
+    l.rect(3, 13, 21, 1, M[3])
+    for x, y in ((25, 14), (30, 17)):  # sandalias
+        l.rect(x, y, 8, 3, "f8d8a0")
+        l.rect(x, y + 2, 8, 1, "c08850")
+        l.rect(x + 4, y - 1, 2, 2, "e87858")
+        l.rect(x + 3, y, 1, 1, "e87858")
 
 
 # ------------------------------------------------------------------ Shanghái

@@ -1,6 +1,6 @@
 """El calendario de 2027: 48 sets de tres peces, tres accesorios y tres decoraciones, y 24 cuartos.
 
-Sale un set cada lunes, menos cinco de los chinos, que ya están disponibles (ver FECHAS).
+Sale un set cada lunes, menos siete de los chinos, que ya están disponibles (ver FECHAS).
 
 Uso: python3 herramientas/arte/calendario_2027.py     escribe js/calendario2027.js
 Después: python3 herramientas/cuartos/actualizar_sw.py
@@ -47,10 +47,10 @@ FECHAS = {
     "Mid-Autumn moon": "2027-09-13",
     "Snow on the Tianshan": "2027-09-20",
     "Chaoshan kungfu tea": "2027-09-27",
-    "Zhuhai seaside": "2027-10-04",
-    "Shanghai jazz": "2027-10-11",
-    "Chengdu teahouse": "2027-10-18",
-    "Harbin ice festival": "2027-10-25",
+    "Zhuhai seaside": YA,
+    "Shanghai jazz": YA,
+    "Chengdu teahouse": "2027-10-04",
+    "Harbin ice festival": "2027-10-11",
 }
 CUARTOS = {
     1: ("panaderia", "Corner bakery", "Warm bread behind the glass and flour on everything."),
@@ -73,7 +73,7 @@ CUARTOS = {
     38: ("xian", "Xi'an courtyard inn", "Red paper-cuts, persimmons and the old Bell Tower outside."),
     42: ("urumqi", "Urumqi bazaar house", "Blue arches, a hand-knotted carpet and snow on the mountains."),
     44: ("chaoshan", "Chaoshan tea courtyard", "Porcelain flowers on the wall and kungfu tea, always hot."),
-    45: ("zhuhai", "Zhuhai seaside house", "A mosaic shell, a sea breeze and the long bridge outside."),
+    45: ("zhuhai", "Zhuhai seaside apartment", "Oak, linen and a big window over the bay."),
     46: ("shanghai", "Shanghai jazz apartment", "Walnut, emerald and gold, with the river lights below."),
     47: ("chengdu", "Chengdu bamboo teahouse", "Tea in lidded cups, and a panda having lunch outside."),
     48: ("harbin", "Harbin winter house", "A warm tiled stove, and castles of ice glowing outside."),
@@ -529,7 +529,7 @@ vestido_olas | Wave dress | The tide comes in around your knees.
 cuello_marinero | Pearl sailor collar | A big blue collar, a pink bow and one pearl.
 estatua_perla | Fisher maiden statue | She lifts her pearl over the water, rain or shine.
 concha_lampara | Clam pearl lamp | The pearl glows slowly, like it is breathing.
-puente_mar | Sea bridge model | Four tiny cars that never reach the other side.
+cesta_playa | Beach tote | Towel, sandals, and still a little sand inside.
 # Shanghai jazz
 torre_perla | Pearl tower fish | 4 | r | 48 80 | .74 | nervioso | noche | Lights up at seven, exactly.
 trompeta_jazz | Trumpet fish | 3 | r | 30 52 | .58 | saltarin | | Hums an old Shanghai tune, a little off key.

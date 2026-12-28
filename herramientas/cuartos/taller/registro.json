@@ -908,7 +908,7 @@
   ],
   "muro": [
    "ranitas",
-   "Sleeping frog pods",
+   "Sleeping alien pods",
    "Furniture",
    "piso"
   ],
@@ -1726,18 +1726,18 @@
  },
  "zhuhai": {
   "esquina": [
-   "palma",
-   "Fan palm & rattan chair",
+   "monstera",
+   "Monstera & pouf",
    "Decor",
    "piso"
   ],
   "muro": [
-   "concha",
-   "Mosaic shell wall",
+   "mural",
+   "Abstract sea mural",
    "Wall",
    "pared"
   ],
-  "nombre_ventana": "Bay window & rattan cabinet",
+  "nombre_ventana": "Bay window & oak sideboard",
   "objetos": {
    "balde": [
     19,
