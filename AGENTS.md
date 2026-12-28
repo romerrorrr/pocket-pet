@@ -76,6 +76,8 @@ Vale para cualquier pantalla, no solo para los cuartos.
 
 ## Al agregar otras cosas (decoraciones, accesorios, peces)
 
+**Lee [docs/arte/ESTANDAR-COLECCIONES.md](docs/arte/ESTANDAR-COLECCIONES.md)** y revisa las piezas de Mercado de flores antes de dibujar. Es el estándar visual mínimo aprobado para todo contenido nuevo, incluidas las entregas semanales. El original de ambos personajes se conserva intacto; la ropa se adapta a su anatomía y a cada postura, no al revés.
+
 - Se registran en `js/semanal.js`. Una decoración que se cruza con otra en el mismo espacio va como par en
   `js/decoEspacios.js`.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash: `python3 herramientas/cuartos/actualizar_sw.py`.
