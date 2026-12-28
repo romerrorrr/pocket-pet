@@ -3,7 +3,7 @@ import { Mascotas, MASCOTAS, PRECIO_PIEL } from "./mascotas.js";
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
 import { CATALOGO_SEMANAL } from "./semanal.js";
-import { CUARTOS_DECO, compartenEspacio, hayRecuerdos, sinChoques } from "./decoEspacios.js";
+import { CUARTOS_DECO, compartenEspacio, hayRecuerdos, sinChoques, limpiarPosiciones } from "./decoEspacios.js";
 
 export const SEMANA_MS = 7 * 864e5;
 
@@ -1205,6 +1205,7 @@ export class Tienda {
         this.usadoHoy = {};
         this.guardadas = new Set;
         this.decosPorCuarto = {};
+        this.posicionesPorCuarto = {};
     }
     cuartos() {
         return CATALOGO.filter(c => c.tipo === "cuarto" && this.tiene(c.id)).map(c => c.id);
@@ -1258,6 +1259,7 @@ export class Tienda {
         this.compradas.delete(id);
         this.guardadas.delete(id);
         for (const d of Object.values(this.decosPorCuarto)) delete d[id];
+        for (const d of Object.values(this.posicionesPorCuarto)) delete d[id];
     }
     ultimaEntrega(ahora = Date.now()) {
         const t = this.disponibles(ahora).map(c => this.llegada(c));
@@ -1438,8 +1440,20 @@ export class Tienda {
     estaPuesta(id, cuarto = this.cuarto) {
         return this.decosPorCuarto[cuarto]?.[id] ?? !this.guardadas.has(id);
     }
+    posicionesDeco(cuarto=this.cuarto) { return this.posicionesPorCuarto[cuarto] || {}; }
+    aplicarDistribucion(cuarto, ids, puestas, posiciones) {
+        if(!CUARTOS_DECO.includes(cuarto))return false;
+        const permitidos=new Set(ids), mapa=limpiarPosiciones(cuarto,posiciones,false);
+        for(const id of Object.keys(mapa))if(!permitidos.has(id))delete mapa[id];
+        const quedan=sinChoques(cuarto,puestas.filter(id=>permitidos.has(id)),mapa);
+        if(quedan.length!==puestas.length)return false;
+        this.posicionesPorCuarto[cuarto]=mapa;
+        for(const id of permitidos)this.guardarDeco(id,quedan.includes(id),cuarto);
+        this.ultimasDecos=null;
+        return true;
+    }
     reemplazaDeco(id, ids = [], cuarto = this.cuarto) {
-        return [...new Set(ids)].filter(d => d !== id && this.estaPuesta(d,cuarto) && compartenEspacio(cuarto,id,d));
+        return [...new Set(ids)].filter(d => d !== id && this.estaPuesta(d,cuarto) && compartenEspacio(cuarto,id,d,this.posicionesDeco(cuarto)));
     }
     guardarDeco(id, puesta, cuarto = this.cuarto) {
         if (!CUARTOS_DECO.includes(cuarto) || !/^[a-z_]{1,30}$/.test(id)) return;
@@ -1448,11 +1462,12 @@ export class Tienda {
     // Decorations placed together before they were known to overlap: the older one goes to storage.
     decosVisibles(ids, cuarto = this.cuarto) {
         const puestas = [...new Set(ids)].filter(id => this.estaPuesta(id,cuarto));
-        const clave = [cuarto,hayRecuerdos(),...puestas].join();
+        const firma=JSON.stringify(this.posicionesDeco(cuarto));
+        const clave = [cuarto,hayRecuerdos(),firma,...puestas].join();
         if (this.ultimasDecos?.clave !== clave) {
-            const quedan = sinChoques(cuarto,puestas);
+            const quedan = sinChoques(cuarto,puestas,this.posicionesDeco(cuarto));
             for (const id of puestas) if (!quedan.includes(id)) this.guardarDeco(id,false,cuarto);
-            this.ultimasDecos = { clave: [cuarto,hayRecuerdos(),...quedan].join(), quedan };
+            this.ultimasDecos = { clave: [cuarto,hayRecuerdos(),firma,...quedan].join(), quedan };
         }
         return this.ultimasDecos.quedan;
     }
@@ -1498,7 +1513,8 @@ export class Tienda {
             meta: this.meta,
             rebajas: this.rebajas,
             guardadas: [ ...this.guardadas ],
-            decosPorCuarto: this.decosPorCuarto
+            decosPorCuarto: this.decosPorCuarto,
+            posicionesPorCuarto: this.posicionesPorCuarto
         };
     }
     static desdeObjeto(datos, ahora = Date.now()) {
@@ -1515,6 +1531,7 @@ export class Tienda {
         t.vistas = new Set((datos.vistas || []).filter(id => porId(id)));
         t.guardadas = new Set((Array.isArray(datos.guardadas) ? datos.guardadas : []).filter(id => typeof id === "string" && /^[a-z_]{1,24}$/.test(id)));
         for (const cuarto of CUARTOS_DECO) {
+            t.posicionesPorCuarto[cuarto]=limpiarPosiciones(cuarto,datos.posicionesPorCuarto?.[cuarto]);
             const d = datos.decosPorCuarto?.[cuarto];
             if (!d || typeof d !== "object") continue;
             for (const [id,puesta] of Object.entries(d)) if (typeof puesta === "boolean") t.guardarDeco(id,puesta,cuarto);

@@ -45,6 +45,8 @@ import { FINAL, FECHAS, DESEOS_PROPIOS, MUDANZA } from "./config.js";
 
 import { Deseos } from "./deseos.js";
 
+import { abrirMoverDecos } from "./moverDecos.js";
+
 import { ponerRecuerdos } from "./decoEspacios.js";
 
 import { crearPieza, posicionEnMapa, dentroDelDibujo, ponerCuarto, reencenderVelitas } from "./pieza.js";
@@ -1367,6 +1369,7 @@ function estadoPieza() {
         mascotaCuidar: !dormido && !fotoPedida && !finalOcupado(),
         avisos: fotoPedida ? [] : [ ...new Set([ ...dormido ? [] : R.necesidades(mascota).map(n => n.objeto).filter(Boolean), ...esHoraDeEscribir() && diario && !diario.hoyEscrito() ? [ "mesita" ] : [], ...puedeComentar() && !finalEnMarcha() && !palabras.vioLaDeHoy(claveDelDia()) ? [ "calendario" ] : [], ...visita && visita.regalo ? [ "ventana" ] : [], ...puedeComentar() && !finalEnMarcha() && (jardin.hayCosecha(claveDelDia()) || jardin.quiereAgua(claveDelDia()) && (new Date).getHours() >= 8) ? [ "ventana" ] : [], ...puedeComentar() && ![ "armado", "pedido", "en_curso" ].includes(Final.fase()) && tienda.nuevas().length ? [ "mesita" ] : [] ]) ],
         npc: visita ? visita.npc.id : null,
+        posicionesDeco: tienda.posicionesDeco(),
         decoraciones: (ponerRecuerdos(lugaresReg.desbloqueados.size), tienda.decosVisibles([ ...amigos.decoraciones(), ...tienda.decoraciones() ])),
         deseo: deseos.estado === "nuevo" && !fotoPedida && !finalEnMarcha() && !enCalma("deseo") ? "nuevo" : null,
         peluche: Personaje.IDS.find(q => q !== Personaje.actual()) || "baozi",
@@ -4280,6 +4283,23 @@ function decosDelCuarto() {
     }));
 }
 
+function abrirEditorDecoraciones() {
+    const cuarto=tienda.cuarto;
+    const catalogo=decosDelCuarto();
+    if(!catalogo.length)return;
+    ponerCuarto(cuarto);
+    abrirMoverDecos({cuarto,catalogo,posiciones:tienda.posicionesDeco(cuarto),estado:estadoPieza,
+        alGuardar:(ids,puestas,posiciones)=>{
+            if(tienda.cuarto!==cuarto)return false;
+            const anteriores={...tienda.decosPorCuarto[cuarto]}, mapa=tienda.posicionesDeco(cuarto);
+            if(!tienda.aplicarDistribucion(cuarto,ids,puestas,posiciones))return false;
+            if(!guardarTodo()){
+                tienda.decosPorCuarto[cuarto]=anteriores;tienda.posicionesPorCuarto[cuarto]=mapa;tienda.ultimasDecos=null;return false;
+            }
+            renderConsulta();return true;
+        }});
+}
+
 function abrirLibroPeces() {
     const viejo = document.getElementById("libro-hoja");
     if (viejo) viejo.remove();
@@ -4526,6 +4546,7 @@ function encuadrarAccesorios(raiz) {
 let catTienda = null;
 
 function wireTienda() {
+    screenEl.querySelector("[data-mover-decos]")?.addEventListener("click", abrirEditorDecoraciones);
     const repintar = cambios => {
         estadoTiendaUI = {
             ...estadoTiendaUI,

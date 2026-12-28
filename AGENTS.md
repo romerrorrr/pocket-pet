@@ -86,9 +86,10 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - Lo demás se registra en `js/semanal.js`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
   va ahí. Los sitios libres están en `ESPACIOS`, en `herramientas/arte/mueble.py`.
-- **Dos decoraciones nunca se enciman: una reemplaza a la otra.** Después de agregar o mover una, corre
+- **Dos decoraciones nunca se enciman.** En el sitio original una reemplaza a la otra; en Arrange room, se pueden distribuir por superficies físicas distintas sin reemplazos automáticos. Después de agregar o mover una, corre
   `node herramientas/cuartos/choques.cjs --escribir`: mide todas en todos los cuartos, escribe los pares que se turnan en
   `js/choquesDeco.js` y avisa si alguna queda detrás de un personaje.
+- El editor del cuarto principal usa `js/superficiesDeco.js` y `js/decoEspacios.js`: suelo, repisa, pared, techo y tramos planos del TV. Al agregar cuartos mide el TV real y las zonas de apoyo y verifica las cajas de objetos interactivos; al agregar decoraciones registra su tamaño y tipo de apoyo. Corre `node tests/mover-decos.mjs`. Las distribuciones se guardan por cuarto y la luz y animación siguen al sprite.
 - **Baozi sentado estira un pie hacia el frente y ese pie va delante de la ropa.** Al dibujar una prenda sentada, pásala
   por `detras_del_pie` de `herramientas/arte/mercado_flores.py`. Si la prenda usa el mismo dibujo de pie y sentado,
   agrégala a `TRAS_EL_PIE` en `js/personaje.js`.

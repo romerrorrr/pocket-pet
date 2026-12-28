@@ -7386,3 +7386,22 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .rest-visita-identidad { display:flex; align-items:center; gap:8px; }
 .rest-visita-identidad img { width:44px; height:44px; border:1px solid #80684d; background:#e8d8b9; image-rendering:pixelated; object-fit:contain; }
 @media (max-height:380px) { .rest-visita-identidad img {width:34px;height:34px;} }
+
+/* Main-room decoration editor: same native room canvas, no functional hit boxes. */
+.md-abrir { margin: 2px 0 8px; min-height: 36px; }
+.md-editor { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; background: var(--papel); color: var(--tinta); font-family: "Pixelify Sans", sans-serif; padding: env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px); }
+.md-bar { display: flex; align-items: center; justify-content: space-between; padding: 3px 8px; gap: 6px; flex: none; }
+.md-bar strong { font-size: 17px; }
+.md-bar button { font: inherit; min-height: 34px; min-width: 48px; border: 2px solid var(--tinta); background: #fffaf0; color: var(--tinta); padding: 3px 8px; }
+.md-bar button:disabled { opacity: .42; }
+.md-bar [data-md="done"] { background: #dce6c7; }
+.md-escena { display: flex; flex: 1; min-height: 100px; touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.md-escena .pieza-toques { pointer-events: none; }
+.md-ayuda { padding: 3px 8px; font-size: 13px; text-align: center; flex: none; min-height: 21px; }
+.md-controls { justify-content: center; }
+.md-items { display: flex; flex: none; gap: 5px; overflow-x: auto; padding: 4px 8px; overscroll-behavior: contain; }
+.md-item { flex: 0 0 94px; display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 1px; border: 2px solid var(--papel-borde); background: #fffaf0; padding: 3px; color: var(--tinta); font: 13px "Pixelify Sans", sans-serif; text-align: center; line-height: 1; min-height: 76px; }
+.md-item img { height: 30px; width: 58px; object-fit: contain; image-rendering: pixelated; }
+.md-item small { font-size: 11px; color: #625c55; }
+.md-item.selected { border-color: #56694b; background: #e1e8cf; }
+@media (max-height: 375px) { .md-bar { padding-block: 1px; } .md-bar button { min-height: 28px; } .md-item { min-height: 60px; } .md-item img { height: 24px; } }
