@@ -184,6 +184,12 @@ class Suzhou(Cuarto):
             l.punto(x, 21 - s, T[0] if q2 in (0, 5) else T[1])
             l.punto(x, 12 - s, T[1])
 
+        # repisa de palo de rosa con ménsulas de nube
+        co.repisa(l, 157, 56, 88, (M[0], M[3], M[4]), False)
+        for x, s in ((163, 1), (238, -1)):
+            for k, w in enumerate((6, 5, 3, 1)):
+                l.rect(x if s > 0 else x - w + 1, 60 + k, w, 1, M[2] if k < 2 else M[1])
+
     def _patio(self, l, x, y, cx, cy):
         if y > 101:
             c = P[3] if trama(x, y) < 0.5 else P[2]

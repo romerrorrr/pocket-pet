@@ -214,6 +214,13 @@ class Urumqi(Cuarto):
         for x in range(165, 237, 3):
             l.rect(x, 104, 2, 4, Y[1])
 
+        # repisa de álamo entre las columnas, con su filo tallado
+        co.repisa(l, 160, 56, 81, (M[0], M[3], M[4]), False)
+        for x in range(161, 240, 6):
+            l.rect(x, 60, 5, 1, M[2])
+            l.rect(x + 1, 61, 3, 1, M[2])
+            l.punto(x + 2, 62, M[1])
+
     hueco = staticmethod(lambda x, y: ojiva(113, 18, 79, 33)(x, y))
 
     def hueco_visita(self, x, y):
