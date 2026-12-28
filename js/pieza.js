@@ -3,7 +3,7 @@ import { MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
 import { crearFiestaPieza } from "./fiesta_pieza.js";
 
 import { DECOS_SEMANALES, ANIM_SEMANALES } from "./semanal.js";
-import { posicionDeco } from "./decoEspacios.js";
+import { anclaDeco, posicionDeco } from "./decoEspacios.js";
 
 import { arte } from "./arte.js";
 
@@ -605,7 +605,10 @@ const DECORACIONES = {
     anioviejo: [ 142, 117 ]
 };
 
-const decoPos = id => posicionDeco(cuarto,id) || (CUARTOS[cuarto].decos || {})[id] || DECORACIONES[id];
+function decoPos(id) {
+    const ancla = anclaDeco(id);
+    return posicionDeco(cuarto, ancla) || CUARTOS[cuarto].decos?.[ancla] || DECORACIONES[ancla];
+}
 
 const DECOS_TIENDA = new Set([ "luces", "farolitos", "poster", "pecera", "bonsai", "peluche", "banderin", "orquidea", "chiva", "saco", "estufa", "bola_nieve", "postal", "gato_suerte", "fu", "anioviejo" ]);
 

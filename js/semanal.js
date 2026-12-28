@@ -153,9 +153,18 @@ PECES_SEMANALES.push(...[
 
 PECES_SEMANALES.push(...[{"id": "ascua", "nombre": "Ascua", "lugar": "lago", "puntos": 12, "peso": 2.5, "rareza": 4, "cm": [25, 65], "fuerza": 0.52, "estilo": "tirones"}, {"id": "ciruela", "nombre": "Ciruela", "lugar": "lago", "puntos": 6, "peso": 4.5, "rareza": 3, "cm": [10, 24], "fuerza": 0.42, "estilo": "pesado"}, {"id": "lucero", "nombre": "Lucero", "lugar": "lago", "puntos": 3, "peso": 9, "rareza": 2, "cm": [3, 6], "fuerza": 0.3, "estilo": "nervioso"}]);
 PECES_SEMANALES.push({id:"aurora",nombre:"Aurora betta",lugar:"lago",puntos:25,peso:.7,rareza:5,cm:[6,9],fuerza:.8,estilo:"tirones",cuando:{hora:["noche"]}},{id:"eclipse",nombre:"Eclipse goldfish",lugar:"lago",puntos:12,peso:2.5,rareza:4,cm:[12,22],fuerza:.5,estilo:"pesado"},{id:"perla_celeste",nombre:"Celestial pearl danio",lugar:"lago",puntos:3,peso:9,rareza:2,cm:[2,3],fuerza:.3,estilo:"nervioso"});
-export const PECES_HD_SEMANALES = ["aurora","eclipse","perla_celeste", "ascua","lucero","ciruela", "koi_porcelana", "ryukin_cobre", "medaka_azul", "makou", "capitan", "tangyuan", "huangshan", "natilla", "koi_santan" ];
+// Junco y cobre · especies del río.
+PECES_SEMANALES.push(
+    {id:"pechihacha_junco", nombre:"Silver hatchetfish", lugar:"rio", puntos:3, peso:9, rareza:2, cm:[3,6], fuerza:.30, estilo:"nervioso"},
+    {id:"ajedrez_estero", nombre:"Checkerboard cichlid", lugar:"rio", puntos:6, peso:4.5, rareza:3, cm:[5,11], fuerza:.42, estilo:"pesado"},
+    {id:"banjo_cobre", nombre:"Copper banjo catfish", lugar:"rio", puntos:12, peso:2.5, rareza:4, cm:[8,17], fuerza:.52, estilo:"tirones"}
+);
+export const PECES_HD_SEMANALES = [ "pechihacha_junco", "ajedrez_estero", "banjo_cobre","aurora","eclipse","perla_celeste", "ascua","lucero","ciruela", "koi_porcelana", "ryukin_cobre", "medaka_azul", "makou", "capitan", "tangyuan", "huangshan", "natilla", "koi_santan" ];
 
 export const NOTAS_PECES_SEMANALES = {
+    pechihacha_junco: "A silver flash just below the surface.",
+    ajedrez_estero: "Its green and bronze squares shift in the current.",
+    banjo_cobre: "It rests among the leaves, almost invisible until it moves.",
 aurora:"Northern lights, but with fins ♥",eclipse:"It wears a ring of sunlight.",perla_celeste:"A tiny night sky, two centimeters long.",ascua:"Copper fins glowing like the last embers.",ciruela:"A plum-colored fan tail and long trailing fins.",lucero:"A silver stripe flecked with tiny lights.",
     koi_porcelana: "Cobalt blue markings, like hand-painted porcelain.",
     ryukin_cobre: "A little fan-shaped tail, the color of fired copper.",
@@ -170,6 +179,12 @@ aurora:"Northern lights, but with fins ♥",eclipse:"It wears a ring of sunlight
 
 // ---------------------------------------------------------------- shop
 export const CATALOGO_SEMANAL = [
+    {id:"botella_canoa", tipo:"decoracion", nombre:"Canoe in a bottle", precio:130, fecha:"2026-12-28", semana:99, arte:"tienda/deco_botella_canoa.png", texto:"A tiny cedar canoe resting on glass-green water."},
+    {id:"cesta_juncos", tipo:"decoracion", nombre:"Reed fishing creel", precio:130, fecha:"2026-12-28", semana:99, arte:"tienda/deco_cesta_juncos.png", texto:"Woven reeds, a leather clasp and two fishing floats."},
+    {id:"placa_martin", tipo:"decoracion", nombre:"Kingfisher plaque", precio:140, fecha:"2026-12-28", semana:99, arte:"tienda/deco_placa_martin.png", texto:"A painted kingfisher and a reed that shifts in the breeze."},
+    {id:"chaleco_junco", tipo:"accesorio", nombre:"Reed fishing vest", precio:150, fecha:"2026-12-28", semana:99, arte:"tienda/acc_chaleco_junco.png", texto:"Two deep pockets for your river finds."},
+    {id:"binoculares_junco", tipo:"accesorio", nombre:"Brass binoculars", precio:90, fecha:"2026-12-28", semana:99, arte:"tienda/acc_binoculares_junco.png", texto:"Old brass field glasses with green lenses."},
+    {id:"pin_martin", tipo:"accesorio", nombre:"Kingfisher pin", precio:90, fecha:"2026-12-28", semana:99, arte:"tienda/acc_pin_martin.png", texto:"A blue-green enamel bird with a copper breast."},
 {"id":"libreria","tipo":"cuarto","nombre":"Old bookshop","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_libreria.png","texto":"Shelves up to the ceiling and golden leaves outside."},
 {"id":"observatorio","tipo":"cuarto","nombre":"Cloudtop Observatory","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_observatorio.png","texto":"A round brass window above a sea of clouds."},
 {"id":"telescopio","tipo":"decoracion","nombre":"Brass telescope","precio":150,"fecha":"2026-12-26","semana":99,"arte":"tienda/deco_telescopio.png","texto":"Pointed at your favorite star."},
@@ -367,6 +382,9 @@ export const CATALOGO_SEMANAL = [
 // ---------------------------------------------------------------- room (pieza.js)
 // [x, y] in the 360×160 room, top-left corner of the sprite.
 export const DECOS_SEMANALES = {
+    botella_canoa: [305,133],
+    cesta_juncos: [274,117],
+    placa_martin: [218,62],
     telescopio:[33,104],planetario:[84,95],movil_lunas:[210,9],
     maletas:[35,119], locomotora:[82,101], pendulo:[222,25],
     tanuki: [34, 122],
@@ -382,6 +400,7 @@ export const DECOS_SEMANALES = {
 
 // Same shape as ANIM_DECO in pieza.js: n frames in tienda/anim_<id>.png.
 export const ANIM_SEMANALES = {
+    placa_martin: {n:3, cuadro:t => [0,1,2,1][Math.floor(t / 660) % 4]},
     pendulo:{n:4,cuadro:t=>Math.floor(t/400)%4},
     telescopio:{n:2,cuadro:t=>t%5200<420?1:0},planetario:{n:8,cuadro:t=>Math.floor(t/520)%8},movil_lunas:{n:4,cuadro:t=>Math.floor(t/800)%4},
     furin: {n: 4, cuadro: t => [0,1,2,3,2,1][Math.floor(t/450)%6]},
@@ -421,6 +440,9 @@ export const ANIM_SEMANALES = {
 
 // Our Room (nuestroCuarto.js): where each one goes.
 export const DONDE_SEMANALES = {
+    botella_canoa: "piso",
+    cesta_juncos: "piso",
+    placa_martin: "pared",
     telescopio:"piso",planetario:"piso",movil_lunas:"techo",maletas:"piso", locomotora:"piso", pendulo:"techo",
     tanuki: "piso", kintsugi: "piso", furin: "techo",
     yuanyang: "piso",
@@ -433,6 +455,9 @@ export const DONDE_SEMANALES = {
 
 // ---------------------------------------------------------------- shop previews (render.js) + closet
 export const TAM_SEMANALES = {
+    botella_canoa: [19,16],
+    cesta_juncos: [22,15],
+    placa_martin: [18,24],
     libreria:[92,52],observatorio:[92,52],telescopio:[30,46],planetario:[28,26],movil_lunas:[25,36],expreso:[92,52],maletas:[25,28],locomotora:[24,16],pendulo:[13,28],
     ceramica: [92, 52], tanuki: [25, 28], kintsugi: [19, 16], furin: [13, 28],
     yuanyang: [ 22, 12 ],
@@ -444,6 +469,9 @@ export const TAM_SEMANALES = {
 };
 
 export const VISTA_ACC_SEMANALES = {
+    chaleco_junco: -60,
+    binoculares_junco: -57,
+    pin_martin: 1,
     capa_estrellas:-60,collar_saturno:-51,gorro_astronomo:1,cartera_expreso:-60, bufanda_expreso:-51, gorra_expreso:1,
     delantal: -60, panuelo_indigo: -51, pin_ume: 1,
     cascabel: -57,
@@ -452,6 +480,9 @@ export const VISTA_ACC_SEMANALES = {
 };
 
 export const ACC_MANTOU_SEMANALES = {
+    chaleco_junco: "tienda/acc_chaleco_junco_mantou.png",
+    binoculares_junco: "tienda/acc_binoculares_junco_mantou.png",
+    pin_martin: "tienda/acc_pin_martin_mantou.png",
 capa_estrellas:"tienda/acc_capa_estrellas_mantou.png",gorro_astronomo:"tienda/acc_gorro_astronomo_mantou.png",collar_saturno:"tienda/acc_collar_saturno_mantou.png",cartera_expreso:"tienda/acc_cartera_expreso_mantou.png",gorra_expreso:"tienda/acc_gorra_expreso_mantou.png",bufanda_expreso:"tienda/acc_bufanda_expreso_mantou.png",
     delantal: "tienda/acc_delantal_mantou.png",
     panuelo_indigo: "tienda/acc_panuelo_indigo_mantou.png",
