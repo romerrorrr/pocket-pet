@@ -120,6 +120,7 @@
 .aj-perillas b { order: 2; font-family: var(--fuente-display); font-weight: 400; font-size: 8px; color: rgb(250, 220, 140); }
 .aj-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; }
 .ico-campana { background-image: url("../assets/ui/ico_campana.png"); }
+.ico-arbolito { background-image: url("../assets/tienda/sticker_arbolito.png"); }
 .aj-fila { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px 9px 10px; border: 0; text-align: left; color: var(--tinta); font-family: var(--fuente-cuerpo); background: rgb(250, 242, 224); box-shadow: 0 0 0 2px var(--tinta), inset 0 -3px 0 rgba(120, 78, 46, .22), 0 4px 0 2px rgba(0, 0, 0, .22); }
 button.aj-fila { cursor: pointer; }
 button.aj-fila:active { transform: translateY(2px); }
@@ -128,6 +129,7 @@ button.aj-fila:active { transform: translateY(2px); }
 .aj-texto b { font-size: 16px; font-weight: 700; }
 .aj-texto small { font-size: 12px; line-height: 1.3; color: rgba(22, 20, 22, .68); }
 .aj-fila > .ico-campana { background-size: 32px 32px; background-position: 0 0; }
+.aj-fila > .ico-arbolito { background-size: 26px 26px; background-position: 3px 3px; }
 .aj-export-controles .boton, .aj-botones .boton { padding-inline: 9px; }
 .aj-export-controles { gap: 6px; }
 .cuaderno .aj-export-controles select { padding-inline: 2px; font-size: 13px; }

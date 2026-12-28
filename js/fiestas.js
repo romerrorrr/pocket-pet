@@ -13,6 +13,26 @@ export function forzar(que, si) {
     forzadas[que] = si === null || si === undefined ? null : !!si;
 }
 
+const CLAVE_NAVIDAD = "baozi_decoracion_navidad";
+
+// true: puesta. false: quitada. null: nadie la ha tocado y manda el calendario.
+function navidadElegida() {
+    try {
+        const v = localStorage.getItem(CLAVE_NAVIDAD);
+        return v === "1" ? true : v === "0" ? false : null;
+    } catch (e) {
+        return null;
+    }
+}
+
+export function ponerNavidad(si) {
+    try {
+        localStorage.setItem(CLAVE_NAVIDAD, si ? "1" : "0");
+    } catch (e) {}
+}
+
+export const navidadQuitada = () => navidadElegida() === false;
+
 const mes = f => f.getMonth();
 
 const dia = f => f.getDate();
@@ -24,13 +44,16 @@ export function esNocheDeVelitas(f = new Date) {
     return mes(f) === 11 && (dia(f) === 7 && hora(f) >= 17 || dia(f) === 8 && hora(f) < 3);
 }
 
+export const esNavidadEnCalendario = (f = new Date) => mes(f) === 11 && dia(f) >= 16 || mes(f) === 0 && dia(f) <= 6;
+
 export function esTemporadaNavidad(f = new Date) {
     if (forzadas.navidad !== null) return forzadas.navidad;
-    return mes(f) === 11 && dia(f) >= 16 || mes(f) === 0 && dia(f) <= 6;
+    return navidadElegida() ?? esNavidadEnCalendario(f);
 }
 
 export function esNevadaNavidena(f = new Date) {
     if (forzadas.nevada !== null) return forzadas.nevada;
+    if (navidadQuitada()) return false;
     return mes(f) === 11 && (dia(f) === 24 && hora(f) >= 18 || dia(f) === 25);
 }
 
@@ -76,6 +99,7 @@ const md = f => (mes(f) + 1) * 100 + dia(f);
 export const anioDeTemporada = (f = new Date) => mes(f) === 0 ? f.getFullYear() - 1 : f.getFullYear();
 
 export function diaDeNovena(f = new Date) {
+    if (navidadQuitada()) return null;
     const k = md(f);
     return k >= 1216 && k <= 1224 ? k - 1215 : null;
 }
@@ -93,13 +117,14 @@ export function esTemporadaDeAlumbrados(f = new Date) {
 
 export function esNocheDeSanta(f = new Date) {
     if (forzadas.santa !== null) return forzadas.santa;
+    if (navidadQuitada()) return false;
     const k = md(f);
     if (k < 1220 || k > 1226) return false;
     if (k === 1226) return hora(f) < 4;
     return hora(f) >= 18 || hora(f) < 4 && k > 1220;
 }
 
-export const esDiaDeGorro = (f = new Date) => md(f) === 1224 || md(f) === 1225;
+export const esDiaDeGorro = (f = new Date) => !navidadQuitada() && (md(f) === 1224 || md(f) === 1225);
 
 export const regalosAbribles = (f = new Date) => md(f) >= 1225 || md(f) <= 106;
 
