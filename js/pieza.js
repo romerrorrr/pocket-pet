@@ -1,4 +1,5 @@
 import { CUARTOS_2027 } from "./cuartos2027.js";
+import { luzCuarto, LUCES_DECORACION, LUCES_FIJAS, colorDeFoco, pulsoDeLuz } from "./iluminacion.js";
 import { MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
 
 import { crearFiestaPieza, PESEBRE, REGALOS } from "./fiesta_pieza.js";
@@ -211,18 +212,21 @@ export const cuartoValido = id => Object.prototype.hasOwnProperty.call(CUARTOS, 
 
 export const rutaCuarto = (n, id = cuarto) => cuartoValido(id) === "depto" ? `pieza/${n}` : `pieza/${cuartoValido(id)}/${n}`;
 
-const lucesDelCuarto = () => ({
-    ...PIEZA.luces || {},
-    ...CUARTOS[cuarto].luces || {}
-});
+const lucesDelCuarto = () => {
+    const base = {...PIEZA.luces, ...CUARTOS[cuarto].luces};
+    const [[x,y,color], colorMesa] = luzCuarto(cuarto), [ox,oy] = objetosDelCuarto().farol;
+    base.farol = [ox + x, oy + y, base.farol?.[2] || 92, color];
+    base.lampara = colorMesa ? [86, CUARTOS_2027[cuarto] ? 71 : cuarto === "libreria" ? 72 : 76, 60, colorMesa] : null;
+    const pantalla = pantallaTele();
+    if (base.tele) base.tele = [(pantalla[0]+pantalla[2])/2,(pantalla[1]+pantalla[3])/2,...base.tele.slice(2)];
+    return base;
+};
 
 // Un cuarto puede cambiar la forma o el lugar de un objeto dando su propia caja en `objetos`.
 const objetosDelCuarto = () => ({
     ...PIEZA.objetos,
     ...CUARTOS[cuarto].objetos || {}
 });
-
-const LUCES = PIEZA.luces || {};
 
 // La pantalla siempre mide 38x24. `pantalla` es su esquina, contada desde la esquina de la tele.
 function pantallaTele() {
@@ -332,16 +336,20 @@ let farolEmite = new Map;
 
 function formaDelFarol() {
     if (farolEmite.has(cuarto)) return farolEmite.get(cuarto);
-    const f = img(rutaCuarto("farol.png"));
-    if (!listo(f)) return null;
+    const f = img(rutaCuarto("farol.png")), off = img(rutaCuarto("farol_apagado.png"));
+    if (!listo(f) || !listo(off)) return null;
     const [ox, oy] = objetosDelCuarto().farol, w = f.naturalWidth, h = f.naturalHeight;
     const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const x = c.getContext("2d");
-    x.drawImage(f, 0, 0);
-    const a = x.getImageData(0, 0, w, h).data, m = new Uint8Array(MW * MH);
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (a[(j * w + i) * 4 + 3] > 200 && oy + j < MH && ox + i < MW) m[(oy + j) * MW + ox + i] = 1;
+    c.width = w; c.height = h;
+    const g = c.getContext("2d");
+    g.drawImage(f, 0, 0);
+    const a = g.getImageData(0, 0, w, h).data;
+    g.clearRect(0,0,w,h); g.drawImage(off,0,0);
+    const b = g.getImageData(0, 0, w, h).data, m = new Uint8Array(MW * MH);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const k = (j*w+i)*4, delta = Math.abs(a[k]-b[k])+Math.abs(a[k+1]-b[k+1])+Math.abs(a[k+2]-b[k+2]);
+        if (a[k+3]>200 && delta>16 && a[k]+a[k+1]+a[k+2]>330 && ox+i>=0 && ox+i<MW && oy+j>=0 && oy+j<MH) m[(oy+j)*MW+ox+i]=1;
+    }
     farolEmite.set(cuarto, m);
     return m;
 }
@@ -368,9 +376,10 @@ function pantallaDeLampara(l) {
     const m = new Uint8Array(MW * MH);
     let n = 0;
     const cy = l[1] - 2;
-    for (let y = Math.max(0, cy - 12); y <= Math.min(MH - 1, l[1] + 2); y++) {
-        for (let x = Math.max(0, l[0] - 13); x <= Math.min(MW - 1, l[0] + 13); x++) {
-            if (((x - l[0]) / 13) ** 2 + ((y - cy) / 12) ** 2 > 1) continue;
+    const nueva = !!CUARTOS_2027[cuarto];
+    for (let y = nueva ? 66 : Math.max(0, cy - 12); y <= (nueva ? 76 : Math.min(MH - 1, l[1] + 2)); y++) {
+        for (let x = nueva ? 78 : Math.max(0, l[0] - 13); x <= (nueva ? 94 : Math.min(MW - 1, l[0] + 13)); x++) {
+            if (!nueva && ((x - l[0]) / 13) ** 2 + ((y - cy) / 12) ** 2 > 1) continue;
             const k = (y * MW + x) * 4;
             if (!a[k + 3] || (a[k] + a[k + 1] + a[k + 2]) / 3 < 160) continue;
             m[y * MW + x] = 1;
@@ -382,7 +391,7 @@ function pantallaDeLampara(l) {
     return r;
 }
 
-function mascara(clave, amb, lamparas, tele, fuego = 0) {
+function mascara(clave, amb, lamparas, tele, fuego = 0, extras = []) {
     clave = `${cuarto}|${clave}|${fuego}`;
     if (mascaras.has(clave)) return mascaras.get(clave);
     const LUCES = lucesDelCuarto();
@@ -413,6 +422,7 @@ function mascara(clave, amb, lamparas, tele, fuego = 0) {
         l: LUCES.chimenea,
         f: fuego
     });
+    fuentes.push(...extras);
     for (let y = 0; y < MH; y++) {
         for (let x = 0; x < MW; x++) {
             const b = (BAYER[y % 4][x % 4] / 16 - .47) * .45;
@@ -426,16 +436,16 @@ function mascara(clave, amb, lamparas, tele, fuego = 0) {
             r *= 1 - .35 * qv;
             g *= 1 - .35 * qv;
             bl *= 1 - .3 * qv;
-            for (const {l: l, f: f} of fuentes) {
+            for (const {l: l, f: f, extra: extra} of fuentes) {
                 const [lx, ly, rad, col] = l;
                 const dist = Math.hypot(x - lx, (y - ly) * 1.15) / rad;
                 if (dist >= 1) continue;
                 const I = Math.pow(1 - dist, 1.25) * f * 1.6;
                 const q = Math.max(0, Math.min(1, Math.floor(I * 4 + b) / 4));
                 if (q <= 0) continue;
-                r += (col[0] - r) * q;
-                g += (col[1] - g) * q;
-                bl += (col[2] - bl) * q;
+                r += (extra ? Math.max(0,col[0]-r) : col[0]-r) * q;
+                g += (extra ? Math.max(0,col[1]-g) : col[1]-g) * q;
+                bl += (extra ? Math.max(0,col[2]-bl) : col[2]-bl) * q;
             }
             if (dentroHaz(x, y, h)) {
                 const lejos = (y - VY1) / (158 - VY1);
@@ -533,8 +543,8 @@ function brillo(clave, fuerza, noche, fuego = 0) {
                 }
             }
         };
-        if (LUCES.farol) anillos(LUCES.farol[0], LUCES.farol[1], 36, "255,190,120", .09);
-        if (LUCES.lampara) anillos(LUCES.lampara[0], LUCES.lampara[1], 24, "255,176,110", .09);
+        if (LUCES.farol) anillos(LUCES.farol[0], LUCES.farol[1], 36, LUCES.farol[3].join(","), .09);
+        if (LUCES.lampara) anillos(LUCES.lampara[0], LUCES.lampara[1], 24, LUCES.lampara[3].join(","), .09);
         if (noche && LUCES.farol) {
             const [lx, ly] = LUCES.farol;
             for (let y = ly + 14; y < MH; y++) {
@@ -545,13 +555,14 @@ function brillo(clave, fuerza, noche, fuego = 0) {
                     const j = (BAYER[y % 4][(x % 4 + 4) % 4] / 16 - .47) * .12;
                     const a = borde + j < .55 ? .07 : borde + j < 1 ? .04 : 0;
                     if (!a) continue;
-                    ctx.fillStyle = `rgba(255,214,160,${(a * (1 - t * .4)).toFixed(3)})`;
+                    ctx.fillStyle = `rgba(${LUCES.farol[3].join(",")},${(a * (1 - t * .4) * fuerza).toFixed(3)})`;
                     ctx.fillRect(x, y, 1, 1);
                 }
             }
         }
     }
     brillos.set(clave, c);
+    if (brillos.size > 48) brillos.delete(brillos.keys().next().value);
     return c;
 }
 
@@ -755,11 +766,7 @@ function fotoChica(dataUrl) {
     return reg;
 }
 
-const FOCOS_LUCES = [];
-
-for (let x = 0; x < 70; x++) if (x % 6 === 3) FOCOS_LUCES.push([ x, Math.round(1 + 5 * Math.sin(Math.PI * (x % 35) / 34)) + 1 ]);
-
-const FOCOS_FAROLITOS = [ 8, 22, 36, 50 ].map(lx => [ lx, Math.round(1 + 3 * Math.sin(Math.PI * lx / 57)) + 7 ]);
+const FOCOS_LUCES = LUCES_DECORACION.luces.focos.map(([x,y])=>[x,y]);
 
 export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo: alRayo = () => {}}) {
     let fiesta = null;
@@ -1433,7 +1440,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (ahora % 1300 < 260) {
                 const [lx, ly] = decoPos("luces");
                 const [x, y] = FOCOS_LUCES[k * 7 % FOCOS_LUCES.length];
-                px(lx + x, ly + y + 1, "rgba(255,252,226,0.95)");
+                px(lx + x, ly + y, "rgba(255,252,226,0.95)");
             }
         }
     }
@@ -1454,12 +1461,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 for (let dx = -r; dx <= r; dx++) {
                     const dd = Math.hypot(dx, dy * 1.15);
                     if (dd > r) continue;
-                    if (BAYER[(dy + 40) % 4][(dx + 40) % 4] > 16 * (1 - dd / r)) continue;
+                    if (BAYER[(dy % 4 + 4)%4][(dx % 4 + 4)%4] > 16 * (1 - dd / r)) continue;
                     cx.fillStyle = `rgba(${rgb},${(aa * (1 - dd / r)).toFixed(3)})`;
                     cx.fillRect(dx + r, dy + r, 1, 1);
                 }
             }
             resplandores.set(clave, c);
+            if (resplandores.size > 220) resplandores.delete(resplandores.keys().next().value);
         }
         m.save();
         m.globalCompositeOperation = "screen";
@@ -2872,8 +2880,18 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m.save();
         m.globalCompositeOperation = "multiply";
         const fuego = datosCuarto.fuego ? e.dormido ? .45 : 1 : 0;
-        const claveLuz = `${clave}${clave === "siesta" ? "-" + e.momento : ""}|${lamparas}|${teleViva}|${gris ? clima : ""}|${inclinacionHaz}`;
-        const mas = mascara(claveLuz, amb, lamparas, teleViva, fuego);
+        const fuerzaDeco = e.dormido ? 0 : clave === "dia" ? .22 : clave === "noche" ? 1 : .65;
+        const encendidas = fuerzaDeco ? decosVisibles.filter(id => LUCES_DECORACION[id] && listo(img(srcDeco(id,e))) && decoPos(id)) : [];
+        const focosFijos = (LUCES_FIJAS[cuarto] || []).map(f => ({...f, fuerza:f.tipo === "fuego" ? (e.dormido ? .34 : clave === "dia" ? .4 : 1) : fuerzaDeco})).filter(f=>f.fuerza);
+        const fuentesExtra = [];
+        for (const id of encendidas) {
+            const [x,y] = decoPos(id);
+            for (const [dx,dy,r,c,f] of LUCES_DECORACION[id].focos) fuentesExtra.push({l:[x+dx,y+dy,r,c],f:f*fuerzaDeco*.8,extra:true});
+        }
+        for (const fijo of focosFijos) for (const [x,y,r,c,f] of fijo.focos) fuentesExtra.push({l:[x,y,r,c],f:f*fijo.fuerza*.85,extra:true});
+        const firmaLuces = encendidas.map(id => id+":"+decoPos(id).join(",")).sort().join(";");
+        const claveLuz = `${clave}${clave === "siesta" ? "-" + e.momento : ""}|${lamparas}|${teleViva}|${gris ? clima : ""}|${inclinacionHaz}|${firmaLuces}`;
+        const mas = mascara(claveLuz, amb, lamparas, teleViva, fuego, fuentesExtra);
         const bri = clave !== "dia" || fuego ? brillo(`${clave}|${lamparas}`, clave === "dia" ? 0 : lamparas, clave === "noche" || clave === "atardecer", fuego) : null;
         if (ultimaLuz && ultimaLuz.clave !== claveLuz) luzAntes = {
             mascara: ultimaLuz.mascara,
@@ -2912,46 +2930,24 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (teleViva && colorTele && clave !== "dia" && clave !== "siesta") brilloDeLaTele(colorTele, clave === "noche" ? 1 : .6);
         m.restore();
         if (fuego) llamas(datosCuarto.fuego, ahora, e.dormido);
-        if (clave !== "dia" && clave !== "dormido" && clave !== "siesta") {
-            const decos = decosVisibles;
-            const halo = (x, y, rgb, a) => {
-                m.save();
-                m.globalCompositeOperation = "screen";
-                for (let dy = -3; dy <= 3; dy++) {
-                    for (let dx = -3; dx <= 3; dx++) {
-                        const dd = Math.hypot(dx, dy * 1.1);
-                        if (dd > 3.2) continue;
-                        m.fillStyle = `rgba(${rgb},${(a * (dd < 1.6 ? 1 : .45)).toFixed(3)})`;
-                        m.fillRect(Math.round(x + dx), Math.round(y + dy), 1, 1);
-                    }
-                }
-                m.restore();
-            };
-            if (decos.includes("farolitos")) {
-                const [fx, fy] = decoPos("farolitos");
-                dibujarDeco("farolitos", e, ahora);
-                for (const [lx, ly] of FOCOS_FAROLITOS) {
-                    resplandor(fx + lx, fy + ly + 2, "255,120,80", clave === "noche" ? .34 : .2, 13);
-                    halo(fx + lx, fy + ly, "255,130,90", .22);
-                }
-            }
-            if (decos.includes("estufa")) {
-                const [ex, ey] = decoPos("estufa");
-                const tit = Math.floor(ahora / 180) % 3;
-                resplandor(ex + 11, ey + 19, "255,150,70", .2 + tit * .03, 13);
-                charco(ex + 11, ey + 30, "255,150,70", .2, 13);
-                sprite(`tienda/deco_estufa_fuego_${tit}.png`, ex, ey);
-            }
-            if (decos.includes("luces")) {
-                const [lx0, ly0] = decoPos("luces");
-                dibujarDeco("luces", e, ahora);
-                FOCOS_LUCES.forEach(([x, y], i) => {
-                    if (Math.floor(ahora / 700 + i * 1.7) % 5 !== 0) {
-                        if (i % 2) resplandor(lx0 + x, ly0 + y + 3, "255,206,130", clave === "noche" ? .26 : .16, 8);
-                        halo(lx0 + x, ly0 + y + 1, "255,220,150", .22);
-                    }
-                });
-            }
+        for (const id of encendidas) {
+            const [x,y] = decoPos(id), luz = LUCES_DECORACION[id], anim = ANIM_DECO[id];
+            const cuadro = anim ? Math.max(0,Math.min(anim.n-1,anim.cuadro(ahora,e)|0)) : Math.floor(ahora/180)%4;
+            luz.focos.forEach(([dx,dy,r,c,f],i) => {
+                const color = colorDeFoco(c,luz.variacion,cuadro,i).join(",");
+                const pulso = pulsoDeLuz(luz.variacion,cuadro);
+                resplandor(x+dx,y+dy+(anim?.dy ? anim.dy(ahora) : 0),color,.52*f*fuerzaDeco*pulso,Math.max(5,Math.round(r*.44)));
+                if (luz.variacion === "faro") resplandor(x+dx+(cuadro===0?-6:cuadro===2?6:0),y+dy,color,.2*fuerzaDeco,9);
+            });
+            if (id === "estufa") {
+                const tit = Math.floor(ahora/180)%3;
+                sprite(`tienda/deco_estufa_fuego_${tit}.png`,x,y);
+                charco(x+12,y+30,"255,150,70",.18*fuerzaDeco,13);
+            } else if (id === "fogata") charco(x+17,y+18,"255,160,83",.22*fuerzaDeco,18);
+        }
+        for (const fijo of focosFijos) for (const [x,y,r,c,f] of fijo.focos) {
+            const pulso = fijo.tipo==="fuego" ? pulsoDeLuz("fuego",Math.floor(ahora/190)%4) : 1;
+            resplandor(x,y,c.join(","),.47*f*fijo.fuerza*pulso,Math.max(6,Math.round(r*.46)));
         }
         if (fi.velitas && clave !== "siesta") velitas(ahora);
         if (fi.navidad) navidadLuces(ahora, clave !== "dia");
@@ -2972,13 +2968,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 m.restore();
             }
         }
-        const farolPolvo = ["ceramica","expreso","observatorio"].includes(cuarto) ? lucesDelCuarto().farol : LUCES.farol;
+        const farolPolvo = lucesDelCuarto().farol;
         if (lamparas && farolPolvo) {
             const [lx, ly] = farolPolvo;
             for (const p of polvo) {
                 const yy = ly + 18 + (p.y + ahora / 1e3 * p.v * 3) % 64;
                 const xx = lx + p.x + Math.sin(ahora / 900 + p.f) * 3;
-                if (BAYER[Math.floor(yy) % 4][Math.floor(xx) % 4] < 12) pixel(xx, yy, "rgba(255,226,180,0.55)");
+                if (BAYER[Math.floor(yy) % 4][Math.floor(xx) % 4] < 12) pixel(xx, yy, `rgba(${farolPolvo[3].join(",")},0.55)`);
             }
         }
         if (!e.dormido) {

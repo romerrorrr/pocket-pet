@@ -9,6 +9,7 @@ import { ANIM_SEMANALES, DONDE_SEMANALES } from "./semanal.js";
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 import { CUARTOS_2027 } from "./cuartos2027.js";
 import { CATALOGO_2027 } from "./calendario2027.js";
+import { LUZ_CUARTOS, LUCES_DECORACION, luzCuarto, luzDeMuebleFijo, colorDeFoco, pulsoDeLuz } from "./iluminacion.js";
 
 export const W = 360, H = 160, PISO_Y = 118;
 
@@ -196,12 +197,27 @@ const FOCOS = {
     }
 };
 
-for (const id in CUARTOS_2027) {
-    FOCOS[`${id}:farol`] = farolDe(CALIDA, 24);
-    FOCOS[`x:${id}_ventana`] = lamparaDe(...CUARTOS_2027[id].lampara);
+// Mismos colores y emisores que en la habitación principal. Mantener el catálogo
+// de muebles y los identificadores de las partidas ya guardadas.
+for (const id in LUZ_CUARTOS) {
+    const [[x,y,col], mesa] = luzCuarto(id);
+    FOCOS[`${id}:farol`] = {focos:[[x,y,74,col,1]],emite:[[Math.max(0,x-9),Math.max(0,y-10),Math.min(20,x+9),Math.min(40,y+11),330]]};
+    const llave = `x:${id}_ventana`;
+    if (!mesa) delete FOCOS[llave]; // no dejar halos flotantes en los cuartos sin velador
+    else if (CUARTOS_2027[id]) FOCOS[llave] = lamparaDe(...CUARTOS_2027[id].lampara,mesa);
+    else if (FOCOS[llave]) FOCOS[llave].focos[0][3] = mesa;
 }
-
-const focosDe = c => c && (FOCOS[c.id] || FOCOS[c.base]) || null;
+Object.assign(FOCOS,LUCES_DECORACION);
+for (const [id,datos] of Object.entries(CUARTOS_2027)) {
+    const origenVentana = [78-datos.lampara[0],66-datos.lampara[1]];
+    for (const [mueble] of datos.muebles) {
+        const extra = luzDeMuebleFijo(id,mueble,origenVentana);
+        if (!extra) continue;
+        const llave = `x:${id}_${mueble}`, antes = FOCOS[llave];
+        FOCOS[llave] = antes ? {focos:[...antes.focos,...extra.focos],emite:[...antes.emite,...extra.emite],variacion:extra.variacion} : extra;
+    }
+}
+export const focosDe = c => c && (FOCOS[c.id] || FOCOS[c.base]) || null;
 
 const seApaga = c => !!focosDe(c) && !c.usa;
 
@@ -383,7 +399,7 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
         tema: "cuartos"
     });
     for (const d of decos) {
-        const donde = DECOS_TECHO.has(d.id) ? "techo" : DECOS_PARED.has(d.id) ? "pared" : "piso";
+        const donde = DECOS_TECHO.has(d.id) || (LUCES_DECORACION[d.id] && DONDE_SEMANALES[d.id] === "techo") ? "techo" : DECOS_PARED.has(d.id) ? "pared" : "piso";
         const an = ANIM[d.id] && d.arte && d.arte.replace("/deco_", "/anim_");
         L.push({
             tema: "cuartos",
@@ -611,7 +627,7 @@ export function abrirNuestroCuarto(o) {
                 const v = img(ci.src.replace(".png", nocheAhora() === 1 ? "_noche.png" : CON_AMANECER.includes(ci.id) && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png"));
                 if (listo(v)) dd = v;
             }
-            if (ci.anim) {
+            if (ci.anim && !(p.o && focosDe(ci))) {
                 const a = img(ci.anim.src);
                 if (listo(a)) {
                     dd = a;
@@ -622,6 +638,7 @@ export function abrirNuestroCuarto(o) {
                     oy = h - fh;
                 }
             }
+            if (p.o && focosDe(ci)) dd = imagenApagada(dd, ci);
             ctx.save();
             if (p.f) {
                 ctx.translate(p.x + w, p.y);
@@ -643,6 +660,7 @@ export function abrirNuestroCuarto(o) {
         }
         if (!st.editando) {
             noche();
+            halosDeObjetos();
             if (nocheAhora()) cosas.forEach((c, k) => {
                 if (!c.a || c.a.tipo !== "personaje" || c.a.quien !== "baozi") return;
                 const tapa = cosas.slice(k + 1).some(o => {
@@ -793,6 +811,60 @@ export function abrirNuestroCuarto(o) {
         }
         return datosDe.get(i.src);
     }
+    const apagadas = new Map, halos = new Map;
+    function imagenApagada(i,c) {
+        const k=c.id+"|"+(i.src||"");
+        if (apagadas.has(k)) return apagadas.get(k);
+        const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height;
+        if (!w||!h) return i;
+        const cv=document.createElement("canvas"); cv.width=w;cv.height=h;
+        const g=cv.getContext("2d");g.drawImage(i,0,0);
+        const im=g.getImageData(0,0,w,h),d=im.data;
+        for (const [x0,y0,x1,y1,claro] of focosDe(c).emite) {
+            for (let y=Math.max(0,y0);y<=Math.min(h-1,y1);y++) for(let x=Math.max(0,x0);x<=Math.min(w-1,x1);x++){
+                const k=(y*w+x)*4;
+                if (!d[k+3] || (claro && d[k]+d[k+1]+d[k+2] < (claro>1?claro:520))) continue;
+                for(let j=0;j<3;j++)d[k+j]=Math.round(d[k+j]*.53);
+            }
+        }
+        g.putImageData(im,0,0);apagadas.set(k,cv);return cv;
+    }
+    function haloDe(x,y,r,col,a) {
+        const clave=`${r}|${col.join(",")}|${Math.round(a*40)}`;
+        a=Math.round(a*40)/40;
+        if (!a) return;
+        let cv=halos.get(clave);
+        if(!cv){
+            cv=document.createElement("canvas");cv.width=cv.height=r*2+1;
+            const g=cv.getContext("2d");
+            for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+                const q=1-Math.hypot(i,j*1.12)/r;
+                if(q<=0||BAY[(j%4+4)%4*4+(i%4+4)%4]>16*q)continue;
+                g.fillStyle=`rgba(${col.join(",")},${(q*a).toFixed(3)})`;g.fillRect(i+r,j+r,1,1);
+            }
+            halos.set(clave,cv);
+            if(halos.size>160)halos.delete(halos.keys().next().value);
+        }
+        ctx.save();ctx.globalCompositeOperation="screen";ctx.drawImage(cv,Math.round(x)-r,Math.round(y)-r);ctx.restore();
+    }
+    function halosDeObjetos() {
+        const n=nocheAhora(), ahora=performance.now();
+        for (const p of cuarto.piezas) {
+            const c=cat.get(p.id), luz=focosDe(c);
+            if (!c||!luz||p.o||!dibujo(p.id)) continue;
+            // El mapa ambiental ya contiene las luces normales de noche. Añadir el halo
+            // local durante el día, y los cambios de color de los sprites animados de noche.
+            const fuerza=n===1 ? (luz.variacion ? .55 : .16) : n ? .28 : .14;
+            const [w,h]=tam(p.id), a=c.anim&&img(c.anim.src), listoAnim=a&&listo(a);
+            const dx=listoAnim?Math.round((w-a.naturalWidth/c.anim.n)/2)+1:0;
+            const dy=listoAnim?h-a.naturalHeight+1:0;
+            const cuadro=listoAnim?Math.max(0,Math.min(c.anim.n-1,c.anim.cuadro(ahora)|0)):Math.floor(ahora/180)%4;
+            luz.focos.forEach(([x,y,r,col,f],i)=>{
+                const xx=p.f?p.x+w-1-x-dx:p.x+x+dx;
+                haloDe(xx,p.y+y+dy,Math.max(5,Math.round(r*.43)),colorDeFoco(col,luz.variacion,cuadro,i),f*fuerza*pulsoDeLuz(luz.variacion,cuadro));
+            });
+        }
+    }
     function hacerLuz(n) {
         const manana = (new Date).getHours() < 12;
         const clave = `${n}|${manana}|${cuarto.piezas.map(p => `${p.id},${p.x},${p.y},${p.f ? 1 : 0}${p.o ? "o" : ""}`).join(";")}`;
@@ -823,7 +895,7 @@ export function abrirNuestroCuarto(o) {
             if (!foco) continue;
             const arte = pixelesDe(img(c.src));
             if (!arte) falta = true;
-            for (const [x0, y0, x1, y1, claro] of foco.emite) for (let y = y0; y <= Math.min(y1, h - 1); y++) for (let x = x0; x <= Math.min(x1, w - 1); x++) {
+            for (const [x0, y0, x1, y1, claro] of foco.emite) for (let y = Math.max(0,y0); y <= Math.min(y1, h - 1); y++) for (let x = Math.max(0,x0); x <= Math.min(x1, w - 1); x++) {
                 const X = px(x), Y = p.y + y, o = (y * w + x) * 4;
                 if (!arte || X < 0 || X >= W || Y < 0 || Y >= H || c.base !== "chimenea" && arte[o + 3] < 200) continue;
                 if (claro && c.base !== "chimenea" && arte[o] + arte[o + 1] + arte[o + 2] < (claro > 1 ? claro : 520)) continue;

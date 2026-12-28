@@ -94,6 +94,10 @@ Vale para cualquier pantalla, no solo para los cuartos.
   agrégala a `TRAS_EL_PIE` en `js/personaje.js`.
 - **La ropa con mangas las muestra también en Baozi de pie,** con puño y con las manos a la vista, como en Mantou:
   `herramientas/arte/mangas.py`.
+- **Las luces tienen que iluminar el entorno, no solamente el sprite.** Al añadir una lámpara, farol, fuego u objeto
+  luminoso, registrar su posición y color reales en `js/iluminacion.js`; probar de día, al amanecer, al atardecer y
+  de noche, también en Our Room si el objeto es movible, y mantener su animación sin halos de objetos retirados.
+  Ejecutar `node tests/iluminacion.mjs`.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash: `python3 herramientas/cuartos/actualizar_sw.py`.
   La instalación descarga lo ya publicado; la app abierta y con red adelanta hasta siete días. Las descargas parciales
   no invalidan el caché activo. No añadas recursos de una entrega futura al bloque permanente.
