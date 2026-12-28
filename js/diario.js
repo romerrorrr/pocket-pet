@@ -1,3 +1,5 @@
+import { DIARIO_EXTRA } from "./preguntasExtra.js";
+
 import { LUGARES, NPCS } from "./mundo.js";
 
 import { limpiarEstilo } from "./estiloDiario.js";
@@ -74,12 +76,29 @@ export const ANIMOS = [ {
     boca: "boca_especial_decepcionado.png"
 } ];
 
-export const PREGUNTAS = [ "What made you smile today?", "What did you eat that was really good?", "Who did you talk to today?", "What's one small thing you're proud of?", "What was the best moment of the day?", "What would you do again tomorrow?", "Anything funny happen?", "What did you learn today?", "Where would you go right now if you could?", "What song was stuck in your head?", "What are you looking forward to?", "What was hard today?", "What do you want to remember from today?", "Did you see anything beautiful?", "What made you laugh?", "What's something kind someone did?", "What would make tomorrow great?", "How did you take care of yourself today?", "What's on your mind right now?", "If today had a color, what would it be?", "What did you do that felt like 'you'?", "Any little adventure today?", "What surprised you today?", "What are you grateful for tonight?", "What did the sky look like today?", "Best thing you drank today?", "What's one thing you'd tell tomorrow-you?", "Who do you miss today?" ];
+export const PREGUNTAS = [ "What made you smile today?", "What did you eat that was really good?", "Who did you talk to today?", "What's one small thing you're proud of?", "What was the best moment of the day?", "What would you do again tomorrow?", "Anything funny happen?", "What did you learn today?", "Where would you go right now if you could?", "What song was stuck in your head?", "What are you looking forward to?", "What was hard today?", "What do you want to remember from today?", "Did you see anything beautiful?", "What made you laugh?", "What's something kind someone did?", "What would make tomorrow great?", "How did you take care of yourself today?", "What's on your mind right now?", "If today had a color, what would it be?", "What did you do that felt like 'you'?", "Any little adventure today?", "What surprised you today?", "What are you grateful for tonight?", "What did the sky look like today?", "Best thing you drank today?", "What's one thing you'd tell tomorrow-you?", "Who do you miss today?", ...DIARIO_EXTRA ];
 
+// Fixed, shuffled calendar cycle. A date always has the same question on both
+// phones and any 365 consecutive dates contain all 365 without repetitions.
+// New prompts first so the old 28 do not immediately return after the update.
+function ordenDiario(lista,semilla){
+    const r=[...lista];let x=semilla>>>0;
+    for(let i=r.length-1;i>0;i--){
+        x^=x<<13;x^=x>>>17;x^=x<<5;
+        const j=(x>>>0)%(i+1);
+        [r[i],r[j]]=[r[j],r[i]];
+    }
+    return r;
+}
+const ORDEN_DIARIO=[...ordenDiario(DIARIO_EXTRA,20261228),...ordenDiario(PREGUNTAS.slice(0,28),365)];
+const INICIO_PREGUNTAS=Date.UTC(2026,11,28)/86400000;
 export function preguntaDelDia(clave = claveDelDiaLogico()) {
-    let h = 0;
-    for (const c of clave) h = h * 31 + c.charCodeAt(0) >>> 0;
-    return PREGUNTAS[h % PREGUNTAS.length];
+    // Use a UTC day number for the local calendar date to avoid DST skips.
+    const [y,m,d]=String(clave).split("-").map(Number);
+    const dia=Date.UTC(y,m-1,d)/86400000-INICIO_PREGUNTAS;
+    if(!Number.isFinite(dia))return ORDEN_DIARIO[0];
+    const i=((dia%ORDEN_DIARIO.length)+ORDEN_DIARIO.length)%ORDEN_DIARIO.length;
+    return ORDEN_DIARIO[i];
 }
 
 function sumarDias(clave, n) {
@@ -168,7 +187,7 @@ export class Diario {
         const e = this._entradaCreando(claveDelDiaLogico(fecha));
         e.animo = animo;
         e.texto = String(texto || "").slice(0, 400);
-        e.pregunta = pregunta;
+        e.pregunta = e.pregunta || pregunta || preguntaDelDia(e.fecha);
         e.escritoEn = fecha.getTime();
         return e;
     }
