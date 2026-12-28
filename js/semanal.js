@@ -471,3 +471,31 @@ capa_estrellas:"tienda/acc_capa_estrellas_mantou.png",gorro_astronomo:"tienda/ac
     cascabel: "tienda/acc_cascabel_mantou.png",
     corbatin: "tienda/acc_corbatin_mantou.png"
 };
+
+// Tarde de costura · review collection.
+SEMANAS.push({fecha:"2026-12-28",tema:"Sewing afternoon"});
+PECES_SEMANALES.push(
+    {id:"rasbora_arlequin",nombre:"Harlequin rasbora",lugar:"lago",puntos:3,peso:9,rareza:2,cm:[3,5],fuerza:.3,estilo:"nervioso"},
+    {id:"arcoiris_hilo",nombre:"Threadfin rainbowfish",lugar:"lago",puntos:6,peso:4.5,rareza:3,cm:[4,6],fuerza:.42,estilo:"saltarin"},
+    {id:"pleco_cebra",nombre:"Zebra pleco",lugar:"rio",puntos:12,peso:2.5,rareza:4,cm:[6,10],fuerza:.52,estilo:"pesado"}
+);
+PECES_HD_SEMANALES.push("rasbora_arlequin","arcoiris_hilo","pleco_cebra");
+Object.assign(NOTAS_PECES_SEMANALES,{
+    rasbora_arlequin:"A little triangle of velvet on copper.",
+    arcoiris_hilo:"Long fins like loose threads in the water.",
+    pleco_cebra:"Ivory and charcoal, like a striped fabric."
+});
+CATALOGO_SEMANAL.push(...[
+    ["maquina_costura","decoracion","Treadle sewing machine",170,"A tiny iron machine, with a patch under its needle."],
+    ["cesta_lana","decoracion","Knitting basket",130,"Two needles and a handful of cozy colors."],
+    ["manta_retazos","decoracion","Patchwork sampler",120,"Every scrap has a story."],
+    ["chaqueta_retazos","accesorio","Patchwork jacket",170,"Quilted teal, a rose sleeve and little brass buttons."],
+    ["cuello_bordado","accesorio","Embroidered collar",100,"A scalloped linen collar with a little cross-stitch."],
+    ["cofia_costura","accesorio","Quilted cap",120,"A fabric cap with a folded scrap and a brass pin."]
+].map(([id,tipo,nombre,precio,texto])=>({id,tipo,nombre,precio,texto,fecha:"2026-12-28",semana:99,arte:`tienda/${tipo==="decoracion"?"deco":"acc"}_${id}.png`})));
+Object.assign(DECOS_SEMANALES,{maquina_costura:[31,106],cesta_lana:[296,117],manta_retazos:[151,4]});
+Object.assign(ANIM_SEMANALES,{maquina_costura:{n:2,cuadro:t=>t%12000<1800?Math.floor(t/280)%2:0},cesta_lana:{n:2,cuadro:t=>Math.floor(t/1300)%2},manta_retazos:{n:2,cuadro:t=>Math.floor(t/1400)%2}});
+Object.assign(DONDE_SEMANALES,{maquina_costura:"piso",cesta_lana:"piso",manta_retazos:"techo"});
+Object.assign(TAM_SEMANALES,{maquina_costura:[40,45],cesta_lana:[30,34],manta_retazos:[38,38]});
+Object.assign(VISTA_ACC_SEMANALES,{chaqueta_retazos:-60,cuello_bordado:-51,cofia_costura:1});
+Object.assign(ACC_MANTOU_SEMANALES,{chaqueta_retazos:"tienda/acc_chaqueta_retazos_mantou.png",cuello_bordado:"tienda/acc_cuello_bordado_mantou.png",cofia_costura:"tienda/acc_cofia_costura_mantou.png"});

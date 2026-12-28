@@ -1004,6 +1004,7 @@ function cuerpoNuestro(lista, tienda, o, grilla, tieneYa) {
 }
 
 const COLECCIONES_TIENDA = [
+    ["Sewing afternoon", ["maquina_costura","cesta_lana","manta_retazos","chaqueta_retazos","cuello_bordado","cofia_costura"]],
     [ "Flower market", ["carrito_flores","regadera_ramo","flores_secas","capa_hojas","collar_margaritas","gorro_tulipan"] ],
     [ "Cloudtop Observatory", ["observatorio","telescopio","planetario","movil_lunas","capa_estrellas","collar_saturno","gorro_astronomo"] ],
     [ "Firefly Express", [ "expreso", "maletas", "locomotora", "pendulo", "cartera_expreso", "bufanda_expreso", "gorra_expreso" ] ],
