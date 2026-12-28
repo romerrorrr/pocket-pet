@@ -52,6 +52,7 @@ let id = "baozi";
 export const ZONAS = [ [ "cuerpo", "Clothes" ], [ "cuello", "Neck" ], [ "cara", "Glasses" ], [ "cabeza", "Head" ] ];
 
 const ZONA_DE = {
+    capa_hojas:"cuerpo",collar_margaritas:"cuello",gorro_tulipan:"cabeza",
     capa_estrellas:"cuerpo",gorro_astronomo:"cabeza",collar_saturno:"cuello",gorra_expreso:"cabeza", bufanda_expreso:"cuello", cartera_expreso:"cuerpo",
     delantal: "cuerpo", panuelo_indigo: "cuello", pin_ume: "cabeza",
     lentes: "cara",
@@ -79,7 +80,7 @@ const ZONA_DE = {
 
 export const zonaDe = a => ZONA_DE[a] || "cabeza";
 
-const POR_POSE = new Set([ "capa_estrellas","cartera_expreso", "delantal", "sueter", "camiseta", "overol", "chaleco", "hanfu", "tangzhuang", "impermeable", "pijama", "pollera", "conejito", "astronauta", "pintor", "opera" ]);
+const POR_POSE = new Set([ "capa_hojas","collar_margaritas","capa_estrellas","cartera_expreso", "delantal", "sueter", "camiseta", "overol", "chaleco", "hanfu", "tangzhuang", "impermeable", "pijama", "pollera", "conejito", "astronauta", "pintor", "opera" ]);
 
 let ropa = {
     baozi: {},

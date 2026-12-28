@@ -16,7 +16,11 @@ export function posicionDeco(cuarto,id) {
 }
 export function paresDeco(cuarto) {
     const extra=[["maletas","regalos"],["locomotora","te"],["pendulo","yuanyang"],
-        ["telescopio","maletas"],["telescopio","regalos"],["planetario","te"],["planetario","locomotora"],["movil_lunas","pendulo"]];
+        ["telescopio","maletas"],["telescopio","regalos"],["planetario","te"],["planetario","locomotora"],["movil_lunas","pendulo"],
+        ["carrito_flores","telescopio"],["carrito_flores","maletas"],["carrito_flores","regalos"],["carrito_flores","xiaohan"],
+        ["regadera_ramo","kumquat"],["flores_secas","grullas"]];
+    if (cuarto !== "ceramica") extra.push(["carrito_flores","tanuki"]);
+    if (["depto","ceramica","expreso","observatorio"].includes(cuarto)) extra.push(["regadera_ramo","anioviejo"]);
     if (cuarto === "ceramica") return [...ceramica,...extra,["locomotora","tanuki"],["planetario","tanuki"]];
     extra.push(["telescopio","tanuki"]);
     if (cuarto === "expreso" || cuarto === "observatorio") return [...extra,["banderin","farolitos"],["anioviejo","kumquat"],["tanuki","regalos"],["maletas","tanuki"],["chiva","saco"],["estufa","kintsugi"]];
