@@ -1,4 +1,4 @@
-const VERSION = "baozi-dc173f9b52";
+const VERSION = "baozi-1d5cb0ad43";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -424,7 +424,7 @@ const HASHES = {
     "./assets/encuentro/te_atardecer.png": "01503216c995",
     "./assets/encuentro/te_dia.png": "e87c16529756",
     "./assets/encuentro/te_noche.png": "f8398e3e5c5f",
-    "./js/semanal.js": "cb22f482147c",
+    "./js/semanal.js": "5f13bccbc8ff",
     "./assets/pesca/pez_makou.png": "d7ccdaf2fd57",
     "./assets/pesca/pez_capitan.png": "3d64569fb569",
     "./assets/pesca/pez_tangyuan.png": "aa699d738e2f",
@@ -1734,7 +1734,7 @@ const HASHES = {
     "./js/nuestroMes.js": "92792d6559fc",
     "./js/oculto.js": "60ca0f0316de",
     "./js/palabras.js": "e77905a22bc8",
-    "./js/personaje.js": "358884b788b6",
+    "./js/personaje.js": "7992f12f5755",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
     "./js/pesca.js": "97e92201f635",
     "./js/petState.js": "4c8afd29ccc1",
@@ -2081,7 +2081,17 @@ const HASHES = {
     "./assets/restaurante/retrato_chef.png": "38ab3fdb2144",
     "./assets/restaurante/retrato_coleccionista.png": "58d9733568e5",
     "./assets/restaurante/retrato_fotografo.png": "cc92d25b8e30",
-    "./assets/restaurante/retrato_comerciante.png": "5c9ec13637f1"
+    "./assets/restaurante/retrato_comerciante.png": "5c9ec13637f1",
+    "./assets/tienda/acc_chaleco_bruma.png": "83f265240fdb",
+    "./assets/tienda/acc_chaleco_bruma_mantou.png": "4927d71a9b64",
+    "./assets/tienda/acc_chaleco_bruma_mantou_sentado.png": "70756f111f2a",
+    "./assets/tienda/acc_chaleco_bruma_sentado.png": "e6d3658d5b08",
+    "./assets/tienda/acc_marinero_canela.png": "7d8caf902cfb",
+    "./assets/tienda/acc_marinero_canela_mantou.png": "aefd83693a39",
+    "./assets/tienda/acc_marinero_canela_mantou_sentado.png": "a693434320c8",
+    "./assets/tienda/acc_marinero_canela_sentado.png": "a66f6731ed7c",
+    "./assets/tienda/acc_pasador_trama.png": "80f4e0f57c62",
+    "./assets/tienda/acc_pasador_trama_mantou.png": "1dd555565d7c"
 };
 
 const SHELL = [ "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/glifos.css", "./css/fondos.css", "./js/main.js", "./js/arte.js", "./js/config.js", "./js/oculto.js", "./js/tele.js", "./js/tele_canales.js", "./js/pregunta.js", "./js/dondeEstuvimos.js", "./js/mapaDia.js", "./js/corchoReal.js", "./js/visorMapa.js", "./js/fechas.js", "./js/fiestas.js", "./js/clips.js", "./js/preguntas.js", "./js/juegoComun.js", "./js/torre.js", "./js/tejo.js", "./js/petState.js", "./js/mundo.js", "./js/storage.js", "./js/gameController.js", "./js/render.js", "./js/sensores.js", "./js/actuadores.js", "./js/sonido.js", "./js/musica.js", "./js/diario.js", "./js/cartas.js", "./js/camara.js", "./js/lente.js", "./js/dialogo.js", "./js/final.js", "./js/escena.js", "./js/escena_datos.js", "./js/escena_cuarto_datos.js", "./js/costa.js", "./js/ventana.js", "./js/ventana_datos.js", "./js/ventana_cuartos_datos.js", "./js/pieza.js", "./js/pieza_datos.js", "./js/clima.js", "./js/director.js", "./js/despierto.js", "./js/personaje.js", "./js/personajes_datos.js", "./js/juego.js", "./js/mapa_final.js", "./js/amigos.js", "./js/grabacion.js", "./js/galeria.js", "./js/exportarFotos.js", "./js/zipFotos.js", "./js/tienda.js", "./js/decoEspacios.js", "./js/recordatorios.js", "./js/deseos.js", "./js/pesca.js", "./js/jardin.js", "./js/estiloDiario.js", "./js/decorar.js", "./js/palabras.js", "./js/album.js", "./js/nuestroMes.js", "./js/restaurante.js", "./js/cocina.js", "./js/coccion.js", "./js/pixelar.js", "./js/gestos.js", "./js/faroles.js", "./icons/mochi-192.png", "./icons/mochi-512.png", "./js/fiesta_datos.js", "./js/fiesta_pieza.js", "./js/fiesta_escena.js", "./js/fiesta_co.js", "./js/rana.js", "./js/libro.js", "./js/fotoDia.js", "./js/gestos_v114.js", "./js/gestos_v115c.js", "./js/gestos_v115a.js", "./js/gestos_v115b.js", "./js/nuestroCuarto.js", "./js/ambiente.js", "./js/nuestroCatalogo.js", "./js/semanal.js", "./js/libroColeccion.js", "./js/pecesNuevos.js", "./js/guiones.js", "./js/lecciones.js", "./js/climaAfuera.js", "./js/ensenar.js", "./css/lugares.css", "./js/previa.js", "./js/bar.js", "./js/barArte.js", "./js/cocteles.js", "./js/retos.js", "./js/torreCielo.js", "./js/mascotas.js", "./js/mascotaVista.js" ];
@@ -2098,6 +2108,7 @@ ARTE.push(...["./assets/restaurante/sello_guia.png"]);
 ARTE.push(...["./assets/restaurante/deco_bonsai_local.png", "./assets/restaurante/deco_farolitos_local.png", "./assets/restaurante/deco_luces_local.png", "./assets/restaurante/deco_orquidea_local.png", "./assets/restaurante/deco_saco_local.png"]);
 
 ARTE.push(...["./assets/npcs/npc_critico.png", "./assets/npcs/npc_critico_saludo.png", "./assets/npcs/npc_chef.png", "./assets/npcs/npc_chef_saludo.png", "./assets/npcs/npc_coleccionista.png", "./assets/npcs/npc_coleccionista_saludo.png", "./assets/npcs/npc_fotografo.png", "./assets/npcs/npc_fotografo_saludo.png", "./assets/npcs/npc_comerciante.png", "./assets/npcs/npc_comerciante_saludo.png", "./assets/restaurante/retrato_critico.png", "./assets/restaurante/retrato_chef.png", "./assets/restaurante/retrato_coleccionista.png", "./assets/restaurante/retrato_fotografo.png", "./assets/restaurante/retrato_comerciante.png"]);
+ARTE.push(...["./assets/tienda/acc_chaleco_bruma.png", "./assets/tienda/acc_chaleco_bruma_mantou.png", "./assets/tienda/acc_chaleco_bruma_mantou_sentado.png", "./assets/tienda/acc_chaleco_bruma_sentado.png", "./assets/tienda/acc_marinero_canela.png", "./assets/tienda/acc_marinero_canela_mantou.png", "./assets/tienda/acc_marinero_canela_mantou_sentado.png", "./assets/tienda/acc_marinero_canela_sentado.png", "./assets/tienda/acc_pasador_trama.png", "./assets/tienda/acc_pasador_trama_mantou.png"]);
 
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 

@@ -444,6 +444,7 @@ export const TAM_SEMANALES = {
 };
 
 export const VISTA_ACC_SEMANALES = {
+    chaleco_bruma: -60, marinero_canela: -60, pasador_trama: 1,
     capa_estrellas:-60,collar_saturno:-51,gorro_astronomo:1,cartera_expreso:-60, bufanda_expreso:-51, gorra_expreso:1,
     delantal: -60, panuelo_indigo: -51, pin_ume: 1,
     cascabel: -57,
@@ -452,6 +453,9 @@ export const VISTA_ACC_SEMANALES = {
 };
 
 export const ACC_MANTOU_SEMANALES = {
+    chaleco_bruma: "tienda/acc_chaleco_bruma_mantou.png",
+    marinero_canela: "tienda/acc_marinero_canela_mantou.png",
+    pasador_trama: "tienda/acc_pasador_trama_mantou.png",
 capa_estrellas:"tienda/acc_capa_estrellas_mantou.png",gorro_astronomo:"tienda/acc_gorro_astronomo_mantou.png",collar_saturno:"tienda/acc_collar_saturno_mantou.png",cartera_expreso:"tienda/acc_cartera_expreso_mantou.png",gorra_expreso:"tienda/acc_gorra_expreso_mantou.png",bufanda_expreso:"tienda/acc_bufanda_expreso_mantou.png",
     delantal: "tienda/acc_delantal_mantou.png",
     panuelo_indigo: "tienda/acc_panuelo_indigo_mantou.png",
@@ -459,3 +463,10 @@ capa_estrellas:"tienda/acc_capa_estrellas_mantou.png",gorro_astronomo:"tienda/ac
     cascabel: "tienda/acc_cascabel_mantou.png",
     corbatin: "tienda/acc_corbatin_mantou.png"
 };
+
+// Sunday wardrobe pilot, subject to owner approval.
+CATALOGO_SEMANAL.push(
+    { id: "chaleco_bruma", tipo: "accesorio", nombre: "Blue mist vest", precio: 140, fecha: "2026-12-28", semana: 99, arte: "tienda/acc_chaleco_bruma.png", texto: "A soft washed-blue knit with a cream stripe." },
+    { id: "marinero_canela", tipo: "accesorio", nombre: "Cinnamon sailor shirt", precio: 150, fecha: "2026-12-28", semana: 99, arte: "tienda/acc_marinero_canela.png", texto: "A cinnamon cotton top with a little sailor collar." },
+    { id: "pasador_trama", tipo: "accesorio", nombre: "Woven barrette", precio: 80, fecha: "2026-12-28", semana: 99, arte: "tienda/acc_pasador_trama.png", texto: "A small woven blue and oatmeal hair clip." }
+);

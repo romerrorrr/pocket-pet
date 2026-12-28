@@ -76,6 +76,8 @@ Vale para cualquier pantalla, no solo para los cuartos.
 
 ## Al agregar otras cosas (decoraciones, accesorios, peces)
 
+- **Antes de dibujar ropa o accesorios, lee [docs/arte/ROPA.md](docs/arte/ROPA.md).** Conserva los cuerpos originales y revisa el ajuste individual en las cuatro poses de Baozi y Mantou; evita cubrir sus patas o ignorar la perspectiva y las oclusiones.
+
 - Se registran en `js/semanal.js`. Una decoración que se cruza con otra en el mismo espacio va como par en
   `js/decoEspacios.js`.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash: `python3 herramientas/cuartos/actualizar_sw.py`.
