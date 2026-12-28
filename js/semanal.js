@@ -172,6 +172,12 @@ aurora:"Northern lights, but with fins ♥",eclipse:"It wears a ring of sunlight
 export const CATALOGO_SEMANAL = [
 {"id":"libreria","tipo":"cuarto","nombre":"Old bookshop","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_libreria.png","texto":"Shelves up to the ceiling and golden leaves outside."},
 {"id":"observatorio","tipo":"cuarto","nombre":"Cloudtop Observatory","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_observatorio.png","texto":"A round brass window above a sea of clouds."},
+{"id":"carrito_flores","tipo":"decoracion","nombre":"Flower cart","precio":160,"fecha":"2026-12-28","semana":99,"arte":"tienda/deco_carrito_flores.png","texto":"Fresh from the market this morning."},
+{"id":"regadera_ramo","tipo":"decoracion","nombre":"Watering can bouquet","precio":110,"fecha":"2026-12-28","semana":99,"arte":"tienda/deco_regadera_ramo.png","texto":"Too pretty to put away."},
+{"id":"flores_secas","tipo":"decoracion","nombre":"Dried flowers","precio":100,"fecha":"2026-12-28","semana":99,"arte":"tienda/deco_flores_secas.png","texto":"Lavender, roses and wheat."},
+{"id":"capa_hojas","tipo":"accesorio","nombre":"Leaf cape","precio":170,"fecha":"2026-12-28","semana":99,"arte":"tienda/acc_capa_hojas.png","texto":"Every leaf still smells of rain."},
+{"id":"collar_margaritas","tipo":"accesorio","nombre":"Daisy chain","precio":110,"fecha":"2026-12-28","semana":99,"arte":"tienda/acc_collar_margaritas.png","texto":"Made one flower at a time."},
+{"id":"gorro_tulipan","tipo":"accesorio","nombre":"Tulip hat","precio":150,"fecha":"2026-12-28","semana":99,"arte":"tienda/acc_gorro_tulipan.png","texto":"In bloom all year long."},
 {"id":"telescopio","tipo":"decoracion","nombre":"Brass telescope","precio":150,"fecha":"2026-12-26","semana":99,"arte":"tienda/deco_telescopio.png","texto":"Pointed at your favorite star."},
 {"id":"planetario","tipo":"decoracion","nombre":"Little orrery","precio":150,"fecha":"2026-12-26","semana":99,"arte":"tienda/deco_planetario.png","texto":"Two tiny planets that never stop turning."},
 {"id":"movil_lunas","tipo":"decoracion","nombre":"Moon mobile","precio":130,"fecha":"2026-12-26","semana":99,"arte":"tienda/deco_movil_lunas.png","texto":"Three moons swaying from the ceiling."},
@@ -367,6 +373,7 @@ export const CATALOGO_SEMANAL = [
 // ---------------------------------------------------------------- room (pieza.js)
 // [x, y] in the 360×160 room, top-left corner of the sprite.
 export const DECOS_SEMANALES = {
+    carrito_flores:[31,101],regadera_ramo:[240,115],flores_secas:[151,4],
     telescopio:[33,104],planetario:[84,95],movil_lunas:[210,9],
     maletas:[35,119], locomotora:[82,101], pendulo:[222,25],
     tanuki: [34, 122],
@@ -382,6 +389,7 @@ export const DECOS_SEMANALES = {
 
 // Same shape as ANIM_DECO in pieza.js: n frames in tienda/anim_<id>.png.
 export const ANIM_SEMANALES = {
+    carrito_flores:{n:4,cuadro:t=>{const c=t%9000;return c<4200?1+[0,1,2,1][Math.floor(c/350)%4]:0}},regadera_ramo:{n:2,cuadro:t=>Math.floor(t/1100)%2},flores_secas:{n:4,cuadro:t=>Math.floor(t/900)%4},
     pendulo:{n:4,cuadro:t=>Math.floor(t/400)%4},
     telescopio:{n:2,cuadro:t=>t%5200<420?1:0},planetario:{n:8,cuadro:t=>Math.floor(t/520)%8},movil_lunas:{n:4,cuadro:t=>Math.floor(t/800)%4},
     furin: {n: 4, cuadro: t => [0,1,2,3,2,1][Math.floor(t/450)%6]},
@@ -421,6 +429,7 @@ export const ANIM_SEMANALES = {
 
 // Our Room (nuestroCuarto.js): where each one goes.
 export const DONDE_SEMANALES = {
+    carrito_flores:"piso",regadera_ramo:"piso",flores_secas:"techo",
     telescopio:"piso",planetario:"piso",movil_lunas:"techo",maletas:"piso", locomotora:"piso", pendulo:"techo",
     tanuki: "piso", kintsugi: "piso", furin: "techo",
     yuanyang: "piso",
@@ -433,6 +442,7 @@ export const DONDE_SEMANALES = {
 
 // ---------------------------------------------------------------- shop previews (render.js) + closet
 export const TAM_SEMANALES = {
+    carrito_flores:[40,50],regadera_ramo:[30,36],flores_secas:[38,40],
     libreria:[92,52],observatorio:[92,52],telescopio:[30,46],planetario:[28,26],movil_lunas:[25,36],expreso:[92,52],maletas:[25,28],locomotora:[24,16],pendulo:[13,28],
     ceramica: [92, 52], tanuki: [25, 28], kintsugi: [19, 16], furin: [13, 28],
     yuanyang: [ 22, 12 ],
@@ -444,6 +454,7 @@ export const TAM_SEMANALES = {
 };
 
 export const VISTA_ACC_SEMANALES = {
+    capa_hojas:-60,collar_margaritas:-51,gorro_tulipan:1,
     capa_estrellas:-60,collar_saturno:-51,gorro_astronomo:1,cartera_expreso:-60, bufanda_expreso:-51, gorra_expreso:1,
     delantal: -60, panuelo_indigo: -51, pin_ume: 1,
     cascabel: -57,
@@ -452,6 +463,7 @@ export const VISTA_ACC_SEMANALES = {
 };
 
 export const ACC_MANTOU_SEMANALES = {
+    capa_hojas:"tienda/acc_capa_hojas_mantou.png",collar_margaritas:"tienda/acc_collar_margaritas_mantou.png",gorro_tulipan:"tienda/acc_gorro_tulipan_mantou.png",
 capa_estrellas:"tienda/acc_capa_estrellas_mantou.png",gorro_astronomo:"tienda/acc_gorro_astronomo_mantou.png",collar_saturno:"tienda/acc_collar_saturno_mantou.png",cartera_expreso:"tienda/acc_cartera_expreso_mantou.png",gorra_expreso:"tienda/acc_gorra_expreso_mantou.png",bufanda_expreso:"tienda/acc_bufanda_expreso_mantou.png",
     delantal: "tienda/acc_delantal_mantou.png",
     panuelo_indigo: "tienda/acc_panuelo_indigo_mantou.png",
