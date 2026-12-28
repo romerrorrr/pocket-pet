@@ -1263,6 +1263,17 @@ export class Tienda {
         const t = this.disponibles(ahora).map(c => this.llegada(c));
         return t.length ? Math.max(...t) : -1;
     }
+    recomendados(ahora = Date.now()) {
+        const ofertas = new Set(this.ofertas(ahora).map(c => c.id));
+        const nuevos = new Set(this.deEstaSemana(ahora).map(c => c.id));
+        const d = new Date(ahora);
+        const semana = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) + 3 * 864e5) / SEMANA_MS);
+        const opciones = this.disponibles(ahora).filter(c => !this.tiene(c.id) && !ofertas.has(c.id) && !nuevos.has(c.id));
+        return ["accesorio", "decoracion", "cuarto"].map(tipo => {
+            const grupo = opciones.filter(c => c.tipo === tipo);
+            return grupo.length ? grupo[semana % grupo.length] : null;
+        }).filter(Boolean);
+    }
     deEstaSemana(ahora = Date.now()) {
         const ultima = this.ultimaEntrega(ahora);
         if (ultima < 0 || ahora - ultima >= SEMANA_MS) return [];

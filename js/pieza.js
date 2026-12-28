@@ -2051,8 +2051,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 comp.pose = "sentado";
                 comp.prox = ahora + 3e4 + Math.random() * 4e4;
             } else {
-                x = COMP_X + LADO_COMP * Math.round((CUARTOS[cuarto].compPaso ?? 16) * Math.sin(Math.PI * t));
-                volteado = LADO_COMP > 0 ? t < .5 : t >= .5;
+                x = COMP_X + LADO_COMP * Math.round((CUARTOS[cuarto].compPaso ?? (COMP_X + 22 >= cajas.tele[0] ? -5 : 5)) * Math.sin(Math.PI * t));
+                volteado = (COMP_X + 22 >= cajas.tele[0] ? -LADO_COMP : LADO_COMP) > 0 ? t < .5 : t >= .5;
             }
         }
         const pose = dormido ? "dormido" : comp.pose;
@@ -2093,7 +2093,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m.drawImage(compC, -48, PIE - fig.pies + respira);
         m.restore();
         if (b) {
-            b.caja = [ x - 22, PIE - (fig.pies - Math.max(fig.arriba, 6)), x + 22, PIE ];
+            const derecha = x < cajas.tele[0] ? Math.min(x + 22, cajas.tele[0] - 1) : x + 22;
+            b.caja = [ x - 22, PIE - (fig.pies - Math.max(fig.arriba, 6)), derecha, PIE ];
             const [x0, y0, x1, y1] = b.caja;
             b.el.style.left = `${T.ox + x0 * T.s}px`;
             b.el.style.top = `${T.oy + y0 * T.s}px`;
@@ -2601,6 +2602,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         v: .6 + Math.random() * .8,
         f: i * 1.7
     }));
+    const movimientoReducido = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
     function dibujar(ahora) {
         const e = estado();
         cuarto = cuartoValido(e.cuarto);
@@ -2730,6 +2732,18 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         linea(rcx, rcy, rcx + Math.cos(aM) * 6, rcy + Math.sin(aM) * 6, "rgb(70,60,54)");
         linea(rcx, rcy, rcx + Math.cos(aH) * 4, rcy + Math.sin(aH) * 4, TINTA);
         const [cx0, cy0, cx1] = objetos.calendario;
+        if (e.diaEspecial && !e.dormido) {
+            // Two tiny paper hearts flank the calendar without covering the date.
+            const paso = movimientoReducido?.matches ? 0 : Math.floor(ahora / 420) % 4;
+            for (const lado of [-1, 1]) {
+                const x = lado < 0 ? cx0 - 6 : cx1 + 2;
+                const y = cy0 + 5 + [0,1,2,1][lado < 0 ? paso : (paso + 2) % 4];
+                const filas = ["01010","12111","11111","01110","00100"];
+                filas.forEach((fila,j) => [...fila].forEach((v,i) => {
+                    if (v !== "0") pixel(x+i,y+j,v === "2" ? "#ffe1ac" : lado < 0 ? "#b65047" : "#d39040");
+                }));
+            }
+        }
         const texto = String(e.dia);
         const ancho = texto.length * 4 - 1;
         let x = Math.round((cx0 + cx1) / 2 - ancho / 2);
@@ -3108,7 +3122,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             return;
         }
         requestAnimationFrame(bucle);
-        if (ahora - ultimo < 1e3 / FPS) return;
+        if (document.hidden || ahora - ultimo < 1e3 / FPS) return;
         ultimo = ahora;
         dibujar(ahora);
     }

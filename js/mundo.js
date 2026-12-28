@@ -28,7 +28,63 @@ export const NPCS = [ {
     lineaReencuentro: "My favorite audience returns! Bravo, bravo.",
     lineaEnamorado: "Every show I do, I do for you. Don't let it go to your head.",
     lineaMejorAmigo: "Front row, always reserved for you, darling. That's what best friends get."
-} ];
+}, ...[
+    {
+        "id": "critico",
+        "nombre": "Mr. Lin",
+        "hefang": true,
+        "color": "#dbe6da",
+        "oficio": "Food critic",
+        "linea": "Good food begins with care. May I sit here a while?",
+        "lineaReencuentro": "I knew I would find a warm welcome here.",
+        "lineaMejorAmigo": "The best part of my travels is having a friend to come back to.",
+        "lineaEnamorado": "The best part of my travels is having a friend to come back to."
+    },
+    {
+        "id": "chef",
+        "nombre": "Chef Sol",
+        "hefang": true,
+        "color": "#f6dfc8",
+        "oficio": "Traveling chef",
+        "linea": "Hi! I brought a little flour from my travels. What are we cooking?",
+        "lineaReencuentro": "Your kitchen smells just like home.",
+        "lineaMejorAmigo": "If I ever open another kitchen, you get the window seat.",
+        "lineaEnamorado": "If I ever open another kitchen, you get the window seat."
+    },
+    {
+        "id": "coleccionista",
+        "nombre": "Lina",
+        "hefang": true,
+        "color": "#e5dfd3",
+        "oficio": "Collector",
+        "linea": "Hello! Every little thing has a story. What is your favorite thing here?",
+        "lineaReencuentro": "I spotted a beautiful little vase on my way to see you.",
+        "lineaMejorAmigo": "My favorite collection is the memories we make together.",
+        "lineaEnamorado": "My favorite collection is the memories we make together."
+    },
+    {
+        "id": "fotografo",
+        "nombre": "Ming",
+        "hefang": true,
+        "color": "#dce7c9",
+        "oficio": "Photographer",
+        "linea": "Hello! The light by this window is wonderful. Mind if I stay a while?",
+        "lineaReencuentro": "I developed some photos yesterday. This little room is my favorite subject.",
+        "lineaMejorAmigo": "The photographs are lovely, but the quiet moments with you are better.",
+        "lineaEnamorado": "The photographs are lovely, but the quiet moments with you are better."
+    },
+    {
+        "id": "comerciante",
+        "nombre": "Auntie Mei",
+        "hefang": true,
+        "color": "#f2dfc0",
+        "oficio": "Traveling merchant",
+        "linea": "Aiya! Good to meet you. I have just come from the market.",
+        "lineaReencuentro": "I thought of you when I passed the flower stalls.",
+        "lineaMejorAmigo": "You are like family now. There is always a little treat in my basket for you.",
+        "lineaEnamorado": "You are like family now. There is always a little treat in my basket for you."
+    }
+] ];
 
 export const VECES_PARA_ENAMORADO = 5;
 
@@ -40,15 +96,48 @@ export class RegistroNPCs {
     constructor() {
         this.vecesEncontrado = Object.fromEntries(NPCS.map(n => [ n.id, 0 ]));
         this._ultimoEncuentroMs = 0;
+        this.ultimasVisitas = {};
+        this.ultimoVisitante = null;
+        this.inicioHistorialVisitasMs = null;
         this.amor = null;
     }
-    talVezVisitar(ahoraMs = null, probabilidad = PROBABILIDAD_ENCUENTRO) {
+    registrarVisita(npcId, ahoraMs = Date.now()) {
+        if (!NPCS.some(n => n.id === npcId) || !Number.isFinite(ahoraMs) || ahoraMs < 0) return;
+        if (this.inicioHistorialVisitasMs === null) this.inicioHistorialVisitasMs = ahoraMs;
+        this.ultimasVisitas[npcId] = ahoraMs;
+        this.ultimoVisitante = npcId;
+    }
+    pesoVisita(npcId, amigos, ahoraMs = Date.now()) {
+        const pendientes = amigos?.misionesPrincipalesPendientes(npcId) || 0;
+        const activa = amigos?.estado(npcId) === "activa";
+        // Mismo peso inicial para todos: no importa si son de Hefang o los originales.
+        // Durante una misión activa no hace falta repetir la visita para ofrecer otra.
+        let peso = 1 + (activa ? 0 : Math.min(12, pendientes) * .25);
+        if (!(this.vecesEncontrado[npcId] > 0)) peso += 6;
+        // Los amigos olvidados recuperan peso gradualmente, incluso tras acabar sus misiones.
+        const ultima = this.ultimasVisitas[npcId] ?? this.inicioHistorialVisitasMs ?? ahoraMs;
+        const dias = Math.max(0, (ahoraMs - ultima) / 864e5);
+        return peso * (1 + Math.min(1.5, dias * .25));
+    }
+    talVezVisitar(ahoraMs = null, probabilidad = PROBABILIDAD_ENCUENTRO, amigos = null, azar = Math.random) {
         const ahora = ahoraMs ?? Date.now();
         const minutosDesdeUltimo = (ahora - this._ultimoEncuentroMs) / 6e4;
         if (minutosDesdeUltimo < COOLDOWN_ENCUENTRO_MINUTOS) return null;
-        if (Math.random() > probabilidad) return null;
+        if (azar() >= probabilidad) return null;
+        const candidatos = NPCS.filter(n => n.id !== this.ultimoVisitante);
+        const pesos = candidatos.map(n => this.pesoVisita(n.id, amigos, ahora));
+        let sorteo = azar() * pesos.reduce((s, p) => s + p, 0);
+        let elegido = candidatos[candidatos.length - 1];
+        for (let i = 0; i < candidatos.length; i++) {
+            sorteo -= pesos[i];
+            if (sorteo < 0) {
+                elegido = candidatos[i];
+                break;
+            }
+        }
         this._ultimoEncuentroMs = ahora;
-        return NPCS[Math.floor(Math.random() * NPCS.length)];
+        this.registrarVisita(elegido.id, ahora);
+        return elegido;
     }
     procesarEncuentro(petState, npc, eleccion, ahoraMs = null) {
         if (eleccion !== "saludar") return false;
@@ -57,6 +146,7 @@ export class RegistroNPCs {
         petState.stats.vinculo = Math.min(100, petState.stats.vinculo + 3);
         petState.registrarEventoRasgo("sociable", 1, ahoraMs);
         if (this.vecesEncontrado[npc.id] !== VECES_PARA_ENAMORADO) return false;
+        if (npc.hefang) return "amigo";
         if (!this.amor) {
             this.amor = npc.id;
             return "amor";
@@ -65,7 +155,7 @@ export class RegistroNPCs {
     }
     relacion(npcId) {
         if ((this.vecesEncontrado[npcId] || 0) < VECES_PARA_ENAMORADO) return null;
-        return this.amor === npcId ? "amor" : "amigo";
+        return this.amor === npcId && !NPCS.find(n => n.id === npcId)?.hefang ? "amor" : "amigo";
     }
     lineaPara(npc) {
         const veces = this.vecesEncontrado[npc.id] ?? 0;
@@ -77,6 +167,9 @@ export class RegistroNPCs {
         return {
             vecesEncontrado: this.vecesEncontrado,
             ultimoEncuentroMs: this._ultimoEncuentroMs,
+            ultimasVisitas: { ...this.ultimasVisitas },
+            ultimoVisitante: this.ultimoVisitante,
+            inicioHistorialVisitasMs: this.inicioHistorialVisitasMs,
             amor: this.amor
         };
     }
@@ -87,7 +180,17 @@ export class RegistroNPCs {
             ...datos.vecesEncontrado || {}
         };
         obj._ultimoEncuentroMs = datos.ultimoEncuentroMs || 0;
-        const llegaron = NPCS.filter(n => (obj.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
+        // Los guardados anteriores no tienen historial individual: se empieza a contar
+        // desde la primera visita posterior a la actualización sin inventar fechas.
+        for (const n of NPCS) {
+            const ms = datos.ultimasVisitas?.[n.id];
+            if (Number.isFinite(ms) && ms >= 0) obj.ultimasVisitas[n.id] = ms;
+        }
+        if (NPCS.some(n => n.id === datos.ultimoVisitante)) obj.ultimoVisitante = datos.ultimoVisitante;
+        if (Number.isFinite(datos.inicioHistorialVisitasMs) && datos.inicioHistorialVisitasMs >= 0) {
+            obj.inicioHistorialVisitasMs = datos.inicioHistorialVisitasMs;
+        }
+        const llegaron = NPCS.filter(n => !n.hefang && (obj.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
         if (datos.amor && llegaron.some(n => n.id === datos.amor)) obj.amor = datos.amor; else if (llegaron.length) {
             obj.amor = llegaron.reduce((a, n) => (obj.vecesEncontrado[n.id] || 0) > (obj.vecesEncontrado[a.id] || 0) ? n : a).id;
         }

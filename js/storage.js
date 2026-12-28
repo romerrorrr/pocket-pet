@@ -113,6 +113,8 @@ export function cargar() {
     try {
         crudo = localStorage.getItem(CLAVE_GUARDADO);
     } catch (e) {
+        cargaFallida = true;
+        principalIlegible = true;
         return null;
     }
     if (crudo) {
@@ -246,7 +248,7 @@ export function armarBackup({fotos: fotos = [], videos: videos = [], fotosDia: f
 }
 
 export function nombreDelBackup() {
-    return `baozi-backup-${(new Date).toISOString().slice(0, 10)}.baozi`;
+    return `baozi-backup-${hoyLocal()}.baozi`;
 }
 
 export function marcarBackup(ahoraMs = Date.now()) {

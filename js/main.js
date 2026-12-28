@@ -61,7 +61,7 @@ import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
-import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
+import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -239,23 +239,53 @@ function conTransicion(fn) {
 }
 
 function sinZoom() {
+    // El juego mantiene su escala normal; no interceptamos desplazamientos internos ni el teclado.
     for (const ev of [ "gesturestart", "gesturechange", "gestureend" ]) document.addEventListener(ev, e => e.preventDefault(), {
         passive: false
     });
     const vv = window.visualViewport;
     const meta = document.querySelector('meta[name="viewport"]');
-    if (!vv || !meta) return;
+    if (!meta) return;
     const original = meta.getAttribute("content");
-    let t = null;
-    vv.addEventListener("resize", () => {
-        clearTimeout(t);
-        t = setTimeout(() => {
-            const escribiendo = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-            if (vv.scale <= 1.02 || escribiendo) return;
-            meta.setAttribute("content", `${original}, minimum-scale=1`);
-            setTimeout(() => meta.setAttribute("content", original), 300);
-        }, 350);
-    });
+    let pendientes = [], restaurarMeta = null, intentoZoom = false;
+    const escribiendo = () => {
+        const el = document.activeElement;
+        return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+    };
+    const ajustar = () => {
+        if (document.hidden || escribiendo()) return;
+        // iOS puede dejar el documento desplazado al cerrar el teclado o reabrir en horizontal.
+        // Nunca modificamos el scroll de las listas, menús o del diario.
+        const raiz = document.scrollingElement;
+        if (window.scrollX || window.scrollY || raiz && (raiz.scrollTop || raiz.scrollLeft)) {
+            window.scrollTo(0, 0);
+        }
+        if (vv && vv.scale <= 1.02) intentoZoom = false;
+        if (vv && vv.scale > 1.02 && !intentoZoom && restaurarMeta === null) {
+            intentoZoom = true;
+            meta.setAttribute("content", original + ", minimum-scale=1");
+            restaurarMeta = setTimeout(() => {
+                meta.setAttribute("content", original);
+                restaurarMeta = null;
+            }, 300);
+        }
+    };
+    const recuperar = () => {
+        for (const id of pendientes) clearTimeout(id);
+        // Safari puede comunicar la orientación antes de estabilizar la ventana.
+        pendientes = [ 0, 120, 400, 800 ].map(ms => setTimeout(ajustar, ms));
+    };
+    const reabrir = () => { intentoZoom = false; recuperar(); };
+    window.addEventListener("pageshow", reabrir);
+    window.addEventListener("orientationchange", reabrir);
+    window.addEventListener("resize", recuperar);
+    document.addEventListener("focusout", recuperar);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) reabrir(); });
+    if (vv) {
+        vv.addEventListener("resize", recuperar);
+        vv.addEventListener("scroll", recuperar);
+    }
+    recuperar();
 }
 
 sinZoom();
@@ -327,12 +357,12 @@ function cargarPesca(datos) {
         grande: {}
     };
     if (!datos || typeof datos !== "object") return;
-    for (const [id, cm] of Object.entries(datos.grande || {})) if (pezPorId(id) && Number.isFinite(cm) && cm > 0) pescaReg.grande[id] = Math.round(cm);
-    for (const [id, n] of Object.entries(datos.libro || {})) if (pezPorId(id) && Number.isFinite(n) && n > 0) pescaReg.libro[id] = Math.floor(n);
+    for (const [id, cm] of Object.entries(datos.grande || {})) if (esPezRegistrable(id) && Number.isFinite(cm) && cm > 0) pescaReg.grande[id] = Math.round(cm);
+    for (const [id, n] of Object.entries(datos.libro || {})) if (esPezRegistrable(id) && Number.isFinite(n) && n > 0) pescaReg.libro[id] = Math.floor(n);
     pescaReg.pecera = (datos.pecera || []).filter(id => PECES_DE_PECERA.has(id)).slice(-4);
     pescaReg.vistos = {};
     if (datos.vistos && typeof datos.vistos === "object") {
-        for (const id of Object.keys(datos.vistos)) if (pezPorId(id)) pescaReg.vistos[id] = 1;
+        for (const id of Object.keys(datos.vistos)) if (esPezRegistrable(id)) pescaReg.vistos[id] = 1;
     } else for (const id of Object.keys(pescaReg.libro)) pescaReg.vistos[id] = 1;
     if (datos.miticos && typeof datos.miticos === "object") {
         pescaReg.miticos = {};
@@ -1269,7 +1299,13 @@ let proximoMimoConEfectoMs = 0;
 
 let toquesReloj = [];
 
+let proximaRevisionFecha = 0, fechaEnCuarto = false;
 function estadoPieza() {
+    const relojFecha = performance.now();
+    if (relojFecha >= proximaRevisionFecha) {
+        fechaEnCuarto = diaEspecialHoy();
+        proximaRevisionFecha = relojFecha + 1000;
+    }
     const estado = estadoCara(mascota);
     const fotoPedida = Final.fotoPedida();
     const [ojos, boca] = R.archivosCara(mascota, estado, {
@@ -1320,7 +1356,7 @@ function estadoPieza() {
         fotoAnillo: Final.dijoQueSi() ? fotoDelAnillo() : null,
         clima: Clima.tipo(),
         temperatura: Clima.temperatura(),
-        diaEspecial: diaEspecialHoy(),
+        diaEspecial: fechaEnCuarto,
         velitas: Fiestas.esNocheDeVelitas(),
         fiestas: Fiestas.estadoFiestas(),
         fiestaCo: FiestaCo.estadoParaPieza(),
@@ -1746,6 +1782,93 @@ function renderFechasActual() {
 function wireFechas() {
     const $ = id => document.getElementById(id);
     if (!formFecha) {
+        const lista = screenEl.querySelector(".lista-fechas");
+        if (lista) {
+            const especial = todasLasFechas().find(f => ["cumple", "aniversario", "boda"].includes(f.tipo) && Fechas.diasHasta(f) === 0);
+            const fila = document.createElement("li");
+            const boton = document.createElement("button");
+            boton.type = "button";
+            boton.className = "boton chico";
+            const saludo = especial?.tipo === "cumple" ? "Happy birthday" : especial ? "Happy anniversary" : "Thinking of you";
+            if (especial) {
+                const regalo = document.createElement("img");
+                regalo.src = arte("fiesta/regalo_rojo.png");
+                regalo.alt = "";
+                regalo.height = 24;
+                regalo.style.imageRendering = "pixelated";
+                fila.append(regalo);
+                if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) regalo.animate?.([{transform:"translateY(0)"},{transform:"translateY(-4px)"},{transform:"translateY(0)"}], {duration:600,iterations:2});
+                boton.onclick = () => {
+                    regalo.src = arte("fiesta/regalo_rojo_abierto.png");
+                    boton.replaceWith(document.createTextNode(saludo + " ♥ " + (especial.tipo === "cumple" ? "A little wish for a year full of adventures together." : "Another page in our story together.")));
+                    Sonido.sonar("tocar");
+                };
+                boton.textContent = "Open today's gift";
+                fila.append(boton);
+                lista.prepend(fila);
+            }
+            const nota = document.createElement("li");
+            const archivo = document.createElement("input");
+            archivo.type = "file";
+            archivo.accept = ".txt,text/plain";
+            archivo.hidden = true;
+            const accion = (titulo, fn) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "boton chico";
+                b.textContent = titulo;
+                b.onclick = fn;
+                nota.append(b, " ");
+            };
+            const prefijo = "Baozi & Mantou ♥\n";
+            if (navigator.share) accion("Share a note", async () => {
+                const texto = window.prompt("Write up to 500 characters. Only this note will be shared.", saludo + " ♥")?.trim();
+                if (!texto) return;
+                if (texto.length > 500) return window.alert("Please keep your note under 501 characters.");
+                try { await navigator.share({text:texto}); }
+                catch (e) { if (e.name !== "AbortError") window.alert("Couldn't share this note."); }
+            });
+            accion("Send a letter", async () => {
+                const texto = window.prompt("Send a .txt letter to open in Our dates. Up to 500 characters.", saludo + " ♥")?.trim();
+                if (!texto) return;
+                if (texto.length > 500) return window.alert("Please use 500 characters or fewer.");
+                try {
+                    const file = new File([prefijo + texto], "Baozi-letter.txt", {type:"text/plain"});
+                    if (navigator.canShare?.({files:[file]})) await navigator.share({files:[file]});
+                    else {
+                        const link = document.createElement("a");
+                        link.href = URL.createObjectURL(file);
+                        link.download = file.name;
+                        link.click();
+                        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+                    }
+                } catch (e) { if (e.name !== "AbortError") window.alert("Couldn't send your letter."); }
+            });
+            accion("Open letter", () => archivo.click());
+            archivo.onchange = async () => {
+                const file = archivo.files[0];
+                archivo.value = "";
+                if (!file) return;
+                try {
+                    if (file.size > 4096) throw Error();
+                    const raw = await file.text();
+                    const body = raw.slice(prefijo.length).trim();
+                    if (!raw.startsWith(prefijo) || !body || body.length > 500) throw Error();
+                    const carta = document.createElement("li");
+                    carta.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;padding:8px";
+                    carta.textContent = body + "\n";
+                    const cerrar = document.createElement("button");
+                    cerrar.className = "boton chico";
+                    cerrar.textContent = "Close letter";
+                    cerrar.onclick = () => carta.remove();
+                    carta.append(cerrar);
+                    lista.prepend(carta);
+                    lista.scrollTop = 0;
+                } catch { window.alert("Choose a Baozi letter made with Send a letter."); }
+            };
+            nota.append(archivo);
+            lista.append(nota);
+        }
         $("btn-fechas-cerrar").addEventListener("click", () => conTransicion(irACasa));
         const agregar = $("btn-fecha-agregar");
         if (agregar) {
@@ -2091,13 +2214,18 @@ function talVezVisita() {
     const ahora = Date.now();
     if (ahora < proximaConsultaVisitaMs) return;
     proximaConsultaVisitaMs = ahora + 5 * 6e4;
-    const npc = npcsReg.talVezVisitar(ahora);
+    const npc = npcsReg.talVezVisitar(ahora, undefined, amigos);
     if (!npc) return;
     guardarTodo();
     anunciarVisita(npc);
 }
 
 function anunciarVisita(npc, {regalo: regalo = false} = {}) {
+    // Las recompensas no esperan al sorteo ni reinician el intervalo de visitas aleatorias.
+    if (regalo) {
+        npcsReg.registrarVisita(npc.id);
+        guardarTodo();
+    }
     visita = {
         npc: npc,
         hastaMs: regalo ? Infinity : Date.now() + 35e3,
@@ -4737,6 +4865,7 @@ function abrirElRestaurante() {
     Musica.detener(.3);
     restaurante = abrirRestaurante(screenEl, {
         arte: arte,
+        clima: () => Clima.tipo(),
         sprite: (ojo, boca) => R.spriteCara(ojo, boca),
         cambiarCara: (el, ojo, boca) => R.cambiarCara(el, ojo, boca),
         sonar: n => Sonido.sonar(n),
@@ -4745,7 +4874,7 @@ function abrirElRestaurante() {
         tienda: tienda,
         sellados: lugaresReg.desbloqueados,
         nombreLugar: nombreDeLugar,
-        amigos: NPCS.map(n => ({
+        amigos: NPCS.filter(n => !n.hefang).map(n => ({
             id: n.id,
             nombre: n.nombre,
             conocido: (npcsReg.vecesEncontrado[n.id] || 0) > 0
@@ -4753,7 +4882,12 @@ function abrirElRestaurante() {
         nombre: Personaje.nombre(),
         guardar: () => guardarTodo(),
         alSalir: () => conTransicion(irACasa),
-        alCerrarTurno: ({paga: paga, felices: felices, sobras: sobras}) => {
+        alCerrarTurno: ({paga: paga, felices: felices, sobras: sobras, visita, completo, platos, notasVisita}) => {
+            // Meeting a special guest at the restaurant introduces them in Friends once.
+            const invitado = NPCS.find(n => n.hefang && n.id === visita);
+            const nuevoAmigo = !!(invitado && notasVisita?.length && !npcsReg.vecesEncontrado[invitado.id]);
+            if (nuevoAmigo) npcsReg.vecesEncontrado[invitado.id] = 1;
+            if (completo) eventoAmigos({tipo:"hacer", ev:{tipo:"restaurante", completo, felices, platos:platos||[]}}, {sinVisita:true});
             if (paga) tienda.ganar("restaurante", paga);
             for (const id of sobras) tienda.darComida(id, 1);
             if (felices) {
@@ -4761,6 +4895,7 @@ function abrirElRestaurante() {
                 diario.anotarJuego(paga);
             }
             if (paga) setTimeout(() => mostrarMonedas(paga), 400);
+            return nuevoAmigo ? invitado.nombre : null;
         }
     });
 }
@@ -4787,7 +4922,7 @@ function abrirCocinaDePrueba() {
         },
         sellados: new Set,
         nombreLugar: nombreDeLugar,
-        amigos: NPCS.map(n => ({
+        amigos: NPCS.filter(n => !n.hefang).map(n => ({
             id: n.id,
             nombre: n.nombre,
             conocido: true
@@ -4879,7 +5014,9 @@ function suenoDeBaozi() {
         });
     }
     const opciones = recuerdos.length > 1 ? recuerdos.filter(r => r.clave !== ultimoSueno) : recuerdos;
-    const r = opciones.length ? opciones[Math.floor(Math.random() * opciones.length)] : null;
+    const aniversarios = opciones.filter(o => o.propia && typeof o.dia === "string" && o.dia < hoy && o.dia.slice(5) === hoy.slice(5));
+    const grupo = aniversarios.length && Math.random() < .5 ? aniversarios : opciones;
+    const r = grupo.length ? grupo[Math.floor(Math.random() * grupo.length)] : null;
     if (r) ultimoSueno = r.clave;
     const viejo = screenEl.querySelector(".burbuja-sueno");
     if (viejo) viejo.remove();
@@ -5873,7 +6010,7 @@ function wireBackup() {
     inputArchivo.addEventListener("change", () => {
         const archivo = inputArchivo.files[0];
         inputArchivo.value = "";
-        if (archivo && window.confirm("Restore this backup? Current game progress will be replaced. Existing photos will be kept.")) restaurarDesdeArchivo(archivo, mensaje);
+        if (archivo) restaurarDesdeArchivo(archivo, mensaje);
     });
 }
 
@@ -5896,6 +6033,13 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
         try {
             const datos = await storage.leerBackup(archivo);
             storage.validarRestauracion(datos.progreso);
+            const resumen = `${datos.fotos.length} camera photos · ${datos.fotosDia.length} daily photos · ${datos.videos.length} videos · ${datos.clips.length} clips`;
+            if (!window.confirm(`Restore this backup?\n${resumen}\nCurrent game progress will be replaced. Existing photos will be kept.`)) {
+                restaurandoBackup = false;
+                screenEl.inert = false;
+                mensaje("Restore cancelled. Nothing changed.");
+                return;
+            }
             const nFotosDia = await FotoDia.importarFotos(datos.fotosDia);
             const nFotos = await Camara.importarFotos(datos.fotos);
             await Grabacion.importarVideos(datos.videos);
@@ -5944,7 +6088,7 @@ function talVezCartaAtrasada() {
     if (performance.now() - abiertaDesdeMs < 1e4) return false;
     const boda = bodaEsHoy() && !cartasEntregadas.includes("boda");
     if (huboCartaHoy() && !boda) return false;
-    const enamorado = NPCS.some(n => (npcsReg.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
+    const enamorado = NPCS.some(n => !n.hefang && (npcsReg.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
     const carta = boda ? cartaAtrasada(cartasEntregadas, {
         boda: true
     }) : cartaAtrasada(cartasEntregadas, {

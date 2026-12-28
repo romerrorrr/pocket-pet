@@ -19,7 +19,7 @@ export function paresDeco(cuarto) {
         ["telescopio","maletas"],["telescopio","regalos"],["planetario","te"],["planetario","locomotora"],["movil_lunas","pendulo"]];
     if (cuarto === "ceramica") return [...ceramica,...extra,["locomotora","tanuki"],["planetario","tanuki"]];
     extra.push(["telescopio","tanuki"]);
-    if (cuarto === "expreso" || cuarto === "observatorio") return [...extra,["anioviejo","kumquat"],["tanuki","regalos"],["maletas","tanuki"],["chiva","saco"],["estufa","kintsugi"]];
+    if (cuarto === "expreso" || cuarto === "observatorio") return [...extra,["banderin","farolitos"],["anioviejo","kumquat"],["tanuki","regalos"],["maletas","tanuki"],["chiva","saco"],["estufa","kintsugi"]];
     extra.push(["maletas","tanuki"]);
     return [...extra,...comunes, ...(cuarto === "cabana" ? [["anioviejo","chiva"]] : [["anioviejo","peluche"]])];
 }

@@ -40,7 +40,12 @@ export const RIVALES = {
         nombre: "Chagee",
         gana: "Applause, please. Thank you, thank you.",
         pierde: "Hmph. A diva lets the audience win, sometimes."
-    }
+    },
+    critico: {nombre:"Mr. Lin",gana:"A little patience makes all the difference.",pierde:"Excellent aim. That earns a good review."},
+    chef: {nombre:"Chef Sol",gana:"Just like flipping a perfect arepa!",pierde:"I owe you a snack after that."},
+    coleccionista: {nombre:"Lina",gana:"A little victory for my collection!",pierde:"What a match. I will remember it."},
+    fotografo: {nombre:"Ming",gana:"I wish I had photographed that throw.",pierde:"That winning throw was quite a picture."},
+    comerciante: {nombre:"Auntie Mei",gana:"Aiya! Still got it.",pierde:"You win! Let us have a little tea."}
 };
 
 const PUNTERIA_RIVAL = {
@@ -216,7 +221,7 @@ export function iniciarTejo(contenedor, opts) {
         turno: "yo",
         vivo: true
     };
-    const ids = Object.keys(RIVALES);
+    const ids = ["usagi","mimi","ruchong","chagee"];
     st.rival = opts.rival && RIVALES[opts.rival] ? opts.rival : ids[Math.floor(Math.random() * ids.length)];
     const RIV = RIVALES[st.rival];
     const pausa = crearPausa(area, {

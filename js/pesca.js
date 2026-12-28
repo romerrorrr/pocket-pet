@@ -1197,30 +1197,6 @@ export const PECES = [ {
     fuerza: 1.1,
     estilo: "pesado"
 }, {
-    id: "buey_dorado",
-    nombre: "The Golden Ox",
-    lugar: "lago",
-    puntos: 50,
-    peso: 0,
-    rareza: 5,
-    mitico: true,
-    monedas: 1e3,
-    cm: [ 260, 360 ],
-    fuerza: 1.15,
-    estilo: "pesado"
-}, {
-    id: "hombre_caiman",
-    nombre: "El Hombre Caimán",
-    lugar: "rio",
-    puntos: 50,
-    peso: 0,
-    rareza: 5,
-    mitico: true,
-    monedas: 1e3,
-    cm: null,
-    fuerza: 1.1,
-    estilo: "tirones"
-}, {
     id: "bai_suzhen",
     nombre: "Bai Suzhen, the White Snake",
     lugar: "lago",
@@ -1303,24 +1279,6 @@ const CIELO_MITICO = {
         acento: [ 255, 184, 90 ],
         lluvia: [ 255, 220, 170 ],
         rayo: [ 255, 232, 190 ]
-    },
-    buey_dorado: {
-        arriba: [ 30, 18, 4 ],
-        horizonte: [ 150, 104, 24 ],
-        agua: [ 40, 32, 12 ],
-        nube: [ 44, 30, 8 ],
-        acento: [ 255, 212, 100 ],
-        lluvia: [ 255, 236, 170 ],
-        rayo: [ 255, 242, 200 ]
-    },
-    hombre_caiman: {
-        arriba: [ 10, 16, 8 ],
-        horizonte: [ 70, 92, 40 ],
-        agua: [ 30, 38, 16 ],
-        nube: [ 22, 30, 12 ],
-        acento: [ 190, 232, 120 ],
-        lluvia: [ 210, 236, 170 ],
-        rayo: [ 228, 246, 200 ]
     },
     bai_suzhen: {
         celeste: true,
@@ -1789,18 +1747,18 @@ export const esMitico = p => !!(p && p.mitico);
 const LEYENDA_MITICO = {
     dragon_jade: "It came back for the pearl of West Lake…",
     mohan: "The old man of the river let you see him…",
-    buey_dorado: "It rose from the dry lake bed and spat the water back…",
-    hombre_caiman: "The fisherman of Plato still swims the Magdalena…"
 };
 
 const SE_ESCAPO_MITICO = {
     dragon_jade: "Was that… a dragon?!",
     mohan: "Was that… the Mohán?!",
-    buey_dorado: "Was that… a golden ox?!",
-    hombre_caiman: "Was that… a man's face on a caiman?!"
 };
 
 export const pezPorId = id => PECES.find(p => p.id === id) || null;
+
+// Preserve past catches in saves/backups, but retired fish are not playable or displayed.
+const PECES_RETIRADOS = new Set([ "buey_dorado", "hombre_caiman" ]);
+export const esPezRegistrable = id => !!pezPorId(id) || PECES_RETIRADOS.has(id);
 
 export const esBasura = p => !p || p.rareza === 0;
 
@@ -2279,8 +2237,6 @@ export function iniciarPesca(contenedor, opts) {
     const m = lienzo.getContext("2d");
     m.imageSmoothingEnabled = false;
     const fondoDe = () => E.img(`pesca/fondo_${lugar === "rio" ? "rio_" : ""}${momento}.png`);
-    for (const p of PECES) E.img(`pesca/pez_${p.id}.png`);
-    for (const p of PECES) if (p.mitico && !p.celestial) E.img(`pesca/mitico_${p.id}.webp`);
     const ctxPesca = () => ({
         lugar: lugar,
         momento: momento,
@@ -3753,6 +3709,8 @@ export function iniciarPesca(contenedor, opts) {
             if (st.estado === "esperando" && ahora >= st.picaEn) {
                 st.pez = st.forzado ? pezPorId(st.forzado) : elegirPez(ctxPesca());
                 st.forzado = null;
+                if (st.pez) E.img(`pesca/pez_${st.pez.id}.png`);
+                if (st.pez?.mitico && !st.pez.celestial) E.img(`pesca/mitico_${st.pez.id}.webp`);
                 if (st.pez && st.pez.mitico) {
                     st.yaMitico = true;
                     alPicarMitico(lugar);

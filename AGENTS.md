@@ -63,6 +63,7 @@ Vale para cualquier pantalla, no solo para los cuartos.
 
 - **Una sola mano:** pixel art dibujado a tamaño real, con pocos tonos por material y trama en vez de degradados
   lisos. Nada de imágenes pintadas o generadas y luego achicadas, ni transparencias a medias en los bordes.
+  **No se permite arte generativo de IA, ni siquiera como base para convertirlo en sprites.**
 - **Un solo tamaño de píxel por pantalla.** Se agranda parejo y sin suavizar (`image-rendering: pixelated`). Nunca
   estires un dibujo a una medida que deja unos píxeles más anchos que otros.
 - **Letras:** Press Start 2P para títulos (`--fuente-display`) y Pixelify Sans para lo demás (`--fuente-cuerpo`).
