@@ -71,8 +71,6 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - **El cuarto acompaña:** la nevera, los juegos, las cartas, el balcón y las visitas muestran el cuarto puesto.
 - **Todos los balcones son un porche de frente:** techo, puerta a la izquierda, dos postes, baranda, ventana con
   jardinera a la derecha, banca, tapete y un objeto. `herramientas/cuartos/porches.py` ya tiene esa construcción.
-- **Postales y criaturas:** se dibujan con `herramientas/arte/` (`postales.py`, `miticos.py` y las formas con volumen de
-  `formas.py`). Una criatura que sale en dos tamaños se dibuja dos veces, no se achica.
 - **Miniaturas:** recortes a tamaño real, nunca una captura reducida.
 
 ## Al agregar otras cosas (decoraciones, accesorios, peces)
