@@ -299,6 +299,81 @@
    118
   ]
  },
+ "chengdu": {
+  "esquina": [
+   "butaca",
+   "Bamboo chair & copper kettle",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "bambu",
+   "Painted bamboo blind",
+   "Wall",
+   "pared"
+  ],
+  "nombre_ventana": "Bamboo window & tea counter",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   66,
+   14,
+   160,
+   118
+  ]
+ },
  "correo": {
   "esquina": [
    "buzon",
@@ -596,6 +671,81 @@
    67,
    12,
    159,
+   118
+  ]
+ },
+ "harbin": {
+  "esquina": [
+   "perchero",
+   "Coat stand & felt boots",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "estufa",
+   "Tiled stove",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Frosted window & pine cabinet",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   66,
+   14,
+   160,
    118
   ]
  },
@@ -1049,6 +1199,81 @@
    118
   ]
  },
+ "shanghai": {
+  "esquina": [
+   "bar",
+   "Tea cart & fringed lamp",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "rayos",
+   "Sunburst panel",
+   "Wall",
+   "pared"
+  ],
+  "nombre_ventana": "Stepped window & walnut sideboard",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   66,
+   12,
+   160,
+   118
+  ]
+ },
  "submarino": {
   "esquina": [
    "periscopio",
@@ -1496,6 +1721,81 @@
    67,
    14,
    159,
+   118
+  ]
+ },
+ "zhuhai": {
+  "esquina": [
+   "palma",
+   "Fan palm & rattan chair",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "concha",
+   "Mosaic shell wall",
+   "Wall",
+   "pared"
+  ],
+  "nombre_ventana": "Bay window & rattan cabinet",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   66,
+   13,
+   160,
    118
   ]
  }

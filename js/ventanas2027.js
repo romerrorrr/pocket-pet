@@ -247,6 +247,51 @@ const DETRAS = {
             f(x, y, 5, 1, "#ffffff"); f(x + 5, y - 1, 2, 1, "#ffffff"); f(x + 7, y - 1, 1, 1, "#f0a030"); f(x + 1, y - (g ? 2 : -1), 3, 2, "#f0f4f4"); f(x - 2, y, 2, 1, "#3c4448");
         }
         if (n) for (let k = 0; k < 6; k++) if (Math.sin(seg * 1.5 + k * 1.9) > -.2) f(96 + k * 12, 53, 2, 2, "#ff9c58");
+    },
+    zhuhai(f, seg, n) {
+        brillos(f, seg, 94, 162, 53, 68, n ? "#5c84b8" : "#f4fffa", 8);
+        // Un velero cruza la bahía y las gaviotas dan vueltas.
+        const x = 172 - seg % 46 / 46 * 96, a = n ? "#8c94b8" : "#ffffff", b = n ? "#7c5c78" : "#f4a0ac";
+        f(x, 56, 9, 1, n ? "#2c3450" : "#2c6c84"); f(x + 1, 57, 7, 1, n ? "#2c3450" : "#2c6c84"); f(x + 4, 47, 1, 9, "#9c8468");
+        for (let j = 0; j < 7; j++) { f(x + 5, 48 + j, 1 + j / 2, 1, a); f(x + 3 - j / 3, 49 + j, 1 + j / 3, 1, b); }
+        if (!n) for (let k = 0; k < 3; k++) ave(f, 96 + (seg * 4 + k * 23) % 68, 17 + k * 5 + Math.sin(seg * 1.2 + k) * 3, seg, "#ffffff", k);
+        // La perla destella.
+        if (seg % 5 < .5) { f(143, 20, 1, 3, "#ffffff"); f(141, 24, 7, 1, "rgba(255,255,255,.7)"); }
+    },
+    shanghai(f, seg, n) {
+        brillos(f, seg, 94, 162, 55, 65, n ? "#7c84b8" : "#f0f4d8", 7);
+        // De noche, la torre cambia de color y sube la luz.
+        if (n) {
+            const c = [ "#ff9cc8", "#9cc4ff", "#ffe08c", "#b0f0d0" ][Math.floor(seg * .8) % 4], p = Math.floor(seg * 2) % 3;
+            f(...[ [ 112, 42, 11, 1 ], [ 114, 24, 7, 1 ], [ 116, 17, 3, 1 ] ][p], c);
+            for (let k = 0; k < 6; k++) if (Math.sin(seg * 1.3 + k * 2.1) > .2) f(142 + k % 3 * 2, 14 + k * 6, 1, 1, "#ffe8a8");
+        } else for (let k = 0; k < 3; k++) ave(f, 98 + (seg * 5 + k * 19) % 66, 13 + k * 4 + Math.sin(seg * 1.3 + k) * 2, seg, "#5c6c78", k);
+        // Una barcaza pasa despacio.
+        const x = 80 + seg % 41 / 41 * 96;
+        f(x, 62, 16, 2, n ? "#1c2038" : "#4c5c64"); f(x + 11, 59, 4, 3, n ? "#4c5074" : "#e4dcc4"); f(x + 2, 61, 8, 1, n ? "#5c4458" : "#b87048");
+        if (n) f(x + 12, 60, 2, 1, "#ffd98c");
+    },
+    chengdu(f, seg, n) {
+        brillos(f, seg, 100, 160, 60, 67, n ? "#5c80a4" : "#f0fce0", 5);
+        // Farolitos que se mecen en el puente.
+        for (let k = 0; k < 4; k++) {
+            const x = 106 + k * 17 + Math.round(Math.sin(seg * 1.4 + k) * .8);
+            f(x, 47, 1, 1, "#7c3424"); f(x - 1, 48, 3, 2, n ? "#ff9c58" : "#e05c40");
+        }
+        if (!n) for (let k = 0; k < 3; k++) ave(f, 162 - (seg * 4 + k * 14) % 66, 19 + k * 4 + Math.sin(seg + k) * 2, seg, "#f8fcf4", k);
+    },
+    harbin(f, seg, n) {
+        // De noche los castillos titilan de colores; de día brilla el hielo.
+        for (let k = 0; k < 9; k++) {
+            const t = Math.floor(seg * 1.1 + k * 1.7);
+            if (azar(t + k) < .55) f(109 + azar(t * 2.3 + k) * 42, 30 + azar(t * 5.1 + k) * 24, n ? 2 : 1, 1, n ? [ "#ffc4e4", "#c4d8ff", "#c8ffe8", "#ffe8b0" ][(t + k) % 4] : "#ffffff");
+        }
+        // Un trineo pasa por la nieve.
+        const c = seg % 27;
+        if (c < 9) {
+            const x = 90 + c / 9 * 84, r = n ? "#8c3448" : "#d84048", m = n ? "#4c3038" : "#8c5434";
+            f(x, 63, 11, 1, m); f(x + 10, 61, 1, 2, m); f(x + 1, 61, 8, 1, m); f(x + 3, 57, 4, 4, r); f(x + 4, 54, 3, 3, n ? "#96786e" : "#ecbe96"); f(x + 3, 53, 5, 1, n ? "#5c84a8" : "#4c8cc8"); f(x + 1, 58, 2, 1, n ? "#5c84a8" : "#4c8cc8"); f(x - 4, 64, 4, 1, "#ffffff");
+        }
     }
 };
 
@@ -259,7 +304,16 @@ const DELANTE = {
     },
     costura(f, seg, n) { petalos(f, seg, 92, n ? [ "#6a588c" ] : [ "#bca0e0", "#dcc8f4", "#9c7cc4" ], 9, 3); },
     suzhou(f, seg, n) { petalos(f, seg, 92, n ? [ "#5c4c84" ] : [ "#b89cdc", "#dccaf2" ], 6, 2); },
-    urumqi(f, seg, n) { petalos(f, seg, 94, n ? [ "#3c5648" ] : [ "#8cb85c", "#c0d884" ], 3, 2); }
+    urumqi(f, seg, n) { petalos(f, seg, 94, n ? [ "#3c5648" ] : [ "#8cb85c", "#c0d884" ], 3, 2); },
+    shanghai(f, seg, n) { petalos(f, seg, 92, n ? [ "#6c6440" ] : [ "#d8cc64", "#f0e498" ], 3, 2); },
+    chengdu(f, seg, n) { petalos(f, seg, 92, n ? [ "#3c5c44" ] : [ "#74ac5c", "#b0d47c" ], 5, 2); },
+    harbin(f, seg, n) {
+        // Nieve en dos planos.
+        for (let i = 0; i < 26; i++) {
+            const k = i % 3 === 0, y = (seg * (k ? 6 : 3.4) + azar(i + 3) * 70) % 62, x = (azar(i + 31) * 72 + Math.sin(seg * .7 + i) * 3 + 72) % 72;
+            f(94 + x, 7 + y, k ? 2 : 1, k ? 2 : 1, n ? k ? "#c8d4f4" : "#8c9ccc" : "#ffffff");
+        }
+    }
 };
 
 // Las agujas del reloj de la torre: dan la hora de verdad. Van sobre el vidrio, en medidas de la ventana.

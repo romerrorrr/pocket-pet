@@ -213,3 +213,23 @@ html[data-cuarto="chaoshan"] .pantalla-encuentro { --vista: url("../assets/encue
 html[data-cuarto="chaoshan"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chaoshan_amanecer.png"); }
 html[data-cuarto="chaoshan"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chaoshan_atardecer.png"); }
 html[data-cuarto="chaoshan"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/chaoshan_noche.png"); }
+:root[data-cuarto="zhuhai"] .con-cuarto::before { background-image: url("../assets/pieza/zhuhai/fondo.png"); }
+html[data-cuarto="zhuhai"] .pantalla-encuentro { --vista: url("../assets/encuentro/zhuhai_dia.png"); --alf: 76; }
+html[data-cuarto="zhuhai"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/zhuhai_amanecer.png"); }
+html[data-cuarto="zhuhai"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/zhuhai_atardecer.png"); }
+html[data-cuarto="zhuhai"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/zhuhai_noche.png"); }
+:root[data-cuarto="shanghai"] .con-cuarto::before { background-image: url("../assets/pieza/shanghai/fondo.png"); }
+html[data-cuarto="shanghai"] .pantalla-encuentro { --vista: url("../assets/encuentro/shanghai_dia.png"); --alf: 76; }
+html[data-cuarto="shanghai"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/shanghai_amanecer.png"); }
+html[data-cuarto="shanghai"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/shanghai_atardecer.png"); }
+html[data-cuarto="shanghai"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/shanghai_noche.png"); }
+:root[data-cuarto="chengdu"] .con-cuarto::before { background-image: url("../assets/pieza/chengdu/fondo.png"); }
+html[data-cuarto="chengdu"] .pantalla-encuentro { --vista: url("../assets/encuentro/chengdu_dia.png"); --alf: 76; }
+html[data-cuarto="chengdu"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chengdu_amanecer.png"); }
+html[data-cuarto="chengdu"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chengdu_atardecer.png"); }
+html[data-cuarto="chengdu"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/chengdu_noche.png"); }
+:root[data-cuarto="harbin"] .con-cuarto::before { background-image: url("../assets/pieza/harbin/fondo.png"); }
+html[data-cuarto="harbin"] .pantalla-encuentro { --vista: url("../assets/encuentro/harbin_dia.png"); --alf: 76; }
+html[data-cuarto="harbin"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/harbin_amanecer.png"); }
+html[data-cuarto="harbin"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/harbin_atardecer.png"); }
+html[data-cuarto="harbin"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/harbin_noche.png"); }
