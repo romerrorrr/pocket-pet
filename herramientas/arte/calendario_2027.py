@@ -1,10 +1,11 @@
-"""El calendario de 2027: 34 semanas, tres peces, tres accesorios y tres decoraciones cada lunes, y 16 cuartos.
+"""El calendario de 2027: 44 semanas, tres peces, tres accesorios y tres decoraciones cada lunes, y 20 cuartos.
 
 Uso: python3 herramientas/arte/calendario_2027.py     escribe js/calendario2027.js
 Después: python3 herramientas/cuartos/actualizar_sw.py
 
 Aquí se cambian fechas, nombres, precios y textos. El orden de las piezas es el de peces_2027.py, accesorios_2027.py y
-decoraciones_2027.py: la semana 1 toma las tres primeras de cada archivo, y así hasta la 34.
+decoraciones_2027.py: la semana 1 toma las tres primeras de cada archivo, y así hasta la 34. De la 35 a la 44 siguen
+los de peces_china.py, accesorios_china.py y decoraciones_china.py, en su orden.
 
 Cada pez: id | nombre | rareza | lugar (l lago, r río) | cm | fuerza | estilo | cuándo | nota
 Cada accesorio y decoración: id | nombre | texto
@@ -14,8 +15,11 @@ import json
 from datetime import date, timedelta
 
 import accesorios_2027
+import accesorios_china  # noqa: F401  (los tres suman lo suyo a P, A y D)
 import decoraciones_2027
+import decoraciones_china  # noqa: F401
 import numpy as np
+import peces_china  # noqa: F401
 from accesorios_2027 import A
 from lib import ASSETS, RAIZ
 from mueble import D, lugar
@@ -40,6 +44,10 @@ CUARTOS = {
     29: ("submarino", "Deep-sea submarine", "Brass, rivets and something glowing outside."),
     32: ("faro", "Lighthouse home", "Round white walls and the whole sea below."),
     34: ("costura", "Sewing workshop", "Bolts of fabric, warm light and a thousand buttons."),
+    36: ("suzhou", "Suzhou garden house", "A moon gate, wisteria and a pavilion over the lotus pond."),
+    38: ("xian", "Xi'an courtyard inn", "Red paper-cuts, persimmons and the old Bell Tower outside."),
+    42: ("urumqi", "Urumqi bazaar house", "Blue arches, a hand-knotted carpet and snow on the mountains."),
+    44: ("chaoshan", "Chaoshan tea courtyard", "Porcelain flowers on the wall and kungfu tea, always hot."),
 }
 
 SEMANAS = """
@@ -383,6 +391,106 @@ chaleco_retazos | Patchwork vest | Five fabrics, one good idea.
 maquina_coser | Sewing machine | It hums while it works.
 maniqui | Dress form | The skirt is almost done.
 hilos_colores | Thread spools | Pink runs out first.
+# Qipao atelier
+betta_qipao | Qipao betta | 4 | l | 6 12 | .55 | tirones | noche | Red silk, gold flowers and a side slit.
+boton_nudo | Knot-button cory | 2 | r | 4 8 | .22 | tranquilo | | Three little knots keep it closed.
+guppy_seda | Silk-swatch guppy | 1 | l | 3 6 | .14 | nervioso | | Smooth as a brand-new qipao.
+qipao_rojo | Red silk qipao | Made to measure, with gold trim.
+diadema_perlas | Pearl hairband | Shanghai, 1930. The band is about to play.
+cuello_pankou | Knot-button collar | Tied by hand, one loop at a time.
+maniqui_qipao | Qipao dress form | One more fitting and it is done.
+rollos_seda | Silk rolls | Six colors. Choosing is the hard part.
+abanico_pie | Peony fan | Painted silk on a rosewood stand.
+# Suzhou gardens
+koi_jardin | Lattice koi | 4 | l | 25 55 | .6 | pesado | | A garden window swam away.
+disco_luna | Moon-gate discus | 3 | l | 10 20 | .42 | tranquilo | | Look through it. There is a garden inside.
+taihu | Taihu silverfish | 1 | l | 5 11 | .13 | nervioso | | Clear as water, from the great lake.
+horquilla_glicinia | Wisteria hairpin | It sways when you turn your head.
+qipao_glicinia | Wisteria qipao | Pale silk with lilac flowers.
+cuello_nube | Cloud collar | Embroidered on both sides, Suzhou style.
+roca_taihu | Taihu scholar's rock | Water needed a thousand years to carve it.
+lampara_celosia | Lattice lamp | Garden shadows on the wall.
+bordado_gato | Silk embroidered cat | Double-sided. It has a cat on the back too.
+# Mid-Autumn moon
+dorado_change | Moon lady goldfish | 5 | l | 14 28 | .8 | tranquilo | noche | It floated down from the moon with its ribbons.
+conejo_jade | Jade rabbit fish | 3 | l | 9 18 | .4 | saltarin | noche | It hears you before you cast.
+pomelo | Pomelo puffer | 1 | r | 6 13 | .2 | tranquilo | | Round, green and sweet inside.
+orejas_conejo | Jade rabbit ears | Soft, white and straight from the moon.
+tiara_luna | Moon tiara | A full moon for your forehead.
+traje_change | Moon lady robe | Light enough to float away.
+caja_mooncakes | Mooncake box | Lotus, red bean and one with egg yolk.
+conejo_mortero | Moon rabbit | It has been pounding since last autumn.
+lampara_luna | Full moon lamp | With a branch of sweet osmanthus.
+# Xi'an and the clay army
+guerrero | Terracotta fish | 4 | r | 25 50 | .62 | pesado | | Two thousand years on guard.
+biangbiang | Biangbiang noodle eel | 2 | r | 40 90 | .38 | saltarin | | One noodle, as wide as a belt.
+granada | Pomegranate fish | 1 | l | 5 11 | .17 | tranquilo | | Red seeds, a little crown.
+mono_guerrero | Warrior topknot | Tied to the side, as in the army.
+armadura_qin | Clay army armor | Every plate is sewn on by hand.
+clip_granada | Pomegranate clip | From the trees outside the city wall.
+guerrero_terracota | Terracotta warrior | He blinks when nobody is looking.
+pagoda_ganso | Big Wild Goose Pagoda | Little, but with all of its floors.
+biangbiang_mian | Biangbiang noodles | Hot chili oil on top. Listen to it sizzle.
+# A night in Tang Chang'an
+koi_sancai | Sancai-glaze koi | 5 | r | 35 75 | .85 | pesado | | Amber, green and cream, still dripping.
+pipa | Pipa fish | 3 | r | 20 42 | .45 | tirones | noche | Four strings and one sad song.
+dama_tang | Court lady goldfish | 2 | l | 8 16 | .28 | tranquilo | | Rosy cheeks and a very tall bun.
+vestido_tang | Tang court dress | High waist, long ribbons.
+peinado_tang | Tang updo | It took three friends and forty pins.
+flor_frente | Forehead flower | A red petal, painted before the party.
+caballo_sancai | Sancai horse | Glazed in three colors, ready to trot.
+pipa_laud | Pipa | Big pearls, small pearls, falling on jade.
+farol_palacio | Palace lantern | Silk panels and long red tassels.
+# Luoyang peonies
+diosa_luo | Luo River spirit fish | 5 | r | 30 65 | .82 | tirones | | A poet saw it once and never forgot.
+oranda_tinta | Ink peony oranda | 3 | l | 10 20 | .4 | tranquilo | | The dark peony is the rarest one.
+camaron_banquete | Water banquet shrimp | 1 | r | 4 9 | .16 | nervioso | | Course number nine of twenty-four.
+corona_peonias | Peony crown | In April the whole city is in bloom.
+bata_peonia | Peony robe | One peony on every fold.
+collar_peonias | Peony garland | Fresh from the garden.
+peonia_maceta | Potted peonies | Three flowers, all of them showing off.
+biombo_peonia | Peony screen | Painted on gold paper, in three panels.
+pasteles_peonia | Peony pastries | Flaky petals. Almost too pretty to eat.
+# Liuyang fireworks
+guppy_fuego | Night-sky guppy | 4 | l | 4 8 | .5 | tirones | noche | Its tail goes off in every color.
+tetra_chispa | Sparkler tetra | 1 | l | 2 5 | .15 | nervioso | noche | Hold it by the other end.
+cohete | Rocket loach | 2 | r | 10 22 | .35 | saltarin | | Light the fuse and step back.
+diadema_fuegos | Fireworks headband | Two bursts that never fade.
+gafas_chispas | Sparkle glasses | Everything looks like New Year.
+collar_petardos | Firecracker necklace | Do not wear it near candles.
+fuente_fuegos | Fireworks fountain | Safe indoors. We checked twice.
+sarta_petardos | Firecracker string | Loud, red and good luck.
+caja_fuegos | Box of fireworks | Straight from Liuyang, where they are made.
+# Urumqi bazaar
+pez_atlas | Atlas silk fish | 4 | r | 18 36 | .58 | tirones | | Every scale is a different dye.
+raya_nan | Naan ray | 2 | l | 20 40 | .36 | pesado | | Golden, crispy and stamped by hand.
+pasa | Raisin minnow | 1 | r | 3 7 | .14 | nervioso | | Dried in the Turpan sun.
+doppa | Doppa cap | Four corners, all of them embroidered.
+vestido_atlas | Atlas silk dress | Made for spinning.
+clip_uvas | Grape clip | Picked from the vine over the patio.
+torre_nan | Stack of naan | Four, because three is never enough.
+puesto_frutos | Dried fruit stall | Raisins, apricots, walnuts. Try one.
+dutar | Dutar | Two strings are plenty.
+# Snow on the Tianshan
+betta_loto_nieve | Snow lotus betta | 5 | l | 7 13 | .78 | tirones | | It only opens above the clouds.
+pez_camello | Camel fish | 3 | r | 22 44 | .46 | pesado | | Two humps. It never gets thirsty.
+trucha_tianchi | Heavenly Lake trout | 2 | l | 20 45 | .38 | saltarin | | Cold, clean and very fast.
+loto_nieve | Snow lotus | It grows where nobody else dares.
+gorro_piel | Mountain fur hat | Warm at forty below.
+bufanda_ruta | Silk Road scarf | It has seen every market on the way.
+camellito | Little camel | Resting. It is a long road.
+melones_hami | Hami melons | So sweet they need no dessert.
+te_leche | Milk tea kettle | Salty, hot and good after the snow.
+# Chaoshan kungfu tea
+mosaico | Porcelain mosaic fish | 4 | r | 20 42 | .6 | tranquilo | | Made from a hundred broken bowls.
+bailarin_yingge | Yingge dancer fish | 3 | r | 16 34 | .48 | saltarin | | Two sticks, one drum and no fear.
+bola_res | Beef ball puffer | 1 | l | 5 11 | .22 | saltarin | | It really bounces.
+sombrero_yingge | Yingge hat | A hero of the marsh, on parade day.
+traje_yingge | Yingge costume | Stamp, turn and hit the sticks.
+pintura_yingge | Yingge face paint | Brave face, on purpose.
+te_gongfu | Kungfu tea set | Three cups, however many you are.
+gallo_mosaico | Porcelain rooster | Cut from bowls, piece by piece.
+hotpot_res | Beef hotpot | Eight seconds for the beef. No more.
 """
 
 PUNTOS = {1: 2, 2: 3, 3: 6, 4: 12, 5: 25}
@@ -392,9 +500,9 @@ PRECIO_ESPACIO = {"izquierda": 170, "derecha": 160, "rincon": 150, "frente": 130
 DONDE = {"techo": "techo", "colgante": "techo"}
 VISTA = {"cuerpo": -60, "cuello": -51, "cabeza": 1, "cara": -29}
 # Milisegundos por cuadro. Lo que no está aquí cambia cada 500.
-RITMO = {"nube_lluvia": 420, "copos_papel": 900, "planta_ojos": 1100, "columpio": 650, "fogata": 170, "gramofono": 160, "proyector": 130, "maquina_coser": 180, "farito": 700, "hamaca": 1100, "tela_anil": 700, "helecho_colgante": 900, "carretilla_flores": 1100, "balde_girasoles": 1300, "botas_lluvia": 900, "paloma_mensajera": 900, "reloj_cucu": 500, "reloj_arena": 900, "frasco_estrellas": 700, "colmena": 260, "cajon_lavanda": 600, "fuente_piedra": 200, "bote_dragon": 620, "mariposas_papel": 480, "movil_libelulas": 380, "estanque_lotos": 600, "farol_loto": 420, "farol_conejo": 600, "bonsai_cerezo": 800, "leon_bailarin": 420, "confeti": 380, "terrario": 1400, "tetera_barro": 420, "plato_zongzi": 420}
+RITMO = {"nube_lluvia": 420, "copos_papel": 900, "planta_ojos": 1100, "columpio": 650, "fogata": 170, "gramofono": 160, "proyector": 130, "maquina_coser": 180, "farito": 700, "hamaca": 1100, "tela_anil": 700, "helecho_colgante": 900, "carretilla_flores": 1100, "balde_girasoles": 1300, "botas_lluvia": 900, "paloma_mensajera": 900, "reloj_cucu": 500, "reloj_arena": 900, "frasco_estrellas": 700, "colmena": 260, "cajon_lavanda": 600, "fuente_piedra": 200, "bote_dragon": 620, "mariposas_papel": 480, "movil_libelulas": 380, "estanque_lotos": 600, "farol_loto": 420, "farol_conejo": 600, "bonsai_cerezo": 800, "leon_bailarin": 420, "confeti": 380, "terrario": 1400, "tetera_barro": 420, "plato_zongzi": 420, "lampara_celosia": 1300, "conejo_mortero": 320, "lampara_luna": 1500, "biangbiang_mian": 420, "farol_palacio": 700, "fuente_fuegos": 170, "camellito": 700, "te_leche": 420, "te_gongfu": 420, "hotpot_res": 380}
 # Casi siempre quietas: hacen su gesto y vuelven al primer cuadro.
-GESTO = {"tucan_percha": 6100, "ardilla": 5300, "jaguar_peluche": 7300, "casita_pajaros": 6700, "marimonda": 4300, "pajaro_cuerda": 5900, "leon_bailarin": 6500, "paloma_mensajera": 4700}
+GESTO = {"tucan_percha": 6100, "ardilla": 5300, "jaguar_peluche": 7300, "casita_pajaros": 6700, "marimonda": 4300, "pajaro_cuerda": 5900, "leon_bailarin": 6500, "paloma_mensajera": 4700, "conejo_mortero": 3700, "camellito": 5700}
 
 
 def leer():
@@ -457,7 +565,7 @@ def cruces():
 def main():
     semanas = leer()
     ids = [list(P), list(A), list(D)]
-    assert len(semanas) == 34, len(semanas)
+    assert len(semanas) == 44, len(semanas)
     peces, notas, catalogo, lista, colecciones = [], {}, [], [], []
     for i, s in enumerate(semanas):
         dia = str(INICIO + timedelta(weeks=i))
@@ -500,7 +608,7 @@ def main():
     con_pie = [id for id, (z, _) in A.items() if z == "cuello" and (ASSETS / f"tienda/acc_{id}_sentado.png").exists()]
     texto = "\n".join(
         [
-            "// Generated by herramientas/arte/calendario_2027.py. Change that file, not this one.\n// Every Monday of 2027 from January 4 to August 23: 3 fish, 3 accessories, 3 decorations, and 16 rooms.\n",
+            "// Generated by herramientas/arte/calendario_2027.py. Change that file, not this one.\n// Every Monday of 2027 from January 4 to November 1: 3 fish, 3 accessories, 3 decorations, and 20 rooms.\n",
             arreglo("SEMANAS_2027", lista),
             arreglo("PECES_2027", peces, "// They start biting on `fecha` (pesca.js).\n"),
             tabla("NOTAS_PECES_2027", notas),

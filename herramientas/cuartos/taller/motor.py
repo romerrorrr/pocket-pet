@@ -22,7 +22,7 @@ from texturas import MO, SALIDA, VACIO, Lienzo, abrir_hueco, color, forma, marco
 AQUI = Path(__file__).resolve().parent
 IDS = (
     "panaderia ovni correo discos invernadero pintura barichara wuzhen relojeria arbol botica heladeria "
-    "tayrona submarino faro costura"
+    "tayrona submarino faro costura suzhou xian urumqi chaoshan"
 ).split()
 
 
