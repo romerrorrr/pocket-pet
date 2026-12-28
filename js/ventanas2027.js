@@ -199,6 +199,54 @@ const DETRAS = {
     costura(f, seg, n) {
         const c = seg % 33;
         if (c < 12) ciclista(f, 166 - c / 12 * 86, 65, seg, n, [ "#d25a68", "#6a3448" ]);
+    },
+    suzhou(f, seg, n) {
+        brillos(f, seg, 94, 160, 58, 70, n ? "#5c7ca0" : "#ecfaee", 6);
+        // Una carpa salta en el estanque.
+        const c = seg % 13, a = n ? "#a05848" : "#e8703c", b = n ? "#9c9cb4" : "#fff4e4";
+        if (c < 1.2) {
+            const t = c / 1.2, x = 132 + t * 14, y = 67 - Math.sin(t * Math.PI) * 11, d = t < .5 ? -1 : 1;
+            f(x, y, 4, 2, a); f(x + 1, y + 1, 3, 1, b); f(x - 2, y - d, 2, 2, a);
+        } else if (c < 2.4) f(146 - (c - 1.2) * 4, 67, 2 + (c - 1.2) * 8, 1, n ? "#7c9cbc" : "#f4fff8");
+        if (!n) for (let k = 0; k < 2; k++) {
+            const x = 116 + k * 28 + Math.sin(seg * .6 + k * 2) * 12, y = 54 + Math.sin(seg * 1.1 + k * 3) * 5, g = Math.floor(seg * 9 + k) % 2;
+            f(x, y, 4, 1, [ "#c8443c", "#2c7c9c" ][k]); f(x + 2, y - 1 - g, 1, 1 + g, "#f4fcff"); f(x + 3, y - 1, 1, 1, "#f4fcff"); f(x + 2, y + 1, 1, 1, "#d4ecf0");
+        }
+    },
+    xian(f, seg, n) {
+        if (n) {
+            // Las ventanas del campanario titilan.
+            for (let k = 0; k < 5; k++) if (Math.sin(seg * 1.7 + k * 2.3) > .4) f(120 + k * 4, 35, 2, 4, "#fff0b0");
+            return;
+        }
+        for (let k = 0; k < 4; k++) ave(f, 98 + (seg * 5 + k * 17) % 70, 15 + k * 3 + Math.sin(seg * 1.4 + k) * 2.5, seg, "#3c4450", k);
+        // Una cometa de golondrina, con dos colas.
+        const x = 155 + Math.sin(seg * .5) * 4, y = 17 + Math.sin(seg * .8) * 2.5;
+        f(x - 5, y, 11, 1, "#c8402e"); f(x - 4, y + 1, 9, 1, "#e4684a"); f(x - 1, y - 2, 3, 6, "#24525c"); f(x, y - 1, 1, 2, "#f8d878");
+        for (let j = 0; j < 6; j++) for (const s of [ -1, 1 ]) f(x + s * (1 + j * .5) + Math.sin(seg * 3 + j) * .7, y + 4 + j, 1, 1, j % 2 ? "#f8d878" : "#c8402e");
+    },
+    urumqi(f, seg, n) {
+        if (n) return;
+        const c = seg % 20;
+        if (c < 10) for (let k = 0; k < 7; k++) ave(f, 92 + c / 10 * 90 - (k % 4) * 6, 24 + (k % 3) * 3 + Math.sin(seg * 1.3 + k) * 2, seg, k % 3 ? "#ffffff" : "#c8d4e0", k);
+        // Un burrito con su carreta de melones.
+        const d = seg % 37;
+        if (d > 14 && d < 33) {
+            const x = 172 - (d - 14) / 19 * 96, g = Math.floor(seg * 5) % 2, a = "#8c7c74", b = "#6c5c58";
+            f(x, 60, 7, 3, a); f(x - 3, 58, 3, 3, a); f(x - 2, 56, 1, 2, b); f(x - 4, 60, 1, 1, "#e4d8cc"); f(x + g, 63, 1, 3, b); f(x + 5 - g, 63, 1, 3, b); f(x + 2, 59, 4, 1, "#c03848");
+            f(x + 7, 61, 4, 1, "#8a4e28"); f(x + 10, 60, 13, 3, "#b4743c"); f(x + 10, 60, 13, 1, "#f0c888");
+            for (let k = 0; k < 4; k++) f(x + 11 + k * 3, 58, 3, 2, k % 2 ? "#d8c040" : "#7cac50");
+            f(x + 14, 63, 4, 4, "#5a3018"); f(x + 15, 64, 2, 2, "#d49c5c");
+        }
+    },
+    chaoshan(f, seg, n) {
+        brillos(f, seg, 94, 160, 62, 72, n ? "#5480a0" : "#f0fcf0", 7);
+        const c = seg % 25;
+        if (!n && c < 11) for (let k = 0; k < 3; k++) {
+            const x = 92 + c / 11 * 84 - k * 9, y = 23 + k * 4 + Math.sin(seg + k) * 2, g = Math.floor(seg * 3 + k) % 2;
+            f(x, y, 5, 1, "#ffffff"); f(x + 5, y - 1, 2, 1, "#ffffff"); f(x + 7, y - 1, 1, 1, "#f0a030"); f(x + 1, y - (g ? 2 : -1), 3, 2, "#f0f4f4"); f(x - 2, y, 2, 1, "#3c4448");
+        }
+        if (n) for (let k = 0; k < 6; k++) if (Math.sin(seg * 1.5 + k * 1.9) > -.2) f(96 + k * 12, 53, 2, 2, "#ff9c58");
     }
 };
 
@@ -209,7 +257,9 @@ const DELANTE = {
     arbol(f, seg, n, momento) {
         if (n || momento === "atardecer") luciernagas(f, seg, 90, 12); else petalos(f, seg, 90, [ "#d8e88c", "#b0d07a" ], 5, 2);
     },
-    costura(f, seg, n) { petalos(f, seg, 92, n ? [ "#6a588c" ] : [ "#bca0e0", "#dcc8f4", "#9c7cc4" ], 9, 3); }
+    costura(f, seg, n) { petalos(f, seg, 92, n ? [ "#6a588c" ] : [ "#bca0e0", "#dcc8f4", "#9c7cc4" ], 9, 3); },
+    suzhou(f, seg, n) { petalos(f, seg, 92, n ? [ "#5c4c84" ] : [ "#b89cdc", "#dccaf2" ], 6, 2); },
+    urumqi(f, seg, n) { petalos(f, seg, 94, n ? [ "#3c5648" ] : [ "#8cb85c", "#c0d884" ], 3, 2); }
 };
 
 // Las agujas del reloj de la torre: dan la hora de verdad. Van sobre el vidrio, en medidas de la ventana.

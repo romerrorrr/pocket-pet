@@ -193,3 +193,23 @@ html[data-cuarto="costura"] .pantalla-encuentro { --vista: url("../assets/encuen
 html[data-cuarto="costura"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/costura_amanecer.png"); }
 html[data-cuarto="costura"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/costura_atardecer.png"); }
 html[data-cuarto="costura"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/costura_noche.png"); }
+:root[data-cuarto="suzhou"] .con-cuarto::before { background-image: url("../assets/pieza/suzhou/fondo.png"); }
+html[data-cuarto="suzhou"] .pantalla-encuentro { --vista: url("../assets/encuentro/suzhou_dia.png"); --alf: 76; }
+html[data-cuarto="suzhou"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/suzhou_amanecer.png"); }
+html[data-cuarto="suzhou"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/suzhou_atardecer.png"); }
+html[data-cuarto="suzhou"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/suzhou_noche.png"); }
+:root[data-cuarto="xian"] .con-cuarto::before { background-image: url("../assets/pieza/xian/fondo.png"); }
+html[data-cuarto="xian"] .pantalla-encuentro { --vista: url("../assets/encuentro/xian_dia.png"); --alf: 76; }
+html[data-cuarto="xian"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/xian_amanecer.png"); }
+html[data-cuarto="xian"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/xian_atardecer.png"); }
+html[data-cuarto="xian"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/xian_noche.png"); }
+:root[data-cuarto="urumqi"] .con-cuarto::before { background-image: url("../assets/pieza/urumqi/fondo.png"); }
+html[data-cuarto="urumqi"] .pantalla-encuentro { --vista: url("../assets/encuentro/urumqi_dia.png"); --alf: 76; }
+html[data-cuarto="urumqi"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/urumqi_amanecer.png"); }
+html[data-cuarto="urumqi"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/urumqi_atardecer.png"); }
+html[data-cuarto="urumqi"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/urumqi_noche.png"); }
+:root[data-cuarto="chaoshan"] .con-cuarto::before { background-image: url("../assets/pieza/chaoshan/fondo.png"); }
+html[data-cuarto="chaoshan"] .pantalla-encuentro { --vista: url("../assets/encuentro/chaoshan_dia.png"); --alf: 76; }
+html[data-cuarto="chaoshan"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chaoshan_amanecer.png"); }
+html[data-cuarto="chaoshan"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/chaoshan_atardecer.png"); }
+html[data-cuarto="chaoshan"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/chaoshan_noche.png"); }
