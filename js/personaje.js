@@ -4,6 +4,8 @@ import { ACCESORIOS_TIENDA } from "./tienda.js";
 
 import { ACC_MANTOU_SEMANALES } from "./semanal.js";
 
+import { ZONA_2027, TRAS_EL_PIE_2027 } from "./calendario2027.js";
+
 const CLAVE = "baozi_personaje";
 
 export const IDS = [ "baozi", "mantou" ];
@@ -75,12 +77,13 @@ const ZONA_DE = {
     conejito: "cuerpo",
     astronauta: "cuerpo",
     pintor: "cuerpo",
-    opera: "cuerpo"
+    opera: "cuerpo",
+    ...ZONA_2027
 };
 
 export const zonaDe = a => ZONA_DE[a] || "cabeza";
 
-const POR_POSE = new Set([ "capa_hojas","collar_margaritas","capa_estrellas","cartera_expreso", "delantal", "sueter", "camiseta", "overol", "chaleco", "hanfu", "tangzhuang", "impermeable", "pijama", "pollera", "conejito", "astronauta", "pintor", "opera" ]);
+const POR_POSE = new Set([ "capa_hojas","collar_margaritas","capa_estrellas","cartera_expreso", "delantal", "sueter", "camiseta", "overol", "chaleco", "hanfu", "tangzhuang", "impermeable", "pijama", "pollera", "conejito", "astronauta", "pintor", "opera", ...Object.keys(ZONA_2027).filter(a => ZONA_2027[a] === "cuerpo") ]);
 
 let ropa = {
     baozi: {},
@@ -90,7 +93,7 @@ let ropa = {
 export const ropaDe = (quien = id) => ropa[quien] || {};
 
 // Baozi estira un pie al sentarse y queda delante de la ropa. Estas piezas usan el mismo dibujo en las demás posturas.
-const TRAS_EL_PIE = new Set([ "collar_saturno", "mochila", "ruana" ]);
+const TRAS_EL_PIE = new Set([ "collar_saturno", "mochila", "ruana", ...TRAS_EL_PIE_2027 ]);
 
 function arteDeAcc(a, quien, pose) {
     if (quien === "baozi" && pose !== "parado" && TRAS_EL_PIE.has(a)) return `tienda/acc_${a}_sentado.png`;

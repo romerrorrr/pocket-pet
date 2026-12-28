@@ -4,6 +4,8 @@ import { PECES_V130, NOTAS_V130 } from "./pecesNuevos.js";
 
 import { PECES_SEMANALES, PECES_HD_SEMANALES, NOTAS_PECES_SEMANALES } from "./semanal.js";
 
+import { PECES_2027 } from "./calendario2027.js";
+
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
 
 const DURACION_MS = 8e4;
@@ -1251,7 +1253,37 @@ export const PECES_HD = new Set([ ...PECES_V130.map(p => p.id), "amarga", "angui
 
 PECES.push(...PECES_SEMANALES);
 
-for (const id of PECES_HD_SEMANALES) PECES_HD.add(id);
+// Los peces de 2027 empiezan a picar el lunes de su semana. Al entrar, cada rareza conserva la probabilidad que ya tenía.
+const claseDe = p => p.lugar + p.rareza;
+
+const PESO_BASE = new Map(PECES.filter(p => !p.mitico && p.peso > 0).map(p => [ p, p.peso ]));
+
+const PESO_CLASE = sumarPorClase(PESO_BASE);
+
+function sumarPorClase(pesos) {
+    const s = {};
+    for (const [p, w] of pesos) s[claseDe(p)] = (s[claseDe(p)] || 0) + w;
+    return s;
+}
+
+export function soltarPeces(ahora = Date.now(), todos = false) {
+    let nuevos = 0;
+    for (const p of PECES_2027) {
+        if (PECES.includes(p) || !todos && new Date(`${p.fecha}T00:00:00`).getTime() > ahora) continue;
+        PECES.push(p);
+        PESO_BASE.set(p, p.peso);
+        nuevos++;
+    }
+    if (nuevos) {
+        const ahoraSuman = sumarPorClase(PESO_BASE);
+        for (const [p, w] of PESO_BASE) p.peso = w * (PESO_CLASE[claseDe(p)] || ahoraSuman[claseDe(p)]) / ahoraSuman[claseDe(p)];
+    }
+    return nuevos;
+}
+
+soltarPeces();
+
+for (const id of [ ...PECES_HD_SEMANALES, ...PECES_2027.map(p => p.id) ]) PECES_HD.add(id);
 
 export const PROB_MITICO = 1 / 300;
 

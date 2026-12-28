@@ -61,7 +61,7 @@ import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
-import { iniciarPesca, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
+import { iniciarPesca, soltarPeces, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -842,6 +842,7 @@ function arrancar() {
         Final.restaurarDesdeGuardado(guardado.extras && guardado.extras.final);
         Personaje.restaurar(guardado.extras && guardado.extras.personaje);
         tienda = Tienda.desdeObjeto(guardado.extras && guardado.extras.tienda);
+        soltarPeces(Date.now(), tienda.todoDesbloqueado);
         aplicarCuarto();
         deseos = Deseos.desdeObjeto(guardado.extras && guardado.extras.deseos, DESEOS_PROPIOS);
         cargarPesca(guardado.extras && guardado.extras.pesca);
@@ -2037,6 +2038,7 @@ function aplicarCuarto() {
 }
 
 function talVezAvisarTienda() {
+    soltarPeces(Date.now(), tienda.todoDesbloqueado);
     if (!mascota || controller.vista !== "cara" || visita || !puedeComentar()) return false;
     if ([ "armado", "pedido", "en_curso" ].includes(Final.fase())) return false;
     const entrega = tienda.ultimaEntrega();
@@ -3570,6 +3572,7 @@ function abrirDirector() {
             todo: () => tienda.todoDesbloqueado,
             alternarTodo: () => {
                 tienda.todoDesbloqueado = !tienda.todoDesbloqueado;
+                soltarPeces(Date.now(), tienda.todoDesbloqueado);
                 guardarTodo();
             }
         }

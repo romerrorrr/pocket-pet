@@ -35,6 +35,7 @@ ESPACIOS = {
     "techo": (157, 0, 19, 40),
     "colgante": (70, 8, 16, 52),
 }
+BAJA = 10
 D = {}
 
 
@@ -56,6 +57,14 @@ def cuadro(id, k=0):
     l.contorno(getattr(l, "borde", X))
     for g in getattr(l, "luz", []):
         g(l)
+    if e == "techo":
+        # En el celular no se ven las primeras filas del cuarto: los hilos bajan 10 px antes de empezar.
+        m = Lienzo(w, h + BAJA)
+        m.pegar(l, 0, BAJA)
+        for x in range(w):
+            if l.hay(x, 0):
+                m.rect(x, 0, 1, BAJA, l.p[x, 0])
+        return m
     return l
 
 

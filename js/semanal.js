@@ -4,6 +4,8 @@
 // touches this file, its art and sw.js.
 // Before designing a new room or set, read the theme rule in CLAUDE.md.
 
+import { SEMANAS_2027, NOTAS_PECES_2027, CATALOGO_2027, DECOS_2027, ANIM_2027, DONDE_2027, TAM_2027, VISTA_2027, ZONA_2027 } from "./calendario2027.js";
+
 const dia = 864e5;
 
 // Winter Solstice (Dongzhi) of the current winter, local midnight.
@@ -471,3 +473,19 @@ capa_estrellas:"tienda/acc_capa_estrellas_mantou.png",gorro_astronomo:"tienda/ac
     cascabel: "tienda/acc_cascabel_mantou.png",
     corbatin: "tienda/acc_corbatin_mantou.png"
 };
+
+// ---------------------------------------------------------------- 2027: 34 weeks (calendario2027.js, generated)
+SEMANAS.push(...SEMANAS_2027);
+CATALOGO_SEMANAL.push(...CATALOGO_2027);
+Object.assign(NOTAS_PECES_SEMANALES, NOTAS_PECES_2027);
+Object.assign(DECOS_SEMANALES, DECOS_2027);
+Object.assign(DONDE_SEMANALES, DONDE_2027);
+Object.assign(TAM_SEMANALES, TAM_2027);
+Object.assign(VISTA_ACC_SEMANALES, VISTA_2027);
+for (const [id, [n, ms, pausa]] of Object.entries(ANIM_2027)) ANIM_SEMANALES[id] = {
+    n,
+    // Items with a pause stay on frame 0 and make their gesture once in a while.
+    cuadro: t => pausa && t % pausa >= ms * n * 2 ? 0 : Math.floor((pausa ? t % pausa : t) / ms) % n
+};
+for (const c of CATALOGO_2027) if (c.tipo === "cuarto") TAM_SEMANALES[c.id] = [ 92, 52 ];
+for (const [id, zona] of Object.entries(ZONA_2027)) if (zona !== "cuerpo") ACC_MANTOU_SEMANALES[id] = `tienda/acc_${id}_mantou.png`;

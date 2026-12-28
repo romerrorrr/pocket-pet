@@ -1,0 +1,60 @@
+// El calendario de 2027: tres de cada cosa por semana, con sus archivos, y nada sale antes de tiempo.
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { Tienda, CATALOGO } from "../js/tienda.js";
+import { PECES, soltarPeces } from "../js/pesca.js";
+import { compartenEspacio } from "../js/decoEspacios.js";
+import { SEMANAS_2027, PECES_2027, CATALOGO_2027, DECOS_2027, ANIM_2027, ZONA_2027, TRAS_EL_PIE_2027 } from "../js/calendario2027.js";
+
+const hay = f => assert.ok(existsSync(new URL(`../assets/${f}`, import.meta.url)), f);
+const lunes = f => new Date(`${f}T00:00:00`).getTime();
+const cuartos = CATALOGO_2027.filter(c => c.tipo === "cuarto");
+
+assert.equal(SEMANAS_2027.length, 34);
+for (const { fecha } of SEMANAS_2027) {
+    assert.equal(new Date(lunes(fecha)).getDay(), 1, `${fecha} no es lunes`);
+    const de = tipo => CATALOGO_2027.filter(c => c.fecha === fecha && c.tipo === tipo).length;
+    assert.deepEqual([ de("accesorio"), de("decoracion"), PECES_2027.filter(p => p.fecha === fecha).length ], [ 3, 3, 3 ], fecha);
+    // Una hora antes no se ve nada; ese día sale todo como novedad de la semana.
+    const t = new Tienda(lunes("2026-12-01")), antes = t.disponibles(lunes(fecha) - 36e5), nuevas = t.deEstaSemana(lunes(fecha) + 36e5);
+    for (const c of CATALOGO_2027.filter(c => c.fecha === fecha)) {
+        assert.ok(!antes.some(a => a.id === c.id), `${c.id} sale antes`);
+        assert.ok(nuevas.some(a => a.id === c.id), `${c.id} no sale el ${fecha}`);
+    }
+}
+const porMes = {};
+for (const c of cuartos) (porMes[c.fecha.slice(0, 7)] ??= []).push(c.id);
+assert.equal(cuartos.length, 16);
+for (const m of [ "01", "02", "03", "04", "05", "06", "07", "08" ]) assert.ok(porMes[`2027-${m}`]?.length >= 1, m);
+
+const ids = CATALOGO.map(c => c.id), peces = [ ...PECES, ...PECES_2027.filter(p => !PECES.includes(p)) ];
+assert.equal(new Set(ids).size, ids.length, "ids repetidos en la tienda");
+assert.equal(new Set(peces.map(p => p.id)).size, peces.length, "ids repetidos en los peces");
+assert.equal(new Set(peces.map(p => p.nombre)).size, peces.length, "nombres repetidos en los peces");
+for (const id of [ ...CATALOGO_2027.map(c => c.id), ...PECES_2027.map(p => p.id) ]) assert.match(id, /^[a-z_]{1,24}$/);
+
+for (const c of CATALOGO_2027) hay(c.arte);
+for (const p of PECES_2027) { hay(`pesca/pez_${p.id}.png`); assert.ok(p.rareza >= 1 && p.rareza <= 5 && !p.mitico); }
+for (const id of Object.keys(ANIM_2027)) hay(`tienda/anim_${id}.png`);
+for (const [id, zona] of Object.entries(ZONA_2027)) {
+    hay(`tienda/acc_${id}_mantou.png`);
+    if (zona === "cuerpo") { hay(`tienda/acc_${id}_sentado.png`); hay(`tienda/acc_${id}_mantou_sentado.png`); }
+}
+for (const id of TRAS_EL_PIE_2027) hay(`tienda/acc_${id}_sentado.png`);
+
+// Dos decoraciones del mismo espacio se turnan; de distinto espacio conviven.
+assert.ok(compartenEspacio("te", "muneco_nieve", "buzon_rojo") && compartenEspacio("te", "buzon_rojo", "muneco_nieve"));
+assert.ok(compartenEspacio("te", "carrito_flores", "muneco_nieve"));
+assert.ok(!compartenEspacio("te", "muneco_nieve", "trineo"));
+for (const [id, [x, y]] of Object.entries(DECOS_2027)) assert.ok(x >= 30 && y >= 0 && x < 330, id);
+
+// Los peces entran en su semana y cada rareza conserva su probabilidad.
+const suma = () => PECES.filter(p => !p.mitico).reduce((s, p) => (s[p.lugar + p.rareza] = (s[p.lugar + p.rareza] || 0) + p.peso, s), {});
+const total = PECES.length, antes = suma(), afuera = PECES_2027.filter(p => !PECES.includes(p)).length;
+if (Date.now() < lunes("2027-01-04")) assert.equal(afuera, 102);
+assert.equal(soltarPeces(0), 0);
+soltarPeces(lunes("2027-09-01"));
+assert.equal(PECES.length, total + afuera);
+const despues = suma();
+for (const k in antes) assert.ok(Math.abs(antes[k] - despues[k]) < 1e-6, k);
+console.log(`PASS: 34 semanas, ${CATALOGO_2027.length} cosas de tienda, ${PECES_2027.length} peces y ${cuartos.length} cuartos`);
