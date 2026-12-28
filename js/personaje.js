@@ -80,7 +80,7 @@ const ZONA_DE = {
 
 export const zonaDe = a => ZONA_DE[a] || "cabeza";
 
-const POR_POSE = new Set([ "capa_hojas","capa_estrellas","cartera_expreso", "delantal", "sueter", "camiseta", "overol", "chaleco", "hanfu", "tangzhuang", "impermeable", "pijama", "pollera", "conejito", "astronauta", "pintor", "opera" ]);
+const POR_POSE = new Set([ "capa_hojas","collar_margaritas","capa_estrellas","cartera_expreso", "delantal", "sueter", "camiseta", "overol", "chaleco", "hanfu", "tangzhuang", "impermeable", "pijama", "pollera", "conejito", "astronauta", "pintor", "opera" ]);
 
 let ropa = {
     baozi: {},

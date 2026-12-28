@@ -78,6 +78,42 @@ def collar(cx, y, ab=1):
     return m
 
 
+# El pie que Baozi estira al sentarse: por columna, la fila donde empieza. Sigue la arruga que ya tiene el cuerpo
+# (columnas 46 a 49) y baja por la derecha hasta el borde azul (columna 57).
+PIE = {42: 57, 43: 56, 44: 55, 45: 54, 46: 53, 47: 52, 48: 51, 49: 51, 50: 50, 51: 50, 52: 50, 53: 50}
+PIE |= {54: 51, 55: 51, 56: 52, 57: 54, 58: 56}
+
+
+def detras_del_pie(l, borde=True):
+    """Quita la ropa que cae sobre el pie estirado de Baozi, para que el pie quede delante."""
+    m = Lienzo(96, 96)
+    for y in range(96):
+        for x in range(96):
+            if l.hay(x, y) and not (x in PIE and y >= PIE[x]) and not (38 <= x < 42 and y > 57):
+                m.punto(x, y, "%02x%02x%02x" % l.img.getpixel((x, y))[:3])
+    if borde:
+        for x, y in PIE.items():
+            if x < 58:
+                vecinas = [PIE[n] for n in (x - 1, x + 1) if n in PIE and n < 58]
+                for yy in range(y, max([y + 1, *vecinas])):
+                    m.punto(x, yy, "3e4064")
+        # La arruga del cuerpo queda dentro del pie: el contorno nuevo ya cuenta lo mismo.
+        for x, y in (
+            (46, 54),
+            (46, 55),
+            (47, 53),
+            (47, 54),
+            (47, 55),
+            (48, 52),
+            (48, 53),
+            (48, 54),
+            (49, 52),
+            (49, 53),
+        ):
+            m.punto(x, y, "0d0c16")
+    return m
+
+
 def tulipan(cx, y):
     """Un tulipan al reves: caliz verde, tallo curvo y tres petalos con la punta hacia afuera."""
     l = Lienzo(96, 96)
@@ -432,7 +468,12 @@ def accesorios():
         "capa_hojas",
     )
     g(
-        b(capa([(49, 47, 10, 4, 34, 13, 11, 0), (46, 47, 6.5, 3, 38, 12, 11, 1), (42, 46.5, 5, 4, 62, 9, 8, 1)]), 46),
+        detras_del_pie(
+            b(
+                capa([(49, 47, 10, 4, 34, 13, 11, 0), (46, 47, 6.5, 3, 38, 12, 11, 1), (42, 46.5, 5, 4, 62, 9, 8, 1)]),
+                46,
+            )
+        ),
         "capa_hojas_sentado",
     )
     g(
@@ -447,7 +488,9 @@ def accesorios():
         "capa_hojas_mantou_sentado",
     )
     g(collar(46, 45), "collar_margaritas")
+    g(detras_del_pie(collar(46, 45), borde=False), "collar_margaritas_sentado")
     g(collar(47, 45), "collar_margaritas_mantou")
+    g(collar(47, 45), "collar_margaritas_mantou_sentado")
     g(tulipan(47, 1), "gorro_tulipan")
     g(tulipan(47, 3), "gorro_tulipan_mantou")
 
