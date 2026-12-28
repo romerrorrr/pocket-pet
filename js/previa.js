@@ -144,8 +144,7 @@ export function abrirPrevia(o) {
                     mascota: T === "mascota" ? st.con ? c.id : null : e.mascota,
                     mascotaPiel: T === "mascota" ? piel : e.mascotaPiel,
                     mascotaCuidar: false,
-                    posicionesDeco: T === "cuarto" && st.con ? tienda.posicionesDeco(c.id) : e.posicionesDeco,
-                    decoraciones: T === "decoracion" ? sustituirEnPrevia(e.cuarto,e.decoraciones,c.id,st.con,e.posicionesDeco) : T === "cuarto" && st.con ? (o.decos || []).map(d=>d.id).filter(id=>tienda.estaPuesta(id,c.id)) : e.decoraciones
+                    decoraciones: T === "decoracion" ? sustituirEnPrevia(e.cuarto,e.decoraciones,c.id,st.con) : T === "cuarto" && st.con ? (o.decos || []).map(d=>d.id).filter(id=>tienda.estaPuesta(id,c.id)) : e.decoraciones
                 };
             },
             alTocar: () => {},

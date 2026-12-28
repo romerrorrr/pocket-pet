@@ -11,6 +11,8 @@ import * as storage from "./storage.js";
 import { ejecutarItemMenu, ControladorVistas, MOTIVOS_ACCION_FALLIDA } from "./gameController.js";
 
 import * as R from "./render.js";
+
+import { confirmar, informar, pedirNota } from "./avisos.js";
 import * as Recordatorios from "./recordatorios.js";
 
 import * as FotoDia from "./fotoDia.js";
@@ -44,8 +46,6 @@ import { arte } from "./arte.js";
 import { FINAL, FECHAS, DESEOS_PROPIOS, MUDANZA } from "./config.js";
 
 import { Deseos } from "./deseos.js";
-
-import { abrirMoverDecos } from "./moverDecos.js";
 
 import { ponerRecuerdos } from "./decoEspacios.js";
 
@@ -1369,7 +1369,6 @@ function estadoPieza() {
         mascotaCuidar: !dormido && !fotoPedida && !finalOcupado(),
         avisos: fotoPedida ? [] : [ ...new Set([ ...dormido ? [] : R.necesidades(mascota).map(n => n.objeto).filter(Boolean), ...esHoraDeEscribir() && diario && !diario.hoyEscrito() ? [ "mesita" ] : [], ...puedeComentar() && !finalEnMarcha() && !palabras.vioLaDeHoy(claveDelDia()) ? [ "calendario" ] : [], ...visita && visita.regalo ? [ "ventana" ] : [], ...puedeComentar() && !finalEnMarcha() && (jardin.hayCosecha(claveDelDia()) || jardin.quiereAgua(claveDelDia()) && (new Date).getHours() >= 8) ? [ "ventana" ] : [], ...puedeComentar() && ![ "armado", "pedido", "en_curso" ].includes(Final.fase()) && tienda.nuevas().length ? [ "mesita" ] : [] ]) ],
         npc: visita ? visita.npc.id : null,
-        posicionesDeco: tienda.posicionesDeco(),
         decoraciones: (ponerRecuerdos(lugaresReg.desbloqueados.size), tienda.decosVisibles([ ...amigos.decoraciones(), ...tienda.decoraciones() ])),
         deseo: deseos.estado === "nuevo" && !fotoPedida && !finalEnMarcha() && !enCalma("deseo") ? "nuevo" : null,
         peluche: Personaje.IDS.find(q => q !== Personaje.actual()) || "baozi",
@@ -1848,16 +1847,16 @@ function wireFechas() {
             };
             const prefijo = "Baozi & Mantou ♥\n";
             if (navigator.share) accion("Share a note", async () => {
-                const texto = window.prompt("Write up to 500 characters. Only this note will be shared.", saludo + " ♥")?.trim();
+                const texto = await pedirNota("Share a note", "Only this note will be shared.", saludo + " ♥");
                 if (!texto) return;
-                if (texto.length > 500) return window.alert("Please keep your note under 501 characters.");
+                if (texto.length > 500) return informar("A little too long", "Please keep your note under 501 characters.");
                 try { await navigator.share({text:texto}); }
-                catch (e) { if (e.name !== "AbortError") window.alert("Couldn't share this note."); }
+                catch (e) { if (e.name !== "AbortError") informar("Something went wrong", "Couldn't share this note. Try again?"); }
             });
             accion("Send a letter", async () => {
-                const texto = window.prompt("Send a .txt letter to open in Our dates. Up to 500 characters.", saludo + " ♥")?.trim();
+                const texto = await pedirNota("Send a letter", "A little letter to open in Our dates.", saludo + " ♥", {aceptar:"Send"});
                 if (!texto) return;
-                if (texto.length > 500) return window.alert("Please use 500 characters or fewer.");
+                if (texto.length > 500) return informar("A little too long", "Please use 500 characters or fewer.");
                 try {
                     const file = new File([prefijo + texto], "Baozi-letter.txt", {type:"text/plain"});
                     if (navigator.canShare?.({files:[file]})) await navigator.share({files:[file]});
@@ -1868,7 +1867,7 @@ function wireFechas() {
                         link.click();
                         setTimeout(() => URL.revokeObjectURL(link.href), 60000);
                     }
-                } catch (e) { if (e.name !== "AbortError") window.alert("Couldn't send your letter."); }
+                } catch (e) { if (e.name !== "AbortError") informar("Something went wrong", "Couldn't send your letter. Try again?"); }
             });
             accion("Open letter", () => archivo.click());
             archivo.onchange = async () => {
@@ -1890,7 +1889,7 @@ function wireFechas() {
                     carta.append(cerrar);
                     lista.prepend(carta);
                     lista.scrollTop = 0;
-                } catch { window.alert("Choose a Baozi letter made with Send a letter."); }
+                } catch { informar("Open a letter", "Choose a Baozi letter made with Send a letter."); }
             };
             nota.append(archivo);
             lista.append(nota);
@@ -4283,23 +4282,6 @@ function decosDelCuarto() {
     }));
 }
 
-function abrirEditorDecoraciones() {
-    const cuarto=tienda.cuarto;
-    const catalogo=decosDelCuarto();
-    if(!catalogo.length)return;
-    ponerCuarto(cuarto);
-    abrirMoverDecos({cuarto,catalogo,posiciones:tienda.posicionesDeco(cuarto),estado:estadoPieza,
-        alGuardar:(ids,puestas,posiciones)=>{
-            if(tienda.cuarto!==cuarto)return false;
-            const anteriores={...tienda.decosPorCuarto[cuarto]}, mapa=tienda.posicionesDeco(cuarto);
-            if(!tienda.aplicarDistribucion(cuarto,ids,puestas,posiciones))return false;
-            if(!guardarTodo()){
-                tienda.decosPorCuarto[cuarto]=anteriores;tienda.posicionesPorCuarto[cuarto]=mapa;tienda.ultimasDecos=null;return false;
-            }
-            renderConsulta();return true;
-        }});
-}
-
 function abrirLibroPeces() {
     const viejo = document.getElementById("libro-hoja");
     if (viejo) viejo.remove();
@@ -4546,7 +4528,6 @@ function encuadrarAccesorios(raiz) {
 let catTienda = null;
 
 function wireTienda() {
-    screenEl.querySelector("[data-mover-decos]")?.addEventListener("click", abrirEditorDecoraciones);
     const repintar = cambios => {
         estadoTiendaUI = {
             ...estadoTiendaUI,
@@ -4622,11 +4603,14 @@ function wireTienda() {
     }
     for (const b of screenEl.querySelectorAll("[data-comprar], [data-previa]")) b.addEventListener("click", () => verPrevia(b.dataset.comprar || b.dataset.previa, repintar));
     for (const b of screenEl.querySelectorAll("[data-alternar-deco]")) {
-        b.addEventListener("click", () => {
+        b.addEventListener("click", async () => {
             const id = b.dataset.alternarDeco;
             const propias = decosDelCuarto(), d = propias.find(x=>x.id===id);
             if (!d) return;
-            if (!d.puesta && d.reemplaza.length && !window.confirm(`Place ${d.nombre}? ${d.reemplaza.join(", ")} will go into storage in this room. Nothing will be lost.`)) return;
+            const cuarto=tienda.cuarto;
+            if (!d.puesta && d.reemplaza.length &&
+                !await confirmar(`Place ${d.nombre}?`, `${d.reemplaza.join(", ")} will go into storage in this room. Nothing will be lost.`, {aceptar:"Place",imagen:arte(d.arte)})) return;
+            if(tienda.cuarto!==cuarto)return;
             const puesta = tienda.alternarDeco(id,propias.map(x=>x.id));
             guardarTodo();
             Sonido.sonar(puesta ? "guardado" : "tocar");
@@ -5980,7 +5964,7 @@ function wireBackup() {
             await fotosListasPromesa;
             const resultados = await Promise.allSettled([Camara.fotosParaBackup(), FotoDia.fotosParaBackup(), Final.dijoQueSi() ? Grabacion.videosParaBackup() : Promise.resolve([]), Clips.clipsParaBackup()]);
             parcial = resultados.some(r => r.status === "rejected");
-            if (parcial && !window.confirm("Some memories could not be read. Export a partial backup with the available memories and game progress?")) {
+            if (parcial && !await confirmar("Partial backup?", "Some memories could not be read. Export a partial backup with the available memories and game progress?", {aceptar:"Prepare"})) {
                 mensaje("No backup exported. You can try again.", "error");
                 return;
             }
@@ -6088,7 +6072,7 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
             const datos = await storage.leerBackup(archivo);
             storage.validarRestauracion(datos.progreso);
             const resumen = `${datos.fotos.length} camera photos · ${datos.fotosDia.length} daily photos · ${datos.videos.length} videos · ${datos.clips.length} clips`;
-            if (!window.confirm(`Restore this backup?\n${resumen}\nCurrent game progress will be replaced. Existing photos will be kept.`)) {
+            if (!await confirmar("Restore this backup?", `${resumen}\nCurrent game progress will be replaced. Existing photos will be kept.`, {aceptar:"Restore",peligro:true})) {
                 restaurandoBackup = false;
                 screenEl.inert = false;
                 mensaje("Restore cancelled. Nothing changed.");

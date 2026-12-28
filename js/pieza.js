@@ -5,7 +5,7 @@ import { MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
 import { crearFiestaPieza, PESEBRE, REGALOS } from "./fiesta_pieza.js";
 
 import { DECOS_SEMANALES, ANIM_SEMANALES } from "./semanal.js";
-import { enRepisa, hayRecuerdos, ponerRecuerdos, posicionDeco, tipoEnPosicion, cajaDeco, tamDeco } from "./decoEspacios.js";
+import { enRepisa, hayRecuerdos, ponerRecuerdos, posicionDeco } from "./decoEspacios.js";
 
 import { arte } from "./arte.js";
 
@@ -625,10 +625,7 @@ const DECORACIONES = {
     anioviejo: [ 142, 117 ]
 };
 
-let posicionesDeRender = {};
-function decoPos(id, original=false) {
-    const p=posicionesDeRender[id];
-    if(!original&&tipoEnPosicion(cuarto,id,p))return p;
+function decoPos(id) {
     const d = posicionDeco(cuarto, id) || (CUARTOS[cuarto].decos || {})[id] || DECORACIONES[id];
     // The souvenir cabinet hangs over the right end of the shelf: with it there, that spot moves next to the camera.
     return d && hayRecuerdos() && enRepisa(id) ? [ d[0] - 25, d[1] - (cuarto === "ceramica" ? 4 : 0) ] : d;
@@ -654,7 +651,7 @@ export function medidasDeco(id, enCuarto, repisa = false) {
     ponerRecuerdos(repisa);
     cuarto = cuartoValido(enCuarto);
     const lado = CUARTOS[cuarto].lados;
-    const r = { lugar: decoPos(id,true), src: srcDeco(id, {}), cuadros: ANIM_DECO[id]?.n || 1, anim: ANIM_DECO[id] ? srcAnim(id, {}) : null, objetos: objetosDelCuarto(), lados: lado || null };
+    const r = { lugar: decoPos(id), src: srcDeco(id, {}), cuadros: ANIM_DECO[id]?.n || 1, anim: ANIM_DECO[id] ? srcAnim(id, {}) : null, objetos: objetosDelCuarto(), lados: lado || null };
     cuarto = antes;
     ponerRecuerdos(teniaRepisa);
     return r;
@@ -773,7 +770,7 @@ function fotoChica(dataUrl) {
 
 const FOCOS_LUCES = LUCES_DECORACION.luces.focos.map(([x,y])=>[x,y]);
 
-export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo: alRayo = () => {}, edicion = false}) {
+export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo: alRayo = () => {}}) {
     let fiesta = null;
     precargarCaras();
     contenedor.innerHTML = `\n    <div class="pieza" id="pieza">\n      <canvas class="pieza-lienzo"></canvas>\n      <div class="pieza-toques"></div>\n      <div class="globo-baozi oculto" id="linea-mochi" aria-live="polite"></div>\n      <div class="globo-baozi oculto" id="linea-companero" aria-live="polite"></div>\n      <div class="pieza-sonda" aria-hidden="true"></div>\n    </div>`;
@@ -838,7 +835,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         px: (x, y, c) => px(x, y, c),
         resplandor: (x, y, rgb, a, r) => resplandor(x, y, rgb, a, r),
         vidrio: [ vx0, vy0, vx1, vy1 ],
-        anioViejo: () => decoPos("anioviejo")
+        anioViejo: decoPos("anioviejo")
     });
     raiz.__fiesta = fiesta;
     const botonesFiesta = {};
@@ -1050,7 +1047,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         M = margenes(r);
         const aw = Math.max(1, vw - M.l - M.r);
         const ah = Math.max(1, vh - M.t - M.b);
-        const s = edicion ? Math.min(vw/MW,vh/MH) : Math.min(aw / (SX1 - SX0), ah / (SY1 - SY0));
+        const s = Math.min(aw / (SX1 - SX0), ah / (SY1 - SY0));
         const cx = (SX0 + SX1) / 2;
         const cy = (SY0 + SY1) / 2;
         let ox = M.l + aw / 2 - cx * s;
@@ -1059,7 +1056,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         oy = MH * s >= vh ? Math.min(0, Math.max(vh - MH * s, oy)) : (vh - MH * s) / 2;
         ox = Math.max(M.l - SX0 * s, Math.min(vw - M.r - SX1 * s, ox));
         oy = Math.max(M.t - SY0 * s, Math.min(vh - M.b - SY1 * s, oy));
-        if(edicion){ox=(vw-MW*s)/2;oy=(vh-MH*s)/2;}
         T = {
             s: s,
             ox: ox,
@@ -2655,7 +2651,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     function dibujar(ahora) {
         const e = estado();
         cuarto = cuartoValido(e.cuarto);
-        posicionesDeRender=e.posicionesDeco||{};
         const datosCuarto = CUARTOS[cuarto];
         const clave = luzDe(e);
         const clima = e.clima || "despejado";
@@ -3112,15 +3107,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
             pixel(destello.x, destello.y, "rgb(255,255,255)");
         }
-        if(e.editarDeco&&!sinUI){
-            const {id,lugar,validas=[]}=e.editarDeco;
-            m.save();
-            m.fillStyle="rgba(187,238,166,.65)";
-            for(const p of validas) {const b=cajaDeco(id,p);if(b)m.fillRect(Math.round((b[0]+b[2])/2),b[3],1,1);}
-            const b=cajaDeco(id,lugar);
-            if(b){m.strokeStyle="#f8df95";m.lineWidth=1;m.strokeRect(b[0]-.5,b[1]-.5,b[2]-b[0]+1,b[3]-b[1]+1);}
-            m.restore();
-        }
         g.imageSmoothingEnabled = false;
         g.fillStyle = "rgb(14,12,14)";
         g.fillRect(0, 0, canvas.width, canvas.height);
@@ -3219,7 +3205,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     requestAnimationFrame(bucle);
     return {
         raiz: raiz,
-        aMundo: e => { const r=raiz.getBoundingClientRect();return [(e.clientX-r.left-T.ox)/T.s,(e.clientY-r.top-T.oy)/T.s]; },
         golpe: golpe,
         plan: nombre => empezarPlan(nombre, performance.now()),
         refrescar: () => dibujar(performance.now()),
