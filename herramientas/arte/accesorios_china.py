@@ -167,11 +167,12 @@ def _():
 def _(l, x, y, q):
     T = r("2c1c1c 5c4038 846054 ac8874 d4b49c")
     C = r("4c1c18 b0342c e0584c fc9080")
-    elipse(l, x + 4, y - 9, 8, 6.4, T, dibujo=lambda u, v, t: T[1] if abs(math.sin((u * 3 + v * 2) * 2.6)) < 0.3 else None)
-    elipse(l, x + 7, y - 16, 5, 4, T, dibujo=lambda u, v, t: T[1] if abs(math.sin((u * 2 - v * 2) * 2.4)) < 0.25 else None)
-    tubo(l, [(x + 1, y - 13, 1.5), (x + 12, y - 13, 1.5)], C)
-    for a, b in ((14, -18), (17, -10)):
-        tubo(l, [(x + 11, y - 13, 1), (x + a, y + b, 1.6)], C)
+    # mechones peinados hacia arriba, con la punta doblada a un lado
+    tubo(l, [(x, y - 4, 5.6), (x, y - 9, 4.4), (x + 1, y - 14, 5.6), (x + 5, y - 17, 4.6), (x + 9, y - 15, 2.8)], T,
+         lambda u, v, d, t: T[1] if min(abs(v + 0.42), abs(v), abs(v - 0.42)) < 0.09 else None, suave=0.1)
+    tubo(l, [(x - 4, y - 9, 1.4), (x, y - 8, 1.6), (x + 5, y - 9, 1.4)], C)
+    for a, b in ((12, -11), (11, -5)):
+        tubo(l, [(x + 5, y - 9, 1), (x + a, y + b, 1.6)], C)
     tubo(l, [(x - 16, y - 5, 1.8), (x - 8, y - 2, 2.2), (x + 0.5, y - 1, 2.4), (x + 9, y - 2, 2.2), (x + 17, y - 5, 1.8)], C)
 
 

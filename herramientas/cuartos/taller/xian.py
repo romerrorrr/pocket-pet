@@ -61,7 +61,7 @@ class Xian(Cuarto):
     X = X
     foco = 92
     horizonte = 46
-    sol = (128, 12)
+    sol = (162, 13)
     cielos = dict(dia=("7cb0d0", "a4c8d4", "d0dccc", "f4e4c0"))
     nubes = ((96, 12, 24), (150, 19, 20), (20, 18, 24), (206, 13, 26))
     muro_id = ("arco", "Paper-cut arch window", "Wall", "pared")
