@@ -2214,13 +2214,18 @@ function talVezVisita() {
     const ahora = Date.now();
     if (ahora < proximaConsultaVisitaMs) return;
     proximaConsultaVisitaMs = ahora + 5 * 6e4;
-    const npc = npcsReg.talVezVisitar(ahora);
+    const npc = npcsReg.talVezVisitar(ahora, undefined, amigos);
     if (!npc) return;
     guardarTodo();
     anunciarVisita(npc);
 }
 
 function anunciarVisita(npc, {regalo: regalo = false} = {}) {
+    // Las recompensas no esperan al sorteo ni reinician el intervalo de visitas aleatorias.
+    if (regalo) {
+        npcsReg.registrarVisita(npc.id);
+        guardarTodo();
+    }
     visita = {
         npc: npc,
         hastaMs: regalo ? Infinity : Date.now() + 35e3,

@@ -1,4 +1,4 @@
-const VERSION = "baozi-16916d4967";
+const VERSION = "baozi-dc173f9b52";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -1693,7 +1693,7 @@ const HASHES = {
     "./index.html": "90e51bac66b6",
     "./js/actuadores.js": "54ad41d76039",
     "./js/album.js": "a16b7a25c74a",
-    "./js/amigos.js": "5f332e3c02ab",
+    "./js/amigos.js": "8c8826233d71",
     "./js/arte.js": "66ec628e4576",
     "./js/camara.js": "7c996a8b48be",
     "./js/cartas.js": "c672eff21f84",
@@ -1726,10 +1726,10 @@ const HASHES = {
     "./js/juego.js": "480c0fae76d5",
     "./js/juegoComun.js": "ad522bf7a84a",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "2396f7890359",
+    "./js/main.js": "72e06cd58019",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
-    "./js/mundo.js": "d280ff1bce73",
+    "./js/mundo.js": "9df6ad3ad1a8",
     "./js/musica.js": "68ed4ef3fe9d",
     "./js/nuestroMes.js": "92792d6559fc",
     "./js/oculto.js": "60ca0f0316de",

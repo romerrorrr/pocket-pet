@@ -632,6 +632,11 @@ export class RegistroAmigos {
     estado(npcId) {
         return this.misiones[npcId] ? this.misiones[npcId].estado : "ninguna";
     }
+    // Solo la cadena principal cuenta; los favores repetibles no son pendientes infinitos.
+    misionesPrincipalesPendientes(npcId) {
+        const total = AMIGOS[npcId]?.misiones.length || 0;
+        return Math.max(0, total - (this.misiones[npcId]?.n || 0));
+    }
     secretoNuevo(npcId, npcsReg) {
         const a = AMIGOS[npcId];
         if (!a) return null;

@@ -96,16 +96,48 @@ export class RegistroNPCs {
     constructor() {
         this.vecesEncontrado = Object.fromEntries(NPCS.map(n => [ n.id, 0 ]));
         this._ultimoEncuentroMs = 0;
+        this.ultimasVisitas = {};
+        this.ultimoVisitante = null;
+        this.inicioHistorialVisitasMs = null;
         this.amor = null;
     }
-    talVezVisitar(ahoraMs = null, probabilidad = PROBABILIDAD_ENCUENTRO) {
+    registrarVisita(npcId, ahoraMs = Date.now()) {
+        if (!NPCS.some(n => n.id === npcId) || !Number.isFinite(ahoraMs) || ahoraMs < 0) return;
+        if (this.inicioHistorialVisitasMs === null) this.inicioHistorialVisitasMs = ahoraMs;
+        this.ultimasVisitas[npcId] = ahoraMs;
+        this.ultimoVisitante = npcId;
+    }
+    pesoVisita(npcId, amigos, ahoraMs = Date.now()) {
+        const pendientes = amigos?.misionesPrincipalesPendientes(npcId) || 0;
+        const activa = amigos?.estado(npcId) === "activa";
+        // Mismo peso inicial para todos: no importa si son de Hefang o los originales.
+        // Durante una misión activa no hace falta repetir la visita para ofrecer otra.
+        let peso = 1 + (activa ? 0 : Math.min(12, pendientes) * .25);
+        if (!(this.vecesEncontrado[npcId] > 0)) peso += 6;
+        // Los amigos olvidados recuperan peso gradualmente, incluso tras acabar sus misiones.
+        const ultima = this.ultimasVisitas[npcId] ?? this.inicioHistorialVisitasMs ?? ahoraMs;
+        const dias = Math.max(0, (ahoraMs - ultima) / 864e5);
+        return peso * (1 + Math.min(1.5, dias * .25));
+    }
+    talVezVisitar(ahoraMs = null, probabilidad = PROBABILIDAD_ENCUENTRO, amigos = null, azar = Math.random) {
         const ahora = ahoraMs ?? Date.now();
         const minutosDesdeUltimo = (ahora - this._ultimoEncuentroMs) / 6e4;
         if (minutosDesdeUltimo < COOLDOWN_ENCUENTRO_MINUTOS) return null;
-        if (Math.random() > probabilidad) return null;
+        if (azar() >= probabilidad) return null;
+        const candidatos = NPCS.filter(n => n.id !== this.ultimoVisitante);
+        const pesos = candidatos.map(n => this.pesoVisita(n.id, amigos, ahora));
+        let sorteo = azar() * pesos.reduce((s, p) => s + p, 0);
+        let elegido = candidatos[candidatos.length - 1];
+        for (let i = 0; i < candidatos.length; i++) {
+            sorteo -= pesos[i];
+            if (sorteo < 0) {
+                elegido = candidatos[i];
+                break;
+            }
+        }
         this._ultimoEncuentroMs = ahora;
-        const candidatos = [...NPCS, ...NPCS.filter(n => !n.hefang)];
-        return candidatos[Math.floor(Math.random() * candidatos.length)];
+        this.registrarVisita(elegido.id, ahora);
+        return elegido;
     }
     procesarEncuentro(petState, npc, eleccion, ahoraMs = null) {
         if (eleccion !== "saludar") return false;
@@ -135,6 +167,9 @@ export class RegistroNPCs {
         return {
             vecesEncontrado: this.vecesEncontrado,
             ultimoEncuentroMs: this._ultimoEncuentroMs,
+            ultimasVisitas: { ...this.ultimasVisitas },
+            ultimoVisitante: this.ultimoVisitante,
+            inicioHistorialVisitasMs: this.inicioHistorialVisitasMs,
             amor: this.amor
         };
     }
@@ -145,6 +180,16 @@ export class RegistroNPCs {
             ...datos.vecesEncontrado || {}
         };
         obj._ultimoEncuentroMs = datos.ultimoEncuentroMs || 0;
+        // Los guardados anteriores no tienen historial individual: se empieza a contar
+        // desde la primera visita posterior a la actualización sin inventar fechas.
+        for (const n of NPCS) {
+            const ms = datos.ultimasVisitas?.[n.id];
+            if (Number.isFinite(ms) && ms >= 0) obj.ultimasVisitas[n.id] = ms;
+        }
+        if (NPCS.some(n => n.id === datos.ultimoVisitante)) obj.ultimoVisitante = datos.ultimoVisitante;
+        if (Number.isFinite(datos.inicioHistorialVisitasMs) && datos.inicioHistorialVisitasMs >= 0) {
+            obj.inicioHistorialVisitasMs = datos.inicioHistorialVisitasMs;
+        }
         const llegaron = NPCS.filter(n => !n.hefang && (obj.vecesEncontrado[n.id] || 0) >= VECES_PARA_ENAMORADO);
         if (datos.amor && llegaron.some(n => n.id === datos.amor)) obj.amor = datos.amor; else if (llegaron.length) {
             obj.amor = llegaron.reduce((a, n) => (obj.vecesEncontrado[n.id] || 0) > (obj.vecesEncontrado[a.id] || 0) ? n : a).id;
