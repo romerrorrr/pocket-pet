@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { Tienda } from "../js/tienda.js";
+import { TODAS_LAS_DECOS, medidasDeco } from "../js/pieza.js";
+import { CUARTOS_DECO, tamDeco, posicionOriginal, tipoEnPosicion, candidatosDeco, lugarLibre, ajusteDeco, compartenEspacio, ponerRecuerdos, limpiarPosiciones } from "../js/decoEspacios.js";
+const ids=TODAS_LAS_DECOS();
+for(const c of CUARTOS_DECO)for(const id of ids){
+    assert.ok(tamDeco(id),id);
+    for(const rec of [false,true])assert.deepEqual(posicionOriginal(c,id,rec),medidasDeco(id,c,rec).lugar,c+"/"+id);
+}
+ponerRecuerdos(false);
+const spots=(c,id,t)=>candidatosDeco(c,id,[],{}).filter(p=>tipoEnPosicion(c,id,p)===t);
+const floor=spots("depto","tanuki","piso"),shelf=spots("depto","tanuki","repisa");
+assert.ok(floor.length&&shelf.length);
+assert.equal(tipoEnPosicion("depto","tanuki",[90,0]),null);
+assert.equal(tipoEnPosicion("depto","tanuki",[200,110]),null);
+assert.equal(tipoEnPosicion("depto","tanuki",[36,70]),null);
+assert.ok(spots("zhuhai","bola_nieve","tv").length);
+assert.ok(spots("depto","furin","techo").length);
+assert.equal(tipoEnPosicion("depto","furin",[90,120]),null);
+assert.equal(tipoEnPosicion("depto","poster",[150,126]),null);
+assert.equal(ajusteDeco(floor,-100,-100),null);
+assert.deepEqual(ajusteDeco(floor,...floor[0]),floor[0]);
+const p=floor[0];
+assert.equal(lugarLibre("depto","bola_nieve",[p[0],p[1]+17],["tanuki"],{tanuki:p}),false);
+assert.ok(compartenEspacio("depto","tanuki","bola_nieve",{tanuki:p,bola_nieve:[p[0],p[1]+17]}));
+const t=Tienda.desdeObjeto({compradas:["tanuki","bola_nieve","estufa"],monedas:92});
+assert.ok(t.aplicarDistribucion("depto",["tanuki","bola_nieve","estufa"],["tanuki"],{tanuki:p}));
+assert.ok(t.aplicarDistribucion("zhuhai",["tanuki"],["tanuki"],{tanuki:spots("zhuhai","tanuki","repisa")[0]}));
+const restored=Tienda.desdeObjeto(JSON.parse(JSON.stringify(t.aObjeto())));
+assert.deepEqual(restored.posicionesDeco("depto").tanuki,p);
+assert.notDeepEqual(restored.posicionesDeco("zhuhai").tanuki,p);
+assert.equal(restored.monedas,92);
+assert.ok(restored.tiene("estufa")&&!restored.estaPuesta("estufa","depto"));
+assert.deepEqual(Object.keys(limpiarPosiciones("depto",{tanuki:[150,-5],bola_nieve:["90",100]})),[]);
+assert.deepEqual(Tienda.desdeObjeto({compradas:["tanuki"]}).posicionesDeco("depto").tanuki,undefined);
+console.log("PASS:",CUARTOS_DECO.length,"rooms,",ids.length,"decorations; physical surfaces, collisions, per-room persistence and legacy positions.");
