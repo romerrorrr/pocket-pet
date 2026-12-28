@@ -2,8 +2,8 @@
 
 Uso: python3 herramientas/cuartos/actualizar_sw.py
 Toma como nuevos los archivos de assets/ que git ve sin confirmar o que aún no están en sw.js.
-Lo que sale en una fecha futura (js/calendario2027.js) va en ARTE_POR_FECHA: el celular lo descarga cuando llega su
-semana y no todo de una vez.
+Lo que sale en una fecha futura (js/calendario2027.js) va en ARTE_POR_FECHA: la app abierta
+precarga hasta siete días por adelantado, sin descargar el año entero.
 """
 
 import hashlib
@@ -43,8 +43,13 @@ def fechas():
 
 def _del_cuarto(id):
     """Todos los archivos de un cuarto: su carpeta y los que llevan su nombre."""
+    # No confundir IDs de cuartos (arbol, pintura...) con objetos independientes.
+    prefijos = (f"assets/pieza/{id}/", f"assets/encuentro/{id}_",
+                f"assets/jardin/balcon_{id}_", f"assets/cuarto2/{id}_")
+    exactos = {f"assets/jardin/vidrio_{id}.png", f"assets/tienda/cuarto_{id}.png",
+               *(f"assets/cuarto2/{parte}_{id}.png" for parte in ("pared", "piso", "zocalo"))}
     todos = (f.relative_to(RAIZ).as_posix() for f in (RAIZ / "assets").rglob("*.png"))
-    return ["./" + f for f in todos if f"/{id}/" in f or re.search(rf"(^|[/_]){id}([_.]|$)", f.rsplit("/", 1)[1]) and not re.match(r"(acc|deco|anim|pez)_", f.rsplit("/", 1)[1])]
+    return ["./" + f for f in todos if f in exactos or f.startswith(prefijos)]
 
 
 s = (RAIZ / "sw.js").read_text()
@@ -73,7 +78,9 @@ for f in sorted(f for f in {*hashes, *nuevos} if f in con_fecha):
 lista = ",\n".join(f'    "{d}": {json.dumps(por_fecha[d])}' for d in sorted(por_fecha))
 s = re.sub(r"const ARTE_POR_FECHA = \{.*?\n\};", lambda m: "const ARTE_POR_FECHA = {\n" + lista + "\n};", s, count=1, flags=re.S)
 
-tabla = s[s.index("const HASHES") : s.index("\n};")]
-s = re.sub(r"baozi-[0-9a-f]{10}", "baozi-" + hashlib.sha256(tabla.encode()).hexdigest()[:10], s, count=1)
+# Cambios del propio worker o de las fechas también requieren un caché distinto:
+# no se debe instalar sobre el caché de la versión que sigue activa.
+normalizado = re.sub(r"baozi-[0-9a-f]{10}", "baozi-0000000000", s, count=1)
+s = re.sub(r"baozi-[0-9a-f]{10}", "baozi-" + hashlib.sha256(normalizado.encode()).hexdigest()[:10], s, count=1)
 (RAIZ / "sw.js").write_text(s)
 print(f"sw.js: {cambiados} archivos cambiados, {len(nuevos)} nuevos")

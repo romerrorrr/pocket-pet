@@ -19,8 +19,8 @@ diferente**. Los demás siguen la vibra y las temáticas de los cuartos de refer
 - **Su vibra:** lugares reales, cotidianos y acogedores, de los que uno querría visitar o habitar.
 - **Temáticas diferentes ya hechas:** Cloudtop Observatory, Visiting UFO, Treehouse y Deep-sea submarine (4 de 36).
   Cloudtop Observatory también le gustó mucho a la persona dueña de la app: es el
-  ejemplo de cómo hacer uno diferente con la misma calidad y las mismas reglas de dibujo. Con 12 cuartos, el 15% son uno o dos, así que
-  los siguientes deben seguir a los de referencia.
+  ejemplo de cómo hacer uno diferente con la misma calidad y las mismas reglas de dibujo. Con 36 cuartos, cuatro temáticas diferentes siguen dentro del límite. No perder de vista la proporción
+  a medida que se sumen cuartos.
 
 Antes de proponer un cuarto, cuenta cuántos hay y cuántos se salen de esa vibra. Si uno más pasa del 15%,
 propón uno en la línea de los de referencia.
@@ -95,4 +95,8 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - **La ropa con mangas las muestra también en Baozi de pie,** con puño y con las manos a la vista, como en Mantou:
   `herramientas/arte/mangas.py`.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash: `python3 herramientas/cuartos/actualizar_sw.py`.
+  La instalación descarga lo ya publicado; la app abierta y con red adelanta hasta siete días. Las descargas parciales
+  no invalidan el caché activo. No añadas recursos de una entrega futura al bloque permanente.
+- Las fechas de lanzamiento también limitan los estilos nuevos de Our Room y la pesca. Los diseños ya guardados y
+  capturas previas se conservan incluso al salir del modo de desbloqueo total.
 - Pruebas: `for t in tests/*.mjs; do node "$t"; done`

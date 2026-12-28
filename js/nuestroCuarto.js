@@ -8,12 +8,24 @@ import { ANIM_SEMANALES, DONDE_SEMANALES } from "./semanal.js";
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 import { CUARTOS_2027 } from "./cuartos2027.js";
+import { CATALOGO_2027 } from "./calendario2027.js";
 
 export const W = 360, H = 160, PISO_Y = 118;
 
 export const ESTILOS = [ [ "depto", "Apartment" ], [ "te", "Tea house" ], [ "bote", "Houseboat" ], [ "cabana", "Cabin" ], [ "finca", "Finca" ], [ "guatape", "Guatapé" ], [ "cartagena", "Cartagena" ], [ "chunjie", "Festival" ], [ "ceramica", "Pottery studio" ], [ "expreso", "Firefly Express" ], [ "observatorio", "Observatory" ], [ "libreria", "Old bookshop" ], ...Object.entries(CUARTOS_2027).map(([ id, c ]) => [ id, c.nombre ]) ];
 
 const NOMBRE_ESTILO = Object.fromEntries(ESTILOS);
+const FECHA_ESTILO = new Map(CATALOGO_2027.filter(c => c.tipo === "cuarto").map(c => [c.id, c.fecha]));
+
+// Los estilos originales siguen siendo libres. No mostrar los futuros antes de su fecha;
+// respetar lo que ya se compró, equipó o guardó en un diseño durante el modo de prueba.
+export function estilosDisponibles(cuartos = [], cuarto = null, todos = false, ahora = Date.now()) {
+    const propios = new Set(cuartos);
+    for (const estilo of [cuarto?.estilo, ...(cuarto?.guardados || []).map(g => g?.estilo)]) {
+        for (const id of Object.values(estilo || {})) propios.add(id);
+    }
+    return ESTILOS.filter(([id]) => todos || propios.has(id) || !FECHA_ESTILO.has(id) || new Date(`${FECHA_ESTILO.get(id)}T00:00:00`).getTime() <= ahora);
+}
 
 const MAX_PIEZAS = 80;
 
@@ -294,7 +306,7 @@ for (const [id, a] of Object.entries(ANIM_SEMANALES)) ANIM[id] = [ a.n, a.cuadro
 
 for (const [id, donde] of Object.entries(DONDE_SEMANALES)) if (donde === "techo") DECOS_TECHO.add(id); else if (donde === "pared") DECOS_PARED.add(id);
 
-export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces = [], sellados: sellados = [], muebles: muebles = [], estilos: estilos = []}) {
+export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces = [], sellados: sellados = [], muebles: muebles = [], estilos: estilos = [], todos: todos = false}) {
     const L = [];
     const temas = [ "depto", ...cuartos.filter(t => NOMBRE_ESTILO[t] && t !== "depto") ];
     for (const t of temas) {
@@ -400,6 +412,8 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
         tema: "cuartos"
     });
     L.estilos = estilos;
+    L.cuartos = cuartos;
+    L.todos = todos;
     return L;
 }
 
@@ -918,7 +932,7 @@ export function abrirNuestroCuarto(o) {
             const fila = k => {
                 const propios = NC_ESTILOS.filter(([t, id]) => t === k && tengo.has(id)).map(([, id, n]) => [ id, n ]);
                 const sw = ([id, n]) => `<button class="nc-sw ${cuarto.estilo[k] === id ? "on" : ""}" data-sw="${k}:${id}"><img src="${o.arte(`cuarto2/${k}_${id}.png`)}" alt=""><span>${n}</span></button>`;
-                return `<div class="nc-fila-estilo"><b>${k === "pared" ? "WALL" : k === "zocalo" ? "TRIM" : "FLOOR"}</b>${propios.length ? `<em class="nc-sw-grupo">Shop</em>${propios.map(sw).join("")}<em class="nc-sw-grupo">Rooms</em>` : ""}${ESTILOS.map(sw).join("")}${propios.length ? "" : `<em class="nc-sw-mas">More in the shop ♥</em>`}</div>`;
+                return `<div class="nc-fila-estilo"><b>${k === "pared" ? "WALL" : k === "zocalo" ? "TRIM" : "FLOOR"}</b>${propios.length ? `<em class="nc-sw-grupo">Shop</em>${propios.map(sw).join("")}<em class="nc-sw-grupo">Rooms</em>` : ""}${estilosDisponibles(o.catalogo.cuartos, cuarto, o.catalogo.todos).map(sw).join("")}${propios.length ? "" : `<em class="nc-sw-mas">More in the shop ♥</em>`}</div>`;
             };
             cajon.innerHTML = fila("pared") + fila("zocalo") + fila("piso");
         } else {

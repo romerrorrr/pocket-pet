@@ -1259,6 +1259,8 @@ const claseDe = p => p.lugar + p.rareza;
 const PESO_BASE = new Map(PECES.filter(p => !p.mitico && p.peso > 0).map(p => [ p, p.peso ]));
 
 const PESO_CLASE = sumarPorClase(PESO_BASE);
+// Conservar el peso original incluso al activar y desactivar el modo de prueba.
+const PESO_2027 = new Map(PECES_2027.map(p => [p, p.peso]));
 
 function sumarPorClase(pesos) {
     const s = {};
@@ -1267,14 +1269,23 @@ function sumarPorClase(pesos) {
 }
 
 export function soltarPeces(ahora = Date.now(), todos = false) {
-    let nuevos = 0;
+    let nuevos = 0, cambio = false;
     for (const p of PECES_2027) {
-        if (PECES.includes(p) || !todos && new Date(`${p.fecha}T00:00:00`).getTime() > ahora) continue;
-        PECES.push(p);
-        PESO_BASE.set(p, p.peso);
-        nuevos++;
+        const i = PECES.indexOf(p);
+        const disponible = todos || new Date(`${p.fecha}T00:00:00`).getTime() <= ahora;
+        if (disponible && i < 0) {
+            PECES.push(p);
+            PESO_BASE.set(p, PESO_2027.get(p));
+            nuevos++;
+            cambio = true;
+        } else if (!disponible && i >= 0) {
+            PECES.splice(i, 1);
+            PESO_BASE.delete(p);
+            p.peso = PESO_2027.get(p);
+            cambio = true;
+        }
     }
-    if (nuevos) {
+    if (cambio) {
         const ahoraSuman = sumarPorClase(PESO_BASE);
         for (const [p, w] of PESO_BASE) p.peso = w * (PESO_CLASE[claseDe(p)] || ahoraSuman[claseDe(p)]) / ahoraSuman[claseDe(p)];
     }
@@ -1786,7 +1797,11 @@ const SE_ESCAPO_MITICO = {
     mohan: "Was that… the Mohán?!",
 };
 
-export const pezPorId = id => PECES.find(p => p.id === id) || null;
+// Reconocer capturas ya guardadas aunque su fecha aún no haya llegado.
+export const pezPorId = id => PECES.find(p => p.id === id) || PECES_2027.find(p => p.id === id) || null;
+export function pecesConHistorial(libro = {}) {
+    return [...PECES, ...PECES_2027.filter(p => !PECES.includes(p) && libro[p.id] > 0)];
+}
 
 // Preserve past catches in saves/backups, but retired fish are not playable or displayed.
 const PECES_RETIRADOS = new Set([ "buey_dorado", "hombre_caiman" ]);

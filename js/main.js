@@ -63,7 +63,7 @@ import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
-import { iniciarPesca, soltarPeces, leerRecordPesca, PECES, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
+import { iniciarPesca, soltarPeces, leerRecordPesca, PECES, pecesConHistorial, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -176,6 +176,7 @@ function guardarTodo() {
 const SW_BUSCAR_CADA_MS = 6 * 60 * 60 * 1e3;
 
 const SW_APLICAR_TRAS_MS = 30 * 60 * 1e3;
+const SW_PRECARGAR_CADA_MS = 30 * 60 * 1e3;
 
 function momentoTranquiloParaActualizar() {
     return !!mascota && controller.vista === "cara" && !lenteAbierto && !finalOcupado() && !Final.secuenciaEnCurso();
@@ -192,6 +193,23 @@ function registrarServiceWorker() {
             let ultimaBusqueda = Date.now();
             let guardadaDesde = 0;
             let pedimosActivar = false;
+            let ultimaPrecarga = null;
+            let diaPrecarga = null;
+            const precargarFechas = (forzar = false) => {
+                const activo = navigator.serviceWorker.controller;
+                if (!activo || navigator.onLine === false || document.hidden) return;
+                const ahora = Date.now(), dia = claveDelDia();
+                if (!forzar && dia === diaPrecarga && ultimaPrecarga !== null && ahora - ultimaPrecarga < SW_PRECARGAR_CADA_MS) return;
+                try {
+                    activo.postMessage({tipo: "precargar_fechas"});
+                    ultimaPrecarga = ahora;
+                    diaPrecarga = dia;
+                } catch (e) {}
+            };
+            precargarFechas(true);
+            window.addEventListener("online", () => precargarFechas(true));
+            // También si se deja el juego abierto al cambiar de día.
+            setInterval(() => precargarFechas(), SW_PRECARGAR_CADA_MS);
             const recargar = () => {
                 if (pedimosActivar === "recargando") return;
                 pedimosActivar = "recargando";
@@ -199,12 +217,14 @@ function registrarServiceWorker() {
             };
             navigator.serviceWorker.addEventListener("controllerchange", () => {
                 if (pedimosActivar) recargar();
+                else precargarFechas(true);
             });
             document.addEventListener("visibilitychange", () => {
                 if (document.visibilityState === "hidden") {
                     guardadaDesde = Date.now();
                     return;
                 }
+                precargarFechas();
                 const largaPausa = guardadaDesde && Date.now() - guardadaDesde >= SW_APLICAR_TRAS_MS;
                 guardadaDesde = 0;
                 if (reg.waiting && largaPausa && !pedimosActivar && momentoTranquiloParaActualizar()) {
@@ -1179,7 +1199,7 @@ function renderVistaActual() {
             recordFaroles: leerRecordFaroles(),
             cocteles: resumenBar(escuelaBar),
             retos: retos.deHoy(claveDelDia()),
-            libro: PECES.map(p => ({
+            libro: pecesConHistorial(pescaReg.libro).map(p => ({
                 id: p.id,
                 hd: PECES_HD.has(p.id),
                 mitico: !!p.mitico,
@@ -3880,7 +3900,8 @@ function resetSubvistas() {
 }
 
 function datosColecciones() {
-    const pescados = PECES.filter(p => pescaReg.libro[p.id]).length;
+    const pecesLibro = pecesConHistorial(pescaReg.libro);
+    const pescados = pecesLibro.filter(p => pescaReg.libro[p.id]).length;
     const cartas = cartasQueLlegaron().length;
     const meses = mesesDisponibles().length;
     const sellos = LUGARES.filter(l => lugaresReg.desbloqueados.has(l.id)).length;
@@ -3900,7 +3921,7 @@ function datosColecciones() {
         que: "West Lake & Río Magdalena",
         arte: `<span class="col-peces">${img("pesca/pez_koi_dragon.png", 56, 26)}${img("pesca/pez_mandarin.png", 44, 24)}</span>`,
         n: pescados,
-        total: PECES.length,
+        total: pecesLibro.length,
         fondo: "rgb(222,236,244)",
         color: "rgb(96,150,196)"
     }, {
@@ -4269,7 +4290,7 @@ function abrirLibroPeces() {
         estacion: estacionDe(new Date)
     };
     const numeros = {};
-    const datosLibro = PECES.map(p => ({
+    const datosLibro = pecesConHistorial(pescaReg.libro).map(p => ({
         id: p.id,
         num: numeros[p.lugar] = (numeros[p.lugar] || 0) + 1,
         hd: PECES_HD.has(p.id),
@@ -4279,7 +4300,7 @@ function abrirLibroPeces() {
         lugar: p.lugar,
         rareza: p.rareza,
         cuando: p.cuando || null,
-        ahora: pezDisponible(p, {
+        ahora: PECES.includes(p) && pezDisponible(p, {
             ...ahoraMismo,
             lugar: p.lugar
         }),
@@ -4703,7 +4724,7 @@ function nuestroDePrueba({con: con, c: c, muestra: muestra}) {
         catalogo: catalogoNuestro({
             cuartos: tienda.cuartos(),
             decos: decosDelCuarto(),
-            peces: PECES.filter(p => (pescaReg.libro[p.id] || 0) > 0 && p.rareza > 0),
+            peces: pecesConHistorial(pescaReg.libro).filter(p => (pescaReg.libro[p.id] || 0) > 0 && p.rareza > 0),
             sellados: [ ...lugaresReg ? lugaresReg.desbloqueados : [] ],
             muebles: muebles,
             estilos: []
@@ -6860,9 +6881,10 @@ let nuestroAbierto = null;
 
 function abrirNuestro() {
     if (nuestroAbierto || !tienda.tiene("nuestro_cuarto")) return null;
-    const peces = PECES.filter(p => (pescaReg.libro[p.id] || 0) > 0 && p.rareza > 0);
+    const peces = pecesConHistorial(pescaReg.libro).filter(p => (pescaReg.libro[p.id] || 0) > 0 && p.rareza > 0);
     const cat = catalogoNuestro({
         cuartos: tienda.cuartos(),
+        todos: tienda.todoDesbloqueado,
         decos: decosDelCuarto(),
         peces: peces,
         sellados: [ ...lugaresReg ? lugaresReg.desbloqueados : [] ],
