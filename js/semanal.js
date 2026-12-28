@@ -489,7 +489,7 @@ CATALOGO_SEMANAL.push(...[
     ["maquina_costura","decoracion","Treadle sewing machine",170,"A tiny iron machine, with a patch under its needle."],
     ["cesta_lana","decoracion","Knitting basket",130,"Two needles and a handful of cozy colors."],
     ["manta_retazos","decoracion","Patchwork sampler",120,"Every scrap has a story."],
-    ["chaqueta_retazos","accesorio","Patchwork jacket",170,"Quilted teal, a rose sleeve and little brass buttons."],
+    ["chaqueta_retazos","accesorio","Patchwork jacket",170,"Quilted indigo, a honey-colored sleeve and little brass buttons."],
     ["cuello_bordado","accesorio","Embroidered collar",100,"A scalloped linen collar with a little cross-stitch."],
     ["cofia_costura","accesorio","Quilted cap",120,"A fabric cap with a folded scrap and a brass pin."]
 ].map(([id,tipo,nombre,precio,texto])=>({id,tipo,nombre,precio,texto,fecha:"2026-12-28",semana:99,arte:`tienda/${tipo==="decoracion"?"deco":"acc"}_${id}.png`})));

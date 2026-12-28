@@ -1,4 +1,4 @@
-const VERSION = "baozi-f8bfa7cf97";
+const VERSION = "baozi-dba7e863c0";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -424,7 +424,7 @@ const HASHES = {
     "./assets/encuentro/te_atardecer.png": "01503216c995",
     "./assets/encuentro/te_dia.png": "e87c16529756",
     "./assets/encuentro/te_noche.png": "f8398e3e5c5f",
-    "./js/semanal.js": "d625ba622052",
+    "./js/semanal.js": "e8caaf5a7ccb",
     "./assets/pesca/pez_makou.png": "d7ccdaf2fd57",
     "./assets/pesca/pez_capitan.png": "3d64569fb569",
     "./assets/pesca/pez_tangyuan.png": "aa699d738e2f",
@@ -2101,25 +2101,25 @@ const HASHES = {
     "./assets/tienda/acc_collar_saturno_sentado.png": "a6420a4168cc",
     "./assets/tienda/acc_mochila_sentado.png": "e06dbc53e494",
     "./assets/tienda/acc_ruana_sentado.png": "1e01bbfb0b1e",
-    "./assets/pesca/pez_arcoiris_hilo.png": "f31cb981274a",
-    "./assets/pesca/pez_pleco_cebra.png": "28d721cec1a7",
-    "./assets/pesca/pez_rasbora_arlequin.png": "7f3f0ce8363c",
-    "./assets/tienda/acc_chaqueta_retazos.png": "1f231420c279",
-    "./assets/tienda/acc_chaqueta_retazos_mantou.png": "ead03ef8a3e4",
-    "./assets/tienda/acc_chaqueta_retazos_mantou_sentado.png": "58fb7dcf8618",
-    "./assets/tienda/acc_chaqueta_retazos_sentado.png": "a4264787cb6f",
-    "./assets/tienda/acc_cofia_costura.png": "9ceaf69b0c22",
-    "./assets/tienda/acc_cofia_costura_mantou.png": "ae5c7717e0cf",
-    "./assets/tienda/acc_cuello_bordado.png": "be1df126b4c1",
-    "./assets/tienda/acc_cuello_bordado_mantou.png": "625c748e82f8",
-    "./assets/tienda/acc_cuello_bordado_mantou_sentado.png": "625c748e82f8",
-    "./assets/tienda/acc_cuello_bordado_sentado.png": "be1df126b4c1",
-    "./assets/tienda/anim_cesta_lana.png": "f5618bc526b3",
-    "./assets/tienda/anim_manta_retazos.png": "875ca177f1ae",
-    "./assets/tienda/anim_maquina_costura.png": "9611e25f662a",
-    "./assets/tienda/deco_cesta_lana.png": "2ea72b876c19",
-    "./assets/tienda/deco_manta_retazos.png": "f6a10972a50b",
-    "./assets/tienda/deco_maquina_costura.png": "6e11dd389f8d"
+    "./assets/pesca/pez_arcoiris_hilo.png": "18b587f124f8",
+    "./assets/pesca/pez_pleco_cebra.png": "fb5e041e63ef",
+    "./assets/pesca/pez_rasbora_arlequin.png": "f08fc9a08005",
+    "./assets/tienda/acc_chaqueta_retazos.png": "a275b95a9445",
+    "./assets/tienda/acc_chaqueta_retazos_mantou.png": "e0ccf8891d08",
+    "./assets/tienda/acc_chaqueta_retazos_mantou_sentado.png": "4485c17d0234",
+    "./assets/tienda/acc_chaqueta_retazos_sentado.png": "06e804813b7e",
+    "./assets/tienda/acc_cofia_costura.png": "f3cc0c6bd047",
+    "./assets/tienda/acc_cofia_costura_mantou.png": "a487dc4ae7c5",
+    "./assets/tienda/acc_cuello_bordado.png": "4005ff5b98c9",
+    "./assets/tienda/acc_cuello_bordado_mantou.png": "bf1fabd473bd",
+    "./assets/tienda/acc_cuello_bordado_mantou_sentado.png": "bf1fabd473bd",
+    "./assets/tienda/acc_cuello_bordado_sentado.png": "4005ff5b98c9",
+    "./assets/tienda/anim_cesta_lana.png": "2438894974c7",
+    "./assets/tienda/anim_manta_retazos.png": "06a0f60f039b",
+    "./assets/tienda/anim_maquina_costura.png": "bf61984ae339",
+    "./assets/tienda/deco_cesta_lana.png": "dd7a73148903",
+    "./assets/tienda/deco_manta_retazos.png": "59a65667de35",
+    "./assets/tienda/deco_maquina_costura.png": "a09375d19697"
 };
 
 const SHELL = [ "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/glifos.css", "./css/fondos.css", "./js/main.js", "./js/arte.js", "./js/config.js", "./js/oculto.js", "./js/tele.js", "./js/tele_canales.js", "./js/pregunta.js", "./js/dondeEstuvimos.js", "./js/mapaDia.js", "./js/corchoReal.js", "./js/visorMapa.js", "./js/fechas.js", "./js/fiestas.js", "./js/clips.js", "./js/preguntas.js", "./js/juegoComun.js", "./js/torre.js", "./js/tejo.js", "./js/petState.js", "./js/mundo.js", "./js/storage.js", "./js/gameController.js", "./js/render.js", "./js/sensores.js", "./js/actuadores.js", "./js/sonido.js", "./js/musica.js", "./js/diario.js", "./js/cartas.js", "./js/camara.js", "./js/lente.js", "./js/dialogo.js", "./js/final.js", "./js/escena.js", "./js/escena_datos.js", "./js/escena_cuarto_datos.js", "./js/costa.js", "./js/ventana.js", "./js/ventana_datos.js", "./js/ventana_cuartos_datos.js", "./js/pieza.js", "./js/pieza_datos.js", "./js/clima.js", "./js/director.js", "./js/despierto.js", "./js/personaje.js", "./js/personajes_datos.js", "./js/juego.js", "./js/mapa_final.js", "./js/amigos.js", "./js/grabacion.js", "./js/galeria.js", "./js/exportarFotos.js", "./js/zipFotos.js", "./js/tienda.js", "./js/decoEspacios.js", "./js/recordatorios.js", "./js/deseos.js", "./js/pesca.js", "./js/jardin.js", "./js/estiloDiario.js", "./js/decorar.js", "./js/palabras.js", "./js/album.js", "./js/nuestroMes.js", "./js/restaurante.js", "./js/cocina.js", "./js/coccion.js", "./js/pixelar.js", "./js/gestos.js", "./js/faroles.js", "./icons/mochi-192.png", "./icons/mochi-512.png", "./js/fiesta_datos.js", "./js/fiesta_pieza.js", "./js/fiesta_escena.js", "./js/fiesta_co.js", "./js/rana.js", "./js/libro.js", "./js/fotoDia.js", "./js/gestos_v114.js", "./js/gestos_v115c.js", "./js/gestos_v115a.js", "./js/gestos_v115b.js", "./js/nuestroCuarto.js", "./js/ambiente.js", "./js/nuestroCatalogo.js", "./js/semanal.js", "./js/libroColeccion.js", "./js/pecesNuevos.js", "./js/guiones.js", "./js/lecciones.js", "./js/climaAfuera.js", "./js/ensenar.js", "./css/lugares.css", "./js/previa.js", "./js/bar.js", "./js/barArte.js", "./js/cocteles.js", "./js/retos.js", "./js/torreCielo.js", "./js/mascotas.js", "./js/mascotaVista.js" ];
