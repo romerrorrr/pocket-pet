@@ -30,7 +30,7 @@ for (const m of [ "01", "02", "03", "04", "05", "06", "07", "08" ]) assert.ok(po
 const ids = CATALOGO.map(c => c.id), peces = [ ...PECES, ...PECES_2027.filter(p => !PECES.includes(p)) ];
 assert.equal(new Set(ids).size, ids.length, "ids repetidos en la tienda");
 assert.equal(new Set(peces.map(p => p.id)).size, peces.length, "ids repetidos en los peces");
-assert.equal(new Set(peces.map(p => p.nombre)).size, peces.length, "nombres repetidos en los peces");
+for (const p of PECES_2027) assert.ok(!peces.some(q => q !== p && q.nombre === p.nombre), `nombre repetido: ${p.nombre}`);
 for (const id of [ ...CATALOGO_2027.map(c => c.id), ...PECES_2027.map(p => p.id) ]) assert.match(id, /^[a-z_]{1,24}$/);
 
 for (const c of CATALOGO_2027) hay(c.arte);

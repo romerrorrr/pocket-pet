@@ -226,7 +226,7 @@ class Discos(Cuarto):
             for y in range(49 - h, 44, 4):
                 for q in range(x + 2, x + 12, 4):
                     l.rect(q, y, 2, 2, "9a9ab2")
-                    luces.append((q, y, 2, 2, ((q * 7 + y * 13) % 17) / 17 + 0.2))
+                    luces.append((q, y, 2, 2, ((q * 7 + y * 13) % 17) / 17 + 0.5))
 
     def medio(self, l, luces):
         cs = [(L[1], L[0]), ("e3cfa4", "c2aa7c"), ("7fa8a4", "5f8684"), ("c99a5c", "a5783f"), ("b98a9a", "966878")]
@@ -236,7 +236,7 @@ class Discos(Cuarto):
             y = 29 + (i * 5) % 9
             pa.casa(l, x, y, w, 57, cs[i % 5], T_, luces, i + 2, "56636e", pv=(5, 6))
             l.rect(x + 2, 48, w - 5, 8, "49545c")
-            luces.append((x + 3, 49, w - 7, 6, 0.1 + (i % 3) * 0.2))
+            luces.append((x + 3, 49, w - 7, 6, 0.1 + (i % 3) * 0.45))
             for q in range(w - 2):
                 l.rect(x + 1 + q, 46, 1, 2 + (q % 4 in (1, 2)), (T[2], M[2], B[1])[i % 3] if q // 2 % 2 else C[1])
             x += w

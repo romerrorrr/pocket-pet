@@ -36,7 +36,7 @@ OBJETOS = {
 
 
 # Se salen de la vibra a propósito (la regla del 15%): sus medidas se muestran, pero no cuentan como falla.
-DIFERENTES = {"observatorio"}
+DIFERENTES = {"observatorio", "ovni", "arbol", "submarino"}
 # js/costa.js pinta su ventana en movimiento, así que no tiene capas.
 SIN_CAPAS = {"expreso"}
 
@@ -129,6 +129,12 @@ def registro(c):
     """Lugares donde la app debe conocer el cuarto."""
     t = lambda f: (RAIZ / f).read_text()
     lista = lambda s: re.search(rf'"{c}"', s) is not None
+    # Los cuartos del taller se registran todos juntos (taller/registrar.py).
+    if re.search(rf'^    "{c}": ', t("js/cuartos2027.js"), re.M):
+        return {
+            "js/calendario2027.js": re.search(rf'"id": "{c}", "tipo": "cuarto"', t("js/calendario2027.js")),
+            "css/fondos.css": t("css/fondos.css").count(f'data-cuarto="{c}"') >= 5,
+        }
     nuestro = t("js/nuestroCuarto.js")
     variantes = nuestro[nuestro.index("const VARIANTES") : nuestro.index("const PARECIDO")]
     return {

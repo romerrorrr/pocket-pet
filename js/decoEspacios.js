@@ -1,8 +1,9 @@
 import { DECOS_2027, ESPACIO_2027, CRUCES_2027 } from "./calendario2027.js";
+import { CUARTOS_2027 } from "./cuartos2027.js";
 
 // Physical slots, not item ownership. A pair only conflicts when both use the
 // same visible space in that room. Functional furniture is never a slot.
-export const CUARTOS_DECO = Object.freeze(["depto","te","bote","cabana","finca","guatape","cartagena","chunjie","ceramica","expreso","observatorio","libreria"]);
+export const CUARTOS_DECO = Object.freeze(["depto","te","bote","cabana","finca","guatape","cartagena","chunjie","ceramica","expreso","observatorio","libreria",...Object.keys(CUARTOS_2027)]);
 // Checked against opaque sprite pixels at their actual coordinates.
 const comunes = [
     ["cuadro","poster"], ["chiva","estufa"], ["tanuki","regalos"],

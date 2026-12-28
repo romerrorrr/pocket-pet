@@ -7,8 +7,8 @@ from motor import Cuarto
 from texturas import *
 
 X = "17151c"
-L = ("d3d3cc", "e4e4dd", "eeeee8", "f8f8f4")  # cal
-A = ("2c211f", "423130", "5c4540", "7c6055", "a08573")  # madera oscura
+L = ("d4d0c0", "e6e2d2", "f0ecde", "faf7ec")  # cal
+A = ("2f1c16", "4a2e22", "6a4430", "906444", "b88c5e")  # madera oscura
 I = ("1c2f5a", "2a4682", "4566a8", "86a3d2", "c6d6ee")  # índigo
 R = ("8c2a2a", "c4403a", "e87258")  # farol
 C = ("cfc8b8", "ebe6da", "faf7ee")

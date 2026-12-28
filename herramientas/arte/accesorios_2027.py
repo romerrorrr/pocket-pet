@@ -1280,6 +1280,7 @@ def dibujar(id):
     if zona == "cuerpo":
         fn()
         return False
+    con_pie = False
     for q in ("baozi", "mantou"):
         l = Lienzo(96, 96)
         fn(l, q)
@@ -1292,8 +1293,8 @@ def dibujar(id):
             s = detras_del_pie(m, borde=False)
             if s.img.tobytes() != l.img.tobytes():
                 s.guardar(f"tienda/acc_{id}_sentado.png")
-                return True
-    return False
+                con_pie = True
+    return con_pie
 
 
 if __name__ == "__main__":

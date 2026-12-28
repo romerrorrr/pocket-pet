@@ -7,8 +7,8 @@ from motor import Cuarto
 from texturas import *
 
 X = "2a1c26"
-L = ("a4d8c4", "bfe8d6", "d0f0e2", "e6faf2")  # menta
-R = ("c25c78", "ea8ca4", "f8b4c2", "ffdbe2")  # rosado
+L = ("7cbca6", "96d0ba", "aadcc8", "c6ecdc")  # menta
+R = ("b04c6a", "dc7690", "f09cb0", "fccdd6")  # rosado
 H = ("7a1a30", "b82a44", "dc4a5c", "f88a90")  # cereza
 C = ("dcd0c4", "f4ebe0", "fffaf4", "ffffff")
 K = ("8a5a34", "c08a50", "e2b273", "f7d6a0")  # barquillo
@@ -74,9 +74,10 @@ class Heladeria(Cuarto):
                             l.punto(q + a, yy, L[3])
 
     zocalo = staticmethod(con_moldura(ladrillos((R[0], R[1], R[2], R[3]), C[1], 8, 7, 5), (C[3], C[2], H[2]), (H[2], H[1])))
-    piso = staticmethod(baldosas((C[2], H[2]), None, (C[3], H[3]), 14))
+    piso = staticmethod(baldosas(("ecd6c0", H[1]), None, ("f8e8d6", H[2]), 14))
 
     def techo(self, l, w):
+        l.rect(0, 0, w, 12, L[1])
         l.rect(0, 0, w, 8, C[2])
         l.rect(0, 0, w, 1, C[0])
         for x in range(w):  # merengue y salsa

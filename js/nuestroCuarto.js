@@ -7,10 +7,11 @@ import { mascotaEn } from "./fiesta_escena.js";
 import { ANIM_SEMANALES, DONDE_SEMANALES } from "./semanal.js";
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
+import { CUARTOS_2027 } from "./cuartos2027.js";
 
 export const W = 360, H = 160, PISO_Y = 118;
 
-export const ESTILOS = [ [ "depto", "Apartment" ], [ "te", "Tea house" ], [ "bote", "Houseboat" ], [ "cabana", "Cabin" ], [ "finca", "Finca" ], [ "guatape", "Guatapé" ], [ "cartagena", "Cartagena" ], [ "chunjie", "Festival" ], [ "ceramica", "Pottery studio" ], [ "expreso", "Firefly Express" ], [ "observatorio", "Observatory" ], [ "libreria", "Old bookshop" ] ];
+export const ESTILOS = [ [ "depto", "Apartment" ], [ "te", "Tea house" ], [ "bote", "Houseboat" ], [ "cabana", "Cabin" ], [ "finca", "Finca" ], [ "guatape", "Guatapé" ], [ "cartagena", "Cartagena" ], [ "chunjie", "Festival" ], [ "ceramica", "Pottery studio" ], [ "expreso", "Firefly Express" ], [ "observatorio", "Observatory" ], [ "libreria", "Old bookshop" ], ...Object.entries(CUARTOS_2027).map(([ id, c ]) => [ id, c.nombre ]) ];
 
 const NOMBRE_ESTILO = Object.fromEntries(ESTILOS);
 
@@ -34,6 +35,8 @@ const VARIANTES = {
     botiquin: [ "depto", "te", "bote", "guatape", "chunjie", "ceramica", "expreso", "observatorio", "libreria" ],
     camara: [ "depto", "ceramica", "expreso", "observatorio", "libreria" ]
 };
+
+for (const lista of Object.values(VARIANTES)) lista.push(...Object.keys(CUARTOS_2027));
 
 const PARECIDO = {
     cartagena: "guatape",
@@ -69,6 +72,11 @@ const MUEBLES_FONDO = {
     cartagena: [ [ "ventana", "Mirror window & dresser", "Furniture", "piso" ], [ "fuente", "Courtyard window", "Wall", "pared" ], [ "silla", "Wicker chair", "Furniture", "piso" ] ],
     chunjie: [ [ "ventana", "Moon window & altar", "Furniture", "piso" ], [ "puerta", "Red door", "Furniture", "piso" ], [ "leon", "Lion head", "Decor", "piso" ] ]
 };
+
+for (const id in CUARTOS_2027) MUEBLES_FONDO[id] = CUARTOS_2027[id].muebles;
+
+// Ventanas que tienen su propio dibujo del amanecer.
+const CON_AMANECER = [ "ceramica", "expreso", "observatorio", "libreria", ...Object.keys(CUARTOS_2027) ].map(id => `x:${id}_ventana`);
 
 const FUNCIONAN = new Set([ "heladera", "tele", "mesita", "radio", "balde", "farol", "corcho", "calendario", "botiquin", "camara" ]);
 
@@ -175,6 +183,11 @@ const FOCOS = {
         emite: [ [ 8, 11, 45, 34 ] ]
     }
 };
+
+for (const id in CUARTOS_2027) {
+    FOCOS[`${id}:farol`] = farolDe(CALIDA, 24);
+    FOCOS[`x:${id}_ventana`] = lamparaDe(...CUARTOS_2027[id].lampara);
+}
 
 const focosDe = c => c && (FOCOS[c.id] || FOCOS[c.base]) || null;
 
@@ -581,7 +594,7 @@ export function abrirNuestroCuarto(o) {
             const ci = cat.get(p.id);
             let dd = d, sx = 0, fw = w, fh = h, ox = 0, oy = 0;
             if ((ci.base === "ventana" || ci.deNoche) && nocheAhora()) {
-                const v = img(ci.src.replace(".png", nocheAhora() === 1 ? "_noche.png" : ["x:ceramica_ventana","x:expreso_ventana","x:observatorio_ventana","x:libreria_ventana"].includes(ci.id) && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png"));
+                const v = img(ci.src.replace(".png", nocheAhora() === 1 ? "_noche.png" : CON_AMANECER.includes(ci.id) && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png"));
                 if (listo(v)) dd = v;
             }
             if (ci.anim) {
@@ -783,7 +796,7 @@ export function abrirNuestroCuarto(o) {
             if (!c) continue;
             const [w, h] = tam(p.id), px = x => p.f ? p.x + w - 1 - x : p.x + x;
             if (c.base === "ventana" || c.deNoche) {
-                const dia = pixelesDe(img(c.src)), otra = pixelesDe(img(c.src.replace(".png", n === 1 ? "_noche.png" : ["x:ceramica_ventana","x:expreso_ventana","x:observatorio_ventana","x:libreria_ventana"].includes(c.id) && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png")));
+                const dia = pixelesDe(img(c.src)), otra = pixelesDe(img(c.src.replace(".png", n === 1 ? "_noche.png" : CON_AMANECER.includes(c.id) && new Date().getHours() < 8 ? "_amanecer.png" : "_atardecer.png")));
                 if (!dia || !otra) falta = true; else for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
                     const o = (y * w + x) * 4, X = px(x), Y = p.y + y;
                     if (dia[o + 3] < 200 || X < 0 || X >= W || Y < 0 || Y >= H) continue;

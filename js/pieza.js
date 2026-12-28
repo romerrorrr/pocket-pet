@@ -1,3 +1,4 @@
+import { CUARTOS_2027 } from "./cuartos2027.js";
 import { MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
 
 import { crearFiestaPieza } from "./fiesta_pieza.js";
@@ -199,6 +200,12 @@ export function ponerCuarto(id) {
     cuarto = cuartoValido(id);
     return cuarto;
 }
+
+for (const id in CUARTOS_2027) CUARTOS[id] = {
+    luces: { farol: [ 246, 24, 92, [ 255, 206, 132 ] ] },
+    jardinera: [ 99, 72 ],
+    jardineraColor: CUARTOS_2027[id].jardineraColor
+};
 
 export const cuartoValido = id => Object.prototype.hasOwnProperty.call(CUARTOS, id) ? id : "depto";
 

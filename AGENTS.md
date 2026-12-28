@@ -17,7 +17,8 @@ diferente**. Los demás siguen la vibra y las temáticas de los cuartos de refer
   Finca, Guatapé, Cartagena, Festival y Old bookshop. El modelo es el estilo que comparten todos, no uno
   en particular. Old bookshop es más nuevo, pero está hecho en esa misma línea.
 - **Su vibra:** lugares reales, cotidianos y acogedores, de los que uno querría visitar o habitar.
-- **Temática diferente ya hecha:** Cloudtop Observatory. También le gustó mucho a la persona dueña de la app: es el
+- **Temáticas diferentes ya hechas:** Cloudtop Observatory, Visiting UFO, Treehouse y Deep-sea submarine (4 de 28).
+  Cloudtop Observatory también le gustó mucho a la persona dueña de la app: es el
   ejemplo de cómo hacer uno diferente con la misma calidad y las mismas reglas de dibujo. Con 12 cuartos, el 15% son uno o dos, así que
   los siguientes deben seguir a los de referencia.
 
@@ -76,7 +77,11 @@ Vale para cualquier pantalla, no solo para los cuartos.
 
 ## Al agregar otras cosas (decoraciones, accesorios, peces)
 
-- Se registran en `js/semanal.js`. Una decoración que se cruza con otra en el mismo espacio va como par en
+- **El calendario de 2027** (tres peces, tres accesorios y tres decoraciones cada lunes, y uno o dos cuartos al mes) se
+  genera con `herramientas/arte/calendario_2027.py`. Los cuartos se dibujan con `herramientas/cuartos/taller/`: un archivo por
+  cuarto, `motor.py <id>` hace todas las imágenes y `registrar.py` los pone en la app. Lo que se mueve en cada ventana está en
+  `js/ventanas2027.js`.
+- Lo demás se registra en `js/semanal.js`. Una decoración que se cruza con otra en el mismo espacio va como par en
   `js/decoEspacios.js`.
 - **Baozi sentado estira un pie hacia el frente y ese pie va delante de la ropa.** Al dibujar una prenda sentada, pásala
   por `detras_del_pie` de `herramientas/arte/mercado_flores.py`. Si la prenda usa el mismo dibujo de pie y sentado,

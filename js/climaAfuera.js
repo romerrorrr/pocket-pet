@@ -25,6 +25,7 @@ const azar = n => {
 };
 
 export function climaDe(cuarto, tipo) {
+    if (cuarto === "submarino") return "despejado";
     if (cuarto !== "cabana") return tipo;
     return tipo === "lluvia" || tipo === "llovizna" ? "nieve" : tipo === "tormenta" ? "ventisca" : tipo;
 }
