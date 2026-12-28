@@ -11,7 +11,9 @@ const ctx={self:{location:{origin:"https://example.test"},registration:{scope},c
 vm.createContext(ctx);
 vm.runInContext(readFileSync(resolve(root,"sw.js"),"utf8")+"\nthis.check = {HASHES,SHELL,VERSION};",ctx);
 const {HASHES,SHELL,VERSION}=ctx.check;
-assert.match(VERSION,/^baozi-[a-f0-9]+$/);
+assert.match(VERSION,/^baozi-[a-f0-9]{10}$/);
+const normalizado=readFileSync(resolve(root,"sw.js"),"utf8").replace(/baozi-[a-f0-9]{10}/,"baozi-0000000000");
+assert.equal(VERSION,"baozi-"+createHash("sha256").update(normalizado).digest("hex").slice(0,10));
 for(const entry of SHELL){
     if(!/^\.\/.*\.(js|css|html|webmanifest)$/.test(entry)&&entry!=="./")continue;
     const path=resolve(root,entry===" ./".trim()?"index.html":entry);
