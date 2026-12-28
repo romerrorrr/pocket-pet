@@ -118,3 +118,35 @@ export function colorDeFoco(base, variacion, cuadro=0, indice=0) {
 export function pulsoDeLuz(variacion, cuadro=0) {
     return variacion === "fuego" ? [.83,1,.9,1.04][cuadro%4] : 1;
 }
+
+
+// La luz que recibe un personaje depende del lugar donde está, no de su identidad.
+// Una pequeña muestra del mapa ambiental suaviza el tramado; el mínimo común mantiene
+// legibles los detalles oscuros sin dejar la ropa al margen de la iluminación.
+export function luzDePersonaje(mapa, ancho, alto, x, y, dormido = false) {
+    const suma = [0,0,0];
+    if (!mapa) return [255,255,255];
+    for (const dy of [-6,0,6]) for (const dx of [-6,0,6]) {
+        const X = Math.max(0,Math.min(ancho-1,Math.round(x+dx)));
+        const Y = Math.max(0,Math.min(alto-1,Math.round(y+dy)));
+        const i = (Y*ancho+X)*4;
+        for(let c=0;c<3;c++) suma[c] += mapa[i+c];
+    }
+    const base = dormido ? .30 : .48;
+    return suma.map(v=>Math.round(255*base+(v/9)*(1-base)));
+}
+
+// El tinte se aplica a la figura ya compuesta (cuerpo, cara y toda la ropa).
+export function tenirPersonaje(dest, aux, rgb) {
+    const w=dest.canvas.width,h=dest.canvas.height;
+    aux.globalCompositeOperation="source-over";
+    aux.clearRect(0,0,w,h);
+    aux.fillStyle=`rgb(${rgb.join(",")})`;
+    aux.fillRect(0,0,w,h);
+    aux.globalCompositeOperation="destination-in";
+    aux.drawImage(dest.canvas,0,0);
+    aux.globalCompositeOperation="source-over";
+    dest.globalCompositeOperation="multiply";
+    dest.drawImage(aux.canvas,0,0);
+    dest.globalCompositeOperation="source-over";
+}

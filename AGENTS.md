@@ -98,6 +98,9 @@ Vale para cualquier pantalla, no solo para los cuartos.
   luminoso, registrar su posición y color reales en `js/iluminacion.js`; probar de día, al amanecer, al atardecer y
   de noche, también en Our Room si el objeto es movible, y mantener su animación sin halos de objetos retirados.
   Ejecutar `node tests/iluminacion.mjs`.
+- **Baozi y Mantou reciben la misma luz y sus prendas también.** Aplicar el tinte sobre la figura
+  compuesta, según su posición; nunca excluir a uno de la sombra del cuarto ni redibujarlo sin ella.
+  Ejecutar `node tests/luz-personajes.mjs`.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash: `python3 herramientas/cuartos/actualizar_sw.py`.
   La instalación descarga lo ya publicado; la app abierta y con red adelanta hasta siete días. Las descargas parciales
   no invalidan el caché activo. No añadas recursos de una entrega futura al bloque permanente.
