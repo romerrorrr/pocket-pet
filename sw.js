@@ -1,4 +1,4 @@
-const VERSION = "baozi-a128bb2b57";
+const VERSION = "baozi-23c937d97e";
 
 const HASHES = {
     "./assets/mascotas/prado_amanecer.png": "f99e8aeb84d4",
@@ -1734,7 +1734,7 @@ const HASHES = {
     "./js/nuestroMes.js": "92792d6559fc",
     "./js/oculto.js": "60ca0f0316de",
     "./js/palabras.js": "e77905a22bc8",
-    "./js/personaje.js": "c6d6bb460fcd",
+    "./js/personaje.js": "d78b665b5f19",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
     "./js/pesca.js": "97e92201f635",
     "./js/petState.js": "4c8afd29ccc1",
@@ -2098,8 +2098,6 @@ const HASHES = {
     "./assets/tienda/deco_regadera_ramo.png": "e8a6afcba9ef",
     "./assets/tienda/acc_collar_margaritas_mantou_sentado.png": "d6b1a314ab59",
     "./assets/tienda/acc_collar_margaritas_sentado.png": "9955cb9bf2a9",
-    "./assets/tienda/acc_bufanda_expreso_sentado.png": "008d47838de9",
-    "./assets/tienda/acc_bufanda_sentado.png": "32b11c293a41",
     "./assets/tienda/acc_collar_saturno_sentado.png": "a6420a4168cc",
     "./assets/tienda/acc_mochila_sentado.png": "e06dbc53e494",
     "./assets/tienda/acc_ruana_sentado.png": "1e01bbfb0b1e"
@@ -2121,7 +2119,7 @@ ARTE.push(...["./assets/restaurante/deco_bonsai_local.png", "./assets/restaurant
 ARTE.push(...["./assets/npcs/npc_critico.png", "./assets/npcs/npc_critico_saludo.png", "./assets/npcs/npc_chef.png", "./assets/npcs/npc_chef_saludo.png", "./assets/npcs/npc_coleccionista.png", "./assets/npcs/npc_coleccionista_saludo.png", "./assets/npcs/npc_fotografo.png", "./assets/npcs/npc_fotografo_saludo.png", "./assets/npcs/npc_comerciante.png", "./assets/npcs/npc_comerciante_saludo.png", "./assets/restaurante/retrato_critico.png", "./assets/restaurante/retrato_chef.png", "./assets/restaurante/retrato_coleccionista.png", "./assets/restaurante/retrato_fotografo.png", "./assets/restaurante/retrato_comerciante.png"]);
 ARTE.push(...["./assets/tienda/acc_capa_hojas.png", "./assets/tienda/acc_capa_hojas_mantou.png", "./assets/tienda/acc_capa_hojas_mantou_sentado.png", "./assets/tienda/acc_capa_hojas_sentado.png", "./assets/tienda/acc_collar_margaritas.png", "./assets/tienda/acc_collar_margaritas_mantou.png", "./assets/tienda/acc_gorro_tulipan.png", "./assets/tienda/acc_gorro_tulipan_mantou.png", "./assets/tienda/anim_carrito_flores.png", "./assets/tienda/anim_flores_secas.png", "./assets/tienda/anim_regadera_ramo.png", "./assets/tienda/deco_carrito_flores.png", "./assets/tienda/deco_flores_secas.png", "./assets/tienda/deco_regadera_ramo.png"]);
 ARTE.push(...["./assets/tienda/acc_collar_margaritas_mantou_sentado.png", "./assets/tienda/acc_collar_margaritas_sentado.png"]);
-ARTE.push(...["./assets/tienda/acc_bufanda_expreso_sentado.png", "./assets/tienda/acc_bufanda_sentado.png", "./assets/tienda/acc_collar_saturno_sentado.png", "./assets/tienda/acc_mochila_sentado.png", "./assets/tienda/acc_ruana_sentado.png"]);
+ARTE.push(...["./assets/tienda/acc_collar_saturno_sentado.png", "./assets/tienda/acc_mochila_sentado.png", "./assets/tienda/acc_ruana_sentado.png"]);
 
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 

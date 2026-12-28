@@ -90,7 +90,7 @@ let ropa = {
 export const ropaDe = (quien = id) => ropa[quien] || {};
 
 // Baozi estira un pie al sentarse y queda delante de la ropa. Estas piezas usan el mismo dibujo en las demás posturas.
-const TRAS_EL_PIE = new Set([ "bufanda", "bufanda_expreso", "collar_saturno", "mochila", "ruana" ]);
+const TRAS_EL_PIE = new Set([ "collar_saturno", "mochila", "ruana" ]);
 
 function arteDeAcc(a, quien, pose) {
     if (quien === "baozi" && pose !== "parado" && TRAS_EL_PIE.has(a)) return `tienda/acc_${a}_sentado.png`;
