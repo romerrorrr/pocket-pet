@@ -178,6 +178,10 @@ def revisar(c):
             problemas.append(
                 f"MAL    fondo.png tiene {hueco.sum()} píxeles vacíos fuera del vidrio, desde x={x} y={y}"
             )
+        # La repisa: ahí se apoyan la cámara y las decoraciones, con el filo parejo entre y=55 y y=58.
+        filas = [np.unique(leer(fondo)[y, 165:236, :3], axis=0, return_counts=True)[1].max() for y in range(55, 59)]
+        if max(filas) < 71 * 0.8:
+            problemas.append("FALTA  la repisa en fondo.png (x de 160 a 235, y de 56 a 60)")
     if all((ASSETS / f).exists() for f in archivos(c)):
         ref, m = referencia(), medidas(c)
         print(f"{'medida':30}{c:>14}{'referencia':>18}")

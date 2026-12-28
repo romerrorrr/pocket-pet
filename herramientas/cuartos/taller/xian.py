@@ -171,6 +171,12 @@ class Xian(Cuarto):
         for x, n, k in ((158, 6, "chile"), (243, 7, "maiz")):
             ristra(l, x, 34, n, k)
 
+        # repisa de nogal con ménsulas rojas
+        co.repisa(l, 157, 56, 86, (M[0], M[3], M[4]), False)
+        for x in (166, 229):
+            caja(l, x, 60, 5, 3, (R[0], R[2], R[4]))
+            caja(l, x + 1, 63, 3, 2, (R[0], R[1], R[3]))
+
     def hueco(self, x, y):
         # esquinas recortadas
         a, b = min(x - 80, 146 - x), min(y - 18, 78 - y)

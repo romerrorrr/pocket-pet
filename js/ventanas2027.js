@@ -59,19 +59,43 @@ const DETRAS = {
         if (c < 12) ciclista(f, 170 - c / 12 * 90, 65, seg, n, [ "#4c8a7e", "#2a4650" ]);
     },
     ovni(f, seg, n) {
-        const c = seg % 26, x = 122 + Math.sin(seg * .7) * 2, y = c > 20 ? 14 - (c - 20) * 6 : 14 + Math.sin(seg * 1.6);
-        if (c > 5 && c < 19) {
-            for (let j = 0; j < 34; j += 2) f(x - 3 - j / 8, y + 6 + j, 7 + j / 4, 1, n ? "rgba(255,244,160,.5)" : "rgba(255,246,176,.75)");
-            const s = Math.min(1, (c - 6) / 11), vy = 52 - s * (44 - y) + 6;
-            if (c > 6) {
-                const o = n ? "#4a3a5a" : "#5a4450", b = n ? "#c8c8e0" : "#fff8f0";
-                f(x - 4, vy - 4, 8, 4, b); f(x - 2, vy - 4, 2, 2, o); f(x + 2, vy - 2, 2, 1, o);
-                f(x - 6, vy - 5, 3, 3, b); f(x - 6, vy - 3, 2, 1, "#f2a0a8"); f(x - 3, vy, 1, 2, o); f(x + 2, vy, 1, 2, o);
-            }
+        // Cada 50 segundos: la vaca pasta con calma, llega la nave, se la lleva y al rato la vaca vuelve caminando.
+        const c = seg % 50, suelo = 57, xNave = 134;
+        const pasos = [ [ 0, 116 ], [ 5, 116 ], [ 8, 122 ], [ 14, 122 ], [ 17, 128 ], [ 22, 128 ], [ 24, 133 ], [ 43, 133 ] ];
+        let x = 133, anda = false;
+        for (let i = 1; i < pasos.length; i++) {
+            const [ a, xa ] = pasos[i - 1], [ b, xb ] = pasos[i];
+            if (c >= a && c < b) { x = Math.round(xa + (xb - xa) * (c - a) / (b - a)); anda = xa !== xb; }
         }
-        f(x - 3, y - 4, 7, 1, n ? "#7cc0c8" : "#c8f4ec"); f(x - 4, y - 3, 9, 3, n ? "#5aa0ac" : "#a4e4dc");
-        f(x - 1, y - 2, 3, 2, "#6db35a"); f(x - 9, y, 19, 2, n ? "#8a78c0" : "#d9cdf3"); f(x - 7, y + 2, 15, 1, n ? "#5e4e92" : "#ab97d6");
-        for (let k = 0; k < 5; k++) f(x - 7 + k * 3.5, y + 1, 1, 1, (Math.floor(seg * 4) + k) % 3 ? "#f584b0" : "#fff2a8");
+        if (c >= 43) { x = Math.round(92 + (c - 43) / 7 * 24); anda = true; }
+        const sube = c < 43 ? Math.min(1, Math.max(0, (c - 31) / 6)) : 0, y = Math.round(suelo - sube * 30);
+        const llega = Math.min(1, Math.max(0, (c - 26) / 3)), sale = Math.max(0, c - 38.5);
+        const nx = Math.round(xNave - (1 - llega) ** 2 * 60 + sale * sale * 14), ny = Math.round(18 - (1 - llega) * 12 - sale * sale * 5 + Math.sin(seg * 2));
+        const luz = c > 29.5 && c < 37.6;
+        if (luz) {
+            const largo = Math.min(1, (c - 29.5) / .8) * 40;
+            for (let j = 0; j < largo; j += 2) f(nx - 3 - j / 6, ny + 4 + j, 7 + j / 3, 1, n ? "rgba(255,244,160,.5)" : "rgba(255,246,176,.75)");
+        }
+        if (c < 37 || c >= 43) {
+            const vuela = sube > 0, alza = vuela || anda || c > 26 || c % 6 > 4.6;
+            const o = n ? "#3e3252" : "#4b3a4a", b = n ? "#c4c0e0" : "#fff8f0", s = n ? "#948cbc" : "#d9c8c8", r = n ? "#a87498" : "#f2a0a8";
+            const g = Math.floor(seg * (vuela ? 6 : 4)) % 2, vx = x + (vuela ? Math.round(Math.sin(seg * 3)) : 0);
+            f(vx - 6, y - 8, 11, 5, b); f(vx - 6, y - 4, 11, 1, s);
+            f(vx - 4, y - 8, 3, 2, o); f(vx, y - 6, 3, 2, o); f(vx + 1, y - 3, 2, 1, r);
+            f(vx - 7, y - 8, 1, 3, s); f(vx - 8, y - 6 + (Math.floor(seg * 1.5) % 2), 1, 2, o);
+            for (const [ k, a ] of [ [ -6, 0 ], [ -4, 1 ], [ 1, 1 ], [ 4, 0 ] ]) f(vx + k + ((anda || vuela) && a === g ? 1 : 0), y - 3, 1, 3, s);
+            // La cabeza baja a comer y mastica; con la nave encima, mira hacia arriba.
+            const hx = vx + 5, hy = alza ? y - 11 : y - 5 + (Math.floor(seg * 2.5) % 2);
+            f(hx - 1, alza ? y - 8 : y - 7, 2, 3, b);
+            f(hx, hy, 4, 4, b); f(hx - 1, hy, 1, 1, o); f(hx + 1, hy - 1, 1, 1, "#ffab63"); f(hx + 2, hy + 1, 1, 1, "#2a2030"); f(hx + 1, hy + 3, 4, 1, r);
+            if (!alza) f(hx + 4, hy + 3, 1, 1, n ? "#4a7a5a" : "#4c9c3c");
+        }
+        if (c > 26 && c < 42) {
+            f(nx - 3, ny - 5, 7, 1, n ? "#7cc0c8" : "#c8f4ec"); f(nx - 4, ny - 4, 9, 4, n ? "#5aa0ac" : "#a4e4dc");
+            f(nx - 2, ny - 3, 5, 3, "#a4dc52"); f(nx - 1, ny - 2, 1, 1, "#231a3c"); f(nx + 1, ny - 2, 1, 1, "#231a3c");
+            f(nx - 9, ny, 19, 2, n ? "#8a78c0" : "#d9cdf3"); f(nx - 7, ny + 2, 15, 1, n ? "#5e4e92" : "#ab97d6");
+            for (let k = 0; k < 5; k++) f(nx - 7 + k * 3.5, ny + 1, 1, 1, (Math.floor(seg * 4) + k) % 3 ? "#f584b0" : "#fff2a8");
+        }
     },
     correo(f, seg, n) {
         brillos(f, seg, 92, 158, 46, 56, n ? "#5a76a8" : "#f4fbfa", 6);
@@ -247,6 +271,51 @@ const DETRAS = {
             f(x, y, 5, 1, "#ffffff"); f(x + 5, y - 1, 2, 1, "#ffffff"); f(x + 7, y - 1, 1, 1, "#f0a030"); f(x + 1, y - (g ? 2 : -1), 3, 2, "#f0f4f4"); f(x - 2, y, 2, 1, "#3c4448");
         }
         if (n) for (let k = 0; k < 6; k++) if (Math.sin(seg * 1.5 + k * 1.9) > -.2) f(96 + k * 12, 53, 2, 2, "#ff9c58");
+    },
+    zhuhai(f, seg, n) {
+        brillos(f, seg, 94, 162, 53, 68, n ? "#5c84b8" : "#f4fffa", 8);
+        // Un velero cruza la bahía y las gaviotas dan vueltas.
+        const x = 172 - seg % 46 / 46 * 96, a = n ? "#8c94b8" : "#ffffff", b = n ? "#7c5c78" : "#f4a0ac";
+        f(x, 56, 9, 1, n ? "#2c3450" : "#2c6c84"); f(x + 1, 57, 7, 1, n ? "#2c3450" : "#2c6c84"); f(x + 4, 47, 1, 9, "#9c8468");
+        for (let j = 0; j < 7; j++) { f(x + 5, 48 + j, 1 + j / 2, 1, a); f(x + 3 - j / 3, 49 + j, 1 + j / 3, 1, b); }
+        if (!n) for (let k = 0; k < 3; k++) ave(f, 96 + (seg * 4 + k * 23) % 68, 17 + k * 5 + Math.sin(seg * 1.2 + k) * 3, seg, "#ffffff", k);
+        // La perla destella.
+        if (seg % 5 < .5) { f(143, 20, 1, 3, "#ffffff"); f(141, 24, 7, 1, "rgba(255,255,255,.7)"); }
+    },
+    shanghai(f, seg, n) {
+        brillos(f, seg, 94, 162, 55, 65, n ? "#7c84b8" : "#f0f4d8", 7);
+        // De noche, la torre cambia de color y sube la luz.
+        if (n) {
+            const c = [ "#ff9cc8", "#9cc4ff", "#ffe08c", "#b0f0d0" ][Math.floor(seg * .8) % 4], p = Math.floor(seg * 2) % 3;
+            f(...[ [ 112, 42, 11, 1 ], [ 114, 24, 7, 1 ], [ 116, 17, 3, 1 ] ][p], c);
+            for (let k = 0; k < 6; k++) if (Math.sin(seg * 1.3 + k * 2.1) > .2) f(142 + k % 3 * 2, 14 + k * 6, 1, 1, "#ffe8a8");
+        } else for (let k = 0; k < 3; k++) ave(f, 98 + (seg * 5 + k * 19) % 66, 13 + k * 4 + Math.sin(seg * 1.3 + k) * 2, seg, "#5c6c78", k);
+        // Una barcaza pasa despacio.
+        const x = 80 + seg % 41 / 41 * 96;
+        f(x, 62, 16, 2, n ? "#1c2038" : "#4c5c64"); f(x + 11, 59, 4, 3, n ? "#4c5074" : "#e4dcc4"); f(x + 2, 61, 8, 1, n ? "#5c4458" : "#b87048");
+        if (n) f(x + 12, 60, 2, 1, "#ffd98c");
+    },
+    chengdu(f, seg, n) {
+        brillos(f, seg, 100, 160, 60, 67, n ? "#5c80a4" : "#f0fce0", 5);
+        // Farolitos que se mecen en el puente.
+        for (let k = 0; k < 4; k++) {
+            const x = 106 + k * 17 + Math.round(Math.sin(seg * 1.4 + k) * .8);
+            f(x, 47, 1, 1, "#7c3424"); f(x - 1, 48, 3, 2, n ? "#ff9c58" : "#e05c40");
+        }
+        if (!n) for (let k = 0; k < 3; k++) ave(f, 162 - (seg * 4 + k * 14) % 66, 19 + k * 4 + Math.sin(seg + k) * 2, seg, "#f8fcf4", k);
+    },
+    harbin(f, seg, n) {
+        // De noche los castillos titilan de colores; de día brilla el hielo.
+        for (let k = 0; k < 9; k++) {
+            const t = Math.floor(seg * 1.1 + k * 1.7);
+            if (azar(t + k) < .55) f(109 + azar(t * 2.3 + k) * 42, 30 + azar(t * 5.1 + k) * 24, n ? 2 : 1, 1, n ? [ "#ffc4e4", "#c4d8ff", "#c8ffe8", "#ffe8b0" ][(t + k) % 4] : "#ffffff");
+        }
+        // Un trineo pasa por la nieve.
+        const c = seg % 27;
+        if (c < 9) {
+            const x = 90 + c / 9 * 84, r = n ? "#8c3448" : "#d84048", m = n ? "#4c3038" : "#8c5434";
+            f(x, 63, 11, 1, m); f(x + 10, 61, 1, 2, m); f(x + 1, 61, 8, 1, m); f(x + 3, 57, 4, 4, r); f(x + 4, 54, 3, 3, n ? "#96786e" : "#ecbe96"); f(x + 3, 53, 5, 1, n ? "#5c84a8" : "#4c8cc8"); f(x + 1, 58, 2, 1, n ? "#5c84a8" : "#4c8cc8"); f(x - 4, 64, 4, 1, "#ffffff");
+        }
     }
 };
 
@@ -259,7 +328,16 @@ const DELANTE = {
     },
     costura(f, seg, n) { petalos(f, seg, 92, n ? [ "#6a588c" ] : [ "#bca0e0", "#dcc8f4", "#9c7cc4" ], 9, 3); },
     suzhou(f, seg, n) { petalos(f, seg, 92, n ? [ "#5c4c84" ] : [ "#b89cdc", "#dccaf2" ], 6, 2); },
-    urumqi(f, seg, n) { petalos(f, seg, 94, n ? [ "#3c5648" ] : [ "#8cb85c", "#c0d884" ], 3, 2); }
+    urumqi(f, seg, n) { petalos(f, seg, 94, n ? [ "#3c5648" ] : [ "#8cb85c", "#c0d884" ], 3, 2); },
+    shanghai(f, seg, n) { petalos(f, seg, 92, n ? [ "#6c6440" ] : [ "#d8cc64", "#f0e498" ], 3, 2); },
+    chengdu(f, seg, n) { petalos(f, seg, 92, n ? [ "#3c5c44" ] : [ "#74ac5c", "#b0d47c" ], 5, 2); },
+    harbin(f, seg, n) {
+        // Nieve en dos planos.
+        for (let i = 0; i < 26; i++) {
+            const k = i % 3 === 0, y = (seg * (k ? 6 : 3.4) + azar(i + 3) * 70) % 62, x = (azar(i + 31) * 72 + Math.sin(seg * .7 + i) * 3 + 72) % 72;
+            f(94 + x, 7 + y, k ? 2 : 1, k ? 2 : 1, n ? k ? "#c8d4f4" : "#8c9ccc" : "#ffffff");
+        }
+    }
 };
 
 // Las agujas del reloj de la torre: dan la hora de verdad. Van sobre el vidrio, en medidas de la ventana.

@@ -1,4 +1,4 @@
-"""Visiting UFO: una nave redonda y de buen humor, con ranas de otro planeta. Lila, lima y naranja.
+"""Visiting UFO: una nave redonda y de buen humor, con aliens pequeños y dormilones. Lila, lima y naranja.
 
 Es uno de los cuartos de temática diferente (la regla del 15%)."""
 
@@ -18,24 +18,35 @@ T = ("2b5a72", "3f8ea0", "74c8cc")
 ROSA = ("c5588a", "ee86ae", "ffc0d4")
 
 
-def rana(l, x, y, r=G, casco=False, dormida=False):
-    """Rana de 13x11: ojos arriba, sonrisa y manitos."""
-    f = (9, 11, 13, 13, 13, 13, 11, 11)
+def alien(l, x, y, r=G, dormido=False):
+    """Alien de 13x13: antenitas, cabeza grande, ojos enormes y brillantes, y manitos."""
+    for a, b, c in ((3, 1, 0), (9, 11, 12)):
+        l.punto(x + a, y - 2, r[1])
+        l.punto(x + b, y - 3, r[1])
+        l.rect(x + c, y - 5, 2, 2, N[2] if r is G else r[3])
+        l.punto(x + c, y - 5, C[2])
+    for j, w in enumerate((7, 11, 13, 13, 13, 13, 11, 7)):
+        l.rect(x + 6 - w // 2, y - 1 + j, w, 1, r[2] if j < 6 else r[1])
+        l.punto(x + 6 - w // 2, y - 1 + j, r[3])
+    l.rect(x + 4, y - 1, 4, 1, r[3])
     for a in (2, 8):
-        l.rect(x + a, y - 2, 4, 3, r[2])
-        l.rect(x + a + 1, y - 3, 2, 1, r[3])
-        l.rect(x + a + 1, y - 1, 2, 1 if dormida else 2, X)
-        if not dormida:
-            l.punto(x + a + 1, y - 1, "ffffff")
-    for j, w in enumerate(f):
-        l.rect(x + 7 - (w + 1) // 2, y + 1 + j, w, 1, r[2] if j < 6 else r[1])
-        l.punto(x + 7 - (w + 1) // 2, y + 1 + j, r[3])
-    l.rect(x + 3, y + 5, 8, 4, r[3])
-    l.linea([(x + 3, y + 3), (x + 5, y + 4), (x + 8, y + 4), (x + 10, y + 3)], X, 1)
+        if dormido:
+            l.rect(x + a, y + 3, 3, 1, X)
+            l.punto(x + a - 1 + (a > 2), y + 2, X)
+            l.punto(x + a + 3 - (a > 2), y + 2, X)
+        else:
+            l.rect(x + a, y + 1, 3, 4, X)
+            l.punto(x + a + (2 if a == 2 else 0), y + 1, r[2])
+            l.punto(x + a + (0 if a == 2 else 2), y + 4, r[2])
+            l.punto(x + a + (0 if a == 2 else 1), y + 1 + (a == 2), C[2])
+            l.punto(x + a + (1 if a == 2 else 2), y + 1, C[2])
+    l.rect(x + 5, y + 5, 3, 1, X)
     l.punto(x + 1, y + 4, ROSA[1])
-    l.punto(x + 12, y + 4, ROSA[1])
-    l.rect(x + 1, y + 8, 3, 1, r[1])
-    l.rect(x + 9, y + 8, 3, 1, r[1])
+    l.punto(x + 11, y + 4, ROSA[1])
+    l.rect(x + 3, y + 7, 7, 2, r[2])
+    l.rect(x + 5, y + 7, 3, 2, r[3])
+    l.rect(x + 2, y + 8, 2, 1, r[1])
+    l.rect(x + 9, y + 8, 2, 1, r[1])
 
 
 def hongo(l, x, y, r=ROSA, alto=5, w=7):
@@ -85,7 +96,7 @@ class Ovni(Cuarto):
         noche=("120f35", "221a55", "39297a", "5a409a"),
     )
     nubes = ((70, 9, 24), (188, 17, 26), (20, 20, 20))
-    muro_id = ("ranitas", "Sleeping frog pods", "Furniture", "piso")
+    muro_id = ("ranitas", "Sleeping alien pods", "Furniture", "piso")
     esquina_id = ("tubo", "Mushroom tube", "Plants", "piso")
     ventana_nombre = "Cockpit window & controls"
     marco_capas = ((M[3], M[2], M[1]), (C[1], M[3], M[2]), (C[2], C[1], C[0]), (C[1], C[0], M[2]), (M[2], M[1], M[0]))
@@ -171,7 +182,7 @@ class Ovni(Cuarto):
         l.rect(215, 19, 18, 18, "2d2560")
         for x, y in ((217, 21), (230, 23), (218, 31), (231, 31)):
             l.punto(x, y, C[2])
-        rana(l, 217, 26)
+        alien(l, 217, 26)
         l.rect(218, 34, 13, 3, N[1])
         l.rect(223, 34, 3, 3, G[3])
         # repisa
@@ -193,7 +204,7 @@ class Ovni(Cuarto):
             l.rect(x + 3, 69, 2, 26, "e8fff4")
             for a, b in ((12, 74), (14, 82), (6, 99), (13, 104), (10, 70)):
                 l.punto(x + a, b, "e8fff4")
-            rana(l, x + 3, 96, G if k % 2 else ("c07a2f", N[1], N[2], N[3]), dormida=True)
+            alien(l, x + 3, 96, G if k % 2 else ("c07a2f", N[1], N[2], N[3]), dormido=True)
 
     def hueco(self, x, y):
         return abs((x - 113) / 33.6) ** 3 + abs((y - 48) / 30.8) ** 3 <= 1
@@ -248,7 +259,7 @@ class Ovni(Cuarto):
         hongo(l, 105, 79, G, 2, 5)
 
     def esquina(self, l):
-        # tubo de vidrio con hongos y una rana
+        # tubo de vidrio con hongos y un alien
         l.rect(328, 108, 32, 10, M[0])
         caja(l, 329, 109, 31, 8, (M[1], C[0], C[2]))
         l.rect(332, 112, 26, 2, G[2])
@@ -268,7 +279,7 @@ class Ovni(Cuarto):
         hongo(l, 332, 103, ROSA, 22, 11)
         hongo(l, 347, 103, N, 13, 9)
         hongo(l, 341, 103, G, 6, 7)
-        rana(l, 343, 78)
+        alien(l, 343, 78)
         l.rect(347, 87, 9, 1, G[1])
         for x, y in ((338, 62), (350, 56), (354, 66), (343, 52)):
             l.punto(x, y, "ffffff")
@@ -328,7 +339,7 @@ class Ovni(Cuarto):
             for x in range(260):
                 if y > 63 + 2 * math.sin(x / 14):
                     l.punto(x, y, "6db35a" if trama(x, y) < 0.55 else "82c45e")
-        for x, y in ((112, 66), (196, 65), (62, 67), (228, 67)):
+        for x, y in ((196, 65), (62, 67), (228, 67)):  # la de la ventana está en js/ventanas2027.js
             vaca(l, x, y - 3)
         pa.cerca_madera(l, 0, 260, 74, ("a88a98", "e8dce6", "ffffff"))
         for x in (104, 128, 152, 80, 176, 212, 36):
@@ -345,7 +356,7 @@ class Ovni(Cuarto):
             l.disco(x + 10, y + 16, 8, X)
             l.disco(x + 10, y + 16, 7, T[1])
             l.disco(x + 8, y + 14, 4, T[2])
-            rana(l, x + 4, y + 15)
+            alien(l, x + 4, y + 15)
             for k in range(3):
                 l.rect(x + 4, y + 30 + k * 4, 12, 2, M[1])
                 l.rect(x + 4, y + 30 + k * 4, 12, 1, C[2])
@@ -380,7 +391,7 @@ class Ovni(Cuarto):
                 l.rect(x0, y, 19, 15, X)
                 caja(l, x0 + 1, y + 1, 17, 13, (M[1], M[2], M[3]))
                 if k == 1:
-                    rana(l, x0 + 3, y + 4, G if x0 < 9 else ("c07a2f", N[1], N[2], N[3]))
+                    alien(l, x0 + 3, y + 4, G if x0 < 9 else ("c07a2f", N[1], N[2], N[3]))
                 else:
                     for i in range(6):
                         c = (G, N, ROSA, T)[(i + k) % 4]
@@ -388,7 +399,7 @@ class Ovni(Cuarto):
                         l.rect(x0 + 3 + i % 3 * 5, y + 3 + i // 3 * 5, 4, 1, c[2])
         hongo(l, 46, 78, ROSA, 7, 11)
         hongo(l, 56, 78, N, 3, 7)
-        rana(l, 202, 69)
+        alien(l, 202, 69)
 
     def objetos(self):
         r = (M[1], M[2], M[3])
@@ -399,7 +410,7 @@ class Ovni(Cuarto):
             l.disco(14, 14, 8, T[1])
             l.disco(12, 12, 5, T[2])
             l.rect(10, 15, 9, 5, G[1])
-            rana(l, 8, 13)
+            alien(l, 8, 13)
             for k, c in enumerate((G, N, ROSA)):
                 l.rect(5 + k * 6, 36, 4, 4, X)
                 l.rect(6 + k * 6, 37, 2, 2, c[2])

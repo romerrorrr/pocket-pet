@@ -170,6 +170,13 @@ class Chaoshan(Cuarto):
         for s in (-1, 1):
             peonia(l, 201 + s * 40, 13, ROJA if s < 0 else ROSA, 3)
 
+        # repisa de alcanfor con talla dorada
+        co.repisa(l, 157, 56, 88, (M[0], M[3], M[4]), False)
+        l.rect(158, 60, 86, 1, O[1])
+        for x in range(160, 242, 8):
+            l.rect(x, 61, 5, 1, O[1])
+            l.rect(x + 1, 62, 3, 1, O[0])
+
     def hueco(self, x, y):
         return True
 

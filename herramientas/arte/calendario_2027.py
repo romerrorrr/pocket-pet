@@ -1,13 +1,14 @@
-"""El calendario de 2027: 44 sets de tres peces, tres accesorios y tres decoraciones, y 20 cuartos.
+"""El calendario de 2027: 48 sets de tres peces, tres accesorios y tres decoraciones, y 24 cuartos.
 
-Sale un set cada lunes, menos cinco de los chinos, que ya están disponibles (ver FECHAS).
+Sale un set cada lunes, menos siete de los chinos, que ya están disponibles (ver FECHAS).
 
 Uso: python3 herramientas/arte/calendario_2027.py     escribe js/calendario2027.js
 Después: python3 herramientas/cuartos/actualizar_sw.py
 
 Aquí se cambian fechas, nombres, precios y textos. El orden de las piezas es el de peces_2027.py, accesorios_2027.py y
 decoraciones_2027.py: la semana 1 toma las tres primeras de cada archivo, y así hasta la 34. De la 35 a la 44 siguen
-los de peces_china.py, accesorios_china.py y decoraciones_china.py, en su orden.
+los de peces_china.py, accesorios_china.py y decoraciones_china.py, en su orden, y de la 45 a la 48 los de
+peces_ciudades.py, accesorios_ciudades.py y decoraciones_ciudades.py.
 
 Cada pez: id | nombre | rareza | lugar (l lago, r río) | cm | fuerza | estilo | cuándo | nota
 Cada accesorio y decoración: id | nombre | texto
@@ -17,11 +18,14 @@ import json
 from datetime import date, timedelta
 
 import accesorios_2027
-import accesorios_china  # noqa: F401  (los tres suman lo suyo a P, A y D)
+import accesorios_china  # noqa: F401  (los seis suman lo suyo a P, A y D)
+import accesorios_ciudades  # noqa: F401
 import decoraciones_2027
 import decoraciones_china  # noqa: F401
+import decoraciones_ciudades  # noqa: F401
 import numpy as np
 import peces_china  # noqa: F401
+import peces_ciudades  # noqa: F401
 from accesorios_2027 import A
 from lib import ASSETS, RAIZ
 from mueble import D, lugar
@@ -43,6 +47,10 @@ FECHAS = {
     "Mid-Autumn moon": "2027-09-13",
     "Snow on the Tianshan": "2027-09-20",
     "Chaoshan kungfu tea": "2027-09-27",
+    "Zhuhai seaside": YA,
+    "Shanghai jazz": YA,
+    "Chengdu teahouse": "2027-10-04",
+    "Harbin ice festival": "2027-10-11",
 }
 CUARTOS = {
     1: ("panaderia", "Corner bakery", "Warm bread behind the glass and flour on everything."),
@@ -65,6 +73,10 @@ CUARTOS = {
     38: ("xian", "Xi'an courtyard inn", "Red paper-cuts, persimmons and the old Bell Tower outside."),
     42: ("urumqi", "Urumqi bazaar house", "Blue arches, a hand-knotted carpet and snow on the mountains."),
     44: ("chaoshan", "Chaoshan tea courtyard", "Porcelain flowers on the wall and kungfu tea, always hot."),
+    45: ("zhuhai", "Zhuhai seaside apartment", "Oak, linen and a big window over the bay."),
+    46: ("shanghai", "Shanghai jazz apartment", "Walnut, emerald and gold, with the river lights below."),
+    47: ("chengdu", "Chengdu bamboo teahouse", "Tea in lidded cups, and a panda having lunch outside."),
+    48: ("harbin", "Harbin winter house", "A warm tiled stove, and castles of ice glowing outside."),
 }
 
 SEMANAS = """
@@ -508,6 +520,46 @@ pintura_yingge | Yingge face paint | Brave face, on purpose.
 te_gongfu | Kungfu tea set | Three cups, however many you are.
 gallo_mosaico | Porcelain rooster | Cut from bowls, piece by piece.
 hotpot_res | Beef hotpot | Eight seconds for the beef. No more.
+# Zhuhai seaside
+doncella_perla | Pearl maiden fish | 5 | l | 44 72 | .76 | tranquilo | | Carries one pearl and will not say who it is for.
+pez_puente | Long bridge fish | 3 | r | 50 88 | .68 | pesado | | Goes from one side to the other. That is the whole plan.
+ostra_globo | Garlic oyster puffer | 1 | l | 9 17 | .24 | tranquilo | | Straight off the grill, with extra garlic.
+corona_perla | Seashell crown | Five shells and the best pearl of the bay.
+vestido_olas | Wave dress | The tide comes in around your knees.
+cuello_marinero | Pearl sailor collar | A big blue collar, a pink bow and one pearl.
+estatua_perla | Fisher maiden statue | She lifts her pearl over the water, rain or shine.
+concha_lampara | Clam pearl lamp | The pearl glows slowly, like it is breathing.
+cesta_playa | Beach tote | Towel, sandals, and still a little sand inside.
+# Shanghai jazz
+torre_perla | Pearl tower fish | 4 | r | 48 80 | .74 | nervioso | noche | Lights up at seven, exactly.
+trompeta_jazz | Trumpet fish | 3 | r | 30 52 | .58 | saltarin | | Hums an old Shanghai tune, a little off key.
+xiaolongbao | Soup dumpling puffer | 2 | r | 10 18 | .34 | tranquilo | | Careful. The soup is inside.
+sombrero_fedora | Feathered fedora | For walking slowly along the Bund.
+boa_plumas | Feather boa | One turn around the neck and the band starts.
+vestido_deco | Deco dress | Gold fans, and a fringe that dances by itself.
+torre_oriental | Pearl tower lamp | The lights go up, one ball at a time.
+vaporera | Dumpling steamer | Two for you, one for later.
+microfono_jazz | Jazz microphone | Tap it twice before you sing.
+# Chengdu teahouse
+pez_panda | Panda fish | 5 | r | 38 64 | .8 | pesado | | Eats bamboo for twelve hours, then takes a nap.
+cambia_caras | Face-changing fish | 4 | l | 32 54 | .72 | nervioso | | Blink and it has another face.
+mapo | Mapo tofu fish | 2 | l | 9 16 | .32 | saltarin | | Soft, square and a little spicy.
+gorro_panda | Panda hat | Two ears and a sprout of bamboo on top.
+mascara_sichuan | Opera half mask | Red for the brave ones. There are more underneath.
+chaqueta_bambu | Bamboo jacket | A little forest with two gold buttons.
+panda_bambu | Bamboo-munching panda | Lunch started this morning and it is not over.
+gaiwan | Lidded tea bowl | Tilt the lid and the leaves stay in.
+silla_bambu | Bamboo armchair | It creaks a bit. That is how you know it is good.
+# Harbin ice festival
+pez_hielo_luz | Ice palace fish | 5 | r | 52 86 | .8 | tirones | noche | Built in December and gone by March.
+tanghulu | Tanghulu fish | 2 | l | 24 40 | .38 | saltarin | | Five hawthorns in sugar, still crunchy.
+salchicha | Smoked sausage loach | 1 | r | 18 32 | .26 | tranquilo | | Smells of fruitwood smoke from far away.
+orejeras_tanghulu | Tanghulu earmuffs | Sweet on top, fluffy on the sides.
+abrigo_dongbei | Flowered padded coat | Grandma's cotton, and the biggest flowers she had.
+cuello_pompones | Snowball collar | White fluff, a red bow and two pompoms.
+farol_hielo | Ice lantern tower | It changes color and never melts in here.
+palo_tanghulu | Tanghulu stand | Hawthorn, orange and grape. Take a stick.
+pinguino_mochila | Backpack penguin | Out for the daily walk, with everything it needs.
 """
 
 PUNTOS = {1: 2, 2: 3, 3: 6, 4: 12, 5: 25}
@@ -517,9 +569,9 @@ PRECIO_ESPACIO = {"izquierda": 170, "derecha": 160, "rincon": 150, "frente": 130
 DONDE = {"techo": "techo", "colgante": "techo"}
 VISTA = {"cuerpo": -60, "cuello": -51, "cabeza": 1, "cara": -29}
 # Milisegundos por cuadro. Lo que no está aquí cambia cada 500.
-RITMO = {"nube_lluvia": 420, "copos_papel": 900, "planta_ojos": 1100, "columpio": 650, "fogata": 170, "gramofono": 160, "proyector": 130, "maquina_coser": 180, "farito": 700, "hamaca": 1100, "tela_anil": 700, "helecho_colgante": 900, "carretilla_flores": 1100, "balde_girasoles": 1300, "botas_lluvia": 900, "paloma_mensajera": 900, "reloj_cucu": 500, "reloj_arena": 900, "frasco_estrellas": 700, "colmena": 260, "cajon_lavanda": 600, "fuente_piedra": 200, "bote_dragon": 620, "mariposas_papel": 480, "movil_libelulas": 380, "estanque_lotos": 600, "farol_loto": 420, "farol_conejo": 600, "bonsai_cerezo": 800, "leon_bailarin": 420, "confeti": 380, "terrario": 1400, "tetera_barro": 420, "plato_zongzi": 420, "lampara_celosia": 1300, "conejo_mortero": 320, "lampara_luna": 1500, "biangbiang_mian": 420, "farol_palacio": 700, "fuente_fuegos": 170, "camellito": 700, "te_leche": 420, "te_gongfu": 420, "hotpot_res": 380}
+RITMO = {"nube_lluvia": 420, "copos_papel": 900, "planta_ojos": 1100, "columpio": 650, "fogata": 170, "gramofono": 160, "proyector": 130, "maquina_coser": 180, "farito": 700, "hamaca": 1100, "tela_anil": 700, "helecho_colgante": 900, "carretilla_flores": 1100, "balde_girasoles": 1300, "botas_lluvia": 900, "paloma_mensajera": 900, "reloj_cucu": 500, "reloj_arena": 900, "frasco_estrellas": 700, "colmena": 260, "cajon_lavanda": 600, "fuente_piedra": 200, "bote_dragon": 620, "mariposas_papel": 480, "movil_libelulas": 380, "estanque_lotos": 600, "farol_loto": 420, "farol_conejo": 600, "bonsai_cerezo": 800, "leon_bailarin": 420, "confeti": 380, "terrario": 1400, "tetera_barro": 420, "plato_zongzi": 420, "lampara_celosia": 1300, "conejo_mortero": 320, "lampara_luna": 1500, "biangbiang_mian": 420, "farol_palacio": 700, "fuente_fuegos": 170, "camellito": 700, "te_leche": 420, "te_gongfu": 420, "hotpot_res": 380, "concha_lampara": 1500, "torre_oriental": 420, "vaporera": 420, "panda_bambu": 420, "gaiwan": 520, "farol_hielo": 1100, "pinguino_mochila": 380}
 # Casi siempre quietas: hacen su gesto y vuelven al primer cuadro.
-GESTO = {"tucan_percha": 6100, "ardilla": 5300, "jaguar_peluche": 7300, "casita_pajaros": 6700, "marimonda": 4300, "pajaro_cuerda": 5900, "leon_bailarin": 6500, "paloma_mensajera": 4700, "conejo_mortero": 3700, "camellito": 5700}
+GESTO = {"tucan_percha": 6100, "ardilla": 5300, "jaguar_peluche": 7300, "casita_pajaros": 6700, "marimonda": 4300, "pajaro_cuerda": 5900, "leon_bailarin": 6500, "paloma_mensajera": 4700, "conejo_mortero": 3700, "camellito": 5700, "pinguino_mochila": 4900}
 
 
 def leer():
@@ -582,7 +634,7 @@ def cruces():
 def main():
     semanas = leer()
     ids = [list(P), list(A), list(D)]
-    assert len(semanas) == 44, len(semanas)
+    assert len(semanas) == 48, len(semanas)
     peces, notas, catalogo, lista, colecciones = [], {}, [], [], []
     for i, s in enumerate(semanas):
         dia = FECHAS.get(s["tema"]) or str(INICIO + timedelta(weeks=i))
