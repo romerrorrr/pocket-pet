@@ -4014,7 +4014,8 @@ function renderConsulta() {
     } else if (tipo === "ajustes" || tipo === "backup") tmp.innerHTML = R.htmlAjustes(Sonido.sonidoHabilitado(), Donde.activo(), {
         fotos: Camara.cantidadDeFotos(),
         conVideo: Final.dijoQueSi(),
-        recordatorios: Recordatorios.estadoRecordatorios()
+        recordatorios: Recordatorios.estadoRecordatorios(),
+        navidad: Fiestas.esTemporadaNavidad()
     }); else R.renderProgress(tmp, mascota, lugaresReg);
     const cabecera = tmp.querySelector(".encabezado-vista");
     if (cabecera) cabecera.remove();
@@ -4197,6 +4198,12 @@ function renderConsulta() {
         })));
         document.getElementById("btn-ajuste-lugares").addEventListener("click", () => {
             Donde.ponerActivo(!Donde.activo());
+            Sonido.sonar("tocar");
+            renderConsulta();
+        });
+        document.getElementById("btn-ajuste-navidad").addEventListener("click", () => {
+            Fiestas.ponerNavidad(!Fiestas.esTemporadaNavidad());
+            Personaje.ponerAccesorioDeFiesta(FiestaCo.accesorioDelDia());
             Sonido.sonar("tocar");
             renderConsulta();
         });

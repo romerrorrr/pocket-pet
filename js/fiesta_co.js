@@ -140,7 +140,8 @@ export function tick(f = new Date) {
     if (Fiestas.esDiaDeInocentes(f) && !est.inocentes[anio]) {
         est.inocentes[anio] = Date.now();
         ctx.guardarTodo();
-        const b = azar([ [ "Oh no… I ate ALL the buñuelos. And the natilla. And your coins fell down the drain…", "¡Inocente palomita! ♥ Just kidding! Today is Día de los Inocentes in Colombia." ], [ "Bad news… the shop closed forever and Santa took the tree back…", "¡Inocente palomita! ♥ December 28th is for pranks in Colombia!" ] ]);
+        const bromas = [ [ "Oh no… I ate ALL the buñuelos. And the natilla. And your coins fell down the drain…", "¡Inocente palomita! ♥ Just kidding! Today is Día de los Inocentes in Colombia." ], [ "Bad news… the shop closed forever and Santa took the tree back…", "¡Inocente palomita! ♥ December 28th is for pranks in Colombia!" ] ];
+        const b = Fiestas.esTemporadaNavidad(f) ? azar(bromas) : bromas[0];
         ctx.decirDos(b[0], b[1], 5500, 7e3);
         ctx.companeroFesteja("Hehe… I knew it the whole time.", 6200);
         return true;
@@ -155,7 +156,7 @@ export function tick(f = new Date) {
         ctx.decirDos("Did you hear that? Sleigh bells…", "Keep an eye on the window tonight… if you catch Santa, he drops a present! ♥");
         return true;
     }
-    if ((md === 1225 || md === 1226) && !(est.regalos[anio] && est.regalos[anio].abiertos) && unaVez("regalos", hoy)) {
+    if ((md === 1225 || md === 1226) && Fiestas.esTemporadaNavidad(f) && !(est.regalos[anio] && est.regalos[anio].abiertos) && unaVez("regalos", hoy)) {
         ctx.decirDos("It's Christmas!! The presents under the tree are for YOU ♥", "Tap them! Tap them!");
         return true;
     }
@@ -446,7 +447,7 @@ export function abrirNovena(f = new Date) {
     };
     if (navidad) {
         Musica.tocar("novena");
-        guion(caja, [ "The Niño Dios is here! ♥ The nativity scene is complete.", "Thank you for doing the Novena with me ♥ We can still play aguinaldos until Reyes (January 6)." ], () => botonesFin());
+        guion(caja, [ "The Niño Dios is here! ♥ The nativity scene is complete.", Fiestas.esNavidadEnCalendario(f) ? "Thank you for doing the Novena with me ♥ We can still play aguinaldos until Reyes (January 6)." : "It can stay up as long as you like ♥ Shall we play aguinaldos?" ], () => botonesFin());
         return;
     }
     if (!noche) {

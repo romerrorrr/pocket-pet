@@ -4,6 +4,8 @@ import { MUSICA_CLIPS, ESTACIONES_PROPIAS } from "./config.js";
 
 import { arte } from "./arte.js";
 
+import { esNavidadEnCalendario, esTemporadaNavidad } from "./fiestas.js";
+
 const SEMITONO = {
     C: -9,
     D: -7,
@@ -628,7 +630,7 @@ const NOMBRES_ESTACIONES = [ {
 
 export function estacionesDeTemporada(f = new Date) {
     const k = (f.getMonth() + 1) * 100 + f.getDate();
-    const navidad = k >= 1216 || k <= 106;
+    const navidad = esTemporadaNavidad(f);
     const fin = k >= 1226 || k <= 101;
     return [ ...fin ? [ {
         id: "radio_porro",
@@ -652,7 +654,8 @@ export function estaciones() {
 }
 
 export function ponerEstacionDeTemporada(f = new Date) {
-    const lista = estacionesDeTemporada(f);
+    // Fuera de fecha las estaciones quedan en la radio, pero no cambian la que estaba puesta.
+    const lista = esNavidadEnCalendario(f) ? estacionesDeTemporada(f) : [];
     if (!lista.length) return null;
     const clave = `baozi_estacion_temporada_${f.getMonth() === 0 ? f.getFullYear() - 1 : f.getFullYear()}_${lista[0].id}`;
     try {
@@ -677,7 +680,7 @@ export function estacionActual() {
     }
     if (id === "off") return null;
     const lista = estaciones();
-    return lista.find(e => e.id === id) || lista[0];
+    return lista.find(e => e.id === id) || (esNavidadEnCalendario() ? lista[0] : NOMBRES_ESTACIONES[0]);
 }
 
 export function siguienteEstacion() {

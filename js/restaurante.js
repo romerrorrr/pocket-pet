@@ -1,3 +1,5 @@
+import { navidadQuitada } from "./fiestas.js";
+
 import { demostrar } from "./ensenar.js";
 
 import { LECCIONES, GRUPOS_TECNICA, claveTecnica, leccion } from "./lecciones.js";
@@ -2252,7 +2254,7 @@ const normalizarPrestigio = d => {
 export function temporadaRestaurante(ahora=new Date()){
     const m=ahora.getMonth()+1, d=ahora.getDate();
     if(m===12&&d>=7&&d<=8)return {nombre:"Día de las Velitas",platos:["bunuelos","tamal","chocolate","arroz_con_leche"]};
-    if(m===12&&d>=16&&d<=25)return {nombre:"Christmas table",platos:["bunuelos","tamal","chocolate","arroz_con_leche"]};
+    if(m===12&&d>=16&&d<=25&&!navidadQuitada())return {nombre:"Christmas table",platos:["bunuelos","tamal","chocolate","arroz_con_leche"]};
     if(m===12&&d===31||m===1&&d===1)return {nombre:"New Year's table",platos:["jiaozi","tangyuan","tinto","bunuelos"]};
     if(m===12||m===1)return {nombre:"Winter table",platos:["bunuelos","chocolate","tangyuan","tinto","arroz_con_leche"]};
     if(m===2)return {nombre:"Lantern table",platos:["tangyuan","jiaozi","chunjuan","te_leche"]};
