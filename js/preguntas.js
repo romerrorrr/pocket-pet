@@ -1,3 +1,5 @@
+import { QUIEN_EXTRA, ABIERTAS_EXTRA } from "./preguntasExtra.js";
+
 export const HORA_PREGUNTA = 22;
 
 export const MAX_NOTA = 280;
@@ -25,7 +27,7 @@ export const PREGUNTAS = [ ...QUIEN.map((texto, i) => ({
     id: `q${i + 31}`,
     tipo: "abierta",
     texto: texto
-})) ];
+})), ...QUIEN_EXTRA.map((texto,i)=>({id:`q${i+101}`,tipo:"quien",texto})), ...ABIERTAS_EXTRA.map((texto,i)=>({id:`q${i+176}`,tipo:"abierta",texto})) ];
 
 export const preguntaPorId = id => PREGUNTAS.find(q => q.id === id) || null;
 
@@ -68,12 +70,13 @@ export class PreguntasPareja {
     deLaNoche(clave) {
         const ya = this.porDia[clave];
         if (ya && preguntaPorId(ya.id)) return preguntaPorId(ya.id);
+        const ultima = this.usadas.at(-1);
         if (this.usadas.length >= PREGUNTAS.length) {
             this.ronda += 1;
             this.usadas = [];
         }
         const orden = mezclar(this.semilla + this.ronda * 7919);
-        const id = orden.find(x => !this.usadas.includes(x));
+        const id = orden.find(x => x !== ultima && !this.usadas.includes(x)) || orden.find(x => !this.usadas.includes(x));
         this.usadas.push(id);
         this.porDia[clave] = {
             id: id,
@@ -113,7 +116,7 @@ export class PreguntasPareja {
         if (!d || typeof d !== "object") return p;
         if (Number.isInteger(d.semilla)) p.semilla = d.semilla;
         if (Number.isInteger(d.ronda) && d.ronda >= 0) p.ronda = d.ronda;
-        p.usadas = (Array.isArray(d.usadas) ? d.usadas : []).filter(id => preguntaPorId(id));
+        p.usadas = [...new Set((Array.isArray(d.usadas) ? d.usadas : []).filter(id => preguntaPorId(id)))];
         for (const [k, v] of Object.entries(d.porDia || {})) {
             if (!DIA.test(k) || !v || !preguntaPorId(v.id)) continue;
             p.porDia[k] = {
