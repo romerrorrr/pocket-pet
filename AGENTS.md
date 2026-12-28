@@ -81,5 +81,7 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - **Baozi sentado estira un pie hacia el frente y ese pie va delante de la ropa.** Al dibujar una prenda sentada, pásala
   por `detras_del_pie` de `herramientas/arte/mercado_flores.py`. Si la prenda usa el mismo dibujo de pie y sentado,
   agrégala a `TRAS_EL_PIE` en `js/personaje.js`.
+- **La ropa con mangas las muestra también en Baozi de pie,** con puño y con las manos a la vista, como en Mantou:
+  `herramientas/arte/mangas.py`.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash: `python3 herramientas/cuartos/actualizar_sw.py`.
 - Pruebas: `for t in tests/*.mjs; do node "$t"; done`
