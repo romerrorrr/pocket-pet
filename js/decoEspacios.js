@@ -9,9 +9,9 @@ const comunes = [
 const ceramica = [["anioviejo","kumquat"]];
 // Smaller pieces can use the calibrated anchor of an existing object.
 const ANCLAS = Object.freeze({
-    botella_canoa: "kintsugi",
-    cesta_juncos: "chiva",
-    placa_martin: "poster"
+    crispetas_cine: "kintsugi",
+    proyector_cine: "chiva",
+    afiche_cine: "poster"
 });
 export const anclaDeco = id => ANCLAS[id] || id;
 

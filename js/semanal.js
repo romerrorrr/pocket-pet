@@ -179,12 +179,12 @@ aurora:"Northern lights, but with fins ♥",eclipse:"It wears a ring of sunlight
 
 // ---------------------------------------------------------------- shop
 export const CATALOGO_SEMANAL = [
-    {id:"botella_canoa", tipo:"decoracion", nombre:"Canoe in a bottle", precio:130, fecha:"2026-12-28", semana:99, arte:"tienda/deco_botella_canoa.png", texto:"A tiny cedar canoe resting on glass-green water."},
-    {id:"cesta_juncos", tipo:"decoracion", nombre:"Reed fishing creel", precio:130, fecha:"2026-12-28", semana:99, arte:"tienda/deco_cesta_juncos.png", texto:"Woven reeds, a leather clasp and two fishing floats."},
-    {id:"placa_martin", tipo:"decoracion", nombre:"Kingfisher plaque", precio:140, fecha:"2026-12-28", semana:99, arte:"tienda/deco_placa_martin.png", texto:"A painted kingfisher and a reed that shifts in the breeze."},
-    {id:"chaleco_junco", tipo:"accesorio", nombre:"Reed fishing vest", precio:150, fecha:"2026-12-28", semana:99, arte:"tienda/acc_chaleco_junco.png", texto:"Two deep pockets for your river finds."},
-    {id:"binoculares_junco", tipo:"accesorio", nombre:"Brass binoculars", precio:90, fecha:"2026-12-28", semana:99, arte:"tienda/acc_binoculares_junco.png", texto:"Old brass field glasses with green lenses."},
-    {id:"pin_martin", tipo:"accesorio", nombre:"Kingfisher pin", precio:90, fecha:"2026-12-28", semana:99, arte:"tienda/acc_pin_martin.png", texto:"A blue-green enamel bird with a copper breast."},
+    {id:"crispetas_cine", tipo:"decoracion", nombre:"Cinema popcorn", precio:130, fecha:"2026-12-28", semana:99, arte:"tienda/deco_crispetas_cine.png", texto:"Caramel popcorn in a paper tub."},
+    {id:"proyector_cine", tipo:"decoracion", nombre:"Hand-cranked projector", precio:130, fecha:"2026-12-28", semana:99, arte:"tienda/deco_proyector_cine.png", texto:"Two reels turn on a little enamel projector."},
+    {id:"afiche_cine", tipo:"decoracion", nombre:"Neighborhood cinema poster", precio:140, fecha:"2026-12-28", semana:99, arte:"tienda/deco_afiche_cine.png", texto:"A hand-painted poster for the late show."},
+    {id:"chaqueta_cine", tipo:"accesorio", nombre:"Usher jacket", precio:150, fecha:"2026-12-28", semana:99, arte:"tienda/acc_chaqueta_cine.png", texto:"Burgundy velvet with a cream lapel."},
+    {id:"pase_cine", tipo:"accesorio", nombre:"Cinema ticket lanyard", precio:90, fecha:"2026-12-28", semana:99, arte:"tienda/acc_pase_cine.png", texto:"A ticket you can wear home after the last show."},
+    {id:"gafas_cine", tipo:"accesorio", nombre:"Paper 3D glasses", precio:90, fecha:"2026-12-28", semana:99, arte:"tienda/acc_gafas_cine.png", texto:"Cream paper, one red lens and one blue lens."},
 {"id":"libreria","tipo":"cuarto","nombre":"Old bookshop","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_libreria.png","texto":"Shelves up to the ceiling and golden leaves outside."},
 {"id":"observatorio","tipo":"cuarto","nombre":"Cloudtop Observatory","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_observatorio.png","texto":"A round brass window above a sea of clouds."},
 {"id":"telescopio","tipo":"decoracion","nombre":"Brass telescope","precio":150,"fecha":"2026-12-26","semana":99,"arte":"tienda/deco_telescopio.png","texto":"Pointed at your favorite star."},
@@ -382,9 +382,9 @@ export const CATALOGO_SEMANAL = [
 // ---------------------------------------------------------------- room (pieza.js)
 // [x, y] in the 360×160 room, top-left corner of the sprite.
 export const DECOS_SEMANALES = {
-    botella_canoa: [305,133],
-    cesta_juncos: [274,117],
-    placa_martin: [218,62],
+    crispetas_cine: [305,133],
+    proyector_cine: [274,117],
+    afiche_cine: [218,62],
     telescopio:[33,104],planetario:[84,95],movil_lunas:[210,9],
     maletas:[35,119], locomotora:[82,101], pendulo:[222,25],
     tanuki: [34, 122],
@@ -400,7 +400,7 @@ export const DECOS_SEMANALES = {
 
 // Same shape as ANIM_DECO in pieza.js: n frames in tienda/anim_<id>.png.
 export const ANIM_SEMANALES = {
-    placa_martin: {n:3, cuadro:t => [0,1,2,1][Math.floor(t / 660) % 4]},
+    proyector_cine: {n:2, cuadro:t => Math.floor(t / 380) % 2},
     pendulo:{n:4,cuadro:t=>Math.floor(t/400)%4},
     telescopio:{n:2,cuadro:t=>t%5200<420?1:0},planetario:{n:8,cuadro:t=>Math.floor(t/520)%8},movil_lunas:{n:4,cuadro:t=>Math.floor(t/800)%4},
     furin: {n: 4, cuadro: t => [0,1,2,3,2,1][Math.floor(t/450)%6]},
@@ -440,9 +440,9 @@ export const ANIM_SEMANALES = {
 
 // Our Room (nuestroCuarto.js): where each one goes.
 export const DONDE_SEMANALES = {
-    botella_canoa: "piso",
-    cesta_juncos: "piso",
-    placa_martin: "pared",
+    crispetas_cine: "piso",
+    proyector_cine: "piso",
+    afiche_cine: "pared",
     telescopio:"piso",planetario:"piso",movil_lunas:"techo",maletas:"piso", locomotora:"piso", pendulo:"techo",
     tanuki: "piso", kintsugi: "piso", furin: "techo",
     yuanyang: "piso",
@@ -455,9 +455,9 @@ export const DONDE_SEMANALES = {
 
 // ---------------------------------------------------------------- shop previews (render.js) + closet
 export const TAM_SEMANALES = {
-    botella_canoa: [19,16],
-    cesta_juncos: [22,15],
-    placa_martin: [18,24],
+    crispetas_cine: [19,16],
+    proyector_cine: [24,15],
+    afiche_cine: [18,24],
     libreria:[92,52],observatorio:[92,52],telescopio:[30,46],planetario:[28,26],movil_lunas:[25,36],expreso:[92,52],maletas:[25,28],locomotora:[24,16],pendulo:[13,28],
     ceramica: [92, 52], tanuki: [25, 28], kintsugi: [19, 16], furin: [13, 28],
     yuanyang: [ 22, 12 ],
@@ -469,9 +469,9 @@ export const TAM_SEMANALES = {
 };
 
 export const VISTA_ACC_SEMANALES = {
-    chaleco_junco: -60,
-    binoculares_junco: -57,
-    pin_martin: 1,
+    chaqueta_cine: -60,
+    pase_cine: -57,
+    gafas_cine: -29,
     capa_estrellas:-60,collar_saturno:-51,gorro_astronomo:1,cartera_expreso:-60, bufanda_expreso:-51, gorra_expreso:1,
     delantal: -60, panuelo_indigo: -51, pin_ume: 1,
     cascabel: -57,
@@ -480,9 +480,9 @@ export const VISTA_ACC_SEMANALES = {
 };
 
 export const ACC_MANTOU_SEMANALES = {
-    chaleco_junco: "tienda/acc_chaleco_junco_mantou.png",
-    binoculares_junco: "tienda/acc_binoculares_junco_mantou.png",
-    pin_martin: "tienda/acc_pin_martin_mantou.png",
+    chaqueta_cine: "tienda/acc_chaqueta_cine_mantou.png",
+    pase_cine: "tienda/acc_pase_cine_mantou.png",
+    gafas_cine: "tienda/acc_gafas_cine_mantou.png",
 capa_estrellas:"tienda/acc_capa_estrellas_mantou.png",gorro_astronomo:"tienda/acc_gorro_astronomo_mantou.png",collar_saturno:"tienda/acc_collar_saturno_mantou.png",cartera_expreso:"tienda/acc_cartera_expreso_mantou.png",gorra_expreso:"tienda/acc_gorra_expreso_mantou.png",bufanda_expreso:"tienda/acc_bufanda_expreso_mantou.png",
     delantal: "tienda/acc_delantal_mantou.png",
     panuelo_indigo: "tienda/acc_panuelo_indigo_mantou.png",

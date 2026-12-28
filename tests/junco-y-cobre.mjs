@@ -9,8 +9,8 @@ import { disponible, PECES, PECES_HD, pezPorId } from "../js/pesca.js";
 import { catalogo as catalogoNuestro } from "../js/nuestroCuarto.js";
 
 const peces = ["pechihacha_junco", "ajedrez_estero", "banjo_cobre"];
-const decos = ["botella_canoa", "cesta_juncos", "placa_martin"];
-const ropa = { cabeza:"pin_martin", cuello:"binoculares_junco", cuerpo:"chaleco_junco" };
+const decos = ["crispetas_cine", "proyector_cine", "afiche_cine"];
+const ropa = { cara:"gafas_cine", cuello:"pase_cine", cuerpo:"chaqueta_cine" };
 const png = ruta => readFileSync(new URL("../assets/" + ruta,import.meta.url));
 const dimensiones = ruta => {
     const im = png(ruta);
@@ -59,21 +59,21 @@ for (const quien of ["baozi","mantou"]) for (const pose of ["parado","sentado","
     const sprites = capas.filter(c=>c.tipo==="accesorio");
     assert.equal(sprites.length,3);
     for (const {src} of sprites) assert.deepEqual(dimensiones(src),[96,96]);
-    assert.ok(sprites[0].src.includes(pose === "parado" ? "chaleco_junco" : "_sentado"));
+    assert.ok(sprites[0].src.includes(pose === "parado" ? "chaqueta_cine" : "_sentado"));
 }
 const nuestro = catalogoNuestro({decos:items.filter(c=>c.tipo==="decoracion"),peces:peces.map(pezPorId)});
 for (const id of [...decos,...peces]) assert.ok(nuestro.some(c=>c.id.endsWith(":"+id)));
-assert.equal(nuestro.find(c=>c.id==="d:placa_martin").donde,"pared");
-const [w,h] = TAM_SEMANALES.placa_martin;
-const anim = ANIM_SEMANALES.placa_martin;
-assert.deepEqual(dimensiones("tienda/anim_placa_martin.png"),[(w+2)*anim.n,h+2]);
-assert.equal(new Set([0,660,1320,1980].map(anim.cuadro)).size,3);
+assert.equal(nuestro.find(c=>c.id==="d:afiche_cine").donde,"pared");
+const [w,h] = TAM_SEMANALES.proyector_cine;
+const anim = ANIM_SEMANALES.proyector_cine;
+assert.deepEqual(dimensiones("tienda/anim_proyector_cine.png"),[(w+2)*anim.n,h+2]);
+assert.equal(new Set([0,660,1320,1980].map(anim.cuadro)).size,2);
 
 const sw = readFileSync(new URL("../sw.js",import.meta.url),"utf8");
 for (const ruta of [
     ...peces.map(id=>"pesca/pez_"+id+".png"),
     ...items.map(c=>c.arte),
-    "tienda/anim_placa_martin.png",
+    "tienda/anim_proyector_cine.png",
     ...["baozi","mantou"].flatMap(quien=>["parado","sentado"].flatMap(pose =>
         Personaje.capas("ojo_base_energia_alta.png","boca_base_feliz.png",pose,quien)
             .filter(c=>c.tipo==="accesorio").map(c=>c.src)))
