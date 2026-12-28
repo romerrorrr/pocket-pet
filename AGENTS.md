@@ -80,7 +80,8 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - **El calendario de 2027** (tres peces, tres accesorios y tres decoraciones cada lunes, y uno o dos cuartos al mes) se
   genera con `herramientas/arte/calendario_2027.py`. Los cuartos se dibujan con `herramientas/cuartos/taller/`: un archivo por
   cuarto, `motor.py <id>` hace todas las imágenes y `registrar.py` los pone en la app. Lo que se mueve en cada ventana está en
-  `js/ventanas2027.js`. Las semanas 35 a 44 (tanda china) salen de los archivos `*_china.py` de `herramientas/arte/`.
+  `js/ventanas2027.js`. Las semanas 35 a 44 (tanda china) salen de los archivos `*_china.py` de `herramientas/arte/`;
+  sus fechas van en `FECHAS`, en `calendario_2027.py`.
 - Lo demás se registra en `js/semanal.js`. Una decoración que se cruza con otra en el mismo espacio va como par en
   `js/decoEspacios.js`.
 - **Baozi sentado estira un pie hacia el frente y ese pie va delante de la ropa.** Al dibujar una prenda sentada, pásala

@@ -11,10 +11,17 @@ const lunes = f => new Date(`${f}T00:00:00`).getTime();
 const cuartos = CATALOGO_2027.filter(c => c.tipo === "cuarto");
 
 assert.equal(SEMANAS_2027.length, 44);
-for (const { fecha } of SEMANAS_2027) {
+// Cinco sets chinos salieron juntos el día que se publicaron; los demás, uno por lunes y sin saltarse ninguno.
+const YA = "2026-12-28", fechas = [ ...new Set(SEMANAS_2027.map(s => s.fecha)) ].sort();
+assert.equal(SEMANAS_2027.filter(s => s.fecha === YA).length, 5);
+assert.deepEqual(cuartos.filter(c => c.fecha === YA).map(c => c.id), [ "suzhou", "xian" ]);
+assert.equal(fechas.length, 40);
+for (let i = 1; i < fechas.length; i++) assert.equal(Math.round((lunes(fechas[i]) - lunes(fechas[i - 1])) / 864e5), 7, fechas[i]);
+for (const fecha of fechas) {
+    const n = fecha === YA ? 15 : 3;
     assert.equal(new Date(lunes(fecha)).getDay(), 1, `${fecha} no es lunes`);
     const de = tipo => CATALOGO_2027.filter(c => c.fecha === fecha && c.tipo === tipo).length;
-    assert.deepEqual([ de("accesorio"), de("decoracion"), PECES_2027.filter(p => p.fecha === fecha).length ], [ 3, 3, 3 ], fecha);
+    assert.deepEqual([ de("accesorio"), de("decoracion"), PECES_2027.filter(p => p.fecha === fecha).length ], [ n, n, n ], fecha);
     // Una hora antes no se ve nada; ese día sale todo como novedad de la semana.
     const t = new Tienda(lunes("2026-12-01")), antes = t.disponibles(lunes(fecha) - 36e5), nuevas = t.deEstaSemana(lunes(fecha) + 36e5);
     for (const c of CATALOGO_2027.filter(c => c.fecha === fecha)) {
@@ -25,7 +32,7 @@ for (const { fecha } of SEMANAS_2027) {
 const porMes = {};
 for (const c of cuartos) (porMes[c.fecha.slice(0, 7)] ??= []).push(c.id);
 assert.equal(cuartos.length, 20);
-for (const m of [ "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11" ]) assert.ok(porMes[`2027-${m}`]?.length >= 1, m);
+for (const m of [ "01", "02", "03", "04", "05", "06", "07", "08", "09" ]) assert.ok(porMes[`2027-${m}`]?.length >= 1, m);
 
 const ids = CATALOGO.map(c => c.id), peces = [ ...PECES, ...PECES_2027.filter(p => !PECES.includes(p)) ];
 assert.equal(new Set(ids).size, ids.length, "ids repetidos en la tienda");
@@ -50,11 +57,12 @@ for (const [id, [x, y]] of Object.entries(DECOS_2027)) assert.ok(x >= 30 && y >=
 
 // Los peces entran en su semana y cada rareza conserva su probabilidad.
 const suma = () => PECES.filter(p => !p.mitico).reduce((s, p) => (s[p.lugar + p.rareza] = (s[p.lugar + p.rareza] || 0) + p.peso, s), {});
+assert.equal(PECES_2027.filter(p => p.fecha === YA && PECES.includes(p)).length, 15);
 const total = PECES.length, antes = suma(), afuera = PECES_2027.filter(p => !PECES.includes(p)).length;
-if (Date.now() < lunes("2027-01-04")) assert.equal(afuera, 132);
+if (Date.now() < lunes("2027-01-04")) assert.equal(afuera, 117);
 assert.equal(soltarPeces(0), 0);
-soltarPeces(lunes("2027-11-08"));
+soltarPeces(lunes("2027-10-01"));
 assert.equal(PECES.length, total + afuera);
 const despues = suma();
 for (const k in antes) assert.ok(Math.abs(antes[k] - despues[k]) < 1e-6, k);
-console.log(`PASS: 44 semanas, ${CATALOGO_2027.length} cosas de tienda, ${PECES_2027.length} peces y ${cuartos.length} cuartos`);
+console.log(`PASS: 44 sets, ${CATALOGO_2027.length} cosas de tienda, ${PECES_2027.length} peces y ${cuartos.length} cuartos`);
