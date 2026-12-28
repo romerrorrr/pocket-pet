@@ -111,3 +111,85 @@ html[data-cuarto="expreso"] .pantalla-encuentro { --vista: url("../assets/encuen
 html[data-cuarto="expreso"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/expreso_amanecer.png"); }
 html[data-cuarto="expreso"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/expreso_atardecer.png"); }
 html[data-cuarto="expreso"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/expreso_noche.png"); }
+
+/* --- cuartos del taller (registrar.py) --- */
+:root[data-cuarto="panaderia"] .con-cuarto::before { background-image: url("../assets/pieza/panaderia/fondo.png"); }
+html[data-cuarto="panaderia"] .pantalla-encuentro { --vista: url("../assets/encuentro/panaderia_dia.png"); --alf: 76; }
+html[data-cuarto="panaderia"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/panaderia_amanecer.png"); }
+html[data-cuarto="panaderia"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/panaderia_atardecer.png"); }
+html[data-cuarto="panaderia"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/panaderia_noche.png"); }
+:root[data-cuarto="ovni"] .con-cuarto::before { background-image: url("../assets/pieza/ovni/fondo.png"); }
+html[data-cuarto="ovni"] .pantalla-encuentro { --vista: url("../assets/encuentro/ovni_dia.png"); --alf: 76; }
+html[data-cuarto="ovni"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/ovni_amanecer.png"); }
+html[data-cuarto="ovni"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/ovni_atardecer.png"); }
+html[data-cuarto="ovni"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/ovni_noche.png"); }
+:root[data-cuarto="correo"] .con-cuarto::before { background-image: url("../assets/pieza/correo/fondo.png"); }
+html[data-cuarto="correo"] .pantalla-encuentro { --vista: url("../assets/encuentro/correo_dia.png"); --alf: 76; }
+html[data-cuarto="correo"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/correo_amanecer.png"); }
+html[data-cuarto="correo"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/correo_atardecer.png"); }
+html[data-cuarto="correo"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/correo_noche.png"); }
+:root[data-cuarto="discos"] .con-cuarto::before { background-image: url("../assets/pieza/discos/fondo.png"); }
+html[data-cuarto="discos"] .pantalla-encuentro { --vista: url("../assets/encuentro/discos_dia.png"); --alf: 76; }
+html[data-cuarto="discos"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/discos_amanecer.png"); }
+html[data-cuarto="discos"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/discos_atardecer.png"); }
+html[data-cuarto="discos"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/discos_noche.png"); }
+:root[data-cuarto="invernadero"] .con-cuarto::before { background-image: url("../assets/pieza/invernadero/fondo.png"); }
+html[data-cuarto="invernadero"] .pantalla-encuentro { --vista: url("../assets/encuentro/invernadero_dia.png"); --alf: 76; }
+html[data-cuarto="invernadero"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/invernadero_amanecer.png"); }
+html[data-cuarto="invernadero"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/invernadero_atardecer.png"); }
+html[data-cuarto="invernadero"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/invernadero_noche.png"); }
+:root[data-cuarto="pintura"] .con-cuarto::before { background-image: url("../assets/pieza/pintura/fondo.png"); }
+html[data-cuarto="pintura"] .pantalla-encuentro { --vista: url("../assets/encuentro/pintura_dia.png"); --alf: 76; }
+html[data-cuarto="pintura"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/pintura_amanecer.png"); }
+html[data-cuarto="pintura"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/pintura_atardecer.png"); }
+html[data-cuarto="pintura"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/pintura_noche.png"); }
+:root[data-cuarto="barichara"] .con-cuarto::before { background-image: url("../assets/pieza/barichara/fondo.png"); }
+html[data-cuarto="barichara"] .pantalla-encuentro { --vista: url("../assets/encuentro/barichara_dia.png"); --alf: 76; }
+html[data-cuarto="barichara"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/barichara_amanecer.png"); }
+html[data-cuarto="barichara"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/barichara_atardecer.png"); }
+html[data-cuarto="barichara"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/barichara_noche.png"); }
+:root[data-cuarto="wuzhen"] .con-cuarto::before { background-image: url("../assets/pieza/wuzhen/fondo.png"); }
+html[data-cuarto="wuzhen"] .pantalla-encuentro { --vista: url("../assets/encuentro/wuzhen_dia.png"); --alf: 76; }
+html[data-cuarto="wuzhen"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/wuzhen_amanecer.png"); }
+html[data-cuarto="wuzhen"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/wuzhen_atardecer.png"); }
+html[data-cuarto="wuzhen"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/wuzhen_noche.png"); }
+:root[data-cuarto="relojeria"] .con-cuarto::before { background-image: url("../assets/pieza/relojeria/fondo.png"); }
+html[data-cuarto="relojeria"] .pantalla-encuentro { --vista: url("../assets/encuentro/relojeria_dia.png"); --alf: 76; }
+html[data-cuarto="relojeria"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/relojeria_amanecer.png"); }
+html[data-cuarto="relojeria"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/relojeria_atardecer.png"); }
+html[data-cuarto="relojeria"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/relojeria_noche.png"); }
+:root[data-cuarto="arbol"] .con-cuarto::before { background-image: url("../assets/pieza/arbol/fondo.png"); }
+html[data-cuarto="arbol"] .pantalla-encuentro { --vista: url("../assets/encuentro/arbol_dia.png"); --alf: 76; }
+html[data-cuarto="arbol"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/arbol_amanecer.png"); }
+html[data-cuarto="arbol"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/arbol_atardecer.png"); }
+html[data-cuarto="arbol"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/arbol_noche.png"); }
+:root[data-cuarto="botica"] .con-cuarto::before { background-image: url("../assets/pieza/botica/fondo.png"); }
+html[data-cuarto="botica"] .pantalla-encuentro { --vista: url("../assets/encuentro/botica_dia.png"); --alf: 76; }
+html[data-cuarto="botica"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/botica_amanecer.png"); }
+html[data-cuarto="botica"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/botica_atardecer.png"); }
+html[data-cuarto="botica"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/botica_noche.png"); }
+:root[data-cuarto="heladeria"] .con-cuarto::before { background-image: url("../assets/pieza/heladeria/fondo.png"); }
+html[data-cuarto="heladeria"] .pantalla-encuentro { --vista: url("../assets/encuentro/heladeria_dia.png"); --alf: 76; }
+html[data-cuarto="heladeria"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/heladeria_amanecer.png"); }
+html[data-cuarto="heladeria"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/heladeria_atardecer.png"); }
+html[data-cuarto="heladeria"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/heladeria_noche.png"); }
+:root[data-cuarto="tayrona"] .con-cuarto::before { background-image: url("../assets/pieza/tayrona/fondo.png"); }
+html[data-cuarto="tayrona"] .pantalla-encuentro { --vista: url("../assets/encuentro/tayrona_dia.png"); --alf: 76; }
+html[data-cuarto="tayrona"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/tayrona_amanecer.png"); }
+html[data-cuarto="tayrona"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/tayrona_atardecer.png"); }
+html[data-cuarto="tayrona"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/tayrona_noche.png"); }
+:root[data-cuarto="submarino"] .con-cuarto::before { background-image: url("../assets/pieza/submarino/fondo.png"); }
+html[data-cuarto="submarino"] .pantalla-encuentro { --vista: url("../assets/encuentro/submarino_dia.png"); --alf: 76; }
+html[data-cuarto="submarino"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/submarino_amanecer.png"); }
+html[data-cuarto="submarino"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/submarino_atardecer.png"); }
+html[data-cuarto="submarino"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/submarino_noche.png"); }
+:root[data-cuarto="faro"] .con-cuarto::before { background-image: url("../assets/pieza/faro/fondo.png"); }
+html[data-cuarto="faro"] .pantalla-encuentro { --vista: url("../assets/encuentro/faro_dia.png"); --alf: 76; }
+html[data-cuarto="faro"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/faro_amanecer.png"); }
+html[data-cuarto="faro"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/faro_atardecer.png"); }
+html[data-cuarto="faro"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/faro_noche.png"); }
+:root[data-cuarto="costura"] .con-cuarto::before { background-image: url("../assets/pieza/costura/fondo.png"); }
+html[data-cuarto="costura"] .pantalla-encuentro { --vista: url("../assets/encuentro/costura_dia.png"); --alf: 76; }
+html[data-cuarto="costura"][data-momento="amanecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/costura_amanecer.png"); }
+html[data-cuarto="costura"][data-momento="atardecer"] .pantalla-encuentro { --vista: url("../assets/encuentro/costura_atardecer.png"); }
+html[data-cuarto="costura"][data-momento="noche"] .pantalla-encuentro { --vista: url("../assets/encuentro/costura_noche.png"); }

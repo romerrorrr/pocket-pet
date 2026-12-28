@@ -4,6 +4,8 @@ import { arte } from "./arte.js";
 
 import { TAM_SEMANALES, VISTA_ACC_SEMANALES } from "./semanal.js";
 
+import { COLECCIONES_2027, PECES_2027 } from "./calendario2027.js";
+
 import * as Personaje from "./personaje.js";
 
 import { TRAITS, TRAIT_NOMBRES, PESO_HISTORICO, PESO_RECIENTE, FELICIDAD_A_BOCA } from "./petState.js";
@@ -1004,6 +1006,7 @@ function cuerpoNuestro(lista, tienda, o, grilla, tieneYa) {
 }
 
 const COLECCIONES_TIENDA = [
+    ...COLECCIONES_2027,
     [ "Flower market", ["carrito_flores","regadera_ramo","flores_secas","capa_hojas","collar_margaritas","gorro_tulipan"] ],
     [ "Cloudtop Observatory", ["observatorio","telescopio","planetario","movil_lunas","capa_estrellas","collar_saturno","gorro_astronomo"] ],
     [ "Firefly Express", [ "expreso", "maletas", "locomotora", "pendulo", "cartera_expreso", "bufanda_expreso", "gorra_expreso" ] ],
@@ -1087,6 +1090,17 @@ function buscarEnTienda(cat, todas, tienda, o, ahora, grilla) {
     };
 }
 
+// Fish are not for sale: the shop only says who arrived this week and where to look.
+function pecesDeLaSemana(ahora) {
+    const nuevos = PECES_2027.filter(p => {
+        const dias = (ahora - new Date(`${p.fecha}T00:00:00`).getTime()) / 864e5;
+        return dias >= 0 && dias < 7;
+    });
+    if (!nuevos.length) return "";
+    const tarjetas = nuevos.map(p => `<div class="tarjeta-tienda pez-tienda">\n      <span class="vista-tienda"><img src="${arte(`pesca/pez_${p.id}.png`)}" alt="" draggable="false" /></span>\n      <span class="nombre-tienda">${esc(p.nombre)}</span>\n      <span class="texto-tienda">${p.lugar === "lago" ? "West Lake" : "Río Magdalena"}</span>\n    </div>`).join("");
+    return `<div class="subtitulo-lista">New fish this week</div><div class="grilla-tienda">${tarjetas}</div>`;
+}
+
 export function renderTienda(container, tienda, opts = {}) {
     const o = {
         nuevas: new Set,
@@ -1125,6 +1139,7 @@ export function renderTienda(container, tienda, opts = {}) {
         if (!semana.length && !ofertas.length) cuerpo = "";
         cuerpo += `<div class="subtitulo-lista">This week’s picks</div>${grilla(destacados)}`;
     }
+    if (cat.id === "nuevo") cuerpo += pecesDeLaSemana(ahora);
     let filtrosCasa = "";
     if (cat.id === "casa") {
         const decos = o.decos || [], hay = decos.length + tienda.cuartos().length;

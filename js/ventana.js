@@ -5,6 +5,10 @@ import { VENTANA } from "./ventana_datos.js";
 
 import { VENTANAS } from "./ventana_cuartos_datos.js";
 
+import { CUARTOS_2027 } from "./cuartos2027.js";
+
+import { animar2027, sobreVidrio2027 } from "./ventanas2027.js";
+
 export const MOMENTOS_VENTANA = new Set([ "amanecer", "dia", "atardecer", "noche" ]);
 
 const CAPAS = [ "cielo", "lejos", "ciudad", "cerca" ];
@@ -302,8 +306,8 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
             y: y0 - VMC + c.y
         };
     };
-    const cc = capa("cielo");
-    if (noche) {
+    const cc = capa("cielo"), bajoElAgua = cuarto === "submarino";
+    if (noche && !bajoElAgua) {
         for (const s of ESTRELLAS) {
             const v = Math.sin(seg * s.v + s.f);
             if (v < .2) continue;
@@ -321,9 +325,9 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
             }
         }
     }
-    if (!gris) nubes(m, cc.x + VMC, cc.y + VMC, w, seg, momento);
+    if (!gris && !bajoElAgua) nubes(m, cc.x + VMC, cc.y + VMC, w, seg, momento);
     const cl = capa("lejos");
-    if (!noche && !gris) pajaros(m, x0, y0, w, seg, cuarto === "guatape" ? "rgb(240,240,236)" : deDia ? "rgb(60,70,84)" : "rgb(54,40,60)", cuarto === "finca" ? 19 : 23, cuarto === "finca" ? 12 : 16);
+    if (!noche && !gris && !bajoElAgua) pajaros(m, x0, y0, w, seg, cuarto === "guatape" ? "rgb(240,240,236)" : deDia ? "rgb(60,70,84)" : "rgb(54,40,60)", cuarto === "finca" ? 19 : 23, cuarto === "finca" ? 12 : 16);
     if (cuarto === "finca") {
         const ox = seg * 1.2 % (w + 60) - 50;
         m.fillStyle = noche ? "rgba(120,130,170,0.16)" : "rgba(255,255,255,0.22)";
@@ -375,6 +379,7 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
         }
     }
     const cm = capa("medio");
+    if (CUARTOS_2027[cuarto]) animar2027(m, cm, "detras", cuarto, seg, momento, gris);
     if (cuarto === "libreria" && !gris) {
         const c = seg % 31;
         if (c < 13) {
@@ -507,7 +512,11 @@ function dibujarCuarto(m, x0, y0, w, h, cuarto, momento, ahora, {gris: gris, off
         }
         nieve(false);
     }
-    capa("cerca");
+    const ce = capa("cerca");
+    if (CUARTOS_2027[cuarto]) {
+        animar2027(m, ce, "delante", cuarto, seg, momento, gris);
+        sobreVidrio2027(m, x0, y0, cuarto, momento);
+    }
     if (cuarto === "libreria") hojas();
     if(cuarto === "ceramica" && !gris){
         m.fillStyle=noche?"rgba(132,98,134,.85)":"rgba(230,177,180,.95)";

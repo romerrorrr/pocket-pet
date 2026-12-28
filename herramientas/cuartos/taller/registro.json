@@ -1,0 +1,1202 @@
+{
+ "arbol": {
+  "esquina": [
+   "buho",
+   "Owl on a stump",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "escalera",
+   "Trunk shelves & ladder",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Knothole window & log table",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   67,
+   13,
+   159,
+   118
+  ]
+ },
+ "barichara": {
+  "esquina": [
+   "hormiga",
+   "Carved stone ant",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "piedra",
+   "Golden stone wall & bench",
+   "Wall",
+   "piso"
+  ],
+  "nombre_ventana": "Balustrade window & green chest",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   68,
+   11,
+   158,
+   118
+  ]
+ },
+ "botica": {
+  "esquina": [
+   "fogon",
+   "Tea stove & herbs",
+   "Furniture",
+   "piso"
+  ],
+  "muro": [
+   "cajones",
+   "Hundred-drawer chest",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Clover window & counter",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   67,
+   13,
+   159,
+   118
+  ]
+ },
+ "correo": {
+  "esquina": [
+   "buzon",
+   "Red mailbox & parcels",
+   "Furniture",
+   "piso"
+  ],
+  "muro": [
+   "casilleros",
+   "Pigeonholes",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Twin windows & sorting desk",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   68,
+   12,
+   158,
+   118
+  ]
+ },
+ "costura": {
+  "esquina": [
+   "maniqui",
+   "Dress form",
+   "Furniture",
+   "piso"
+  ],
+  "muro": [
+   "rollos",
+   "Wall of fabric",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Bay window & sewing machine",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   67,
+   13,
+   159,
+   118
+  ]
+ },
+ "discos": {
+  "esquina": [
+   "parlante",
+   "Speaker tower",
+   "Furniture",
+   "piso"
+  ],
+  "muro": [
+   "caratulas",
+   "Album wall & crates",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Shopfront & record bins",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   68,
+   13,
+   158,
+   118
+  ]
+ },
+ "faro": {
+  "esquina": [
+   "lente",
+   "Lighthouse lens",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "caracol",
+   "Spiral staircase",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Lantern window & sea chest",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   67,
+   12,
+   159,
+   118
+  ]
+ },
+ "heladeria": {
+  "esquina": [
+   "cono",
+   "Giant cone",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "sabores",
+   "Flavour board & counter",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Scalloped window & soda bar",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   67,
+   13,
+   159,
+   118
+  ]
+ },
+ "invernadero": {
+  "esquina": [
+   "limonero",
+   "Lemon tree",
+   "Plants",
+   "piso"
+  ],
+  "muro": [
+   "semillero",
+   "Potting shelves",
+   "Plants",
+   "piso"
+  ],
+  "nombre_ventana": "Pointed window & potting bench",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   68,
+   13,
+   158,
+   118
+  ]
+ },
+ "ovni": {
+  "esquina": [
+   "tubo",
+   "Mushroom tube",
+   "Plants",
+   "piso"
+  ],
+  "muro": [
+   "ranitas",
+   "Sleeping frog pods",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Cockpit window & controls",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   68,
+   12,
+   158,
+   118
+  ]
+ },
+ "panaderia": {
+  "esquina": [
+   "harina",
+   "Flour sacks & baguettes",
+   "Furniture",
+   "piso"
+  ],
+  "muro": [
+   "panes",
+   "Bread wall",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Shop window & pastry case",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   68,
+   12,
+   158,
+   118
+  ]
+ },
+ "pintura": {
+  "esquina": [
+   "caballete",
+   "Easel & paints",
+   "Furniture",
+   "piso"
+  ],
+  "muro": [
+   "lienzo",
+   "Big canvas & swatches",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "North window & flat files",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   68,
+   13,
+   158,
+   118
+  ]
+ },
+ "relojeria": {
+  "esquina": [
+   "pendulo",
+   "Grandfather clock",
+   "Furniture",
+   "piso"
+  ],
+  "muro": [
+   "relojes",
+   "Wall of clocks",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Tower dial window & workbench",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   68,
+   12,
+   158,
+   118
+  ]
+ },
+ "submarino": {
+  "esquina": [
+   "periscopio",
+   "Periscope",
+   "Furniture",
+   "piso"
+  ],
+  "muro": [
+   "maquinas",
+   "Pipes & bookcase",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Twin portholes & chart table",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   67,
+   23,
+   159,
+   118
+  ]
+ },
+ "tayrona": {
+  "esquina": [
+   "tabla",
+   "Surfboard & palm",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "hamaca",
+   "Hammock & driftwood",
+   "Furniture",
+   "piso"
+  ],
+  "nombre_ventana": "Open hatch & driftwood bar",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   66,
+   13,
+   160,
+   118
+  ]
+ },
+ "wuzhen": {
+  "esquina": [
+   "tinajas",
+   "Rice wine jars",
+   "Decor",
+   "piso"
+  ],
+  "muro": [
+   "telas",
+   "Indigo cloth rack",
+   "Wall",
+   "pared"
+  ],
+  "nombre_ventana": "Lattice window & long table",
+  "objetos": {
+   "balde": [
+    19,
+    18
+   ],
+   "botiquin": [
+    26,
+    22
+   ],
+   "calendario": [
+    17,
+    25
+   ],
+   "camara": [
+    19,
+    15
+   ],
+   "corcho": [
+    63,
+    53
+   ],
+   "farol": [
+    21,
+    41
+   ],
+   "farol_apagado": [
+    21,
+    41
+   ],
+   "heladera": [
+    30,
+    82
+   ],
+   "mesita": [
+    59,
+    23
+   ],
+   "radio": [
+    31,
+    10
+   ],
+   "radio_apagada": [
+    31,
+    10
+   ],
+   "reloj": [
+    21,
+    21
+   ],
+   "tele": [
+    61,
+    53
+   ]
+  },
+  "ventana": [
+   66,
+   13,
+   160,
+   118
+  ]
+ }
+}

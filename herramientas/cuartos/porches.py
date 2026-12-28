@@ -95,7 +95,10 @@ def vigas(l, c, y):
 
 def muros(l, c):
     for x, w in ((0, 38), (222, 38)):
-        moteado(l, x, 8, w, 72, c["pared"][:4], x + 1)
+        if "muro" in c:
+            c["muro"](l, x, 8, w, 72)
+        else:
+            moteado(l, x, 8, w, 72, c["pared"][:4], x + 1)
         c["zocalo"](l, c, x, w)
     l.rect(0, PISO, W, 1, c["borde"])
 
@@ -560,6 +563,9 @@ def farol(l, c, momento):
     x, y = c.get("lugar_farol", 207), 22
     prendido = momento in ("noche", "atardecer")
     luz = ("f2a94f", "ffd27a", "fff2c4") if prendido else ("cdbb95", "ece0c0", "fbf5e2")
+    if callable(c["farol"]):  # los cuartos de 2027 (carpeta taller) traen el suyo
+        c["farol"](l, x, luz)
+        return
     metal = {"papel": "4a382d", "laton": "c88d4f", "luna": "e0a94e"}[c["farol"]]
     l.rect(x, 9, 1, 6, c["borde"])
     if c["farol"] == "laton":
@@ -590,8 +596,8 @@ def farol(l, c, momento):
 
 
 def porche(cuarto, momento):
-    """El porche sin paisaje: donde se ve hacia afuera queda transparente."""
-    c = CUARTOS[cuarto]
+    """El porche sin paisaje: donde se ve hacia afuera queda transparente. `cuarto` es un id o sus datos."""
+    c = cuarto if isinstance(cuarto, dict) else CUARTOS[cuarto]
     l = Lienzo(W, H)
     c["suelo"](l, c)
     muros(l, c)

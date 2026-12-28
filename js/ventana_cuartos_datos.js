@@ -1,3 +1,5 @@
+import { CUARTOS_2027 } from "./cuartos2027.js";
+
 export const VENTANAS = {
     margen: 4,
     tam: [ 75, 69 ],
@@ -109,3 +111,5 @@ export const VENTANAS = {
         }
     }
 };
+
+for (const id in CUARTOS_2027) VENTANAS.cuartos[id] = { amanecer: {}, dia: {}, atardecer: {}, noche: {} };

@@ -1277,7 +1277,8 @@ export class Tienda {
     deEstaSemana(ahora = Date.now()) {
         const ultima = this.ultimaEntrega(ahora);
         if (ultima < 0 || ahora - ultima >= SEMANA_MS) return [];
-        return this.disponibles(ahora).filter(c => this.llegada(c) === ultima);
+        // Lo de los últimos siete días: una fecha especial a mitad de semana no tapa lo que llegó el lunes.
+        return this.disponibles(ahora).filter(c => ahora - this.llegada(c, ahora) < SEMANA_MS);
     }
     quedanPorLlegar(ahora = Date.now()) {
         return !this.todoDesbloqueado && CATALOGO.some(c => !c.noSeVende && this.llegada(c) > ahora);
