@@ -60,7 +60,7 @@ export function glifo(nombre, clase = "") {
 export function spriteCara(archivoOjo, archivoBoca, parpadeando = false, clase = "", opts = {}) {
     const pose = opts.pose || (archivoOjo === "ojo_dormida.png" ? "dormido" : "parado");
     const quien = opts.quien || Personaje.actual();
-    const capas = Personaje.capas(archivoOjo, archivoBoca, pose, quien);
+    const capas = (opts.sinRopa ? Personaje.capasBase : Personaje.capas)(archivoOjo, archivoBoca, pose, quien);
     const imgs = capas.map(c => {
         if (c.tipo === "cara") return `<img class="capa-ojos capa-cara cara-arriba" src="${arte(c.src)}" alt="" draggable="false" /><img class="capa-cara cara-abajo" src="${arte(c.src)}" alt="" draggable="false" />`;
         const cls = c.tipo === "cuerpo" ? "capa-cuerpo" : `capa-${c.tipo}`;
@@ -415,12 +415,12 @@ export function htmlAjustes(sonidoOn, lugaresOn = true, {fotos: fotos = 0, conVi
     return `\n    <div class="lista-journal aj">\n      <div class="aj-radio" aria-hidden="true">\n        <div class="aj-dial ${sonidoOn ? "on" : ""}"><span></span></div>\n        <div class="aj-bocina"></div>\n        <div class="aj-perillas"><i></i><b>BAOZI FM</b><i></i></div>\n      </div>\n      <div class="aj-lista">\n        ${llave("btn-ajuste-sonido", "sonido", "Sound", "Music and little noises", sonidoOn)}\n        ${llave("btn-ajuste-lugares", "lugares", "Places", "Draws the map of your day. Stays on this phone.", lugaresOn)}\n        ${llave("btn-ajuste-navidad", "arbolito", "Christmas", "Tree, lights, presents, nativity scene and carols, any day of the year.", navidad)}\n        ${recordatorios.soportado && !recordatorios.denegado ? llave("btn-ajuste-recordatorios", "campana", "Gentle reminders", "Up to twice a day, 9–11 am and 7–9 pm, while the app is still running in the background.", recordatorios.activo) : `<div class="aj-fila">${campana}<span class="aj-texto"><b>Gentle reminders</b><small>${recordatorios.denegado ? "Notifications are blocked in your device settings." : "Notifications are unavailable on this device."}</small></span></div>`}\n        <button class="aj-fila" id="btn-ver-tutorial" type="button">${icono("ayuda")}<span class="aj-texto"><b>How to play</b><small>See the first steps again</small></span><span class="aj-flecha">›</span></button>\n        <div class="aj-fila aj-backup">${icono("respaldo")}<span class="aj-texto"><b>Backup</b><small>Baozi lives only on this phone. To move to another one, save a backup file. ${conVideo ? "Includes your photos, clips and our video. Keep it private." : "Includes your photos and clips. Keep it private."}</small></span>\n          <span class="aj-botones"><button class="boton chico" id="btn-exportar-backup">Save backup</button><label class="boton chico">Restore<input type="file" id="input-importar-backup" hidden /></label></span></div>\n        <div class="aj-fila aj-backup aj-export-fotos">${icono("fotos")}<span class="aj-texto"><b>Export photos</b><small><span id="num-exportar-fotos">${fotos}</span> in Baozi's camera · <span id="num-pendientes-fotos">…</span> not yet exported</small><small id="estado-exportar-fotos" aria-live="polite">Export history stays on this device.</small></span><span class="aj-export-controles"><label><span class="solo-lector">Photos</span><select id="modo-exportar-fotos"><option value="pendientes">Not yet exported</option><option value="fecha">From a date</option><option value="todas">All photos</option></select></label><label id="fecha-exportar-fotos-label" hidden><span>From (inclusive)</span><input type="date" id="fecha-exportar-fotos" /></label><button class="boton chico" id="btn-guardar-fotos" type="button">Prepare photos</button></span></div>\n        <div id="mensaje-backup" class="mensaje-backup" aria-live="polite"></div>\n      </div>\n    </div>`;
 }
 
-function figuraPrimerPlano(ojo, boca, {clase: clase = "", extra: extra = "", pose: pose = "parado", capas2: capas2 = null} = {}) {
+function figuraPrimerPlano(ojo, boca, {clase: clase = "", extra: extra = "", pose: pose = "parado", capas2: capas2 = null, fondo = "", sinRopa = false} = {}) {
     const segunda = capas2 ? `<div class="pp-segunda">${spriteCara(capas2[0], capas2[1], false, "", {
-        pose: pose
+        pose, sinRopa
     })}</div>` : "";
-    return `\n    <div class="pp-figura ${clase}">\n      <div class="pp-primera">${spriteCara(ojo, boca, false, "", {
-        pose: pose
+    return `\n    <div class="pp-figura ${clase}">\n      ${fondo}\n      <div class="pp-primera">${spriteCara(ojo, boca, false, "", {
+        pose, sinRopa
     })}</div>\n      ${segunda}\n      ${extra}\n    </div>`;
 }
 
@@ -464,13 +464,18 @@ export function renderFeedback(container, titulo, opts = {}) {
     });
 }
 
+function utilCuidado(nombre) {
+    return `<img class="pp-util pp-util-${nombre}" src="${arte("cuidados/"+nombre+".png")}" alt="" draggable="false" />`;
+}
+
 export function renderFeedAccion(container, comidaSrc) {
-    const boca = HAY_BOCA_ABIERTA ? ARCHIVO_BOCA_ABIERTA : "boca_base_feliz.png";
+    const boca = HAY_BOCA_ABIERTA ? ARCHIVO_BOCA_ABIERTA : "boca_especial_hambriento.png";
     container.innerHTML = primerPlano({
-        variante: "pp-comer",
+        variante: "pp-comer pp-cuidado",
         figura: figuraPrimerPlano("ojo_base_energia_alta.png", boca, {
-            capas2: [ "ojo_especial_euforico.png", "boca_especial_euforico.png" ],
-            extra: `<img class="pp-comida" src="${arte(comidaSrc)}" alt="" draggable="false" /><span class="pp-miga m1"></span><span class="pp-miga m2"></span><span class="pp-miga m3"></span>`
+            pose: "sentado",
+            capas2: ["ojo_especial_euforico.png", "boca_base_feliz.png"],
+            extra: utilCuidado("bandeja") + `<img class="pp-comida" src="${arte(comidaSrc)}" alt="" draggable="false" /><span class="pp-miga m1"></span><span class="pp-miga m2"></span><span class="pp-miga m3"></span>`
         }),
         titulo: "Yum!",
         sub: NOMBRES_COMIDA[comidaSrc] || ""
@@ -479,28 +484,28 @@ export function renderFeedAccion(container, comidaSrc) {
 
 export function renderBeberAccion(container, bebidaSrc = "comida/bebida_agua.png") {
     container.innerHTML = primerPlano({
-        variante: "pp-beber",
-        figura: figuraPrimerPlano("ojo_base_energia_alta.png", HAY_BOCA_ABIERTA ? ARCHIVO_BOCA_ABIERTA : "boca_base_feliz.png", {
-            capas2: [ "ojo_especial_euforico.png", "boca_especial_euforico.png" ],
-            extra: `<img class="pp-comida pp-bebida" src="${arte(bebidaSrc)}" alt="" draggable="false" /><span class="pp-gota g1"></span><span class="pp-gota g2"></span>`
+        variante: "pp-beber pp-cuidado",
+        figura: figuraPrimerPlano("ojo_base_energia_baja.png", "boca_dormida.png", {
+            pose: "sentado",
+            capas2: ["ojo_especial_euforico.png", "boca_base_feliz.png"],
+            extra: utilCuidado("posavasos") + `<img class="pp-comida pp-bebida" src="${arte(bebidaSrc)}" alt="" draggable="false" />` + utilCuidado("destellos")
         }),
-        titulo: "Gulp gulp!",
+        titulo: "A little sip.",
         sub: NOMBRES_COMIDA[bebidaSrc] || ""
     });
 }
 
 export function renderCleanAccion(container) {
-    const burbujas = Array.from({
-        length: 9
-    }, (_, i) => `<span class="pp-burbuja" style="--i:${i}"></span>`).join("");
     container.innerHTML = primerPlano({
-        variante: "pp-limpiar",
-        figura: figuraPrimerPlano("ojo_base_energia_alta.png", "boca_base_feliz.png", {
-            capas2: [ "ojo_especial_euforico.png", "boca_especial_euforico.png" ],
-            extra: burbujas + `<span class="pp-brillo b1"></span><span class="pp-brillo b2"></span><span class="pp-brillo b3"></span>`
+        variante: "pp-limpiar pp-cuidado",
+        figura: figuraPrimerPlano("ojo_base_energia_baja.png", "boca_base_feliz.png", {
+            pose: "sentado",
+            sinRopa: true,
+            fondo: utilCuidado("tina-fondo"),
+            capas2: ["ojo_especial_euforico.png", "boca_especial_euforico.png"],
+            extra: utilCuidado("ondas") + utilCuidado("tina-frente") + utilCuidado("espuma") + utilCuidado("enjuague") + utilCuidado("toalla") + utilCuidado("destellos")
         }),
-        titulo: "Squeaky clean!",
-        sub: "Soap, bubbles, done."
+        titulo: "Squeaky clean!"
     });
 }
 

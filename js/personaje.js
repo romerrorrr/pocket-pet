@@ -227,7 +227,7 @@ export function capas(archivoOjo, archivoBoca, pose = "parado", quien = id) {
     return [ ...capasBase(archivoOjo, archivoBoca, pose, quien), ...capasDeRopa(puesta, quien, pose) ];
 }
 
-function capasBase(archivoOjo, archivoBoca, pose, quien) {
+export function capasBase(archivoOjo, archivoBoca, pose, quien) {
     if (quien === "mantou") {
         const cuerpo = pose === "parado" ? "mantou/cuerpo.png" : "mantou/cuerpo_sentado.png";
         return [ {
