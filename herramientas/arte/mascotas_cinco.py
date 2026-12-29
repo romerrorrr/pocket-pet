@@ -428,21 +428,180 @@ def clean(id,f,p,skin):
    if id=='conejo' and f==3:a.dot(x+2,ey+1,0)
  return a
 
+# Hand-pixelled profiles. Origin is the first filled pixel, before the 1 px rim.
+PROFILES={
+'alien':(2,1,"""
+..ggg..........ggg
+..gwg..........gag
+..ggg..........ggg
+....g..........g
+.....g..ggggggg
+......ggggggggggg
+....gggggggggggggg
+...gggggggggggggggg
+...gggggggggggggggg
+..gggggggg##gggggg##
+..ggggggg####ggggg##
+..ggggggg#ww##gggg#w
+..ggggggg#ww##gggg##
+...gggggg#####gggg##
+...ggggggg##w#gggg#
+....ggggggg###ggggg
+......gggggggggg## 
+........gggggggg
+.......ggggggggg
+......gggggggggggg
+.....gggsggggggg
+........ggggggg
+.......ggggggg
+......ggg..ggg"""),
+'nutria':(1,7,"""
+..............ggg....gg
+..............gsgggggggg
+.............ggggggggggg
+.............gggggggggggg
+............ggggggg##gggg
+............ggggggg##gggg
+............ggggggggcccc##
+.......gggggggggggccccccc
+.....gggggggggggggccccccc
+....ggggggggggggggcccccc
+...ggggggggggggggggccc
+..ggggggggggggggggggg
+.gggggggggggggggggggc
+gggggggggggggggggccc
+sssss..ggggcccccccc
+........ssssssssss"""),
+'conejo':(1,5,"""
+.............ggggggg
+...........ggggggggggg
+..........gggssgggggggg
+.........ggggssgggggggg
+.........ggggssggggggggg
+........gggggssgggg##ggg
+........gggggssgggg##ggg
+......gggggggssggggggccp
+.....ggggggggssgggppcccc
+....gggggggggssgggcccccc
+...ggggggggggssggggcccc
+...gggggggggssggggggg
+.ccggggggggssggggggcc
+cccggggggggggggggggcc
+cccgggggggggggggggcc
+.ccgggggggggggggccc
+....gggggggccccccc
+.....ssssssssssss"""),
+'buho':(1,4,"""
+........g..........g
+........gg..gggg..gg
+........gggggggggggg
+.......gggggggggggggg
+......ggggggggccccccc
+......gggggggcccccccc
+.....gggggggcc####ccc
+.....gggggggcc#w##ccc
+.....gggggggcc####ccaa
+.....gggggggcc####cca
+......gggggggccccccc
+......ggggggggccccc
+.....gggggggggggggg
+....ggssssssgggggcc
+...ggssssssssgggccc
+..ggsssggsssgggcccc
+.gggsssssssgggccgcc
+gggsssssssggggcccc
+.....ggggggggggcc
+.......sssssssss"""),
+'armadillo':(1,8,"""
+.................gg...gg
+................gppg.gpp
+................gppgggp
+.........gggggggggggggg
+.......gggsgggsggggggggg
+......gggsgggsgggggggggg
+.....gggsgggsgggggggg##gg
+....ggggsgggsgggggggg##ggg
+....ggggsgggsggggggggggccc##
+...gggggsgggsggggggggcccccc
+..gggggggsgggsggggggcccccc
+.ggggggggsgggsggggggcc
+gggssssgggsgggsgggg
+ss....cccccccccccc
+.......ssssssssss""")}
+def profile(id,f,p,skin):
+ from PIL import ImageFilter
+ a=Pix(WIDTH[id],p)
+ x0,y0,rows=PROFILES[id]; phase=f-6
+ for y,row in enumerate(rows.strip().splitlines(),y0):
+  for x,k in enumerate(row.rstrip(),x0):
+   if k!='.':a.dot(x,y,dict(g=2,s=1,c=4,p=6,w=5,a=6).get(k,0))
+ if id=='alien':
+  a.rect((4,9,23,17),(0,0,0,0))
+  a.ell((4,6,22,18),2,False)
+  a.rect((4,10,21,14),2)
+  a.poly([(9,10),(11,10),(14,13),(14,16),(11,15),(9,13)],0,False)
+  a.rect((10,11,11,12),5);a.dot(13,14,5)
+  a.rect((18,10,20,15),2);a.poly([(20,10),(21,11),(20,14),(18,15),(18,13)],0,False)
+  a.dot(20,11,5);a.dot(19,14,5);a.rect((20,15,21,15),2)
+  a.rect((16,16,17,16),0);a.rect((14,17,17,17),2)
+  a.rect((6,22,17,25),(0,0,0,0))
+  a.ell((8,20,15,23),2,False)
+  a.line([(10,22),(7,23+phase%2)],2,2)
+  a.rect((12,22,14,24),2);a.dot(11,24,2)
+  # relaxed trailing arm, never a walking cycle
+  dy=[0,-1,0,1][phase]
+  a.rect((5,19,9,21),(0,0,0,0))
+  a.line([(11,19),(6,20+dy),(5,20+dy)],2,2)
+  a.line([(10,21),(8,21+dy)],1)
+  if phase==2:a.dot(8,23,1);a.dot(7,23,2)
+  if skin=='cosmico':a.dot(10,8,7)
+ else:
+  back,front={'nutria':(8,18),'conejo':(6,16),'buho':(10,16),'armadillo':(7,17)}[id]
+  for foot,d in [(back,1),(front,-1)]:
+   x=foot+d*[-1,0,1,0][phase]
+   y=24-int(phase==(1 if d==1 else 3))
+   a.rect((x,22,x+2,y),6 if id=='buho' else 2)
+   a.dot(x+3,y,6 if id=='buho' else 2)
+  if id=='conejo':
+   a.ell((9-(phase%2),7,15,17+(phase%2)),2)
+   a.line([(12,9),(11,14),(11,15+phase%2)],1)
+   if skin=='moteado':a.ell((6,14,10,18),1,False)
+  if id=='nutria':
+   a.rect((1,19,4,20),(0,0,0,0));a.line([(1,20),(5,19)],1)
+   a.line([(19,15),(21,15)],1)
+   if phase%2:a.line([(1,19),(4,19)],2)
+  if id=='buho' and phase%2:a.line([(5,19),(9,18)],3)
+  if id=='armadillo' and phase%2:a.dot(2,20,2)
+ mask=a.im.getchannel('A')
+ rim=Image.new('RGBA',a.im.size,a.p[0]);from PIL import ImageChops
+ border=mask.copy()
+ for dx,dy in [(1,0),(-1,0),(0,1),(0,-1)]:
+  side=Image.new('L',mask.size);side.paste(mask,(dx,dy));border=ImageChops.lighter(border,side)
+ rim.putalpha(border)
+ rim.alpha_composite(a.im);a.im=rim
+ return a
+
+def meditate(f,p,skin):
+ a=clean('alien',2,p,skin)
+ a.rect((0,19,23,25),(0,0,0,0))
+ a.rect((7,19,16,22),0);a.rect((8,19,15,21),2)
+ a.ell((4,21,12,25),2);a.ell((11,21,19,25),2)
+ a.line([(7,22),(13,24),(16,24)],1)
+ for x in [4,16]:
+  a.ell((x,19,x+3,21),2);a.dot(x+1,19,3)
+ if f==5:a.dot(5,2,3);a.dot(18,2,7)
+ return a
+
 def main():
  for id,skins in PALETTES.items():
   for name,p in skins.items():
    w=WIDTH[id];sheet=Image.new('RGBA',(w*10,H))
    for f in range(10):
     p=('241e31',*p[1:])
-    a=clean(id,f,p,name) if f<4 or id=="armadillo" else FUN[id](f,p,name)
-    if f>=6 and id in ('nutria','conejo'):
-     x,y=(22,14) if id=='nutria' else (21,11)
-     a.rect((x,y,x+1,y+1),0)
-     a.rect((x,y+2,x+1,y+2),2 if id=='nutria' else 3)
-     if id=='conejo':
-      a.ell((14,6,25,18),2);a.ell((18,14,24,17),4,False)
-      a.rect((21,11,22,12),0);a.dot(24,15,6)
-      a.ell((11,6,16,18),2);a.line([(13,9),(13,16)],1)
+    if f>=6:a=profile(id,f,p,name)
+    elif f>=4 and id=='alien':a=meditate(f,p,name)
+    elif f>=4:a=FUN[id](f,p,name)
+    else:a=clean(id,f,p,name)
     if id=='buho' and f in (4,5):a.dot(12,23,3 if f==5 else 4)
     if f>=6:
      phase=f-6
