@@ -185,7 +185,10 @@ def buho(f,p,skin):
  if sleep:
   a.feet([(8,24),(14,24)],6);a.ell((4,13+(f==5),20,25),2);a.ell((6,15,18,23),4,False)
   a.ell((4,11,20,21),2);a.ell((6,13,12,19),4,False);a.ell((12,13,18,19),4,False)
-  a.line([(7,16),(9,17),(11,16)],0);a.line([(13,16),(15,17),(17,16)],0);a.poly([(11,16),(14,16),(12,19)],6,False)
+  # Both eyelids use the same pixel run, clear of the beak.
+  for x in (7,14):
+   a.dot(x,16,0);a.line([(x+1,17),(x+2,17)],0);a.dot(x+3,16,0)
+  a.line([(11,18),(13,18)],6);a.dot(12,19,6)
   if f==5:a.line([(10,23),(13,23)],3)
   return a
  if side:
@@ -428,40 +431,246 @@ def clean(id,f,p,skin):
    if id=='conejo' and f==3:a.dot(x+2,ey+1,0)
  return a
 
+# Hand-pixelled profiles. Origin is the first filled pixel, before the 1 px rim.
+# Fixed pixel clusters. The last row is the join with the moving feet.
+SIDE={
+'nutria':(1,8,"""
+..............###...##
+.............#sss###gs#
+.............#sggggggg#
+..............#gghhgggg#
+.............#gggggggggg#
+.............#ggggg##ggg#
+.............#ggggg##ccccc#
+......#######ggggggcccccc##
+....##hhhhhhggggggccccccc#
+...#gggggggggggggggcccc##
+...#gggggggggggggggscc#
+..#gggggggggggggggggc#
+.#gggssggggggggggggcc#
+#ggss##sccccccccccccs#
+.###...#ggg######ggg#"""),
+'conejo':(1,7,"""
+..............#######
+............##hhhhggg##
+...........#ggggggggggg#
+..........#gggggggggggg#
+..........#gssgggggggggg#
+..........#gssggggg##ggg#
+.........#ggssggggg##ggg#
+.....####gggssgggggggcccp#
+....#hhg#gggssggggppcccc#
+...#gggg#gggssggggccccc#
+.###gggg#gggssgggsscc##
+#cc#gggg#gggs#gggggsc#
+#cc#ggggg###gggggggcc#
+#cc#ggggggggggggggcc#
+.###sggggggccccccccs#
+....#sgggg######ggg#"""),
+'buho':(1,5,"""
+.......#...........#
+.......##..######.##
+.......#g##hhhhgg#g#
+.......#ggggggggggg#
+......#gggggggcccccc#
+......#ggggggcccccccc#
+.....#ggggggccc####cc#
+.....#ggggggcc##w###c#
+.....#ggggggcc######caa
+.....#ggggggccc####ca#
+......#ggggggccccccc#
+......#gggggggggccc#
+.....#ggssssggggggcc#
+....#ggsshhssgggccccc#
+...#ggssssssgggcccgcc#
+..#gssshhssgggccgccc#
+.#ssssssssggggccccc#
+..######ssggggggss#
+........##########"""),
+'armadillo':(1,8,"""
+.................##..##
+................#gg##gg#
+................#gp##gp#
+........#########gpggpg#
+......##hhshhhshsggggggg#
+.....#gggsgggsgggggggggg#
+....#gggsgggsgggggggg##gg#
+....#gggsgggsgggggggg##ggg#
+...#ggggsgggsggggggggggccc##
+...#ggggsgggsggggggggccccc##
+..#ggggggsgggsggggggcccc##
+.#ggssgggsgggsggggggcc##
+#sss##ssssssssssssss##
+.###..#scccccccccccs#
+.......#ggg######ggg#""")}
+def profile(id,f,p,skin):
+ t=f-6
+ if id=='alien':
+  # Preserve the plush head and antenna bases in a shallow three-quarter turn.
+  a=clean(id,2,p,skin)
+  a.rect((5,11,18,15),2)
+  a.rect((8,16,15,17),2)
+  for y,row in enumerate(['.##.......##','####.....###','#ww##...##w#','#####...####','.##w#...#w##','..###...###.'],10):
+   for x,k in enumerate(row,7):
+    if k!='.':a.dot(x,y,5 if k=='w' else 0)
+  a.rect((13,17,14,17),0)
+  a.rect((0,19,23,25),(0,0,0,0))
+  rows=['.....###gggggggg###','....#gggggggggggggg#','...#gggs#gggggg#sss#','....####ggggggg####','.......#ggggggg#','.......#ggg#ggg#','........###.###']
+  for y,row in enumerate(rows,19):
+   for x,k in enumerate(row):
+    if k!='.':a.dot(x,y,{'#':0,'g':2,'s':1}[k])
+  # Grounded steps; frame 6 is also the relaxed glide.
+  if t:
+   a.rect((6,23,17,25),(0,0,0,0))
+   for x,y in [[(7,23),(12,24)],[(6,24),(13,24)],[(8,24),(13,23)]][t-1]:
+    a.rect((x,23,x+4,y+1),0);a.rect((x+1,23,x+3,y),2)
+  if t==1:a.line([(5,20),(6,20)],3)
+  if t==2:a.rect((3,20,4,21),0);a.line([(4,20),(6,20)],3)
+  if t==3:a.line([(4,21),(5,21)],3)
+  if skin=='cosmico':a.dot(11,7,7)
+  return a
+ a=Pix(WIDTH[id],p)
+ x0,y0,rows=SIDE[id]
+ for y,row in enumerate(rows.strip().splitlines(),y0):
+  for x,k in enumerate(row,x0):
+   if k!='.':a.dot(x,y,dict(g=2,s=1,c=4,p=6,w=5,a=6,h=3).get(k,0))
+ if id=='conejo':
+  a.line([(15,10),(15,17),(14,18),(12,19)],1);a.line([(16,12),(16,15)],2)
+  if skin=='moteado':a.ell((5,16,9,20),1,False)
+  if skin=='lunar':a.dot(18,9,7)
+ if id=='nutria':
+  a.line([(19,16),(21,16)],1)
+  a.rect((0,13,5,24),(0,0,0,0))
+  for y,row in enumerate(['.##',' #g#','#hg#','#gg#..##','#gg#.#gg','#sgg#ggg','.#sggggg','..#ssggg','...#####'],14):
+   for x,k in enumerate(row.strip(),0):
+    if k!='.':a.dot(x,y,{'#':0,'s':1,'h':3,'g':2}[k])
+  a.dot(0,15,0);a.dot(1,15,2);a.dot(2,15,2);a.dot(3,15,0)
+  a.line([(18,10),(20,10)],3)
+  a.line([(15,16),(17,18),(20,18)],1)
+  if skin=='perla':a.dot(18,20,7)
+ if id=='armadillo':
+  a.ell((4,8,21,22),2)
+  for x in [10,14,18]:
+   a.line([(x,10),(x-2,13),(x-2,17),(x,20)],1)
+   a.line([(x+1,10),(x-1,13),(x-1,15)],3)
+  a.line([(7,19),(10,20),(17,20),(20,18)],1)
+  if skin=='dorado':a.line([(12,13),(13,13)],7)
+ # Feet alternate on the same baseline. Only the paws move.
+ l,r={'nutria':(9,18),'conejo':(7,17),'armadillo':(9,18),'buho':(10,16)}[id]
+ for j,u in enumerate([l,r]):
+  dt=(t+2*j)%4
+  x=u+[-1,0,1,0][dt];y=24-(dt==1)
+  shade=6 if id=='buho' else 2
+  if id=='buho':
+   a.rect((x-1,23,x+2,y+1),0);a.rect((x,23,x+1,y),6)
+   continue
+  a.rect((x-1,23,x+3,y+1),0)
+  a.rect((x,23,x+2,y),shade)
+  if id=='conejo' and not j:
+   a.ell((4,16,12,24),2);a.line([(5,20),(6,18),(9,17)],3)
+   a.rect((x-1,y,x+4,y+1),0);a.rect((x,y,x+3,y),4)
+  if id=='nutria' and dt!=1:a.line([(x,24),(x+2,24)],1)
+  if id=='armadillo':a.line([(x,23),(x+2,23)],1)
+ if id in ('armadillo','nutria'):
+  a.rect((10,21,18,22),4)
+  a.line([(11,23),(18,23)],0)
+  for x,dt in [(l,t),(r,(t+2)%4)]:
+   x+=[-1,0,1,0][dt];a.rect((x,23,x+2,23),1 if id=="armadillo" else 2)
+  a.line([(12,22),(16,22)],1)
+ return a
+
+def meditate(f,p,skin):
+ a=clean('alien',2,p,skin)
+ a.rect((0,19,23,25),(0,0,0,0))
+ a.rect((7,19,16,22),0);a.rect((8,19,15,21),2)
+ a.ell((4,21,12,25),2);a.ell((11,21,19,25),2)
+ a.line([(7,22),(13,24),(16,24)],1)
+ for x in [4,16]:
+  a.ell((x,19,x+3,21),2);a.dot(x+1,19,3)
+ if f==5:a.dot(5,2,3);a.dot(18,2,7)
+ return a
+
+# Colour breaks use the same source pixels as fur; keep eyes and outlines intact.
+VARIANTS={
+ 'alien': ['b789dc 765296 e7bbf7 ffdaa2','f38b73 b64753 ffb286 fff3bd','66c9d2 39788f acf1e1 fff9dd','ecce50 b17f38 f9ea90 fff7c2','5359a0 353974 858bd3 b4fbea'],
+ 'nutria':['694034 402639 96644b ffd9a5','e3a039 99501f f9c864 fff0ba','587480 344253 89b3b2 d9f1e1','f6dfb5 c28153 fff3d4 fff7e7','fff0d5 b84a34 fffafa fff9e9'],
+ 'conejo':['da7142 8f3e35 f5a366 ffe1a0','f1dbbc 53344a fff3da fff6e2','f2f2fb 93abd0 ffffff e0f3fe','f9f2dc 424052 fffff8 fff6ec','ffced8 ce5479 fff8ea fff5db'],
+ 'buho':['cd8c55 80503f ffd88e fff4d7','e4edf2 617895 ffffff fffff6','b64838 662a34 ed7947 ffcc8b','594377 342e56 bc76a2 f4ab88','185655 183947 47ad85 fce6a3'],
+ 'armadillo':['dca858 996044 f7da88 fde5bd','bd583f 743337 f99252 f6c591','445276 2c324a 738eb8 c4cceb','eddcbb 936046 fff9e5 d18861','e5a73b 955528 fff09c 83d6af']}
+for species,variants in VARIANTS.items():
+ for key,values in zip(list(PALETTES[species])[1:],variants):
+  b,d,h,c=values.split();q=PALETTES[species][key]
+  PALETTES[species][key]=(q[0],d,b,h,c,'fffbed',*(['a83458','df6a87'] if key=='lunar' else q[6:]))
+
+def markings(a,id,skin,f):
+ side=f>=6; sleep=4<=f<=5
+ def mark(x,y,color,rx=0,ry=0):
+  for u in range(x-rx,x+rx+1):
+   for v in range(y-ry,y+ry+1):
+    if not (0<=u<a.im.width and 0<=v<a.im.height):continue
+    pix=a.im.getpixel((u,v))
+    if pix[3] and bytes(pix[:3]).hex() in [s[1:] for s in a.p[1:4]]:a.dot(u,v,'#'+color)
+ if id=='alien':
+  if skin=='cosmico':
+   for x,y in [(5,2),(18,2)]:mark(x,y,'76f2cf',1,1)
+   for x,y in [(11,7),(10,8),(11,8),(12,8),(11,9),(6,9),(16,7),(9,20),(14,22)]:mark(x,y,'ffdf79' if x==11 else 'a0ffe0')
+   for x in range(9,16):mark(x,19,'63cbbc')
+  if skin=='limon':
+   for x in (8,15):mark(x,8,'e68d33',1,0)
+  if skin=='luna':
+   for x in (5,18):mark(x,2,'fff2b7',1,1)
+ if id=='nutria':
+  if skin=='perla':
+   # Kohaku patches with a sumi accent on the flank.
+   for x,y,r in ([(11,19,2),(20,15,1)] if sleep else [(18,11,2),(9,18,2),(3,19,1)] if side else [(13,7,2),(8,16,2),(21,10,1)]):
+    mark(x,y,'ed5d39',r,r-1);mark(x+1,y+1,'ed5d39',r-1,r-1)
+   x,y=(8,20) if sleep else (14,18) if side else (19,19)
+   mark(x,y,'36334a',1,1)
+  elif skin in ['crema','miel','plata']:
+   for x,y in ([(11,18),(15,18)] if sleep else [(9,17),(13,17)] if side else [(11,7),(16,7)]):mark(x,y,a.p[3][1:],1,0)
+ if id=='conejo':
+  if skin in ('moca','moteado','lunar','nube'):
+   ears=[(13,16)] if sleep else [(13,14)] if side else [(5,10),(21,10)]
+   for x,y in ears:
+    if skin=='lunar':
+     for dx,dy in [(0,-1),(-1,0),(1,0),(0,1)]:mark(x+dx,y+dy,'f88ca0')
+     mark(x,y,'ffdb68')
+    elif skin!='nube':mark(x,y,a.p[1][1:],2,3)
+   if skin=='lunar':
+    for x,y in ([(10,20)] if sleep else [(8,19)] if side else [(12,7),(14,7),(13,8)]):mark(x,y,'e66a8c')
+   if skin=='moteado':mark(8,19,'424052',1,1)
+ if id=='buho':
+  if skin in ('estelar','ocaso','nieve','rojizo'):
+   accent={'estelar':'ebbd55','ocaso':'e97c71','nieve':'7899bc','rojizo':'f2a44e'}[skin]
+   for x,y in ([(9,12),(15,12)] if sleep else [(9,19),(6,20),(12,18),(16,8)] if side else [(6,6),(7,7),(8,8),(17,6),(16,7),(15,8),(5,19),(18,19)]):
+    mark(x,y,accent)
+   if skin=='estelar':
+    for x,y in ([(12,12)] if sleep else [(10,19)] if side else [(5,18),(18,18)]):
+     mark(x,y,'46cbaa',1,1);mark(x,y,'ffdf71')
+ if id=='armadillo':
+  if skin in ('dorado','cobre','pizarra','marfil'):
+   for x in (10,14,18):
+    for y in range(11,21):
+     u=x-2 if 13<=y<=18 else x-1
+     mark(u,y,{'dorado':'fff0a0','cobre':'67b292','pizarra':'93bfd6','marfil':'ad5441'}[skin])
+     if skin=='dorado' and y in (14,15,16):mark(u+2,y,'178579')
+
 def main():
  for id,skins in PALETTES.items():
   for name,p in skins.items():
    w=WIDTH[id];sheet=Image.new('RGBA',(w*10,H))
    for f in range(10):
     p=('241e31',*p[1:])
-    a=clean(id,f,p,name) if f<4 or id=="armadillo" else FUN[id](f,p,name)
-    if f>=6 and id in ('nutria','conejo'):
-     x,y=(22,14) if id=='nutria' else (21,11)
-     a.rect((x,y,x+1,y+1),0)
-     a.rect((x,y+2,x+1,y+2),2 if id=='nutria' else 3)
-     if id=='conejo':
-      a.ell((14,6,25,18),2);a.ell((18,14,24,17),4,False)
-      a.rect((21,11,22,12),0);a.dot(24,15,6)
-      a.ell((11,6,16,18),2);a.line([(13,9),(13,16)],1)
+    if f>=6:a=profile(id,f,p,name)
+    elif f>=4 and id=='alien':a=meditate(f,p,name)
+    elif f>=4:a=FUN[id](f,p,name)
+    else:a=clean(id,f,p,name)
     if id=='buho' and f in (4,5):a.dot(12,23,3 if f==5 else 4)
-    if f>=6:
-     phase=f-6
-     # Alternate the weight-bearing foot, keeping both feet inside the strip.
-     if id in ('nutria','conejo','armadillo','buho'):
-      rear,front={'nutria':(7,18),'conejo':(6,16),'armadillo':(6,17),'buho':(8,15)}[id]
-      a.rect((0,24,w-1,25),(0,0,0,0))
-      for x,d in [(rear,1),(front,-1)]:
-       x+=d*[-2,0,2,0][phase]
-       y=24-int(phase==(1 if d==1 else 3))
-       a.rect((x,21 if id=="armadillo" else y-1,x+4,y+1),0);a.rect((x+1,21 if id=="armadillo" else y-1,x+3,y),6 if id=='buho' else 1)
-     if id=='conejo' and phase in (0,2):
-      a.ell((9,7,15,15),2);a.line([(11,13),(14,9)],1)
-     if id=='nutria' and phase in (1,3):
-      a.rect((0,12,4,17),(0,0,0,0));a.poly([(1,17),(5,17),(7,20),(4,21),(1,19)],1)
     if id=='buho' and f==3:
      for x,d in [(5,-1),(18,1)]:
       a.poly([(x,18),(x+4*d,12),(x+5*d,12),(x+5*d,18),(x+3*d,21),(x,21)],1)
       a.line([(x+4*d,15),(x+2*d,18)],2)
+    markings(a,id,name,f)
     sheet.paste(a.im,(w*f,0))
    sheet.save(OUT/f'p_{id}_{name}.png',optimize=True)
   base=next(iter(skins));Image.open(OUT/f'p_{id}_{base}.png').crop((0,0,WIDTH[id],H)).save(OUT/f'{id}_sentado.png',optimize=True)

@@ -1,4 +1,4 @@
-import { MASCOTAS, COSITAS, NOMBRE_COSITA, PRECIO_PIEL, ANCLAS, tira, cuadroPiel, vistaMascota } from "./mascotas.js";
+import { haloAlien, alturaAlien, MASCOTAS, COSITAS, NOMBRE_COSITA, PRECIO_PIEL, ANCLAS, tira, cuadroPiel, vistaMascota } from "./mascotas.js";
 
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({
     "&": "&amp;",
@@ -267,7 +267,10 @@ export function abrirMascota(o) {
             P.t = 0;
         }
     }
+    let vuelo = 0;
+    const perfilFijo = () => ["alien","nutria","conejo","buho","armadillo"].includes(id);
     function aspecto() {
+        if (id === "alien" && (P.pose === "pie" || P.pose === "salto" || vuelo > K && ["camina", "corre"].includes(P.pose))) return { n: 6 };
         const pasos = id === "serpiente" ? 6 : 4, vaiven = ms => Math.floor(P.t * 1e3 / ms);
         const anda = z => 6 + (Math.floor(P.paso / z * pasos) % pasos + pasos) % pasos;
         switch (P.pose) {
@@ -281,7 +284,7 @@ export function abrirMascota(o) {
                 const f = (P.paso / D.zancada[1] % 1 + 1) % 1;
                 return {
                     n: anda(D.zancada[1]),
-                    inc: Math.round(Math.sin(f * Math.PI * 2) * 1.2),
+                    inc: perfilFijo() ? 0 : Math.round(Math.sin(f * Math.PI * 2) * 1.2),
                     baja: id === "serpiente" ? 0 : f < .5 ? -1 : 0
                 };
             }
@@ -292,10 +295,7 @@ export function abrirMascota(o) {
             };
 
           case "salto":
-            if (["alien","nutria","conejo","buho","armadillo"].includes(id)) {
-                if (id === "buho" && P.cuadro) return { n: vaiven(125) % 2 ? 3 : 1 };
-                return { n: [7,6,8][P.cuadro], baja: P.cuadro ? 0 : 1, inc: [0,-1,1][P.cuadro] };
-            }
+            if (perfilFijo()) return { n: [7,6,8][P.cuadro] };
             return P.cuadro === 0 ? {
                 n: 7,
                 baja: 2,
@@ -309,6 +309,7 @@ export function abrirMascota(o) {
             };
 
           case "come":
+            if (perfilFijo()) return { n: id === "alien" ? 6 : 7, baja: [0,-1,0,0,-1][P.cuadro] };
             return {
                 n: 7,
                 inc: Math.round([ 3, 6, 5, 3, 6 ][P.cuadro] * (id === "serpiente" ? .6 : 1))
@@ -366,7 +367,7 @@ export function abrirMascota(o) {
     const doblez = (x, w, inc) => Math.round(inc * lim((x / w - .42) / .58, 0, 1));
     function ancla(j, s = aspecto()) {
         const a = ANCLAS[id][s.n], w = D.w, d = doblez(a[j] + w / 2, w, s.inc || 0) + (s.baja || 0);
-        return [ P.x + a[j] * K * P.dir, SUELO - P.alt - (a[j + 1] - d) * K ];
+        return [ P.x + a[j] * K * P.dir, SUELO - P.alt - vuelo - (a[j + 1] - d) * K ];
     }
     const bocaComiendo = () => ANCLAS[id][7][0] * K - 2;
     function* espera(s, pose) {
@@ -407,7 +408,7 @@ export function abrirMascota(o) {
             P.x += s * m;
             P.paso += m;
             pon(Math.abs(P.v) > 66 ? "corre" : "camina");
-            if (P.pose === "corre" && Math.random() < dt * 9) mota("polvo", P.x - P.dir * 22, SUELO - 1, {
+            if (id !== "alien" && P.pose === "corre" && Math.random() < dt * 9) mota("polvo", P.x - P.dir * 22, SUELO - 1, {
                 vx: -P.dir * 9,
                 vy: -7,
                 dura: .45
@@ -437,7 +438,7 @@ export function abrirMascota(o) {
         P.vy = 0;
         P.alt = base;
         P.cuadro = 0;
-        for (let i = 0; i < 4 && !base; i++) mota("polvo", P.x + az(-14, 14), SUELO - 1, {
+        for (let i = 0; i < 4 && !base && id !== "alien"; i++) mota("polvo", P.x + az(-14, 14), SUELO - 1, {
             vx: az(-14, 14),
             vy: -8,
             dura: .4
@@ -824,7 +825,7 @@ export function abrirMascota(o) {
         yield* contento(1.8, 5);
         descansa();
     }
-    const enCuerpo = p => Math.abs(p.x - P.x) < D.w + 8 && p.y > SUELO - P.alt - 56 && p.y < SUELO - P.alt + 6;
+    const enCuerpo = p => Math.abs(p.x - P.x) < D.w + 8 && p.y > SUELO - P.alt - vuelo - 56 && p.y < SUELO - P.alt + 6;
     function frotar(p, dist) {
         if (!tina || !tina.lista || enjuaga || !enCuerpo({
             x: p.x,
@@ -1027,7 +1028,13 @@ export function abrirMascota(o) {
             }
         }
         if (f.alt >= 0) sombra(f.x, 7, .22);
-        c.drawImage(mordida, Math.round(f.x - 8), Math.round(SUELO - f.alt - 13));
+        let x = f.x, y = SUELO - f.alt - 5;
+        if (P.pose === "come" && perfilFijo()) {
+            const [bx, by] = ancla(0), u = Math.min(1, P.t / .14);
+            x += (bx + P.dir * (6 - (f.bocados || 0) * 3) - x) * u;
+            y += (by + 3 - y) * u;
+        }
+        c.drawImage(mordida, Math.round(x - 8), Math.round(y - 8));
     }
     function espumita(x, y, r) {
         r = Math.max(1, Math.round(r));
@@ -1065,9 +1072,10 @@ export function abrirMascota(o) {
         const s = aspecto(), sp = cuadroLuz(s.n), w = D.w;
         if (!tina || !tina.lista) sombra(P.x, Math.max(8, w * .84 - P.alt * .12), Math.max(.12, .3 - P.alt * .0022));
         if (!sp) return;
+        if (id === "alien" && !tina) haloAlien(c, P.x, SUELO, K, (vuelo + (P.pose === "levita" ? P.alt : 0)) / K, reloj * 1000);
         const h = sp.height, x0 = -Math.floor(w / 2) * K, inc = s.inc || 0, baja = s.baja || 0, aire = P.alt > 0 && !tina;
         c.save();
-        c.translate(Math.round(P.x + P.giro), Math.round(SUELO + 1 - P.alt));
+        c.translate(Math.round(P.x + P.giro), Math.round(SUELO + 1 - P.alt - vuelo));
         c.scale(P.dir, 1);
         if (s.rot) {
             const m = ANCLAS[id][s.n][3] * K / 2;
@@ -1277,6 +1285,9 @@ export function abrirMascota(o) {
     }
     function tic(dt) {
         reloj += dt;
+        const objetivo = id === "alien" && !tina && P.pose !== "come" ? K * alturaAlien(reloj * 1000, P.pose === "duerme") : 0;
+        if (id !== "alien" || tina) vuelo = 0;
+        vuelo += (objetivo - vuelo) * (1 - Math.exp(-dt * 12));
         P.t += dt;
         P.parpadeo -= dt;
         if (P.parpadeo < 0) P.parpadeo = az(2.4, 5);

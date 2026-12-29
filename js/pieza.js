@@ -1,6 +1,6 @@
 import { CUARTOS_2027 } from "./cuartos2027.js";
 import { luzCuarto, LUCES_DECORACION, LUCES_FIJAS, colorDeFoco, pulsoDeLuz, luzDePersonaje, tenirPersonaje } from "./iluminacion.js";
-import { MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
+import { haloAlien, alturaAlien, MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
 
 import { crearFiestaPieza, PESEBRE, REGALOS } from "./fiesta_pieza.js";
 
@@ -2288,7 +2288,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             masX.drawImage(sp, 0, 0);
             masX.globalCompositeOperation = "source-over";
         }
-        const y0 = PIE_MASCOTA - (sh - 1) + offsetGolpe("mascota", ahora);
+        const vuelo = mas.id === "alien" ? Math.round(alturaAlien(ahora, mas.pose === "dormida")) : 0;
+        if (vuelo) haloAlien(m, x, PIE_MASCOTA, 1, vuelo, ahora);
+        const y0 = PIE_MASCOTA - vuelo - (sh - 1) + offsetGolpe("mascota", ahora);
         m.save();
         m.translate(x, 0);
         m.scale(mas.dir < 0 ? -1 : 1, 1);
@@ -2296,7 +2298,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m.restore();
         if (b) {
             const mitad = Math.max(12, Math.ceil(sw / 2) + 1);
-            b.caja = [ x - mitad, PIE_MASCOTA - 22, x + mitad, PIE_MASCOTA + 2 ];
+            b.caja = [ x - mitad, PIE_MASCOTA - (vuelo ? sh + vuelo : 22), x + mitad, PIE_MASCOTA + 2 ];
             const [x0, yA, x1, yB] = b.caja;
             b.el.style.left = `${T.ox + x0 * T.s}px`;
             b.el.style.top = `${T.oy + yA * T.s}px`;
@@ -2307,7 +2309,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             const t = (ahora / 900 + k * .37) % 1, h = Math.floor(ahora / 900 + k * .37) * 7 + k * 5;
             if (t < .5) {
                 m.fillStyle = "rgba(255,246,196,.95)";
-                m.fillRect(x - 11 + h % 23, PIE_MASCOTA - 4 - h * 3 % 17, 1, 1);
+                m.fillRect(x - 11 + h % 23, PIE_MASCOTA - vuelo - 4 - h * 3 % 17, 1, 1);
             }
         }
         const chip = botones.mascota.chip;
@@ -2316,13 +2318,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (chip.hidden === !!ve) chip.hidden = !ve;
             if (ve) {
                 chip.style.left = `${Math.max(70, Math.min(vw - 70, T.ox + x * T.s))}px`;
-                chip.style.top = `${T.oy + (PIE_MASCOTA - sh - 9) * T.s}px`;
+                chip.style.top = `${T.oy + (PIE_MASCOTA - vuelo - sh - 9) * T.s}px`;
             }
         }
         if (mas.corazon && ahora - mas.corazon < 1600) {
             const t = (ahora - mas.corazon) / 1600;
             const hx = x - 3;
-            const hy = Math.round(PIE_MASCOTA - 30 - t * 10) - (e.mascotaCuidar ? 9 : 0);
+            const hy = Math.round(PIE_MASCOTA - vuelo - 30 - t * 10) - (e.mascotaCuidar ? 9 : 0);
             CORAZON_NUBE.forEach((fila, j) => {
                 for (let i = 0; i < fila.length; i++) {
                     if (fila[i] === "0") continue;

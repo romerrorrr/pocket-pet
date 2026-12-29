@@ -74,7 +74,7 @@ export const MASCOTAS = {
         vara: "perla",
         truco: "levitar",
         trucoNombre: "Levitation",
-        pieles: [ T("verde", "Green"), T("lavanda", "Lavender"), T("durazno", "Peach"), T("luna", "Moon blue"), T("limon", "Lemon"), T("cosmico", "Cosmic") ]
+        pieles: [ T("verde", "Green"), T("lavanda", "Lavender"), T("durazno", "Peach"), T("luna", "Moon blue"), T("limon", "Lemon"), T("cosmico", "Aurora") ]
     },
     nutria: {
         zancada: [22, 36],
@@ -86,7 +86,7 @@ export const MASCOTAS = {
         vara: "pluma",
         truco: "malabares",
         trucoNombre: "Pebble juggling",
-        pieles: [ T("rio", "River"), T("cacao", "Cocoa"), T("miel", "Honey"), T("plata", "Silver"), T("crema", "Cream"), T("perla", "Pearl") ]
+        pieles: [ T("rio", "River"), T("cacao", "Cocoa"), T("miel", "Honey"), T("plata", "Silver"), T("crema", "Cream"), T("perla", "Koi") ]
     },
     conejo: {
         zancada: [18, 32],
@@ -98,7 +98,7 @@ export const MASCOTAS = {
         vara: "mariposa",
         truco: "saltitos",
         trucoNombre: "Happy hops",
-        pieles: [ T("crema", "Cream"), T("canela", "Cinnamon"), T("moca", "Mocha"), T("nube", "Cloud"), T("moteado", "Spotted"), T("lunar", "Moon") ]
+        pieles: [ T("crema", "Cream"), T("canela", "Cinnamon"), T("moca", "Mocha"), T("nube", "Cloud"), T("moteado", "Spotted"), T("lunar", "Sakura") ]
     },
     buho: {
         zancada: [15, 26],
@@ -110,7 +110,7 @@ export const MASCOTAS = {
         vara: "pluma",
         truco: "aleteo",
         trucoNombre: "Wing flutter",
-        pieles: [ T("bosque", "Woodland"), T("lechuz", "Barn owl"), T("nieve", "Snow"), T("rojizo", "Russet"), T("ocaso", "Twilight"), T("estelar", "Starlight") ]
+        pieles: [ T("bosque", "Woodland"), T("lechuz", "Barn owl"), T("nieve", "Snow"), T("rojizo", "Russet"), T("ocaso", "Twilight"), T("estelar", "Peacock") ]
     },
     armadillo: {
         zancada: [20, 32],
@@ -122,7 +122,7 @@ export const MASCOTAS = {
         vara: "mariposa",
         truco: "enrollar",
         trucoNombre: "Shell roll",
-        pieles: [ T("tierra", "Earth"), T("arena", "Sand"), T("cobre", "Copper"), T("pizarra", "Slate"), T("marfil", "Ivory"), T("dorado", "Gold") ]
+        pieles: [ T("tierra", "Earth"), T("arena", "Sand"), T("cobre", "Copper"), T("pizarra", "Slate"), T("marfil", "Ivory"), T("dorado", "El Dorado") ]
     }
 };
 
@@ -290,11 +290,11 @@ export const ANCLAS = {
     serpiente: [ [ 8, 16, 2, 20 ], [ 8, 17, 2, 21 ], [ 8, 16, 2, 20 ], [ 10, 15, 2, 20 ], [ 10, 11, 2, 14 ], [ 10, 11, 2, 14 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ] ],
     panda: [ [ 0, 9, -1, 22 ], [ 0, 8, -1, 21 ], [ 0, 9, -1, 22 ], [ 0, 9, -1, 22 ], [ 2, 0, 1, 13 ], [ 2, 0, 1, 13 ], [ 12, 11, 5, 19 ], [ 12, 10, 5, 18 ], [ 12, 11, 5, 19 ], [ 12, 10, 5, 18 ] ],
     dragon: [ [ -2, 9, -3, 25 ], [ -2, 8, -3, 24 ], [ -2, 9, -3, 25 ], [ -2, 9, -3, 25 ], [ 3, -3, 2, 13 ], [ 1, -3, 0, 13 ], [ 15, 12, 5, 22 ], [ 15, 11, 5, 21 ], [ 15, 12, 5, 22 ], [ 15, 11, 5, 21 ] ],
-    alien: [[0, 11, 0, 21], [0, 11, 0, 21], [0, 11, 0, 21], [0, 11, 0, 21], [8, 5, 5, 13], [8, 5, 5, 13], [9, 10, 3, 21], [9, 10, 3, 21], [9, 10, 3, 21], [9, 10, 3, 21]],
-    nutria: [[-1, 12, 0, 21], [-1, 12, 0, 21], [-1, 12, 0, 21], [-1, 12, 0, 21], [11, 5, 7, 13], [11, 5, 7, 13], [12, 8, 6, 15], [12, 8, 6, 15], [12, 8, 6, 15], [12, 8, 6, 15]],
-    conejo: [[-1, 13, 0, 22], [-1, 13, 0, 22], [-1, 13, 0, 22], [-1, 13, 0, 22], [11, 5, 8, 13], [11, 5, 8, 13], [11, 11, 6, 20], [11, 11, 6, 20], [11, 11, 6, 20], [11, 11, 6, 20]],
-    buho: [[0, 12, 0, 23], [0, 12, 0, 23], [0, 12, 0, 23], [0, 12, 0, 23], [0, 8, 0, 15], [0, 8, 0, 15], [10, 13, 4, 22], [10, 13, 4, 22], [10, 13, 4, 22], [10, 13, 4, 22]],
-    armadillo: [[13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [8, 5, 5, 14], [8, 5, 5, 14], [13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21]]
+    alien: [[0, 9, 0, 25], [0, 9, 0, 25], [0, 9, 0, 25], [0, 9, 0, 25], [0, 9, 0, 25], [0, 9, 0, 25], [2, 9, 1, 25], [2, 9, 1, 25], [2, 9, 1, 25], [2, 9, 1, 25]],
+    nutria: [[-1, 12, 0, 21], [-1, 12, 0, 21], [-1, 12, 0, 21], [-1, 12, 0, 21], [11, 5, 7, 13], [11, 5, 7, 13], [12, 11, 6, 18], [12, 11, 6, 18], [12, 11, 6, 18], [12, 11, 6, 18]],
+    conejo: [[-1, 13, 0, 22], [-1, 13, 0, 22], [-1, 13, 0, 22], [-1, 13, 0, 22], [11, 5, 8, 13], [11, 5, 8, 13], [12, 12, 5, 19], [12, 12, 5, 19], [12, 12, 5, 19], [12, 12, 5, 19]],
+    buho: [[0, 12, 0, 23], [0, 12, 0, 23], [0, 12, 0, 23], [0, 12, 0, 23], [0, 8, 0, 15], [0, 8, 0, 15], [11, 13, 3, 21], [11, 13, 3, 21], [11, 13, 3, 21], [11, 13, 3, 21]],
+    armadillo: [[13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [8, 5, 5, 14], [8, 5, 5, 14], [12, 9, 6, 18], [12, 9, 6, 18], [12, 9, 6, 18], [12, 9, 6, 18]]
 };
 
 const tiras = new Map, cuadros = new Map;
@@ -311,10 +311,37 @@ export function tira(id, piel) {
     return tiras.get(k);
 }
 
+// Logical pixels above the ground. Keep the shadow on the floor.
+export function alturaAlien(ms, sleeping) {
+    if (sleeping) return 5 + Math.sin(ms * 2 * Math.PI / 3800) * 1.25;
+    // Six seconds grounded, then a gentle takeoff, glide and landing.
+    const phase = ms % 14000;
+    const u = Math.max(0, Math.min(1, (phase - 6000) / 850, (14000 - phase) / 850));
+    return u * u * (3 - 2 * u) * (5 + Math.sin(ms * 2 * Math.PI / 2400));
+}
+
+export function haloAlien(ctx, x, y, k, height, ms) {
+    if (height < 2) return;
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, (height - 2) / 2);
+    const dot = (dx, dy, width, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x) + dx * k, Math.round(y) + dy * k, width * k, k);
+    };
+    const mint = "#9eeed6";
+    dot(-4, -1, 8, mint);
+    dot(-6, 0, 2, mint);
+    dot(4, 0, 2, mint);
+    dot(-4, 1, 8, mint);
+    dot(Math.round(Math.sin(ms / 530) * 3) - 1, 1, 2, "#f3ffdf");
+    ctx.restore();
+}
+
 export function cuadroDe(id, pose, ahora = 0) {
     const alt = ms => Math.floor(ahora / ms) % 2;
     switch (pose) {
       case "camina":
+        if (id === "alien" && alturaAlien(ahora, false) > 1) return 6;
         return 6 + (id === "serpiente" ? Math.floor(ahora / 120) % 6 : Math.floor(ahora / (id === "perro" ? 120 : 150)) % 4);
 
       case "duerme":
