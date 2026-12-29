@@ -872,6 +872,7 @@ function arrancar() {
         cargarPesca(guardado.extras && guardado.extras.pesca);
         cargarMudanza(guardado.extras && guardado.extras.mudanza);
         cargarAmigos(guardado.extras && guardado.extras.amigos);
+        tienda.recuerdoDelHilo(pescaReg.libro, amigos.decoraciones());
         jardin = Jardin.desdeObjeto(guardado.extras && guardado.extras.jardin);
         estiloCuaderno = limpiarCuaderno(guardado.extras && guardado.extras.cuaderno);
         palabras = Palabras.desdeObjeto(guardado.extras && guardado.extras.palabras);
@@ -6365,6 +6366,7 @@ function terminarPesca(r = {}) {
     const buenos = peces.filter(id => !esBasura(pezPorId(id)));
     const nuevos = [ ...new Set(peces) ].filter(id => !pescaReg.libro[id]);
     for (const id of peces) pescaReg.libro[id] = (pescaReg.libro[id] || 0) + 1;
+    if (peces.includes("hilo_rojo")) tienda.recuerdoDelHilo(pescaReg.libro, amigos.decoraciones());
     for (const c of capturas) if (c.cm && c.cm > (pescaReg.grande[c.id] || 0)) pescaReg.grande[c.id] = c.cm;
     if (tienda.tiene("pecera")) {
         for (const id of peces) if (PECES_DE_PECERA.has(id)) pescaReg.pecera = [ ...pescaReg.pecera, id ].slice(-4);

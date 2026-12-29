@@ -822,6 +822,15 @@ export const CATALOGO = [ {
     stickers: [ "fuego", "brindis" ],
     texto: "Fireworks and a toast. Cheers!"
 }, {
+    id: "nudo_destino",
+    tipo: "decoracion",
+    nombre: "Red Thread Charm",
+    texto: "Two pearls, one thread. A keepsake from the Río Magdalena.",
+    semana: 0,
+    precio: 0,
+    noSeVende: true,
+    arte: "tienda/deco_nudo_destino.png"
+}, {
     id: "anioviejo",
     tipo: "decoracion",
     nombre: "Año Viejo",
@@ -1476,6 +1485,14 @@ export class Tienda {
         this.monedas += PREMIOS.racha;
         this.ganadas += PREMIOS.racha;
         return PREMIOS.racha;
+    }
+    // Reconcile old catches and new ones without re-awarding coins or changing placements.
+    recuerdoDelHilo(libro, regalos = []) {
+        const id = "nudo_destino";
+        if (!(libro?.hilo_rojo > 0) || this.tiene(id)) return;
+        this.compradas.add(id);
+        this.vistas.add(id);
+        this.recibirDeco(id, [...regalos, ...this.decoraciones()]);
     }
     decoraciones() {
         return CATALOGO.filter(c => c.tipo === "decoracion" && this.tiene(c.id)).map(c => c.id);
