@@ -253,12 +253,215 @@ def armadillo(f,p,skin):
   for x,y in [(10,12),(14,12),(18,13),(12,18),(16,18)]:a.dot(x,y,7)
  return a
 FUN={'alien':alien,'nutria':nutria,'conejo':conejo,'buho':buho,'armadillo':armadillo}
+# Half silhouettes, outside to midline. Shared outline, flat colour planes.
+FACES={
+'conejo':"""
+...###....
+..#bbb####
+.#bbbbbbbb
+.#bsbbbbbb
+#bbsbbbbbb
+#bbsbbbbbb
+#bbsbbbbbb
+#bbsbb##bb
+#bbsbb##bb
+#bbsbbbbbb
+#bbsbppbbc
+#bb#bbcccc
+.##.#bbccc
+.....#bbbb
+....#bbccc
+...#bbbccc
+...#bbbccc
+...#bbsccc
+...#sscccc
+..#bbbsccc
+..#bbbb###
+...####...""",
+'nutria':"""
+...###....
+..#sss####
+..#sbbbbbb
+..#bbbbbbb
+.#bbbbbbbb
+.#bbbbbbbb
+.#bbb##bbb
+.#bbb##bcc
+.#bbbbcccc
+.#bbcccccc
+..#ccccccc
+...#bccccb
+....#bbbbc
+...#bbbccc
+..#bbbbccc
+..#bsbbbcc
+..#bbsbbbc
+..#bbbsssc
+..#bbbcccc
+..#ssbbccc
+..#ssss###
+...####...""",
+'buho':"""
+.#....... 
+.##.....##
+.#b#####bb
+.#bbbbbbbb
+#bbbbbbbbb
+#bbccccccb
+#bcccccccc
+#bcc###ccc
+#bc####ccc
+#bc####ccc
+#bcc###ccc
+#bccccccca
+.#bbccccaа
+..#bbbbbbb
+.#sbbccccc
+.#ssbccccb
+.#ssbccccc
+.#ssbccbcc
+..#sbccccc
+...#bbcccc
+....######
+....#aa#..
+.....##...""",
+'alien':"""
+..###.....
+.#bbb#....
+.#bwb#....
+.#bbb#....
+..##b#....
+....#b####
+....#bbbbb
+...#bbbbbb
+..#bbbbbbb
+.#bbbbbbbb
+.#b##bbbbb
+#bb###bbbb
+#bb####bbb
+#bb####bbb
+#bb#####bb
+.#bb####bb
+..#bb###bb
+...##bbbbb
+.....#bbbb
+...##bbbbb
+..#bbbbsbb
+.#bbbs#bbb
+..###.#bbb
+......#bbb
+.....#bbb#
+.....####.""".replace('.....####.','.....####.')}
+def clean(id,f,p,skin):
+ w=WIDTH[id]; a=Pix(w,p)
+ ink='#241e31'; a.p[0]=ink
+ if id=='armadillo':
+  if f in (4,5):return armadillo(f,p,skin)
+  # terraced shell and long muzzle
+  lines=['................##..##','...............#bb##bb#','...............#bp##bp#','.......#########bb##bb#','.....##bbbbbbbbbbbbbbb#','....#bbbbbbbbbbbbbbbbbb#','...#bbbbbbbbbbbbbbbbbbbb#','...#bbbbbbbbbbbbbbbbbbbbbb#','..#bbbbbbbbbbbbbbbbbbbbcccc##','..#bbbbbbbbbbbbbbbbbbbcccccc#','..#bbbbbbbbbbbbbbbbbbccccc##','.#ssbbbbbbbbbbbbbbcccc####','##ssssssssssssssss####','####ssssssssssss##','....############']
+  y=9
+  for j,row in enumerate(lines):
+   for x,k in enumerate(row):
+    if k!='.':a.dot(x,j+y,{'#':0,'b':2,'s':1,'p':6,'c':4}[k])
+  for x in (9,13,17):
+   a.line([(x,13),(x-1,15),(x-1,19),(x,21)],1)
+  a.line([(6,14),(8,13)],3)
+  a.rect((21,15,22,16),0)
+  if f in (2,3):a.rect((21,15,22,15),2)
+  if f==3:a.dot(20,16,0)
+  a.rect((27,17,28,18),0)
+  if f==1:a.dot(16,9,0);a.dot(17,9,2)
+  a.rect((23,15,24,16),2);a.rect((24,16,25,16),2);a.dot(25,15,0);a.dot(24,14,0);a.dot(23,14,2)
+  for x in [6,16]:
+   x+=([0,2,1,-1][f-6] if f>=6 else 0)
+   a.rect((x,23,x+4,25),0);a.rect((x+1,23,x+3,24),1)
+  if f>=6:a.dot(4,20,3)
+  if skin=='dorado':a.line([(10,13),(15,13)],7)
+  return a
+ rows=FACES[id].strip().replace('а','a').splitlines()
+ for y,row in enumerate(rows):
+  for i,k in enumerate(row):
+   if k in '. ':continue
+   for side in [-1,1]:
+    x=w//2+(i-10 if side<0 else 9-i)
+    a.dot(x,26-len(rows)+y,{'#':0,'b':2,'s':1,'c':4,'p':6,'a':6,'w':5}[k])
+ m=w//2
+ if id=='conejo':
+  a.rect((12,14,13,14),6);a.dot(12,15,0);a.dot(13,15,0)
+  if skin=='moteado':a.ell((8,8,12,14),1,False)
+  if skin=='lunar':a.line([(12,7),(13,8),(12,9)],7)
+  if f==1:a.line([(5,17),(6,17)],0);a.line([(5,16),(6,16)],2)
+  eyes=[9,15];ey=11
+ elif id=='nutria':
+  a.rect((13,12,14,13),0);a.rect((13,14,14,14),1)
+  a.line([(9,14),(7,14)],1);a.line([(18,14),(20,14)],1)
+  a.poly([(21,21),(24,19-(f==1)),(26,18-(f==1)),(27,20),(25,23),(20,24)],1)
+  if skin=='perla':a.rect((13,20,14,21),5)
+  eyes=[9,17];ey=10
+ elif id=='buho':
+  for x in (7,14):a.dot(x,11,5)
+  if f==1:
+   for x in (8,15):a.dot(x,12,5)
+  if skin=='estelar':a.rect((11,7,12,7),7)
+  if f==3:
+   for x,d in [(4,-1),(19,1)]:a.poly([(x,17),(x+4*d,14),(x+4*d,18),(x,21)],1)
+  eyes=[5,14];ey=10
+  if f in (0,1):a.dot(15,11,5)
+ else:
+  a.dot(18,2,6);a.dot(19,2,2)
+  for x in [6,16]:a.rect((x,11,x+1,12),5);a.dot(x+(1 if x==6 else 0),14,5)
+  a.rect((11,17,12,17),0);a.rect((10,16,13,16),2);a.rect((10,24,13,25),0);a.rect((9,24,10,24),2);a.rect((13,24,14,24),2);a.rect((11,25,12,25),(0,0,0,0))
+  if f==1:a.dot(5,2,3);a.dot(18,2,7);a.line([(4,23),(6,23)],2)
+  if skin=='cosmico':a.rect((11,7,12,7),7)
+  eyes=[5,14];ey=10
+ for x in eyes:
+  if id in ('alien','buho'):
+   if f in (2,3):
+    a.rect((x,ey,x+4,ey+(6 if id=='alien' else 3)),2 if id=='alien' else 4)
+    a.line([(x+1,ey+3),(x+3,ey+3)],0)
+    if f==3:a.dot(x+2,ey+2,0)
+    if id=='alien':a.line([(x+1,13),(x+3,13)],0)
+  else:
+   a.rect((x,ey,x+1,ey+1),0)
+   if f in (2,3):a.rect((x,ey,x+1,ey),2)
+   if f==3:a.dot(x,ey,0)
+   if id=='conejo' and f==3:a.dot(x+2,ey+1,0)
+ return a
+
 def main():
  for id,skins in PALETTES.items():
   for name,p in skins.items():
    w=WIDTH[id];sheet=Image.new('RGBA',(w*10,H))
    for f in range(10):
-    a=FUN[id](f,p,name)
+    p=('241e31',*p[1:])
+    a=clean(id,f,p,name) if f<4 or id=="armadillo" else FUN[id](f,p,name)
+    if f>=6 and id in ('nutria','conejo'):
+     x,y=(22,14) if id=='nutria' else (21,11)
+     a.rect((x,y,x+1,y+1),0)
+     a.rect((x,y+2,x+1,y+2),2 if id=='nutria' else 3)
+     if id=='conejo':
+      a.ell((14,6,25,18),2);a.ell((18,14,24,17),4,False)
+      a.rect((21,11,22,12),0);a.dot(24,15,6)
+      a.ell((11,6,16,18),2);a.line([(13,9),(13,16)],1)
+    if id=='buho' and f in (4,5):a.dot(12,23,3 if f==5 else 4)
+    if f>=6:
+     phase=f-6
+     # Alternate the weight-bearing foot, keeping both feet inside the strip.
+     if id in ('nutria','conejo','armadillo','buho'):
+      rear,front={'nutria':(7,18),'conejo':(6,16),'armadillo':(6,17),'buho':(8,15)}[id]
+      a.rect((0,24,w-1,25),(0,0,0,0))
+      for x,d in [(rear,1),(front,-1)]:
+       x+=d*[-2,0,2,0][phase]
+       y=24-int(phase==(1 if d==1 else 3))
+       a.rect((x,21 if id=="armadillo" else y-1,x+4,y+1),0);a.rect((x+1,21 if id=="armadillo" else y-1,x+3,y),6 if id=='buho' else 1)
+     if id=='conejo' and phase in (0,2):
+      a.ell((9,7,15,15),2);a.line([(11,13),(14,9)],1)
+     if id=='nutria' and phase in (1,3):
+      a.rect((0,12,4,17),(0,0,0,0));a.poly([(1,17),(5,17),(7,20),(4,21),(1,19)],1)
+    if id=='buho' and f==3:
+     for x,d in [(5,-1),(18,1)]:
+      a.poly([(x,18),(x+4*d,12),(x+5*d,12),(x+5*d,18),(x+3*d,21),(x,21)],1)
+      a.line([(x+4*d,15),(x+2*d,18)],2)
     sheet.paste(a.im,(w*f,0))
    sheet.save(OUT/f'p_{id}_{name}.png',optimize=True)
   base=next(iter(skins));Image.open(OUT/f'p_{id}_{base}.png').crop((0,0,WIDTH[id],H)).save(OUT/f'{id}_sentado.png',optimize=True)

@@ -292,6 +292,10 @@ export function abrirMascota(o) {
             };
 
           case "salto":
+            if (["alien","nutria","conejo","buho","armadillo"].includes(id)) {
+                if (id === "buho" && P.cuadro) return { n: vaiven(125) % 2 ? 3 : 1 };
+                return { n: [7,6,8][P.cuadro], baja: P.cuadro ? 0 : 1, inc: [0,-1,1][P.cuadro] };
+            }
             return P.cuadro === 0 ? {
                 n: 7,
                 baja: 2,
@@ -334,6 +338,7 @@ export function abrirMascota(o) {
             };
 
           case "levita":
+            return { n: vaiven(440) % 3 ? 0 : 1 };
           case "malabares":
           case "aletea":
             return { n: vaiven(180) % 2 ? 3 : 1 };
@@ -925,7 +930,7 @@ export function abrirMascota(o) {
             for (let t = 0; t < T;) {
                 const dt = yield;
                 t = Math.min(T, t + dt);
-                P.alt = Math.max(0, Math.sin(Math.PI * t / T) * (k === "levitar" ? 34 : 23) + Math.sin(t * 9) * 3);
+                P.alt = Math.max(0, Math.sin(Math.PI * t / T) * ((k === "levitar" ? 34 : 23) + Math.sin(t * 9) * 3));
                 if (k === "levitar" && Math.random() < dt * 9) mota("brillo", P.x + az(-21, 21), SUELO - P.alt - az(20, 53), { dura: .7, vy: -10 });
             }
             P.alt = 0;
@@ -936,10 +941,12 @@ export function abrirMascota(o) {
         } else if (k === "saltitos") {
             for (let i = 0; i < 3; i++) {
                 const d = x0 > W * .5 ? -1 : 1;
-                yield* saltar(lim(P.x + (i === 1 ? -d : d) * 18, MIN, MAX()), 21);
+                P.dir = i === 1 ? -d : d;
+                yield* saltar(lim(P.x + P.dir * 18, MIN, MAX()), 21);
             }
         } else if (k === "enrollar") {
             const d = P.x > W * .5 ? -1 : 1, T = 1.32;
+            P.dir = d;
             pon("caparazon", true);
             sonar("perfecto4");
             for (let t = 0; t < T;) {
