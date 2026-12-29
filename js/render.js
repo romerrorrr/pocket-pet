@@ -765,6 +765,7 @@ const TAM_ARTE_TIENDA = {
     cana_fibra: [ 32, 16 ],
     cana_carbono: [ 32, 16 ],
     cana_oro: [ 32, 16 ],
+    cana_jade: [ 32, 16 ],
     anioviejo: [ 22, 32 ],
     depto: [ 92, 52 ],
     te: [ 92, 52 ],

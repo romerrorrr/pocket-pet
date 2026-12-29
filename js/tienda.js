@@ -868,6 +868,15 @@ export const CATALOGO = [ {
     arte: "tienda/cana_oro.png",
     texto: "The legend's rod. The strongest line, and legendary fish come closer."
 }, {
+    id: "cana_jade",
+    tipo: "cana",
+    nombre: "Jade rod",
+    precio: 1800,
+    fecha: "2026-12-29",
+    semana: 99,
+    arte: "tienda/cana_jade.png",
+    texto: "As strong as gold, with a 15% better chance of a mythic or celestial bite."
+}, {
     id: "cartagena",
     tipo: "cuarto",
     nombre: "Cartagena house",

@@ -1,4 +1,4 @@
-const VERSION = "baozi-0ee1c0203f";
+const VERSION = "baozi-8d1e55bd34";
 
 const HASHES = {
     "./assets/tienda/deco_nudo_destino.png": "01d84f0602fe",
@@ -1780,14 +1780,14 @@ const HASHES = {
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "1797c8fa45fa",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/pesca.js": "47e8cf5162bc",
+    "./js/pesca.js": "435c7164588e",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "038215706c48",
     "./js/pieza_datos.js": "bb4ebcf16e65",
     "./js/pixelar.js": "783661a7613b",
     "./js/pregunta.js": "75865efc6a8d",
     "./js/preguntas.js": "8d833d0de43e",
-    "./js/render.js": "fbfc838a3e7a",
+    "./js/render.js": "7b23698dca18",
     "./js/restaurante.js": "c098feff9352",
     "./js/sensores.js": "15eacf4f7fb2",
     "./js/sonido.js": "6f7dba1905ca",
@@ -1795,7 +1795,7 @@ const HASHES = {
     "./js/tejo.js": "c24a7da5a64b",
     "./js/tele.js": "ae0d51aa5cd8",
     "./js/tele_canales.js": "4808183c56bd",
-    "./js/tienda.js": "0a0b66638306",
+    "./js/tienda.js": "0e96b9afc91c",
     "./js/torre.js": "4a0589dcd622",
     "./js/ventana.js": "543fdb4a2ba0",
     "./js/ventana_cuartos_datos.js": "596afc0e697b",
@@ -4344,7 +4344,8 @@ const HASHES = {
     "./assets/pesca/pez_madre_rio.png": "7c090d27b20f",
     "./assets/pesca/mitico_madre_rio.webp": "7ac07c347125",
     "./assets/pesca/pez_colibri_tormenta.png": "dd18e6e6981e",
-    "./assets/pesca/mitico_colibri_tormenta.webp": "e0dfc222d6c1"
+    "./assets/pesca/mitico_colibri_tormenta.webp": "e0dfc222d6c1",
+    "./assets/tienda/cana_jade.png": "0daad21384d7"
 };
 
 const SHELL = [ "./js/vidaMascotas.js", "./js/preguntasExtra.js", "./js/avisos.js", "./js/iluminacion.js", "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/glifos.css", "./css/fondos.css", "./js/main.js", "./js/arte.js", "./js/config.js", "./js/oculto.js", "./js/tele.js", "./js/tele_canales.js", "./js/pregunta.js", "./js/dondeEstuvimos.js", "./js/mapaDia.js", "./js/corchoReal.js", "./js/visorMapa.js", "./js/fechas.js", "./js/fiestas.js", "./js/clips.js", "./js/preguntas.js", "./js/juegoComun.js", "./js/torre.js", "./js/tejo.js", "./js/petState.js", "./js/mundo.js", "./js/storage.js", "./js/gameController.js", "./js/render.js", "./js/sensores.js", "./js/actuadores.js", "./js/sonido.js", "./js/musica.js", "./js/diario.js", "./js/cartas.js", "./js/camara.js", "./js/lente.js", "./js/dialogo.js", "./js/final.js", "./js/escena.js", "./js/escena_datos.js", "./js/escena_cuarto_datos.js", "./js/costa.js", "./js/ventana.js", "./js/ventana_datos.js", "./js/ventana_cuartos_datos.js", "./js/pieza.js", "./js/pieza_datos.js", "./js/clima.js", "./js/director.js", "./js/despierto.js", "./js/personaje.js", "./js/personajes_datos.js", "./js/juego.js", "./js/mapa_final.js", "./js/amigos.js", "./js/grabacion.js", "./js/galeria.js", "./js/exportarFotos.js", "./js/zipFotos.js", "./js/tienda.js", "./js/decoEspacios.js", "./js/choquesDeco.js", "./js/recordatorios.js", "./js/deseos.js", "./js/pesca.js", "./js/jardin.js", "./js/estiloDiario.js", "./js/decorar.js", "./js/palabras.js", "./js/album.js", "./js/nuestroMes.js", "./js/restaurante.js", "./js/cocina.js", "./js/coccion.js", "./js/pixelar.js", "./js/gestos.js", "./js/faroles.js", "./icons/mochi-192.png", "./icons/mochi-512.png", "./js/fiesta_datos.js", "./js/fiesta_pieza.js", "./js/fiesta_escena.js", "./js/fiesta_co.js", "./js/rana.js", "./js/libro.js", "./js/fotoDia.js", "./js/gestos_v114.js", "./js/gestos_v115c.js", "./js/gestos_v115a.js", "./js/gestos_v115b.js", "./js/nuestroCuarto.js", "./js/ambiente.js", "./js/nuestroCatalogo.js", "./js/semanal.js", "./js/calendario2027.js", "./js/cuartos2027.js", "./js/ventanas2027.js", "./js/libroColeccion.js", "./js/pecesNuevos.js", "./js/guiones.js", "./js/lecciones.js", "./js/climaAfuera.js", "./js/ensenar.js", "./css/lugares.css", "./js/previa.js", "./js/bar.js", "./js/barArte.js", "./js/cocteles.js", "./js/retos.js", "./js/torreCielo.js", "./js/mascotas.js", "./js/mascotaVista.js" ];
@@ -4420,6 +4421,8 @@ ARTE.push(...["./assets/pesca/rollo_hilo_rojo.png", "./assets/pesca/pez_qilin_lu
 
 ARTE.push("./assets/tienda/anim_nudo_destino.png");
 ARTE.push("./assets/tienda/deco_nudo_destino.png");
+ARTE.push(...["./assets/tienda/cana_jade.png"]);
+
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 
 const MANIFIESTO = "./__hashes__.json";

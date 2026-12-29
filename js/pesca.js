@@ -82,10 +82,17 @@ export const CANAS = {
         linea: 1.8,
         carrete: 1.4,
         suerte: 1.8
+    },
+    cana_jade: {
+        nombre: "Jade rod",
+        linea: 1.8,
+        carrete: 1.4,
+        suerte: 1.8,
+        suerteEspecial: 1.15
     }
 };
 
-export const ORDEN_CANAS = [ "bambu", "cana_fibra", "cana_carbono", "cana_oro" ];
+export const ORDEN_CANAS = [ "bambu", "cana_fibra", "cana_carbono", "cana_oro", "cana_jade" ];
 
 export const PECES = [ {
     id: "carpa",
@@ -1867,7 +1874,10 @@ function hacerPrologo(cv, pez, arte) {
 
 const BASURA_FACTOR = .75;
 
-export const probMitico = (cana = CANAS.bambu) => PROB_MITICO * (1 + Math.max(0, cana.suerte - 1) * .5);
+// La caña de jade mejora solo los sorteos especiales, no la tabla de pesos normal.
+const suerteEspecial = cana => (1 + Math.max(0, cana.suerte - 1) * .5) * (cana.suerteEspecial ?? 1);
+
+export const probMitico = (cana = CANAS.bambu) => PROB_MITICO * suerteEspecial(cana);
 
 export const esMitico = p => !!(p && p.mitico);
 
@@ -2052,7 +2062,7 @@ function leer(clave, valido, porDefecto) {
 export function elegirPez(ctx, azar = Math.random) {
     const cana = CANAS[ctx.cana] || CANAS.bambu;
     const cel = PECES.find(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx) && !(ctx.yaCelestial && ctx.yaCelestial(p.id)));
-    if (cel && !(ctx.miticoEnPartida ?? ctx.sinMitico) && azar() < (cel.prob || PROB_CELESTIAL) * (ctx.lluvia ? 2 : 1) * (1 + Math.max(0, cana.suerte - 1) * .5)) return cel;
+    if (cel && !(ctx.miticoEnPartida ?? ctx.sinMitico) && azar() < (cel.prob || PROB_CELESTIAL) * (ctx.lluvia ? 2 : 1) * suerteEspecial(cana)) return cel;
     if (!ctx.sinMitico && azar() < probMitico(cana)) {
         const ms = PECES.filter(p => p.mitico && !p.celestial && p.lugar === ctx.lugar);
         const m = ms.length ? ms[Math.min(ms.length - 1, Math.floor(azar() * ms.length))] : null;
@@ -3536,7 +3546,8 @@ export function iniciarPesca(contenedor, opts) {
             bambu: [ "rgb(110,78,52)", "rgb(88,60,40)" ],
             cana_fibra: [ "rgb(226,230,236)", "rgb(60,120,200)" ],
             cana_carbono: [ "rgb(70,70,80)", "rgb(40,40,48)" ],
-            cana_oro: [ "rgb(255,220,110)", "rgb(200,140,40)" ]
+            cana_oro: [ "rgb(255,220,110)", "rgb(200,140,40)" ],
+            cana_jade: [ "rgb(107,190,150)", "rgb(40,108,91)" ]
         }[idCana] || [ "rgb(110,78,52)", "rgb(88,60,40)" ];
         const medio = [ (MANO[0] + punta[0]) / 2 + ten * 2, (MANO[1] + punta[1]) / 2 + ten * 3 ];
         linea(MANO, medio, colCana[0]);
