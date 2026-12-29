@@ -63,6 +63,66 @@ export const MASCOTAS = {
         truco: "nube",
         trucoNombre: "Cloud dance",
         pieles: [ T("jade", "Jade"), T("festivo", "Festival red"), T("imperial", "Imperial gold"), T("rio", "River blue"), T("durazno", "Peach blossom"), T("estrella", "Starry night") ]
+    },
+    alien: {
+        zancada: [16, 28],
+        especie: "Little Alien",
+        w: 24,
+        vel: 17,
+        comidas: ["pitaya", "bao", "yuzu"],
+        bola: "pelota",
+        vara: "perla",
+        truco: "levitar",
+        trucoNombre: "Levitation",
+        pieles: [ T("verde", "Green"), T("lavanda", "Lavender"), T("durazno", "Peach"), T("luna", "Moon blue"), T("limon", "Lemon"), T("cosmico", "Cosmic") ]
+    },
+    nutria: {
+        zancada: [22, 36],
+        especie: "Otter",
+        w: 28,
+        vel: 22,
+        comidas: ["pescado", "huevo", "bao"],
+        bola: "pelota",
+        vara: "pluma",
+        truco: "malabares",
+        trucoNombre: "Pebble juggling",
+        pieles: [ T("rio", "River"), T("cacao", "Cocoa"), T("miel", "Honey"), T("plata", "Silver"), T("crema", "Cream"), T("perla", "Pearl") ]
+    },
+    conejo: {
+        zancada: [18, 32],
+        especie: "Lop Bunny",
+        w: 26,
+        vel: 24,
+        comidas: ["zanahoria", "manzana", "bao"],
+        bola: "pelota",
+        vara: "mariposa",
+        truco: "saltitos",
+        trucoNombre: "Happy hops",
+        pieles: [ T("crema", "Cream"), T("canela", "Cinnamon"), T("moca", "Mocha"), T("nube", "Cloud"), T("moteado", "Spotted"), T("lunar", "Moon") ]
+    },
+    buho: {
+        zancada: [15, 26],
+        especie: "Little Owl",
+        w: 24,
+        vel: 15,
+        comidas: ["huevo", "pescado", "bao"],
+        bola: "pelota",
+        vara: "pluma",
+        truco: "aleteo",
+        trucoNombre: "Wing flutter",
+        pieles: [ T("bosque", "Woodland"), T("lechuz", "Barn owl"), T("nieve", "Snow"), T("rojizo", "Russet"), T("ocaso", "Twilight"), T("estelar", "Starlight") ]
+    },
+    armadillo: {
+        zancada: [20, 32],
+        especie: "Armadillo",
+        w: 30,
+        vel: 13,
+        comidas: ["manzana", "huevo", "bao"],
+        bola: "pelota",
+        vara: "mariposa",
+        truco: "enrollar",
+        trucoNombre: "Shell roll",
+        pieles: [ T("tierra", "Earth"), T("arena", "Sand"), T("cobre", "Copper"), T("pizarra", "Slate"), T("marfil", "Ivory"), T("dorado", "Gold") ]
     }
 };
 
@@ -229,7 +289,12 @@ export const ANCLAS = {
     perro: [ [ -2, 11, -3, 21 ], [ -2, 11, -3, 21 ], [ -2, 11, -3, 21 ], [ -2, 11, -3, 21 ], [ 2, -2, 1, 8 ], [ 1, -3, 0, 7 ], [ 11, 11, 2, 17 ], [ 11, 11, 2, 17 ], [ 11, 11, 2, 17 ], [ 11, 11, 2, 17 ] ],
     serpiente: [ [ 8, 16, 2, 20 ], [ 8, 17, 2, 21 ], [ 8, 16, 2, 20 ], [ 10, 15, 2, 20 ], [ 10, 11, 2, 14 ], [ 10, 11, 2, 14 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ], [ 16, 11, 10, 15 ] ],
     panda: [ [ 0, 9, -1, 22 ], [ 0, 8, -1, 21 ], [ 0, 9, -1, 22 ], [ 0, 9, -1, 22 ], [ 2, 0, 1, 13 ], [ 2, 0, 1, 13 ], [ 12, 11, 5, 19 ], [ 12, 10, 5, 18 ], [ 12, 11, 5, 19 ], [ 12, 10, 5, 18 ] ],
-    dragon: [ [ -2, 9, -3, 25 ], [ -2, 8, -3, 24 ], [ -2, 9, -3, 25 ], [ -2, 9, -3, 25 ], [ 3, -3, 2, 13 ], [ 1, -3, 0, 13 ], [ 15, 12, 5, 22 ], [ 15, 11, 5, 21 ], [ 15, 12, 5, 22 ], [ 15, 11, 5, 21 ] ]
+    dragon: [ [ -2, 9, -3, 25 ], [ -2, 8, -3, 24 ], [ -2, 9, -3, 25 ], [ -2, 9, -3, 25 ], [ 3, -3, 2, 13 ], [ 1, -3, 0, 13 ], [ 15, 12, 5, 22 ], [ 15, 11, 5, 21 ], [ 15, 12, 5, 22 ], [ 15, 11, 5, 21 ] ],
+    alien: [[0, 11, 0, 21], [0, 11, 0, 21], [0, 11, 0, 21], [0, 11, 0, 21], [8, 5, 5, 13], [8, 5, 5, 13], [9, 10, 3, 21], [9, 10, 3, 21], [9, 10, 3, 21], [9, 10, 3, 21]],
+    nutria: [[-1, 12, 0, 21], [-1, 12, 0, 21], [-1, 12, 0, 21], [-1, 12, 0, 21], [11, 5, 7, 13], [11, 5, 7, 13], [12, 8, 6, 15], [12, 8, 6, 15], [12, 8, 6, 15], [12, 8, 6, 15]],
+    conejo: [[-1, 13, 0, 22], [-1, 13, 0, 22], [-1, 13, 0, 22], [-1, 13, 0, 22], [11, 5, 8, 13], [11, 5, 8, 13], [11, 11, 6, 20], [11, 11, 6, 20], [11, 11, 6, 20], [11, 11, 6, 20]],
+    buho: [[0, 12, 0, 23], [0, 12, 0, 23], [0, 12, 0, 23], [0, 12, 0, 23], [0, 8, 0, 15], [0, 8, 0, 15], [10, 13, 4, 22], [10, 13, 4, 22], [10, 13, 4, 22], [10, 13, 4, 22]],
+    armadillo: [[13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [8, 5, 5, 14], [8, 5, 5, 14], [13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21]]
 };
 
 const tiras = new Map, cuadros = new Map;

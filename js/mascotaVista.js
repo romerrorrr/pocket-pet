@@ -333,6 +333,12 @@ export function abrirMascota(o) {
                 baja: [ 0, -1, -2, -1 ][vaiven(90) % 4]
             };
 
+          case "levita":
+          case "malabares":
+          case "aletea":
+            return { n: vaiven(180) % 2 ? 3 : 1 };
+          case "caparazon":
+            return { n: 4, rot: vaiven(110) % 4 };
           case "rueda":
             return {
                 n: 3,
@@ -912,6 +918,35 @@ export function abrirMascota(o) {
                     dura: 1.3
                 });
             }
+        } else if (k === "levitar" || k === "aleteo") {
+            const T = 2.4;
+            sonar("poder");
+            pon(k === "levitar" ? "levita" : "aletea", true);
+            for (let t = 0; t < T;) {
+                const dt = yield;
+                t = Math.min(T, t + dt);
+                P.alt = Math.max(0, Math.sin(Math.PI * t / T) * (k === "levitar" ? 34 : 23) + Math.sin(t * 9) * 3);
+                if (k === "levitar" && Math.random() < dt * 9) mota("brillo", P.x + az(-21, 21), SUELO - P.alt - az(20, 53), { dura: .7, vy: -10 });
+            }
+            P.alt = 0;
+        } else if (k === "malabares") {
+            pon("malabares", true);
+            sonar("campana");
+            yield* espera(2.6);
+        } else if (k === "saltitos") {
+            for (let i = 0; i < 3; i++) {
+                const d = x0 > W * .5 ? -1 : 1;
+                yield* saltar(lim(P.x + (i === 1 ? -d : d) * 18, MIN, MAX()), 21);
+            }
+        } else if (k === "enrollar") {
+            const d = P.x > W * .5 ? -1 : 1, T = 1.32;
+            pon("caparazon", true);
+            sonar("perfecto4");
+            for (let t = 0; t < T;) {
+                t = Math.min(T, t + (yield));
+                P.x = lim(x0 + d * 66 * t / T, MIN, MAX());
+                P.t = t;
+            }
         } else {
             sonar("poder");
             const T = 3.2, cx = lim(x0, 110, W - 150);
@@ -1042,6 +1077,12 @@ export function abrirMascota(o) {
             x = x2;
         }
         c.restore();
+        if (P.pose === "malabares") {
+            const x = P.x + Math.sin(P.t * 7) * 13, y = SUELO - 34 - Math.abs(Math.sin(P.t * 4.8)) * 30;
+            px(x - 3, y - 2, 6, 4, "#47454c");
+            px(x - 2, y - 3, 4, 5, "#85808a");
+            px(x - 2, y - 2, 2, 1, "#d1c5ab");
+        }
     }
     function dibujarMotas(dt) {
         for (let i = motas.length - 1; i >= 0; i--) {

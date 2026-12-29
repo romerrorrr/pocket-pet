@@ -243,6 +243,51 @@ export const CATALOGO = [ {
     arte: "mascotas/dragon_sentado.png",
     texto: "A tiny dragon with big antlers. Flies after pearls and loves dragon fruit."
 }, {
+    id: "alien",
+    tipo: "mascota",
+    nombre: "Little Alien",
+    precio: 300,
+    fecha: "2026-12-29",
+    semana: 99,
+    arte: "mascotas/alien_sentado.png",
+    texto: "A little visitor from the stars with round antennae."
+}, {
+    id: "nutria",
+    tipo: "mascota",
+    nombre: "Otter",
+    precio: 300,
+    fecha: "2026-12-29",
+    semana: 99,
+    arte: "mascotas/nutria_sentado.png",
+    texto: "A river otter that loves playing with pebbles."
+}, {
+    id: "conejo",
+    tipo: "mascota",
+    nombre: "Lop Bunny",
+    precio: 300,
+    fecha: "2026-12-29",
+    semana: 99,
+    arte: "mascotas/conejo_sentado.png",
+    texto: "A soft lop-eared bunny with tiny happy hops."
+}, {
+    id: "buho",
+    tipo: "mascota",
+    nombre: "Little Owl",
+    precio: 300,
+    fecha: "2026-12-29",
+    semana: 99,
+    arte: "mascotas/buho_sentado.png",
+    texto: "A round little owl with a curious face."
+}, {
+    id: "armadillo",
+    tipo: "mascota",
+    nombre: "Armadillo",
+    precio: 300,
+    fecha: "2026-12-29",
+    semana: 99,
+    arte: "mascotas/armadillo_sentado.png",
+    texto: "A tiny armadillo that curls into its shell."
+}, {
     id: "nuestro_cuarto",
     tipo: "estudio",
     nombre: "Our Room",
