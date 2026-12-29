@@ -1,4 +1,4 @@
-const VERSION = "baozi-28981dae15";
+const VERSION = "baozi-c9ed6058a4";
 
 const HASHES = {
     "./js/vidaMascotas.js": "7403f2b7f592",
@@ -466,7 +466,7 @@ const HASHES = {
     "./js/cuartos2027.js": "82e5106d84d7",
     "./js/ventanas2027.js": "93596e65b208",
     "./js/calendario2027.js": "0908e58ad9ed",
-    "./js/semanal.js": "d769f7c2c6ab",
+    "./js/semanal.js": "ec965b280ba7",
     "./assets/pesca/pez_makou.png": "d7ccdaf2fd57",
     "./assets/pesca/pez_capitan.png": "3d64569fb569",
     "./assets/pesca/pez_tangyuan.png": "aa699d738e2f",
@@ -602,12 +602,12 @@ const HASHES = {
     "./assets/cuarto2/mueble_mochila.png": "36148b078cb3",
     "./assets/cuarto2/mueble_mesa_te.png": "2a61ed49ab21",
     "./assets/cuarto2/mueble_cuadro_leifeng.png": "b1040138fe87",
-    "./assets/pesca/pez_hilo_rojo.png": "a792469a365a",
+    "./assets/pesca/pez_hilo_rojo.png": "3b596b873b05",
     "./assets/pesca/celestial_bai_suzhen.png": "b47374992ee2",
     "./assets/pesca/celestial_bai_suzhen_pintura.png": "af1912ac76d1",
     "./assets/pesca/celestial_orbe.png": "d8dcd95adb17",
     "./assets/pesca/celestial_bai_suzhen_orden.png": "fb837e92305a",
-    "./assets/pesca/celestial_hilo_rojo.png": "c060898e0641",
+    "./assets/pesca/celestial_hilo_rojo.png": "cac656fe6468",
     "./assets/pesca/celestial_sellado.png": "f98aa06f80a1",
     "./assets/pesca/pez_bai_suzhen.png": "8a87284f7ecd",
     "./assets/pesca/mitico_sellado.png": "0ef592bd99b6",
@@ -1768,7 +1768,7 @@ const HASHES = {
     "./js/juego.js": "480c0fae76d5",
     "./js/juegoComun.js": "ad522bf7a84a",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "add4ed5a4853",
+    "./js/main.js": "e051a3c023f0",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
@@ -1778,7 +1778,7 @@ const HASHES = {
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "1797c8fa45fa",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/pesca.js": "7d225ee463cb",
+    "./js/pesca.js": "c8190b7af89b",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "038215706c48",
     "./js/pieza_datos.js": "bb4ebcf16e65",
@@ -1793,7 +1793,7 @@ const HASHES = {
     "./js/tejo.js": "c24a7da5a64b",
     "./js/tele.js": "ae0d51aa5cd8",
     "./js/tele_canales.js": "4808183c56bd",
-    "./js/tienda.js": "65030819d257",
+    "./js/tienda.js": "0a0b66638306",
     "./js/torre.js": "4a0589dcd622",
     "./js/ventana.js": "543fdb4a2ba0",
     "./js/ventana_cuartos_datos.js": "596afc0e697b",
@@ -1876,7 +1876,7 @@ const HASHES = {
     "./assets/tienda/deco_kintsugi.png": "1d80b1f86ebb",
     "./assets/tienda/deco_tanuki.png": "c987043c6227",
     "./js/decoEspacios.js": "1830fed67b1b",
-    "./js/choquesDeco.js": "7e7350b508fd",
+    "./js/choquesDeco.js": "a8ab52691e5e",
     "./js/recordatorios.js": "66001569d6d8",
     "./assets/cuarto2/expreso_ventana.png": "5c9162ffd40c",
     "./assets/cuarto2/expreso_ventana_amanecer.png": "9e79948461fb",
@@ -4333,7 +4333,9 @@ const HASHES = {
     "./assets/cuidados/tina-frente.png": "d7d76a36c0c7",
     "./assets/cuidados/toalla.png": "3c57edd7cf43",
     "./assets/cuidados/ondas.png": "1dde0ecbc815",
-    "./assets/cuidados/posavasos.png": "53a7294fb7c4"
+    "./assets/cuidados/posavasos.png": "53a7294fb7c4",
+    "./assets/tienda/anim_nudo_destino.png": "ca4d4eb898a1",
+    "./assets/tienda/deco_nudo_destino.png": "de4756bfa1f4"
 };
 
 const SHELL = [ "./js/vidaMascotas.js", "./js/preguntasExtra.js", "./js/avisos.js", "./js/iluminacion.js", "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/glifos.css", "./css/fondos.css", "./js/main.js", "./js/arte.js", "./js/config.js", "./js/oculto.js", "./js/tele.js", "./js/tele_canales.js", "./js/pregunta.js", "./js/dondeEstuvimos.js", "./js/mapaDia.js", "./js/corchoReal.js", "./js/visorMapa.js", "./js/fechas.js", "./js/fiestas.js", "./js/clips.js", "./js/preguntas.js", "./js/juegoComun.js", "./js/torre.js", "./js/tejo.js", "./js/petState.js", "./js/mundo.js", "./js/storage.js", "./js/gameController.js", "./js/render.js", "./js/sensores.js", "./js/actuadores.js", "./js/sonido.js", "./js/musica.js", "./js/diario.js", "./js/cartas.js", "./js/camara.js", "./js/lente.js", "./js/dialogo.js", "./js/final.js", "./js/escena.js", "./js/escena_datos.js", "./js/escena_cuarto_datos.js", "./js/costa.js", "./js/ventana.js", "./js/ventana_datos.js", "./js/ventana_cuartos_datos.js", "./js/pieza.js", "./js/pieza_datos.js", "./js/clima.js", "./js/director.js", "./js/despierto.js", "./js/personaje.js", "./js/personajes_datos.js", "./js/juego.js", "./js/mapa_final.js", "./js/amigos.js", "./js/grabacion.js", "./js/galeria.js", "./js/exportarFotos.js", "./js/zipFotos.js", "./js/tienda.js", "./js/decoEspacios.js", "./js/choquesDeco.js", "./js/recordatorios.js", "./js/deseos.js", "./js/pesca.js", "./js/jardin.js", "./js/estiloDiario.js", "./js/decorar.js", "./js/palabras.js", "./js/album.js", "./js/nuestroMes.js", "./js/restaurante.js", "./js/cocina.js", "./js/coccion.js", "./js/pixelar.js", "./js/gestos.js", "./js/faroles.js", "./icons/mochi-192.png", "./icons/mochi-512.png", "./js/fiesta_datos.js", "./js/fiesta_pieza.js", "./js/fiesta_escena.js", "./js/fiesta_co.js", "./js/rana.js", "./js/libro.js", "./js/fotoDia.js", "./js/gestos_v114.js", "./js/gestos_v115c.js", "./js/gestos_v115a.js", "./js/gestos_v115b.js", "./js/nuestroCuarto.js", "./js/ambiente.js", "./js/nuestroCatalogo.js", "./js/semanal.js", "./js/calendario2027.js", "./js/cuartos2027.js", "./js/ventanas2027.js", "./js/libroColeccion.js", "./js/pecesNuevos.js", "./js/guiones.js", "./js/lecciones.js", "./js/climaAfuera.js", "./js/ensenar.js", "./css/lugares.css", "./js/previa.js", "./js/bar.js", "./js/barArte.js", "./js/cocteles.js", "./js/retos.js", "./js/torreCielo.js", "./js/mascotas.js", "./js/mascotaVista.js" ];
@@ -4405,6 +4407,7 @@ ARTE.push(...["./assets/tienda/deco_recuerdo_lin.png", "./assets/tienda/deco_rec
 ARTE.push(...["./assets/tienda/deco_recuerdo_lin_taller.png", "./assets/tienda/deco_recuerdo_lina_taller.png", "./assets/tienda/deco_recuerdo_mei_taller.png", "./assets/tienda/deco_recuerdo_ming_taller.png", "./assets/tienda/deco_recuerdo_sol_taller.png"]);
 ARTE.push(...["./assets/cuidados/bandeja.png", "./assets/cuidados/destellos.png", "./assets/cuidados/enjuague.png", "./assets/cuidados/espuma.png", "./assets/cuidados/tina-fondo.png", "./assets/cuidados/tina-frente.png", "./assets/cuidados/toalla.png"]);
 ARTE.push(...["./assets/cuidados/ondas.png", "./assets/cuidados/posavasos.png"]);
+ARTE.push(...["./assets/tienda/anim_nudo_destino.png", "./assets/tienda/deco_nudo_destino.png"]);
 
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 
