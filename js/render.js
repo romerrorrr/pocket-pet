@@ -28,7 +28,7 @@ import { delDia as clipsDelDia } from "./clips.js";
 
 import { RESPUESTAS_QUIEN } from "./preguntas.js";
 
-import { AMIGOS, REGALOS, MAX_CORAZONES } from "./amigos.js";
+import { AMIGOS, REGALOS, MAX_CORAZONES, esRegaloTematico } from "./amigos.js";
 
 import { CATALOGO } from "./tienda.js";
 
@@ -687,9 +687,10 @@ function renderAmigo(container, npc, npcsReg, amigos, ctx) {
     let marcas = "";
     for (let i = 0; i < MAX_CORAZONES; i++) marcas += glifo("corazon", `corazon-vinculo ${i < llenos ? "lleno" : ""}`);
     const filas = a.misiones.map((m, i) => {
-        const r = REGALOS[m.regalo] || {};
-        const premio = i < hechas ? `<img class="am-premio" src="${arteDeRegalo(m.regalo)}" alt="" title="${esc(r.nombre || "")}" draggable="false" />` : `<span class="am-premio cerrado">?</span>`;
-        if (i < hechas) return `<li class="am-fila hecha">${glifo("check")}<span class="am-texto">${esc(m.resumen)}<small>${esc(r.nombre || "")}</small></span>${premio}</li>`;
+        const clave = amigos.regalosPorMision[m.id] || (esRegaloTematico(m) ? null : m.regalo);
+        const r = REGALOS[clave];
+        const premio = i < hechas ? (r ? `<img class="am-premio" src="${arteDeRegalo(clave)}" alt="" title="${esc(r.nombre)}" draggable="false" />` : "") : `<span class="am-premio cerrado">?</span>`;
+        if (i < hechas) return `<li class="am-fila hecha">${glifo("check")}<span class="am-texto">${esc(m.resumen)}<small>${esc(r?.nombre || "Gift received")}</small></span>${premio}</li>`;
         if (i === hechas && (est === "activa" || est === "lista")) {
             const prog = ctx.progreso ? ctx.progreso(npc.id) : "";
             return `<li class="am-fila ahora">${glifo(est === "lista" ? "estrella" : "libro")}<span class="am-texto">${esc(m.resumen)}<small>${est === "lista" ? "Done! Gift on the way" : prog ? esc(prog) : "In progress"}</small></span>${premio}</li>`;
@@ -733,7 +734,7 @@ export function renderBaozi(container, mascota, opts, amigos, accTienda = [], {q
         tiles.push(`<div class="prenda-baozi bloqueada" title="A gift from ${esc(nombre)}"><span class="prenda-caja">${glifo("candado")}</span><span class="prenda-nombre">${esc(nombre)}</span></div>`);
     }
     const otros = [ ...amigos.premios ].filter(k => REGALOS[k] && [ "sticker", "decoracion", "tienda" ].includes(REGALOS[k].tipo));
-    const lista = otros.length ? otros.map(k => `<div class="fila-regalo"><img src="${arteDeRegalo(k)}" alt="" draggable="false" /><span>${esc(REGALOS[k].nombre)}</span><small class="tenue">${REGALOS[k].tipo === "sticker" ? "in your camera" : "in your room"}</small></div>`).join("") : `<div class="vacio-suave">Help your friends with their missions and they'll send you gifts.</div>`;
+    const lista = otros.length ? otros.map(k => `<div class="fila-regalo"><img src="${arteDeRegalo(k)}" alt="" draggable="false" /><span>${esc(REGALOS[k].nombre)}</span><small class="tenue">${REGALOS[k].tipo === "sticker" ? "in your camera" : (REGALOS[k].tipo === "tienda" && CATALOGO.some(c => c.id === REGALOS[k].id && c.tipo === "accesorio")) ? "in your Closet" : "in your room"}</small></div>`).join("") : `<div class="vacio-suave">Help your friends with their missions and they'll send you gifts.</div>`;
     const lleva = amigos.puestos(quien).map(nombreDe).filter(Boolean);
     const algo = lleva.length > 0;
     const looks = amigos.looks.map((l, i) => l ? `<span class="look"><button type="button" class="look-ver" data-look="${i}" aria-label="Wear look ${i + 1}">${Personaje.conRopa(l, quien, () => spriteCara("ojo_base_energia_alta.png", "boca_base_feliz.png", false, "", {
@@ -1216,10 +1217,11 @@ export function renderEncuentroRegalo(container, npc, texto, clave) {
         sticker: "A new sticker for your camera",
         accesorio: "Something to wear (see the Closet)",
         decoracion: "For your room",
-        tienda: "For your room",
+        tienda: CATALOGO.find(c => c.id === r.id)?.tipo === "accesorio" ? "Something to wear (see the Closet)" : "For your room",
         monedas: "For the shop",
         comida: "For Baozi's snacks",
-        semilla: "For the balcony garden"
+        semilla: "For the balcony garden",
+        lote: r.detalle
     }[r.tipo] || "";
     container.innerHTML = escenaEncuentro(`${spriteNpc(npc, true)}${htmlRegalo(clave)}`, `<div class="titulo-lugar">${esc(npc.nombre)}</div>\n     <div class="texto-lugar globo-dialogo">“${esc(texto)}”</div>\n     <div class="etiqueta-lugar regalo-nombre">${glifo("estrella")} ${esc(r.nombre || "")} · ${esc(tipo)}</div>\n     <button id="btn-continuar-encuentro" class="boton">${glifo("corazon")} Thank you!</button>`, {
         clase: "hablando con-regalo"

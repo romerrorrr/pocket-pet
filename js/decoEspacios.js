@@ -6,6 +6,7 @@ import { CUARTOS_2027 } from "./cuartos2027.js";
 // same visible space in that room. Functional furniture is never a slot.
 export const CUARTOS_DECO = Object.freeze(["depto","te","bote","cabana","finca","guatape","cartagena","chunjie","ceramica","expreso","observatorio","libreria",...Object.keys(CUARTOS_2027)]);
 export function posicionDeco(cuarto,id) {
+    if (id.startsWith("recuerdo_") && ["barichara","arbol"].includes(cuarto)) return [32,127];
     // The bowl has a real built-in worktop in Pottery Studio; elsewhere it
     // sits on the foreground floor, outside the TV and both resting pets.
     if (id === "kintsugi" && cuarto !== "ceramica") return ["bote","finca","cartagena","chunjie"].includes(cuarto) ? [288,133] : [305,133];
@@ -21,7 +22,7 @@ export const hayRecuerdos = () => recuerdos;
 export const enRepisa = id => ESPACIO_2027[id] === "repisa" || id === "yuanyang";
 
 // "derecha" (tall) and "rincon" (low) are the same corner, in front of the TV stand.
-export const sitio = id => ESPACIO_2027[id] === "derecha" ? "rincon" : ESPACIO_2027[id];
+export const sitio = id => id.startsWith("recuerdo_") ? "recuerdos-npc" : ESPACIO_2027[id] === "derecha" ? "rincon" : ESPACIO_2027[id];
 
 // Pairs measured on opaque pixels by herramientas/cuartos/choques.cjs, plus the 2027 decorations of the same spot.
 function paresDe(cuarto) {

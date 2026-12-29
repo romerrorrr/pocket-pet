@@ -491,6 +491,45 @@ const MISIONES_HEFANG = {
         hacer("comerciante_tejo","Beat Auntie Mei at Tejo","Aiya! I learned tejo in Colombia. Want to challenge me?","You win! Next time I will bring snacks.", "comida:arepa:3", ev=>ev.tipo==="tejo"&&ev.gano&&ev.rival==="comerciante")
     ]
 };
+// The big milestones feel like gifts the visitor picked, not generic loot.
+const REGALOS_HEFANG = {
+    critico_pasos: ["recuerdo_lin_taller"], critico_cierre: ["recuerdo_lin"],
+    chef_perfectos: ["recuerdo_sol_taller"], chef_turnos: ["recuerdo_sol"],
+    coleccionista_retrato: ["recuerdo_lina"], coleccionista_pesca: ["recuerdo_lina_taller"],
+    fotografo_retrato: ["recuerdo_ming_taller"], fotografo_turnos: ["recuerdo_ming"],
+    comerciante_pesca: ["recuerdo_mei_taller"], comerciante_tejo: ["recuerdo_mei"]
+};
+// Useful supplies between keepsakes. Main missions no longer give small
+// standalone payouts or a cheap shop item the player has probably seen.
+const LOTES_HEFANG = {
+    critico_paginas: ["Tea break", "comida:longjing:5", "comida:osmanto:3"],
+    critico_clientes: ["Tasting tray", "comida:bunuelos:4", "comida:longjing:4"],
+    critico_variedad: ["After-service tray", "comida:arepa:4", "comida:osmanto:4"],
+    chef_pesca: ["Lake picnic", "comida:arepa:5", "comida:longjing:4"],
+    chef_plantas: ["Kitchen garden", "semilla:semilla_osmanto:5", "semilla:semilla_cafe:3"],
+    chef_torre: ["Steamer snacks", "comida:bunuelos:5", "comida:osmanto:4"],
+    coleccionista_plantas: ["Glazed garden", "semilla:semilla_loto:5", "semilla:semilla_orquidea:3"],
+    coleccionista_diario: ["Collector’s tea", "comida:longjing:5", "comida:bunuelos:4"],
+    coleccionista_tejo: ["Tejo picnic", "comida:arepa:5", "comida:bunuelos:5"],
+    fotografo_atardecer: ["Golden-hour tea", "comida:osmanto:5", "comida:longjing:4"],
+    fotografo_noche: ["Late-night picnic", "comida:arepa:4", "comida:osmanto:5"],
+    fotografo_diario: ["Darkroom snacks", "comida:bunuelos:5", "comida:longjing:4"],
+    comerciante_plantas: ["Market seed basket", "semilla:semilla_cafe:5", "semilla:semilla_loto:3"],
+    comerciante_comer: ["Street-food basket", "comida:bunuelos:5", "comida:arepa:4"],
+    comerciante_turnos: ["Market sampler", "comida:arepa:5", "comida:longjing:4"]
+};
+const GRACIAS_HEFANG = {
+    critico: "A little something for someone who notices the details.",
+    chef: "This reminded me of the way you make a kitchen feel like home.",
+    coleccionista: "I saved this for you. The little things are what make a collection yours.",
+    fotografo: "Keep this for the next time the light is just right.",
+    comerciante: "I spotted this at the market and thought of you."
+};
+export const esRegaloTematico = mision => Object.hasOwn(REGALOS_HEFANG, mision.id) || Object.hasOwn(LOTES_HEFANG, mision.id);
+const RECUERDO_LINA = "coleccionista_retrato";
+const REPOSICION_LINA = "recuerdo_lina_reclamado";
+const PREMIO_COMPLETO = "monedas:200";
+
 const FAVORES_HEFANG = {
     critico:[["turno","Finish a restaurant shift",0,turno,"Another cozy service?"],["diario","Write 2 diary pages",2,suma(diario),"Keep a note of the good days."],["plato","Serve a great dish",0,ev=>perfectos(ev)>0,"Make something you are proud of."]],
     chef:[["turno","Finish a restaurant shift",0,turno,"Back to the kitchen?"],["peces","Catch 4 fish",4,contarPeces,"A little trip to the lake?"],["regar","Water the plants twice",2,suma(regar),"The garden misses you."]],
@@ -520,7 +559,7 @@ for (const id of Object.keys(AMIGOS)) {
     AMIGOS[id].recuerda = RECUERDA[id];
 }
 
-for (const k of [ ...Object.values(AMIGOS).flatMap(a => a.misiones.map(m => m.regalo)), ...PREMIOS_FAVOR ]) {
+for (const k of [ ...Object.values(AMIGOS).flatMap(a => a.misiones.map(m => m.regalo)), ...PREMIOS_FAVOR, ...Object.values(LOTES_HEFANG).flatMap(lote => lote.slice(1)), "monedas:150", ...Object.values(REGALOS_HEFANG).flat().map(id => "tienda:" + id), PREMIO_COMPLETO ]) {
     if (REGALOS[k]) continue;
     const [tipo, id, n] = k.split(":");
     if (tipo === "monedas") REGALOS[k] = {
@@ -540,6 +579,15 @@ for (const k of [ ...Object.values(AMIGOS).flatMap(a => a.misiones.map(m => m.re
         };
     }
 }
+
+for (const [id, [nombre, ...partes]] of Object.entries(LOTES_HEFANG)) {
+    const items = partes.map(clave => REGALOS[clave]);
+    REGALOS["lote:" + id] = {
+        tipo: "lote", nombre, items, arte: items[0].arte,
+        detalle: items.map(i => i.nombre).join(" + ")
+    };
+}
+const misionesConRegistro = new Set(Object.values(AMIGOS).flatMap(a => a.misiones.map(m => m.id)));
 
 export const LUGARES_SECRETOS = new Set(Object.values(AMIGOS).flatMap(a => a.secretos.map(s => s.lugar)));
 
@@ -611,6 +659,8 @@ export class RegistroAmigos {
         } ]));
         this.revelados = new Set;
         this.premios = new Set;
+        this.recuerdoLinaReclamado = false;
+        this.regalosPorMision = Object.create(null);
         this.ropa = {
             baozi: {},
             mantou: {}
@@ -684,23 +734,55 @@ export class RegistroAmigos {
         }
         return listos;
     }
-    regaloPendiente() {
-        return Object.keys(this.misiones).find(id => this.estado(id) === "lista") || null;
+    puedeReponerRecuerdo(npcId) {
+        // Legacy saves did not distinguish a bonsai from the coins given for a
+        // duplicate, so grant this thank-you once to anyone who claimed it.
+        return npcId === "coleccionista" && !this.recuerdoLinaReclamado &&
+            this.misiones.coleccionista.n >= 2 && this.premios.has("tienda:bonsai");
     }
-    entregar(npcId) {
-        if (this.estado(npcId) !== "lista") return null;
-        const mision = this.misionActual(npcId);
-        this.premios.add(mision.regalo);
-        this.misiones[npcId] = {
-            n: this.misiones[npcId].n + 1,
-            estado: "ninguna"
-        };
-        const regalo = REGALOS[mision.regalo];
-        return {
-            mision: mision,
-            regalo: regalo,
-            clave: mision.regalo
-        };
+    premioPendiente(npcId) {
+        return this.estado(npcId) === "lista" || this.puedeReponerRecuerdo(npcId);
+    }
+    regaloPendiente() {
+        return Object.keys(this.misiones).find(id => this.estado(id) === "lista") ||
+            (this.puedeReponerRecuerdo("coleccionista") ? "coleccionista" : null);
+    }
+    claveRegalo(mision, tienda, ahora) {
+        if (!tienda) return mision.regalo;
+        if (Object.hasOwn(LOTES_HEFANG, mision.id)) return "lote:" + mision.id;
+        const opciones = REGALOS_HEFANG[mision.id];
+        if (opciones) {
+            const disponibles = new Map(tienda.disponibles(ahora).map(c => [c.id, c]));
+            const id = opciones.find(id => {
+                const c = disponibles.get(id) || CATALOGO.find(c => c.id === id && c.exclusivoNPC);
+                return c && tienda.llegada(c, ahora) <= ahora &&
+                    !tienda.tiene(id) && !this.premios.has("tienda:" + id);
+            });
+            return id ? "tienda:" + id : PREMIO_COMPLETO;
+        }
+        if (mision.regalo.startsWith("tienda:") && tienda.tiene(REGALOS[mision.regalo]?.id)) return "monedas:150";
+        return mision.regalo;
+    }
+    entregar(npcId, tienda, ahora = Date.now()) {
+        const completa = this.estado(npcId) === "lista";
+        const reposicion = !completa && !!tienda && this.puedeReponerRecuerdo(npcId);
+        if (!completa && !reposicion) return null;
+        const mision = reposicion ? {id: RECUERDO_LINA, regalo: PREMIO_COMPLETO} : this.misionActual(npcId);
+        const clave = this.claveRegalo(mision, tienda, ahora);
+        const regalo = REGALOS[clave];
+        if (reposicion) this.recuerdoLinaReclamado = true;
+        else {
+            this.misiones[npcId] = { n: this.misiones[npcId].n + 1, estado: "ninguna" };
+            if (!mision.favor) this.regalosPorMision[mision.id] = clave;
+        }
+        this.premios.add(clave);
+        const gracias = reposicion
+            ? "I kept our photo in my album. I brought you another little thank-you."
+            : REGALOS_HEFANG[mision.id]
+            ? (regalo.tipo === "monedas" ? "You already have my favorite finds. Here is something for your next treasure." : GRACIAS_HEFANG[npcId])
+            : regalo.tipo === "lote" ? "I brought you a little bundle to enjoy."
+            : clave !== mision.regalo ? "You already have that gift! Here are some coins instead." : mision.gracias;
+        return { mision, regalo, clave, gracias, reposicion };
     }
     delTipo(tipo) {
         return [ ...this.premios ].map(k => REGALOS[k]).filter(r => r && r.tipo === tipo);
@@ -794,6 +876,8 @@ export class RegistroAmigos {
             misiones: this.misiones,
             revelados: [ ...this.revelados ],
             premios: [ ...this.premios ],
+            [REPOSICION_LINA]: this.recuerdoLinaReclamado,
+            regalosPorMision: { ...this.regalosPorMision },
             puesto: this.puestos("baozi")[0] || null,
             ropa: {
                 baozi: {
@@ -824,6 +908,10 @@ export class RegistroAmigos {
         }
         r.revelados = new Set((datos.revelados || []).filter(id => LUGARES_SECRETOS.has(id)));
         r.premios = new Set((datos.premios || []).filter(k => REGALOS[k]));
+        r.recuerdoLinaReclamado = datos[REPOSICION_LINA] === true;
+        for (const [id, clave] of Object.entries(datos.regalosPorMision || {})) {
+            if (misionesConRegistro.has(id) && typeof clave === "string" && Object.hasOwn(REGALOS, clave)) r.regalosPorMision[id] = clave;
+        }
         if (datos.ropa && typeof datos.ropa === "object") for (const q of IDS) r.ropa[q] = r.limpiar(datos.ropa[q]); else if (typeof datos.puesto === "string" && r.tieneRopa(datos.puesto)) for (const q of IDS) r.poner(datos.puesto, q);
         for (const [q, t] of Object.entries(datos.tejo || {})) if (AMIGOS[q] && Array.isArray(t)) r.tejo[q] = [ Math.max(0, Number(t[0]) || 0), Math.max(0, Number(t[1]) || 0) ];
         if (Array.isArray(datos.looks)) r.looks = [ 0, 1, 2 ].map(i => datos.looks[i] ? r.limpiar(datos.looks[i]) : null);

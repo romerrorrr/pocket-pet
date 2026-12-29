@@ -172,6 +172,17 @@ aurora:"Northern lights, but with fins ♥",eclipse:"It wears a ring of sunlight
 
 // ---------------------------------------------------------------- shop
 export const CATALOGO_SEMANAL = [
+    {id: "recuerdo_lina_taller", tipo: "decoracion", nombre: "Lina's cobalt rabbit", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_lina_taller.png", texto: "A keepsake you can only receive from a friend."},
+    {id: "recuerdo_lin_taller", tipo: "decoracion", nombre: "Mr. Lin's jade seal", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_lin_taller.png", texto: "A keepsake you can only receive from a friend."},
+    {id: "recuerdo_sol_taller", tipo: "decoracion", nombre: "Chef Sol's mooncake mold", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_sol_taller.png", texto: "A keepsake you can only receive from a friend."},
+    {id: "recuerdo_ming_taller", tipo: "decoracion", nombre: "Ming's first roll", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_ming_taller.png", texto: "A keepsake you can only receive from a friend."},
+    {id: "recuerdo_mei_taller", tipo: "decoracion", nombre: "Auntie Mei's market parasol", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_mei_taller.png", texto: "A keepsake you can only receive from a friend."},
+    {id: "recuerdo_lina", tipo: "decoracion", nombre: "Lina's porcelain swallows", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_lina.png", texto: "A keepsake you can only receive from a friend."},
+    {id: "recuerdo_sol", tipo: "decoracion", nombre: "Chef Sol's recipe plate", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_sol.png", texto: "A keepsake you can only receive from a friend."},
+    {id: "recuerdo_lin", tipo: "decoracion", nombre: "Mr. Lin's tasting notes", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_lin.png", texto: "A keepsake you can only receive from a friend."},
+    {id: "recuerdo_ming", tipo: "decoracion", nombre: "Ming's bellows camera", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_ming.png", texto: "A keepsake you can only receive from a friend."},
+    {id: "recuerdo_mei", tipo: "decoracion", nombre: "Auntie Mei's market scale", noSeVende: true, exclusivoNPC: true, precio: 0, semana: 0, arte: "tienda/deco_recuerdo_mei.png", texto: "A keepsake you can only receive from a friend."},
+
 {"id":"libreria","tipo":"cuarto","nombre":"Old bookshop","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_libreria.png","texto":"Shelves up to the ceiling and golden leaves outside."},
 {"id":"observatorio","tipo":"cuarto","nombre":"Cloudtop Observatory","precio":900,"fecha":"2026-12-26","semana":99,"arte":"tienda/cuarto_observatorio.png","texto":"A round brass window above a sea of clouds."},
 {"id":"carrito_flores","tipo":"decoracion","nombre":"Flower cart","precio":160,"fecha":"2026-12-28","semana":99,"arte":"tienda/deco_carrito_flores.png","texto":"Fresh from the market this morning."},
@@ -375,6 +386,8 @@ export const CATALOGO_SEMANAL = [
 // ---------------------------------------------------------------- room (pieza.js)
 // [x, y] in the 360×160 room, top-left corner of the sprite.
 export const DECOS_SEMANALES = {
+    recuerdo_lina_taller: [87,127], recuerdo_lin_taller: [87,127], recuerdo_sol_taller: [87,127], recuerdo_ming_taller: [87,127], recuerdo_mei_taller: [87,127],
+    recuerdo_lina: [87,127], recuerdo_sol: [87,127], recuerdo_lin: [87,127], recuerdo_ming: [87,127], recuerdo_mei: [87,127],
     carrito_flores:[31,101],regadera_ramo:[293,115],flores_secas:[94,6],
     telescopio:[33,104],planetario:[84,95],movil_lunas:[101,7],
     maletas:[35,119], locomotora:[82,101], pendulo:[150,11],
@@ -431,6 +444,8 @@ export const ANIM_SEMANALES = {
 
 // Our Room (nuestroCuarto.js): where each one goes.
 export const DONDE_SEMANALES = {
+    recuerdo_lina_taller: "piso", recuerdo_lin_taller: "piso", recuerdo_sol_taller: "piso", recuerdo_ming_taller: "piso", recuerdo_mei_taller: "piso",
+    recuerdo_lina: "piso", recuerdo_sol: "piso", recuerdo_lin: "piso", recuerdo_ming: "piso", recuerdo_mei: "piso",
     carrito_flores:"piso",regadera_ramo:"piso",flores_secas:"techo",
     telescopio:"piso",planetario:"piso",movil_lunas:"techo",maletas:"piso", locomotora:"piso", pendulo:"techo",
     tanuki: "piso", kintsugi: "piso", furin: "techo",
@@ -444,6 +459,8 @@ export const DONDE_SEMANALES = {
 
 // ---------------------------------------------------------------- shop previews (render.js) + closet
 export const TAM_SEMANALES = {
+    recuerdo_lina_taller: [32,24], recuerdo_lin_taller: [32,24], recuerdo_sol_taller: [32,24], recuerdo_ming_taller: [32,24], recuerdo_mei_taller: [32,24],
+    recuerdo_lina: [32,24], recuerdo_sol: [32,24], recuerdo_lin: [32,24], recuerdo_ming: [32,24], recuerdo_mei: [32,24],
     carrito_flores:[40,50],regadera_ramo:[30,36],flores_secas:[38,40],
     libreria:[92,52],observatorio:[92,52],telescopio:[30,46],planetario:[28,26],movil_lunas:[25,36],expreso:[92,52],maletas:[25,28],locomotora:[24,16],pendulo:[13,28],
     ceramica: [92, 52], tanuki: [25, 28], kintsugi: [19, 16], furin: [13, 28],

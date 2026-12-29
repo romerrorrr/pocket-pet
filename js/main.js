@@ -6200,7 +6200,7 @@ function renderEncuentro() {
         document.getElementById("btn-continuar-encuentro").addEventListener("click", () => seguirEncuentro());
     } else if (paso === "regalo") {
         const entregado = encuentro.entregado;
-        R.renderEncuentroRegalo(screenEl, npc, entregado.mision.gracias, entregado.clave);
+        R.renderEncuentroRegalo(screenEl, npc, entregado.gracias, entregado.clave);
         Musica.tocar("descubrimiento");
         Sonido.sonar("hallazgo");
         vibrar([ 30, 40, 60 ]);
@@ -6234,6 +6234,7 @@ function renderEncuentro() {
 
 function darRegaloDeAmigo(r) {
     if (!r) return;
+    if (r.tipo === "lote") { for (const item of r.items) darRegaloDeAmigo(item); return; }
     if (r.tipo === "decoracion") tienda.recibirDeco(r.id,[...amigos.decoraciones(),...tienda.decoraciones()]);
     if (r.tipo === "monedas") tienda.ganar("mision", r.n); else if (r.tipo === "comida") tienda.darComida(r.id, r.n); else if (r.tipo === "semilla") tienda.darSemillas(r.planta, r.n); else if (r.tipo === "tienda") {
         if (tienda.tiene(r.id)) tienda.ganar("mision", 150); else {
@@ -6248,10 +6249,10 @@ function seguirEncuentro() {
     if (!encuentro) return;
     const npc = encuentro.npc;
     let siguiente = "despedida";
-    if (amigos.estado(npc.id) === "lista") {
-        encuentro.entregado = amigos.entregar(npc.id);
-        if (encuentro.entregado) ganarMonedas("mision");
+    if (amigos.premioPendiente(npc.id)) {
+        encuentro.entregado = amigos.entregar(npc.id, tienda);
         if (encuentro.entregado) darRegaloDeAmigo(encuentro.entregado.regalo);
+        if (encuentro.entregado && !encuentro.entregado.reposicion) ganarMonedas("mision");
         {
             const g = encuentro.entregado && encuentro.entregado.regalo;
             if (g && g.tipo === "accesorio") amigos.poner(g.id, Personaje.actual());
