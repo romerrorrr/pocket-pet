@@ -1,4 +1,4 @@
-const VERSION = "baozi-28981dae15";
+const VERSION = "baozi-38eb4a2b43";
 
 const HASHES = {
     "./js/vidaMascotas.js": "7403f2b7f592",
@@ -602,16 +602,16 @@ const HASHES = {
     "./assets/cuarto2/mueble_mochila.png": "36148b078cb3",
     "./assets/cuarto2/mueble_mesa_te.png": "2a61ed49ab21",
     "./assets/cuarto2/mueble_cuadro_leifeng.png": "b1040138fe87",
-    "./assets/pesca/pez_hilo_rojo.png": "a792469a365a",
+    "./assets/pesca/pez_hilo_rojo.png": "3b596b873b05",
     "./assets/pesca/celestial_bai_suzhen.png": "b47374992ee2",
     "./assets/pesca/celestial_bai_suzhen_pintura.png": "af1912ac76d1",
     "./assets/pesca/celestial_orbe.png": "d8dcd95adb17",
     "./assets/pesca/celestial_bai_suzhen_orden.png": "fb837e92305a",
-    "./assets/pesca/celestial_hilo_rojo.png": "c060898e0641",
+    "./assets/pesca/celestial_hilo_rojo.png": "cac656fe6468",
     "./assets/pesca/celestial_sellado.png": "f98aa06f80a1",
     "./assets/pesca/pez_bai_suzhen.png": "8a87284f7ecd",
     "./assets/pesca/mitico_sellado.png": "0ef592bd99b6",
-    "./js/nuestroCuarto.js": "6964ab053b35",
+    "./js/nuestroCuarto.js": "ab87ce863ab8",
     "./assets/pesca/pez_picuda.png": "ac5deea764b4",
     "./assets/pesca/pez_caracol.png": "21feb10ad928",
     "./assets/pesca/pez_huagu.png": "681c19700ad7",
@@ -1729,7 +1729,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "d63a47e71c1b",
+    "./css/style.css": "1e35075b7d92",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "90e51bac66b6",
@@ -1778,7 +1778,7 @@ const HASHES = {
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "1797c8fa45fa",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/pesca.js": "7d225ee463cb",
+    "./js/pesca.js": "47e8cf5162bc",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "038215706c48",
     "./js/pieza_datos.js": "bb4ebcf16e65",
@@ -4333,7 +4333,16 @@ const HASHES = {
     "./assets/cuidados/tina-frente.png": "d7d76a36c0c7",
     "./assets/cuidados/toalla.png": "3c57edd7cf43",
     "./assets/cuidados/ondas.png": "1dde0ecbc815",
-    "./assets/cuidados/posavasos.png": "53a7294fb7c4"
+    "./assets/cuidados/posavasos.png": "53a7294fb7c4",
+    "./assets/pesca/rollo_hilo_rojo.png": "a792469a365a",
+    "./assets/pesca/pez_qilin_lunar.png": "6b2dc1254efb",
+    "./assets/pesca/mitico_qilin_lunar.webp": "c07318e3691b",
+    "./assets/pesca/pez_fenix_tinta.png": "48a735838971",
+    "./assets/pesca/mitico_fenix_tinta.webp": "58597089c628",
+    "./assets/pesca/pez_madre_rio.png": "7c090d27b20f",
+    "./assets/pesca/mitico_madre_rio.webp": "7ac07c347125",
+    "./assets/pesca/pez_colibri_tormenta.png": "dd18e6e6981e",
+    "./assets/pesca/mitico_colibri_tormenta.webp": "e0dfc222d6c1"
 };
 
 const SHELL = [ "./js/vidaMascotas.js", "./js/preguntasExtra.js", "./js/avisos.js", "./js/iluminacion.js", "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/glifos.css", "./css/fondos.css", "./js/main.js", "./js/arte.js", "./js/config.js", "./js/oculto.js", "./js/tele.js", "./js/tele_canales.js", "./js/pregunta.js", "./js/dondeEstuvimos.js", "./js/mapaDia.js", "./js/corchoReal.js", "./js/visorMapa.js", "./js/fechas.js", "./js/fiestas.js", "./js/clips.js", "./js/preguntas.js", "./js/juegoComun.js", "./js/torre.js", "./js/tejo.js", "./js/petState.js", "./js/mundo.js", "./js/storage.js", "./js/gameController.js", "./js/render.js", "./js/sensores.js", "./js/actuadores.js", "./js/sonido.js", "./js/musica.js", "./js/diario.js", "./js/cartas.js", "./js/camara.js", "./js/lente.js", "./js/dialogo.js", "./js/final.js", "./js/escena.js", "./js/escena_datos.js", "./js/escena_cuarto_datos.js", "./js/costa.js", "./js/ventana.js", "./js/ventana_datos.js", "./js/ventana_cuartos_datos.js", "./js/pieza.js", "./js/pieza_datos.js", "./js/clima.js", "./js/director.js", "./js/despierto.js", "./js/personaje.js", "./js/personajes_datos.js", "./js/juego.js", "./js/mapa_final.js", "./js/amigos.js", "./js/grabacion.js", "./js/galeria.js", "./js/exportarFotos.js", "./js/zipFotos.js", "./js/tienda.js", "./js/decoEspacios.js", "./js/choquesDeco.js", "./js/recordatorios.js", "./js/deseos.js", "./js/pesca.js", "./js/jardin.js", "./js/estiloDiario.js", "./js/decorar.js", "./js/palabras.js", "./js/album.js", "./js/nuestroMes.js", "./js/restaurante.js", "./js/cocina.js", "./js/coccion.js", "./js/pixelar.js", "./js/gestos.js", "./js/faroles.js", "./icons/mochi-192.png", "./icons/mochi-512.png", "./js/fiesta_datos.js", "./js/fiesta_pieza.js", "./js/fiesta_escena.js", "./js/fiesta_co.js", "./js/rana.js", "./js/libro.js", "./js/fotoDia.js", "./js/gestos_v114.js", "./js/gestos_v115c.js", "./js/gestos_v115a.js", "./js/gestos_v115b.js", "./js/nuestroCuarto.js", "./js/ambiente.js", "./js/nuestroCatalogo.js", "./js/semanal.js", "./js/calendario2027.js", "./js/cuartos2027.js", "./js/ventanas2027.js", "./js/libroColeccion.js", "./js/pecesNuevos.js", "./js/guiones.js", "./js/lecciones.js", "./js/climaAfuera.js", "./js/ensenar.js", "./css/lugares.css", "./js/previa.js", "./js/bar.js", "./js/barArte.js", "./js/cocteles.js", "./js/retos.js", "./js/torreCielo.js", "./js/mascotas.js", "./js/mascotaVista.js" ];
@@ -4405,6 +4414,7 @@ ARTE.push(...["./assets/tienda/deco_recuerdo_lin.png", "./assets/tienda/deco_rec
 ARTE.push(...["./assets/tienda/deco_recuerdo_lin_taller.png", "./assets/tienda/deco_recuerdo_lina_taller.png", "./assets/tienda/deco_recuerdo_mei_taller.png", "./assets/tienda/deco_recuerdo_ming_taller.png", "./assets/tienda/deco_recuerdo_sol_taller.png"]);
 ARTE.push(...["./assets/cuidados/bandeja.png", "./assets/cuidados/destellos.png", "./assets/cuidados/enjuague.png", "./assets/cuidados/espuma.png", "./assets/cuidados/tina-fondo.png", "./assets/cuidados/tina-frente.png", "./assets/cuidados/toalla.png"]);
 ARTE.push(...["./assets/cuidados/ondas.png", "./assets/cuidados/posavasos.png"]);
+ARTE.push(...["./assets/pesca/rollo_hilo_rojo.png", "./assets/pesca/pez_qilin_lunar.png", "./assets/pesca/mitico_qilin_lunar.webp", "./assets/pesca/pez_fenix_tinta.png", "./assets/pesca/mitico_fenix_tinta.webp", "./assets/pesca/pez_madre_rio.png", "./assets/pesca/mitico_madre_rio.webp", "./assets/pesca/pez_colibri_tormenta.png", "./assets/pesca/mitico_colibri_tormenta.webp"]);
 
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 

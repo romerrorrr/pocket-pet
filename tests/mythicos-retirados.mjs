@@ -19,7 +19,24 @@ for (const id of retired) {
     }
 }
 assert.equal(esPezRegistrable("unknown-fish"), false);
-assert.deepEqual(PECES.filter(p => p.mitico && !p.celestial).map(p => p.id), ["dragon_jade", "mohan"]);
+assert.deepEqual(PECES.filter(p => p.mitico && !p.celestial).map(p => p.id), ["dragon_jade", "mohan", "qilin_lunar", "fenix_tinta", "madre_rio", "colibri_tormenta"]);
+for (const [lugar, ids] of Object.entries({lago: ["qilin_lunar","fenix_tinta"], rio: ["madre_rio","colibri_tormenta"]})) {
+    for (const [i,id] of ids.entries()) {
+        const rolls = [0, (i+1.5)/3];
+        const p = elegirPez({lugar, momento:"dia", cana:"bambu"}, () => rolls.shift() ?? .99);
+        assert.equal(p.id,id);
+        assert.equal(p.monedas,1000);
+        assert.equal(p.rareza,5);
+        for (const asset of [`assets/pesca/pez_${id}.png`, `assets/pesca/mitico_${id}.webp`]) {
+            const data = read(asset);
+            if (asset.endsWith(".png")) assert.deepEqual([data.readUInt32BE(16),data.readUInt32BE(20)],[96,96]);
+            else assert.ok(data.includes("ANIM") && data.includes("ANMF"));
+            const hash = createHash("sha256").update(data).digest("hex").slice(0,12);
+            assert.ok(sw.includes(`"./${asset}": "${hash}"`));
+            assert.ok(sw.slice(sw.indexOf("const ARTE =")).includes("./"+asset));
+        }
+    }
+}
 assert.deepEqual(PECES.filter(p => p.celestial).map(p => p.id), ["bai_suzhen", "hilo_rojo"]);
 assert.equal(PROB_MITICO, 1/300);
 for (const [lugar, mythical, celestial] of [["lago", "dragon_jade", "bai_suzhen"], ["rio", "mohan", "hilo_rojo"]]) {
