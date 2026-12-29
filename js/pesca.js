@@ -1199,6 +1199,54 @@ export const PECES = [ {
     fuerza: 1.1,
     estilo: "pesado"
 }, {
+    id: "qilin_lunar",
+    nombre: "The Moonlit Qilin",
+    lugar: "lago",
+    puntos: 50,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    monedas: 1e3,
+    cm: null,
+    fuerza: 1.12,
+    estilo: "saltarin"
+}, {
+    id: "fenix_tinta",
+    nombre: "The Ink Phoenix",
+    lugar: "lago",
+    puntos: 50,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    monedas: 1e3,
+    cm: null,
+    fuerza: 1.15,
+    estilo: "tirones"
+}, {
+    id: "madre_rio",
+    nombre: "La Madre del Río",
+    lugar: "rio",
+    puntos: 50,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    monedas: 1e3,
+    cm: null,
+    fuerza: 1.16,
+    estilo: "pesado"
+}, {
+    id: "colibri_tormenta",
+    nombre: "El Colibrí de la Tormenta",
+    lugar: "rio",
+    puntos: 50,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    monedas: 1e3,
+    cm: null,
+    fuerza: 1.11,
+    estilo: "nervioso"
+}, {
     id: "bai_suzhen",
     nombre: "Bai Suzhen, the White Snake",
     lugar: "lago",
@@ -1305,6 +1353,42 @@ export const esCelestial = p => !!(p && p.celestial);
 const ORBES_SERPIENTE = [ [ 25.2, 7.9, 7.4 ], [ 79.6, 16.5, 7.4 ], [ 13.8, 22.9, 7.4 ], [ 90.5, 42.4, 6.2 ], [ 9.6, 46.6, 7.9 ], [ 90.7, 58.9, 6.2 ] ];
 
 const CIELO_MITICO = {
+    qilin_lunar: {
+        arriba: [9, 17, 51],
+        horizonte: [66, 103, 170],
+        agua: [16, 38, 85],
+        nube: [33, 49, 94],
+        acento: [163, 223, 255],
+        lluvia: [184, 227, 255],
+        rayo: [255, 238, 180]
+    },
+    fenix_tinta: {
+        arriba: [20, 13, 36],
+        horizonte: [133, 94, 138],
+        agua: [49, 33, 66],
+        nube: [61, 44, 75],
+        acento: [236, 201, 255],
+        lluvia: [246, 221, 238],
+        rayo: [255, 164, 136]
+    },
+    madre_rio: {
+        arriba: [3, 29, 34],
+        horizonte: [40, 110, 83],
+        agua: [7, 53, 54],
+        nube: [11, 57, 48],
+        acento: [221, 248, 123],
+        lluvia: [189, 255, 193],
+        rayo: [255, 211, 120]
+    },
+    colibri_tormenta: {
+        arriba: [20, 10, 61],
+        horizonte: [83, 64, 161],
+        agua: [29, 24, 86],
+        nube: [47, 35, 97],
+        acento: [114, 255, 235],
+        lluvia: [175, 174, 255],
+        rayo: [233, 246, 255]
+    },
     dragon_jade: {
         arriba: [ 4, 26, 24 ],
         horizonte: [ 22, 96, 76 ],
@@ -1790,11 +1874,19 @@ export const esMitico = p => !!(p && p.mitico);
 const LEYENDA_MITICO = {
     dragon_jade: "It came back for the pearl of West Lake…",
     mohan: "The old man of the river let you see him…",
+    qilin_lunar: "Four hoofprints linger on the water. Each holds a moon…",
+    fenix_tinta: "A drop of ink fell into the lake and spread its wings…",
+    madre_rio: "For a heartbeat the whole river flowed upstream…",
+    colibri_tormenta: "You heard the beat of tiny wings before the thunder…",
 };
 
 const SE_ESCAPO_MITICO = {
     dragon_jade: "Was that… a dragon?!",
     mohan: "Was that… the Mohán?!",
+    qilin_lunar: "Did the moon just leap?",
+    fenix_tinta: "Only a brushstroke remained…",
+    madre_rio: "Even the fireflies went quiet…",
+    colibri_tormenta: "Gone between two flashes!",
 };
 
 // Reconocer capturas ya guardadas aunque su fecha aún no haya llegado.
@@ -1919,7 +2011,7 @@ export function notaDe(id) {
 
 export function pistaDe(p) {
     const partes = [ LUGARES_PESCA[p.lugar].nombre ];
-    if (p.celestial) partes.push("only once in a lifetime… they say"); else if (p.mitico) partes.push("1 in 300 bites… they say");
+    if (p.celestial) partes.push("only once in a lifetime… they say"); else if (p.mitico) partes.push("a mythic in 300 bites… they say");
     const c = p.cuando || {};
     if (c.hora) partes.push(c.hora.map(h => PISTAS_HORA[h]).join(" or "));
     if (c.lluvia) partes.push("when it rains");

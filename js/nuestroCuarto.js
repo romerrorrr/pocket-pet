@@ -419,7 +419,7 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
     }
     for (const p of peces) L.push({
         id: `p:${p.id}`,
-        src: `pesca/pez_${p.id}.png`,
+        src: p.id === "hilo_rojo" ? "pesca/rollo_hilo_rojo.png" : `pesca/pez_${p.id}.png`,
         nombre: p.nombre,
         de: p.mitico ? "Mythic scroll" : "Fish trophy",
         pestana: "Fishing",

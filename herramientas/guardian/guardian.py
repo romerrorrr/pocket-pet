@@ -141,27 +141,43 @@ def guardian(t):
  return im
 
 def pendant(t):
- # Fixed nail, joint at the knot, delayed swing at the tassel.
+ # A single silk heart. The two loose ends uncoil from the top cleft.
  start((15,30))
- x=7+round(sin(t))
- seg([(7,1),(x,7)],'68233b',2)
- seg([(7,1),(x,7)],red)
- seg([(5,1),(9,1)],void);seg([(6,1),(8,1)],gold)
- oval(x,6,2,2,void);oval(x,6,1,1,honey);pt(x,5,sun)
+ u=min(1,max(0,(-.10-cos(t))/.89))
+ u=u*u*(3-2*u)
+ cx=7
+ seg([(cx,1),(cx,8)],'6f2432')
+ seg([(cx-1,1),(cx+1,1)],'4c1827')
+ pt(cx,1,gold)
+ pearls=[]
+ for sign in [-1,1]:
+  heart=[(0,17),(3,14),(6,10),(6,7),(4,5),(2,5),(0,8)]
+  # The pearls draw the two halves from the clasp outwards.
+  q=curve([(cx+sign*x,y) for x,y in heart])
+  q=q[:round(len(q)*(1-.86*u))]
+  x,y=q[-1]
+  seg([(cx,8),(x,y)],'b92843')
+  seg([(x,y+1) for x,y in q],'78152c')
+  seg(q,'fa223e')
+  for k,(x,y) in enumerate(q):
+   if sin(k*.043-2*t)>.82:pt(x,y,'ff9285')
+  pearls.append(q[round((len(q)-1)*(.76+.24*u))])
+ for i,(x,y) in enumerate(pearls):
+  x,y=round(x),round(y)
+  x=min(12,max(2,x))
+  oval(x,y,2,2,'942a41')
+  oval(x,y,1,1,'cc7863' if i==0 else '7389ae')
+  seg([(x-1,y),(x+1,y)],'ffeab4' if i==0 else 'c4ebf8')
+  pt(x,y-1,'ffffff');pt(x,y,'fffef0');pt(x-1,y-1,'ffefd3')
+ # Crossed strands, gold clasp and fringed silk tassel.
  for side in (-1,1):
-  y=9+round(sin(t+.7)*side)
-  path=[(x,11),(x+3*side,y),(x+5*side,y+1),(x+5*side,13),(x,18)]
-  line(path,'70213c',2);line(path,'f43143')
-  pt(x+4*side,y+1,pink)
-  u=x+side*3
-  oval(u,13,1,1,void);pt(u,13,navy if side<0 else ivory);pt(u,12,gold if side<0 else ivory)
-  seg([(x,16),(x+2*side,18),(x,20)],'91203a',2)
-  seg([(x,16),(x+2*side,18),(x,20)],red)
- pt(x,18,sun)
- z=7+round(2*sin(t-.85))
- for k,c in [(-1,'962038'),(1,'a01736'),(0,'ff3841')]:
-  seg([(x,20),(z+k,27-abs(k))],c)
- seg([(x-1,21),(x+1,21)],gold)
+  line([(7,17),(7+side*3,19),(7,22),(7-side*2,20),(7,18)],'82122f',2)
+  seg([(7,17),(7+side*3,20),(7,23),(7-side*2,20),(7,18)],red)
+  pt(7+side*2,19,pink)
+  seg([(7,23),(7+side+round(sin(t)),27)],'a51734')
+ pt(7,20,sun)
+ seg([(6,23),(8,23)],gold)
+ seg([(7,24),(7+round(sin(t)),28)],red)
  return im
 
 def strip(fn,n):
@@ -176,4 +192,4 @@ if __name__=="__main__":
  frames=[guardian(i*pi/20) for i in range(40)]
  frames[0].save(root/'pesca/celestial_hilo_rojo.png', save_all=True, append_images=frames[1:], duration=110, loop=0, disposal=0, blend=0)
  pendant(0).crop((1,1,14,29)).save(root/'tienda/deco_nudo_destino.png')
- strip(pendant,16).save(root/'tienda/anim_nudo_destino.png')
+ strip(pendant,32).save(root/'tienda/anim_nudo_destino.png')

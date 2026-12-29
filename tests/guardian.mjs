@@ -20,7 +20,7 @@ t.recuerdoDelHilo({hilo_rojo:1});
 assert.ok(t.tiene(id));
 for(const cuarto of CUARTOS_DECO){
  const m=medidasDeco(id,cuarto);
- assert.equal(m.cuadros,16);
+ assert.equal(m.cuadros,32);
  assert.deepEqual(m.lugar,medidasDeco('furin',cuarto).lugar);
  assert.ok(!t.estaPuesta(id,cuarto));
  assert.deepEqual(t.reemplazaDeco(id,t.decoraciones(),cuarto),['furin']);
@@ -32,12 +32,12 @@ assert.ok(otra.estaPuesta(id)&&!otra.estaPuesta('furin'));
 assert.equal(otra.monedas,710);
 assert.deepEqual(otra.decoraciones().filter(x=>x===id),[id]);
 const lista=catalogo({peces:[pez],decos:[porId(id)]});
-assert.ok(lista.some(x=>x.id==='p:hilo_rojo'));
+assert.equal(lista.find(x=>x.id==='p:hilo_rojo').src,'pesca/rollo_hilo_rojo.png');
 const charm=lista.find(x=>x.id==='d:'+id);
 assert.equal(charm.donde,'techo');
-assert.equal(new Set(Array.from({length:16},(_,i)=>charm.anim.cuadro(205*i))).size,16);
+assert.equal(new Set(Array.from({length:32},(_,i)=>charm.anim.cuadro(135*i))).size,32);
 const sw=readFileSync('sw.js','utf8');
-for(const f of ['pesca/pez_hilo_rojo','pesca/celestial_hilo_rojo','tienda/deco_nudo_destino','tienda/anim_nudo_destino']){
+for(const f of ['pesca/rollo_hilo_rojo','pesca/pez_hilo_rojo','pesca/celestial_hilo_rojo','tienda/deco_nudo_destino','tienda/anim_nudo_destino']){
  const path='assets/'+f+'.png',data=readFileSync(path);
  assert.ok(sw.includes('"./'+path+'": "'+createHash('sha256').update(data).digest('hex').slice(0,12)+'"'));
  if(f.includes('celestial'))assert.equal(data.readUInt32BE(data.indexOf('acTL')+4),40);

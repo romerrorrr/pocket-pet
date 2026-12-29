@@ -408,7 +408,7 @@ export const ANIM_SEMANALES = {
     carrito_flores:{n:4,cuadro:t=>{const c=t%9000;return c<4200?1+[0,1,2,1][Math.floor(c/350)%4]:0}},regadera_ramo:{n:2,cuadro:t=>Math.floor(t/1100)%2},flores_secas:{n:4,cuadro:t=>Math.floor(t/900)%4},
     pendulo:{n:4,cuadro:t=>Math.floor(t/400)%4},
     telescopio:{n:2,cuadro:t=>t%5200<420?1:0},planetario:{n:8,cuadro:t=>Math.floor(t/520)%8},movil_lunas:{n:4,cuadro:t=>Math.floor(t/800)%4},
-    nudo_destino: {n: 16, cuadro: t => Math.floor(t / 205) % 16},
+    nudo_destino: {n: 32, cuadro: t => Math.floor(t / 135) % 32},
     furin: {n: 4, cuadro: t => [0,1,2,3,2,1][Math.floor(t/450)%6]},
     yuanyang: {
         n: 3,
