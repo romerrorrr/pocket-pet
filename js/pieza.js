@@ -1,4 +1,4 @@
-import { avanzar, sitios, vidaInicial } from "./vidaMascotas.js";
+import { avanzar, pasillo, vidaInicial } from "./vidaMascotas.js";
 import { CUARTOS_2027 } from "./cuartos2027.js";
 import { luzCuarto, LUCES_DECORACION, LUCES_FIJAS, colorDeFoco, pulsoDeLuz, luzDePersonaje, tenirPersonaje } from "./iluminacion.js";
 import { COSITAS, haloAlien, alturaAlien, MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
@@ -1109,94 +1109,22 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         dir: 1,
         paso: null,
         plan: [],
-        prox: performance.now() + 14e3 + Math.random() * 12e3,
         mira: [ 0, 0 ],
         salto: 0,
         estira: 0,
         t0: 0
     };
-    const VELOCIDAD = 24;
+    // Greet visitors on the cushion, including the scripted visit in final.js.
+    const saludo = ms => [{tipo:"pararse"}, {tipo:"mirar", ms, ojo:[-1,-1]}, {tipo:"sentarse"}];
     const PLANES = {
-        ventana: () => [ {
-            tipo: "pararse"
-        }, {
-            tipo: "caminar",
-            a: 156
-        }, {
-            tipo: "mirar",
-            ms: 6500,
-            ojo: [ -1, -1 ]
-        }, {
-            tipo: "caminar",
-            a: bcx
-        }, {
-            tipo: "sentarse"
-        } ],
-        tele: () => [ {
-            tipo: "pararse"
-        }, {
-            tipo: "caminar",
-            a: 236
-        }, {
-            tipo: "mirar",
-            ms: 5500,
-            ojo: [ 1, 0 ]
-        }, {
-            tipo: "caminar",
-            a: bcx
-        }, {
-            tipo: "sentarse"
-        } ],
-        estirarse: () => [ {
-            tipo: "pararse"
-        }, {
-            tipo: "estirarse",
-            ms: 1700
-        }, {
-            tipo: "mirar",
-            ms: 900,
-            ojo: [ 0, 0 ]
-        }, {
-            tipo: "sentarse"
-        } ],
-        visita: () => [ {
-            tipo: "pararse"
-        }, {
-            tipo: "caminar",
-            a: 156
-        }, {
-            tipo: "mirar",
-            ms: 6e5,
-            ojo: [ -1, -1 ]
-        } ],
-        pasear: () => [ {
-            tipo: "pararse"
-        }, {
-            tipo: "caminar",
-            a: bcx + 26
-        }, {
-            tipo: "mirar",
-            ms: 1500,
-            ojo: [ 1, 0 ]
-        }, {
-            tipo: "caminar",
-            a: bcx - 22
-        }, {
-            tipo: "mirar",
-            ms: 1500,
-            ojo: [ -1, 0 ]
-        }, {
-            tipo: "caminar",
-            a: bcx
-        }, {
-            tipo: "sentarse"
-        } ]
+        ventana: () => saludo(6500),
+        visita: () => saludo(6e5)
     };
     let ultimoNpc = null;
-    function empezarPlan(nombre, ahora) {
+    function empezarPlan(nombre) {
+        if (!PLANES[nombre]) return;
         actor.plan = PLANES[nombre]();
         actor.paso = null;
-        actor.prox = ahora + 26e3 + Math.random() * 34e3;
     }
     function aCasa() {
         actor.plan = [];
@@ -1204,22 +1132,18 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         actor.x = bcx;
         actor.pose = "sentado";
         actor.mira = [ 0, 0 ];
+        actor.salto = 0;
         actor.estira = 0;
     }
-    function moverActor(e, ahora, dt) {
+    function moverActor(e, ahora) {
         if (e.dormido || e.quieto) {
-            if (actor.pose !== "sentado" || actor.x !== bcx) aCasa();
-            actor.prox = Math.max(actor.prox, ahora + 8e3);
+            if (actor.plan.length || actor.pose !== "sentado" || actor.x !== bcx) aCasa();
             return;
         }
-        if (e.npc && e.npc !== ultimoNpc && actor.plan.length === 0) empezarPlan("ventana", ahora);
+        if (e.npc && e.npc !== ultimoNpc && actor.plan.length === 0) empezarPlan("ventana");
         ultimoNpc = e.npc;
         if (actor.plan.length === 0) {
             actor.mira = [ 0, 0 ];
-            if (ahora > actor.prox) {
-                const r = Math.random();
-                empezarPlan(r < .4 ? "ventana" : r < .62 ? "tele" : r < .82 ? "pasear" : "estirarse", ahora);
-            }
             return;
         }
         if (!actor.paso) {
@@ -1238,25 +1162,10 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             actor.salto = t < 120 ? -1 : 0;
             if (t > 120) actor.pose = "sentado";
             listo = t > 300;
-        } else if (p.tipo === "caminar") {
-            const d = p.a - actor.x;
-            actor.dir = d < 0 ? -1 : 1;
-            actor.mira = [ actor.dir, 0 ];
-            const pasoX = VELOCIDAD * dt / 1e3;
-            if (Math.abs(d) <= pasoX) {
-                actor.x = p.a;
-                listo = true;
-            } else actor.x += Math.sign(d) * pasoX;
-            actor.salto = Math.floor(ahora / 180) % 2 ? -1 : 0;
         } else if (p.tipo === "mirar") {
             actor.mira = p.ojo;
             actor.salto = 0;
             listo = t > p.ms;
-        } else if (p.tipo === "estirarse") {
-            const k = t / p.ms;
-            actor.estira = k < .5 ? Math.sin(k * Math.PI) : Math.sin(k * Math.PI);
-            listo = t > p.ms;
-            if (listo) actor.estira = 0;
         }
         if (listo) {
             actor.plan.shift();
@@ -2077,7 +1986,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const comp = {
         pose: "sentado",
         t0: 0,
-        prox: performance.now() + 25e3 + Math.random() * 2e4,
         parpadeo: performance.now() + 3e3,
         corazon: 0,
         proxCorazon: performance.now() + 12e3
@@ -2088,22 +1996,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (b) b.el.hidden = !c;
         if (!c) return;
         const dormido = !!e.dormido;
-        if (!dormido && comp.pose === "sentado" && ahora > comp.prox) {
-            comp.pose = "parado";
-            comp.t0 = ahora;
-        }
-        let x = COMP_X;
-        let volteado = false;
-        if (comp.pose === "parado") {
-            const t = (ahora - comp.t0) / 6e3;
-            if (t >= 1 || dormido) {
-                comp.pose = "sentado";
-                comp.prox = ahora + 3e4 + Math.random() * 4e4;
-            } else {
-                x = COMP_X + LADO_COMP * Math.round((CUARTOS[cuarto].compPaso ?? (COMP_X + 22 >= cajas.tele[0] ? -5 : 5)) * Math.sin(Math.PI * t));
-                volteado = (COMP_X + 22 >= cajas.tele[0] ? -LADO_COMP : LADO_COMP) > 0 ? t < .5 : t >= .5;
-            }
-        }
+        const x = COMP_X;
+        const volteado = false;
         const pose = dormido ? "dormido" : comp.pose;
         let ojo = "ojo_base_energia_alta.png";
         let boca = "boca_base_feliz.png";
@@ -2169,7 +2063,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const mas = vidaInicial(null, LUGARES_MASCOTA[0]);
     let entorno, claveEntorno;
     function entornoMascota(e, visibles) {
-        const clave = [cuarto, mas.id, e.companero?.quien, e.peluche, ...visibles].join("|");
+        const fc=e.fiestaCo || {};
+        const clave = [cuarto, mas.id, e.companero?.quien, e.companero?.valija, e.peluche,
+            fc.anioViejo, fc.pesebre, fc.maleta, e.fiestas?.navidad, ...visibles].join("|");
         if (!entorno || claveEntorno !== clave) {
             const objetos = ["mesita", "tele", "heladera", "balde", "radio"].map(id => {
                 const [l, ,r, y] = cajas[id];
@@ -2182,12 +2078,24 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 const i = img(srcDeco(id,e));
                 if (!listo(i)) { if (!i.complete) listoTodo = false; continue; }
                 const y = d[1]+i.naturalHeight;
-                if (y >= 80) objetos.push({id,l:d[0],r:d[0]+i.naturalWidth,y:y-6,deco:true,suelo:y>121});
+                const margen = ANIM_DECO[id] ? 2 : 0;
+                if (y >= 80) objetos.push({id,l:d[0]-margen,r:d[0]+i.naturalWidth+margen,y:y-6,deco:true,suelo:y+margen>121});
             }
-            const ocupados = [...objetos, {l:bcx-20,r:bcx+20,suelo:true}];
-            if (e.companero) ocupados.push({l:COMP_X-20,r:COMP_X+20,suelo:true});
+            const bloquear=([l,,r])=>objetos.push({l,r,suelo:true});
+            for (const [id,caja] of Object.entries(fiesta.cajas(e))) {
+                if (id!=="santa") bloquear(caja);
+            }
+            if(e.fiestas?.navidad) {
+                bloquear(REGALOS);
+                bloquear([ARBOL.x,0,ARBOL.x+ARBOL.ancho]);
+            }
+            if(e.companero?.valija) {
+                const x=LADO_COMP>0 ? COMP_X+28 : COMP_X-46;
+                bloquear([x,0,x+16]);
+            }
+            const asientos=e.companero ? [bcx,COMP_X] : [bcx];
             entorno = {objetos, mesa:cajas.mesita, amigo:actor,
-                libres:sitios(MASCOTAS[mas.id].w, ocupados, LUGARES_MASCOTA)};
+                ...pasillo(MASCOTAS[mas.id].w,objetos,cajas.mesita,asientos,LUGARES_MASCOTA)};
             claveEntorno = listoTodo ? clave : null;
         }
         return entorno;
@@ -2207,8 +2115,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
         if (!id) return;
         const previo = entorno, mundo = entornoMascota(e, visibles);
-        if (!previo) mas.x = mundo.libres[0];
-        if (previo !== mundo && mas.accion?.objeto) mas.accion = null;
+        if (previo !== mundo && (!previo || previo.min!==mundo.min || previo.max!==mundo.max ||
+            previo.entrada!==mundo.entrada || mas.accion?.objeto)) {
+            mas.accion=null;
+            mas.fondo=0;
+            mas.espera=500;
+            if (!previo || mas.x<mundo.min || mas.x>mundo.max) mas.x=mundo.libres[0];
+        }
         const tocada = mas.corazon && ahora - mas.corazon < (e.mascotaCuidar ? 5200 : 2400);
         avanzar(mas, dt, () => mundo, e.quieto || sinUI, e.dormido, tocada);
     }
@@ -3030,7 +2943,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         dibujarCompanero(e, ahora, luzActor);
         const dt = ultimoDibujo ? Math.min(250, ahora - ultimoDibujo) : 0;
         ultimoDibujo = ahora;
-        moverActor(e, ahora, dt);
+        moverActor(e, ahora);
         moverMascota(e, ahora, dt, decosVisibles);
         ubicarCajaActor();
         ubicarGlobo();
@@ -3249,7 +3162,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     return {
         raiz: raiz,
         golpe: golpe,
-        plan: nombre => empezarPlan(nombre, performance.now()),
+        plan: nombre => empezarPlan(nombre),
         refrescar: () => dibujar(performance.now()),
         fotoDelDia: fotoDelDia,
         vivo: () => vivo && raiz.isConnected,

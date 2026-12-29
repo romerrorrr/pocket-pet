@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {MASCOTAS, COSITAS} from "../js/mascotas.js";
-import {avanzar, vidaInicial, perfiles, sitios} from "../js/vidaMascotas.js";
+import {avanzar, vidaInicial, perfiles, sitios, pasillo} from "../js/vidaMascotas.js";
 
 const objetos = ["mesita","balde","radio","tele","heladera","farol"].map((id,i)=>({
     id,l:50+i*40,r:70+i*40,y:130,deco:i===5,fijo:i!==5,suelo:i===5
@@ -53,3 +53,36 @@ try {
     assert.ok(dog.x>120);
 } finally {Math.random=azar}
 console.log("10 mascotas: rutinas, juguetes, escondite, decoraciones, pausas y espacio reducido OK");
+
+amigo.paso=null;
+// A clear destination on the opposite side of furniture is not a clear path.
+for (const [id,{w}] of Object.entries(MASCOTAS)) {
+    for (const [x,asientos] of [[142,[196,254]],[246,[168,220]],[276,[153,238]],[null,[196]]]) {
+        const suelo=x ? [{l:x-2,r:x+23,suelo:true}] : [];
+        const muebles=[{id:"mesita",l:82,r:140,y:130,fijo:true},...suelo];
+        const zona=pasillo(w,muebles,mesa,asientos,[152,52,306]);
+        const mundo=()=>({...zona,amigo,mesa,objetos:muebles});
+        const p=vidaInicial(id,zona.libres[0]);
+        p.espera=0;
+        p.ronda=["esconder"];
+        let oculta=false;
+        for(let j=0;j<800;j++){
+            avanzar(p,125,mundo,false,false,false);
+            if(p.fondo) oculta=true;
+            if(p.x-w/2<=mesa[2] && p.x+w/2>=mesa[0]) assert.equal(p.fondo,1,id);
+            for(const o of suelo) assert.ok(p.x+w/2<o.l || p.x-w/2>o.r,id);
+            if(!p.accion) assert.ok(zona.libres.includes(p.x),id);
+        }
+        assert.equal(oculta,x!==142,id);
+        if(zona.entrada!==null){
+            const q=vidaInicial(id,zona.entrada);
+            q.espera=0;
+            q.ronda=["esconder"];
+            for(let j=0;j<18;j++) avanzar(q,100,mundo,false,false,false);
+            assert.equal(q.fondo,1);
+            avanzar(q,100,mundo,false,true,false);
+            assert.equal(q.x,zona.entrada);
+        }
+    }
+}
+console.log("10 especies × 4 disposiciones: recorridos, mesa, Año Viejo y descanso OK");

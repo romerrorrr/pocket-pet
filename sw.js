@@ -1,7 +1,7 @@
-const VERSION = "baozi-9d2939d209";
+const VERSION = "baozi-28981dae15";
 
 const HASHES = {
-    "./js/vidaMascotas.js": "2914d8da175a",
+    "./js/vidaMascotas.js": "7403f2b7f592",
     "./assets/mascotas/armadillo_sentado.png": "ee5647ee9a8b",
     "./assets/mascotas/p_armadillo_tierra.png": "9c300327f7bf",
     "./assets/mascotas/p_armadillo_pizarra.png": "f96f041c3c58",
@@ -1780,7 +1780,7 @@ const HASHES = {
     "./js/personajes_datos.js": "1e07aa1bcd0e",
     "./js/pesca.js": "7d225ee463cb",
     "./js/petState.js": "4c8afd29ccc1",
-    "./js/pieza.js": "bacbffeab56e",
+    "./js/pieza.js": "038215706c48",
     "./js/pieza_datos.js": "bb4ebcf16e65",
     "./js/pixelar.js": "783661a7613b",
     "./js/pregunta.js": "75865efc6a8d",
