@@ -82,7 +82,8 @@ Vale para cualquier pantalla, no solo para los cuartos.
   cuarto, `motor.py <id>` hace todas las imágenes y `registrar.py` los pone en la app. Lo que se mueve en cada ventana está en
   `js/ventanas2027.js`. Las semanas 35 a 44 (tanda china) salen de los archivos `*_china.py` de `herramientas/arte/`;
   sus fechas van en `FECHAS`, en `calendario_2027.py`. Las 45 a 48 (Zhuhai, Shanghái, Chengdu y Harbin) salen de los
-  `*_ciudades.py`.
+  `*_ciudades.py`. Las 49 a 52
+  (calabazas, Halloween, setas y café de gatos) salen de los `*_otono.py`.
 - Lo demás se registra en `js/semanal.js`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
   va ahí. Los sitios libres están en `ESPACIOS`, en `herramientas/arte/mueble.py`.

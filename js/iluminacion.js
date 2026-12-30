@@ -74,7 +74,11 @@ export const LUCES_DECORACION = {
     hotpot_res: luz([foco(20,17,17,[255,159,91],.32)], [[16,15,24,19,420]]),
     concha_lampara: luz([foco(18,18,36,[255,190,219],.76)], [[5,4,30,29,500]],"concha"),
     torre_oriental: luz([foco(14,12,23,[255,172,218],.55),foco(14,28,32,[255,155,201],.68)], [[9,4,19,19,430],[5,22,23,34,430]],"torre"),
-    farol_hielo: luz([foco(15,10,25,[188,229,255],.53),foco(15,28,36,[179,216,255],.66)], [[5,2,24,39,475]],"hielo")
+    farol_hielo: luz([foco(15,10,25,[188,229,255],.53),foco(15,28,36,[179,216,255],.66)], [[5,2,24,39,475]],"hielo"),
+    caldero: luz([foco(17,33,46,fuego,.74),foco(17,10,42,[150,246,130],.6)], [[8,29,25,37,420],[6,7,28,14,430]],"fuego"),
+    calabaza_farol: luz([foco(19,12,46,[255,190,96],.8),foco(6,13,24,[255,190,96],.42),foco(32,13,24,[255,190,96],.42)], [[12,7,24,15,560],[2,11,9,15,560],[28,11,34,16,560]],"fuego"),
+    setas_luz: luz([foco(13,9,44,[126,238,218],.7),foco(27,16,34,[126,238,218],.55)], [[3,1,23,10,440],[19,10,35,17,440],[0,16,10,21,440]],"seta"),
+    casita_seta: luz([foco(23,29,32,[255,221,140],.55)], [[20,26,26,32,560]])
 };
 
 // Luz decorativa inherente a muebles/arquitectura. Posición absoluta para el cuarto principal,
@@ -111,6 +115,7 @@ export function luzDeMuebleFijo(cuarto, mueble, origenVentana = null) {
 export function colorDeFoco(base, variacion, cuadro=0, indice=0) {
     if (variacion === "ovni" && indice > 0) return [[255,214,98],[140,239,140],[255,143,190]][(cuadro+indice-1)%3];
     if (variacion === "hielo" && indice === 1) return [[172,211,255],[145,241,203],[255,218,126],[255,158,206]][cuadro%4];
+    if (variacion === "seta" && cuadro%2) return [168,255,232];
     if (variacion === "concha" && cuadro%2) return [255,220,169];
     if (variacion === "torre" && cuadro%3===1 && indice===1) return [255,205,136];
     return base;

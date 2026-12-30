@@ -9,7 +9,7 @@ Después: node herramientas/cuartos/choques.cjs --escribir (decoraciones que se 
 Aquí se cambian fechas, nombres, precios y textos. El orden de las piezas es el de peces_2027.py, accesorios_2027.py y
 decoraciones_2027.py: la semana 1 toma las tres primeras de cada archivo, y así hasta la 34. De la 35 a la 44 siguen
 los de peces_china.py, accesorios_china.py y decoraciones_china.py, en su orden, y de la 45 a la 48 los de
-peces_ciudades.py, accesorios_ciudades.py y decoraciones_ciudades.py.
+peces_ciudades.py, accesorios_ciudades.py y decoraciones_ciudades.py. De la 49 a la 52, los de los *_otono.py.
 
 Cada pez: id | nombre | rareza | lugar (l lago, r río) | cm | fuerza | estilo | cuándo | nota
 Cada accesorio y decoración: id | nombre | texto
@@ -19,13 +19,16 @@ import json
 from datetime import date, timedelta
 
 import accesorios_2027
-import accesorios_china  # noqa: F401  (los seis suman lo suyo a P, A y D)
+import accesorios_china  # noqa: F401  (estos suman lo suyo a P, A y D)
 import accesorios_ciudades  # noqa: F401
+import accesorios_otono  # noqa: F401
 import decoraciones_2027
 import decoraciones_china  # noqa: F401
 import decoraciones_ciudades  # noqa: F401
+import decoraciones_otono  # noqa: F401
 import peces_china  # noqa: F401
 import peces_ciudades  # noqa: F401
+import peces_otono  # noqa: F401
 from accesorios_2027 import A
 from lib import ASSETS, RAIZ
 from mueble import D, lugar
@@ -51,6 +54,10 @@ FECHAS = {
     "Shanghai jazz": YA,
     "Chengdu teahouse": "2027-10-04",
     "Harbin ice festival": "2027-10-11",
+    "Pumpkin patch": "2027-10-18",
+    "Halloween night": "2027-10-25",
+    "Mushroom forest": "2027-11-01",
+    "Cat café": "2027-11-08",
 }
 CUARTOS = {
     1: ("panaderia", "Corner bakery", "Warm bread behind the glass and flour on everything."),
@@ -560,6 +567,46 @@ cuello_pompones | Snowball collar | White fluff, a red bow and two pompoms.
 farol_hielo | Ice lantern tower | It changes color and never melts in here.
 palo_tanghulu | Tanghulu stand | Hawthorn, orange and grape. Take a stick.
 pinguino_mochila | Backpack penguin | Out for the daily walk, with everything it needs.
+# Pumpkin patch
+calabaza | Pumpkin puffer | 3 | l | 12 26 | .44 | pesado | | Picked this morning. It still has a leaf on.
+mazorca | Corn cob loach | 1 | r | 14 28 | .2 | tranquilo | | Every scale is a kernel.
+tarta_raya | Pumpkin pie ray | 2 | l | 20 38 | .34 | pesado | | Smells of cinnamon when it swims by.
+gorro_calabaza | Pumpkin hat | A perfect fit, once you scoop out the seeds.
+sueter_hojas | Falling leaves sweater | For the first cold morning of the year.
+guirnalda_hojas | Autumn leaf garland | We picked the prettiest ones off the ground.
+escalera_cosecha | Harvest ladder | Pumpkins, apples and three sunflowers on top.
+cajon_calabazas | Pumpkin crate | Five colors, and no two the same shape.
+pastel_calabaza | Pumpkin pie | Still warm, with a cloud of cream.
+# Halloween night
+fantasmita | Bedsheet ghost fish | 4 | l | 24 44 | .6 | nervioso | noche | It says boo, very quietly.
+pez_murcielago | Vampire bat fish | 3 | r | 16 32 | .5 | tirones | noche | Two tiny fangs. It only bites mangoes.
+caramelo | Candy swirl fish | 1 | l | 5 11 | .18 | saltarin | | Trick or treat? Treat, please.
+sombrero_bruja | Witch hat | It bends at the tip, like the good ones do.
+capa_vampiro | Vampire cape | Very elegant. Home before sunrise.
+gafas_murcielago | Bat-wing glasses | They flap a little when you laugh.
+caldero | Bubbling cauldron | It is only soup. We think.
+calabaza_farol | Jack-o'-lanterns | Three smiles, and a candle in each one.
+murcielagos_papel | Paper bats | They flap, but they never leave.
+# Mushroom forest
+amanita | Toadstool puffer | 3 | l | 9 18 | .42 | tranquilo | | Pretty to look at. Not for the soup.
+medusa_seta | Glowcap jellyfish | 4 | l | 14 30 | .56 | tranquilo | noche | It lights the path back home.
+erizo | Hedgehog loach | 2 | r | 10 20 | .3 | nervioso | | Rolls into a ball if you look too long.
+gorro_seta | Toadstool cap | Someone small could live under it.
+vestido_setas | Mushroom dress | Moss green, with a few toadstools growing on it.
+bufanda_helecho | Fern scarf | One end is still uncurling.
+setas_luz | Glowing mushrooms | They breathe a little light, in and out.
+casita_seta | Mushroom cottage | Round door, tiny window, and somebody is home.
+zorro_dormido | Sleeping fox | It followed us home and fell asleep.
+# Cat café
+pez_calico | Calico cat koi | 5 | l | 30 56 | .74 | nervioso | | Comes when you call. Only if it wants to.
+ovillo | Yarn ball puffer | 2 | r | 8 16 | .3 | saltarin | | Do not pull the end.
+galleta_pez | Fish cookie | 1 | l | 5 10 | .16 | tranquilo | | Baked for the cats. They shared one.
+diadema_gato | Ginger cat ears | They match, which is the point.
+sueter_huellas | Paw print sweater | Somebody walked all over it.
+collar_espina | Fishbone necklace | A present from a very proud cat.
+arbol_gato | Cat tower | One on top, one inside. It is always full.
+gato_cojin | Napping ginger cat | Your lap was taken, so it chose the cushion.
+latte_gato | Cat latte | Drink slowly. It is looking at you.
 """
 
 PUNTOS = {1: 2, 2: 3, 3: 6, 4: 12, 5: 25}
@@ -569,7 +616,7 @@ PRECIO_ESPACIO = {"izquierda": 170, "derecha": 160, "rincon": 150, "frente": 130
 DONDE = {"techo": "techo", "colgante": "techo"}
 VISTA = {"cuerpo": -60, "cuello": -51, "cabeza": 1, "cara": -29}
 # Milisegundos por cuadro. Lo que no está aquí cambia cada 500.
-RITMO = {"nube_lluvia": 420, "copos_papel": 900, "planta_ojos": 1100, "columpio": 650, "fogata": 170, "gramofono": 160, "proyector": 130, "maquina_coser": 180, "farito": 700, "hamaca": 1100, "tela_anil": 700, "helecho_colgante": 900, "carretilla_flores": 1100, "balde_girasoles": 1300, "botas_lluvia": 900, "paloma_mensajera": 900, "reloj_cucu": 500, "reloj_arena": 900, "frasco_estrellas": 700, "colmena": 260, "cajon_lavanda": 600, "fuente_piedra": 200, "bote_dragon": 620, "mariposas_papel": 480, "movil_libelulas": 380, "estanque_lotos": 600, "farol_loto": 420, "farol_conejo": 600, "bonsai_cerezo": 800, "leon_bailarin": 420, "confeti": 380, "terrario": 1400, "tetera_barro": 420, "plato_zongzi": 420, "lampara_celosia": 1300, "conejo_mortero": 320, "lampara_luna": 1500, "biangbiang_mian": 420, "farol_palacio": 700, "fuente_fuegos": 170, "camellito": 700, "te_leche": 420, "te_gongfu": 420, "hotpot_res": 380, "concha_lampara": 1500, "torre_oriental": 420, "vaporera": 420, "panda_bambu": 420, "gaiwan": 520, "farol_hielo": 1100, "pinguino_mochila": 380}
+RITMO = {"nube_lluvia": 420, "copos_papel": 900, "planta_ojos": 1100, "columpio": 650, "fogata": 170, "gramofono": 160, "proyector": 130, "maquina_coser": 180, "farito": 700, "hamaca": 1100, "tela_anil": 700, "helecho_colgante": 900, "carretilla_flores": 1100, "balde_girasoles": 1300, "botas_lluvia": 900, "paloma_mensajera": 900, "reloj_cucu": 500, "reloj_arena": 900, "frasco_estrellas": 700, "colmena": 260, "cajon_lavanda": 600, "fuente_piedra": 200, "bote_dragon": 620, "mariposas_papel": 480, "movil_libelulas": 380, "estanque_lotos": 600, "farol_loto": 420, "farol_conejo": 600, "bonsai_cerezo": 800, "leon_bailarin": 420, "confeti": 380, "terrario": 1400, "tetera_barro": 420, "plato_zongzi": 420, "lampara_celosia": 1300, "conejo_mortero": 320, "lampara_luna": 1500, "biangbiang_mian": 420, "farol_palacio": 700, "fuente_fuegos": 170, "camellito": 700, "te_leche": 420, "te_gongfu": 420, "hotpot_res": 380, "concha_lampara": 1500, "torre_oriental": 420, "vaporera": 420, "panda_bambu": 420, "gaiwan": 520, "farol_hielo": 1100, "pinguino_mochila": 380, "pastel_calabaza": 420, "caldero": 260, "calabaza_farol": 320, "murcielagos_papel": 420, "setas_luz": 1500, "zorro_dormido": 1300, "arbol_gato": 480, "gato_cojin": 1300, "latte_gato": 520}
 # Casi siempre quietas: hacen su gesto y vuelven al primer cuadro.
 GESTO = {"tucan_percha": 6100, "ardilla": 5300, "jaguar_peluche": 7300, "casita_pajaros": 6700, "marimonda": 4300, "pajaro_cuerda": 5900, "leon_bailarin": 6500, "paloma_mensajera": 4700, "conejo_mortero": 3700, "camellito": 5700, "pinguino_mochila": 4900}
 
@@ -595,7 +642,7 @@ def pez(f, dia):
 def main():
     semanas = leer()
     ids = [list(P), list(A), list(D)]
-    assert len(semanas) == 48, len(semanas)
+    assert len(semanas) == 52, len(semanas)
     peces, notas, catalogo, lista, colecciones = [], {}, [], [], []
     for i, s in enumerate(semanas):
         dia = FECHAS.get(s["tema"]) or str(INICIO + timedelta(weeks=i))
@@ -638,7 +685,7 @@ def main():
     con_pie = [id for id, (z, _) in A.items() if z == "cuello" and (ASSETS / f"tienda/acc_{id}_sentado.png").exists()]
     texto = "\n".join(
         [
-            "// Generated by herramientas/arte/calendario_2027.py. Change that file, not this one.\n// 48 sets of 3 fish, 3 accessories and 3 decorations, and 24 rooms: seven sets on December 28, 2026, then one every Monday from January 4 to October 11, 2027.\n",
+            "// Generated by herramientas/arte/calendario_2027.py. Change that file, not this one.\n// 52 sets of 3 fish, 3 accessories and 3 decorations, and 24 rooms: seven sets on December 28, 2026, then one every Monday from January 4 to November 8, 2027.\n",
             arreglo("SEMANAS_2027", lista),
             arreglo("PECES_2027", peces, "// They start biting on `fecha` (pesca.js).\n"),
             tabla("NOTAS_PECES_2027", notas),

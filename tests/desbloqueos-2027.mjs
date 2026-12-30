@@ -5,7 +5,7 @@ import { estilosDisponibles, ESTILOS, NuestroCuarto, catalogo } from "../js/nues
 import { Tienda } from "../js/tienda.js";
 
 const tiempo = f => new Date(f + "T00:00:00").getTime();
-const hoy = tiempo("2026-12-28"), fin = tiempo("2027-11-01");
+const hoy = tiempo("2026-12-28"), fin = tiempo("2027-12-01");
 const ids = a => a.map(([id]) => id);
 const fechaPez = PECES_2027.find(p => p.fecha === "2027-01-04");
 const futuro = PECES_2027.find(p => p.fecha === "2027-10-11");
@@ -36,7 +36,7 @@ soltarPeces(tiempo("2027-01-04"));
 assert.ok(PECES.includes(fechaPez));
 assert.equal(pecesConHistorial({ [fechaPez.id]: 1 }).filter(p => p.id === fechaPez.id).length, 1);
 soltarPeces(fin);
-assert.equal(PECES_2027.filter(p => PECES.includes(p)).length, 144);
+assert.equal(PECES_2027.filter(p => PECES.includes(p)).length, 156);
 mismasSumas(pesos, sumas());
 
 const room = new NuestroCuarto;
