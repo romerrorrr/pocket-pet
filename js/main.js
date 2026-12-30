@@ -46,6 +46,8 @@ import { escribir, conNombre } from "./dialogo.js";
 
 import { arte } from "./arte.js";
 
+import { prepararAvisoGirar } from "./girar.js";
+
 import { FINAL, FECHAS, DESEOS_PROPIOS, MUDANZA } from "./config.js";
 
 import { Deseos } from "./deseos.js";
@@ -7319,3 +7321,5 @@ function abrirNuestro() {
         b.classList.toggle("oculto", !ver);
     }, 400);
 })();
+
+prepararAvisoGirar(() => [ Personaje.actual(), mudanza && mudanza.estado === "vive" ? companeroId() : null ].filter(Boolean));

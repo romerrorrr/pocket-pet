@@ -1,0 +1,108 @@
+/* Aviso de girar el teléfono. La app es horizontal: en vertical solo se ve esto, esté abierta la pantalla que sea.
+   La regla cubre todo lo que cuelga de <body> (jardín, vistas previas, Together, diálogos con showModal…), también lo
+   que se agregue después. No uses z-index para esto: un <dialog> modal queda por encima de cualquiera. */
+#aviso-rotar { display: none; }
+
+@media (orientation: portrait) {
+  body:not(.permite-vertical) > #aviso-rotar {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: max(28px, 9vh, 12px + env(safe-area-inset-top)) 16px 16px;
+    overflow: hidden;
+    background: var(--cielo-bajo);
+    touch-action: none;
+  }
+  body:not(.permite-vertical) > .marco-manito { display: none; }
+  /* Se esconde sin cerrar: al volver a horizontal, cada pantalla sigue donde estaba. */
+  body:not(.permite-vertical) > :not(#aviso-rotar) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  body:not(.permite-vertical) dialog::backdrop { opacity: 0 !important; }
+}
+
+.girar-cuarto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+}
+
+.girar-cartel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 288px;
+  max-width: 100%;
+  padding: 18px 12px 16px;
+  background: var(--papel);
+  color: var(--tinta);
+  border: 2px solid var(--tinta);
+  box-shadow: inset 0 0 0 4px var(--papel), inset 0 0 0 6px var(--papel-borde), 4px 4px 0 rgba(22, 20, 22, 0.45);
+  text-align: center;
+}
+/* Dos tachuelas, como los papeles del corcho. */
+.girar-cartel::before,
+.girar-cartel::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  width: 8px;
+  height: 8px;
+  background: var(--rosa-oscuro);
+  box-shadow: inset 2px 2px 0 var(--rosa), 2px 2px 0 rgba(22, 20, 22, 0.3);
+}
+.girar-cartel::before { left: 12px; }
+.girar-cartel::after { right: 12px; }
+
+.girar-titulo {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.girar-telefono {
+  width: 176px;
+  height: 176px;
+  background: url("../assets/ui/girar_telefono.png") 0 0 / 1408px 176px no-repeat;
+  image-rendering: pixelated;
+  animation: girar-telefono 3.6s step-end infinite;
+}
+
+@keyframes girar-telefono {
+  0% { background-position-x: 0; }
+  22% { background-position-x: -176px; }
+  24.5% { background-position-x: -352px; }
+  27% { background-position-x: -528px; }
+  29.5% { background-position-x: -704px; }
+  32% { background-position-x: -880px; }
+  34.5% { background-position-x: -1056px; }
+  44% { background-position-x: -1232px; }
+  52% { background-position-x: -1056px; }
+  60% { background-position-x: -1232px; }
+  68% { background-position-x: -1056px; }
+  76% { background-position-x: -1232px; }
+  84% { background-position-x: -1056px; }
+  92% { background-position-x: -704px; }
+  95% { background-position-x: -352px; }
+}
+
+.texto-rotar {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .girar-telefono { animation: none; background-position-x: -352px; }
+}

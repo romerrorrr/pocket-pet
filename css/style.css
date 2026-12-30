@@ -159,39 +159,6 @@ img { -webkit-user-drag: none; }
 .oculto { display: none !important; }
 .tenue { opacity: 0.6; }
 
-#aviso-rotar {
-  display: none;
-  height: 100vh;
-  height: 100dvh;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  text-align: center;
-  padding: 24px;
-  background: linear-gradient(180deg, var(--cielo-alto), var(--cielo-bajo));
-}
-
-#aviso-rotar .icono-rotar {
-  width: 128px;
-  height: 128px;
-  image-rendering: pixelated;
-  transform: scale(1.6);
-  animation: rotar-icono 2.2s steps(8) infinite;
-}
-
-@keyframes rotar-icono {
-  0%, 20% { transform: scale(1.6) rotate(0deg); }
-  50%, 80% { transform: scale(1.6) rotate(-90deg); }
-  100% { transform: scale(1.6) rotate(0deg); }
-}
-
-#aviso-rotar .texto-rotar {
-  font-size: 16px;
-  max-width: 24ch;
-  line-height: 1.4;
-}
-
 .marco-manito {
   background: linear-gradient(180deg, var(--cielo-alto), var(--cielo-bajo));
   transition: background 1.2s ease;
@@ -421,11 +388,6 @@ img { -webkit-user-drag: none; }
 }
 
 .marco-manito.pantalla-completa #screen.sin-margen { padding: 0; }
-
-@media (orientation: portrait) {
-  #aviso-rotar { display: flex; }
-  .marco-manito { display: none; }
-}
 
 .boton {
   --relleno: var(--iris);
@@ -2049,8 +2011,6 @@ html[data-momento="noche"] .pantalla-encuentro .npc-grande:not(.npc-sombra) { fi
 }
 
 @media (orientation: portrait) {
-  body.permite-vertical #aviso-rotar { display: none; }
-  body.permite-vertical .marco-manito { display: flex; }
   .final .polaroid-final img { height: auto; width: min(76vw, 340px); }
   .final .final-texto.enorme { font-size: 40px; }
   .final .pregunta-texto { font-size: 34px; text-align: center; }
