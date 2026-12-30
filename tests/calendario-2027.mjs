@@ -10,12 +10,12 @@ const hay = f => assert.ok(existsSync(new URL(`../assets/${f}`, import.meta.url)
 const lunes = f => new Date(`${f}T00:00:00`).getTime();
 const cuartos = CATALOGO_2027.filter(c => c.tipo === "cuarto");
 
-assert.equal(SEMANAS_2027.length, 48);
+assert.equal(SEMANAS_2027.length, 52);
 // Siete sets chinos salieron juntos el día que se publicaron; los demás, uno por lunes y sin saltarse ninguno.
 const YA = "2026-12-28", fechas = [ ...new Set(SEMANAS_2027.map(s => s.fecha)) ].sort();
 assert.equal(SEMANAS_2027.filter(s => s.fecha === YA).length, 7);
 assert.deepEqual(cuartos.filter(c => c.fecha === YA).map(c => c.id), [ "suzhou", "xian", "zhuhai", "shanghai" ]);
-assert.equal(fechas.length, 42);
+assert.equal(fechas.length, 46);
 for (let i = 1; i < fechas.length; i++) assert.equal(Math.round((lunes(fechas[i]) - lunes(fechas[i - 1])) / 864e5), 7, fechas[i]);
 for (const fecha of fechas) {
     const n = fecha === YA ? 21 : 3;
@@ -59,10 +59,10 @@ for (const [id, [x, y]] of Object.entries(DECOS_2027)) assert.ok(x >= 30 && y >=
 const suma = () => PECES.filter(p => !p.mitico).reduce((s, p) => (s[p.lugar + p.rareza] = (s[p.lugar + p.rareza] || 0) + p.peso, s), {});
 assert.equal(PECES_2027.filter(p => p.fecha === YA && PECES.includes(p)).length, 21);
 const total = PECES.length, antes = suma(), afuera = PECES_2027.filter(p => !PECES.includes(p)).length;
-if (Date.now() < lunes("2027-01-04")) assert.equal(afuera, 123);
+if (Date.now() < lunes("2027-01-04")) assert.equal(afuera, 135);
 assert.equal(soltarPeces(0), 0);
-soltarPeces(lunes("2027-11-01"));
+soltarPeces(lunes("2027-12-01"));
 assert.equal(PECES.length, total + afuera);
 const despues = suma();
 for (const k in antes) assert.ok(Math.abs(antes[k] - despues[k]) < 1e-6, k);
-console.log(`PASS: 48 sets, ${CATALOGO_2027.length} cosas de tienda, ${PECES_2027.length} peces y ${cuartos.length} cuartos`);
+console.log(`PASS: 52 sets, ${CATALOGO_2027.length} cosas de tienda, ${PECES_2027.length} peces y ${cuartos.length} cuartos`);

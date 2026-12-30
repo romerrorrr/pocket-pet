@@ -504,7 +504,7 @@ capa_estrellas:"tienda/acc_capa_estrellas_mantou.png",gorro_astronomo:"tienda/ac
     corbatin: "tienda/acc_corbatin_mantou.png"
 };
 
-// ---------------------------------------------------------------- 2027: 48 sets (calendario2027.js, generated)
+// ---------------------------------------------------------------- 2027: 52 sets (calendario2027.js, generated)
 SEMANAS.push(...SEMANAS_2027);
 CATALOGO_SEMANAL.push(...CATALOGO_2027);
 Object.assign(NOTAS_PECES_SEMANALES, NOTAS_PECES_2027);
