@@ -17,9 +17,23 @@ Private asynchronous mailbox for one couple. Keep the installed origin and exist
 - The current couple question is kept if already assigned. New calendar assignments use the pair ID and game day. No old answers are uploaded. If both assignments differ, start next night. Each person must explicitly submit before the relay returns their partner's answer to the same question. A gate checks submission, not sincerity. The relay enforces the capsule delay.
 - Accepting a treat adds the item with its receipt ID in one local game save. Restoring an older save can revert both. Automatic sharing is switched off on backup restore. Previously queued sends are still queued.
 
+- Red envelopes and presents (coins or one shop item, with a note), small drawings (32x24, 32 colours at most), letters to open at a certain moment, wishes, wishlist items, tree watering, visits and the phone's UTC offset for the two clocks. The offset is only shared if the person switches it on. Our trip uses the shared step totals, never a location.
+
+## Coins and presents
+
+The sender pays when the envelope is sealed, in the same local transaction that queues the post. `js/togetherLink.js` keeps a book in the connection's IndexedDB: `s<id>` left this phone, `r<id>` received, `b<id>` came back. The game applies the entries its save has not applied yet (`aplicarLibro` in `js/main.js`), so a closed app or a retry neither loses nor repeats coins. The relay settles each post once in `pocket_pair.settle`: opened by the partner, or returned to its sender seven days after it arrived. Unlinking returns what was not opened. The server never sees amounts.
+
+## Our months
+
+The recap of what was shared belongs to the little book of each month (`js/nuestroMes.js`, page "Between us"), with data from `monthTogether`. Do not add a second recap. The shelf (`renderMeses`) also has the current month, which can be opened before it ends.
+
+## Updating the server
+
+Run `supabase/migrations/202701010001_together_gifts.sql` in the SQL editor first (it only adds what is missing), then replace `relay.js` in the `together` function and deploy. JWT verification stays off. The new relay also works with the previous app, so the server goes first. Until then the app says that coins and presents need the update, and the rest works.
+
 ## The page
 
-Together is a tab of the notebook, with its own look: one lake with a shore for each partner, a red thread between them and a red lacquer table. `python3 herramientas/arte/together.py` draws all of it (`assets/ui/together/`), the lake once for each time of day. Sections are cards that hang from the thread: add new ones to `SECTIONS` in `js/together.js`, with a 46x38 drawing. The heart on the thread sends a heart. The partner wears the last outfit they shared; until then the other friend keeps their place. The number of items already seen is kept in `localStorage` (`together_visto`), without any content.
+Together is a tab of the notebook, with its own look: one lake with a shore for each partner, a red thread between them and a red lacquer table. `python3 herramientas/arte/together.py` and `python3 herramientas/arte/together_mas.py` draw all of it (`assets/ui/together/`), the lake once for each time of day. Sections are cards that hang from the thread: add new ones to `SECTIONS` in `js/together.js`, with a 46x38 drawing. Pages live in `js/togetherPages.js`, their rules without a screen in `js/togetherLogic.js` and shared pieces in `js/togetherUi.js`. The heart on the thread sends a heart. The partner wears the last outfit they shared; until then the other friend keeps their place. The number of items already seen is kept in `localStorage` (`together_visto`), without any content.
 
 ## Security and recovery
 

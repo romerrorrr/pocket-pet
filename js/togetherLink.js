@@ -149,7 +149,7 @@ export class Link {
     }
     // What was not opened in seven days comes home.
     async comeBack(now=Date.now()){
-        const role=this.state?.role,late=this.linked?this.waiting.filter(e=>e.coins&&now>=Math.max(e.at,e.opens||0)+WEEK).slice(0,12):[];
+        const role=this.state?.role,late=this.linked?this.waiting.filter(e=>e.coins&&!this.state.queue.some(q=>q.id===e.id)&&now>=Math.max(e.at,e.opens||0)+WEEK).slice(0,12):[];
         if(!late.length)return;
         await this.settle(late.map(e=>({id:e.id,sender:role})),(state,id)=>{
             const coins=-late.find(e=>e.id===id).coins;

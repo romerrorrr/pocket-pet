@@ -377,9 +377,9 @@ export const pages = {
         el(scene, "i", null, "tg-grass"); const im = art(scene, name, "tg-tree"); im.alt = "Our tree";
         if (bloom && t.stage > 1) for (let i = 0; i < 9; i++) { const p = art(scene, "petalo", "tg-petal"); p.style.left = 28 + i * 47 % 46 + "%"; p.style.animationDelay = -i * .9 + "s" }
         const can = art(scene, "regadera", "tg-can"), card = el(body, "article", null, "tg-paper tg-care");
-        heading(card, bloom ? bloom + " · it’s in bloom ♥" : ["A seed for two", "It sprouted!", "A little tree", "It’s growing", "First fruits", "Shade for two", "Our big tree"][t.stage]);
+        heading(card, bloom ? bloom[0].toUpperCase() + bloom.slice(1) + (t.stage > 1 ? " · it’s in bloom ♥" : " ♥") : ["A seed for two", "It sprouted!", "A little tree", "It’s growing", "First fruits", "Shade for two", "Our big tree"][t.stage]);
         el(card, "p", t.next ? `It grows when you both water it on the same day. ${t.next - t.both} more ${t.next - t.both === 1 ? "day" : "days"} to its next size.` : "It’s fully grown. It still loves a little water from both of you.");
-        if (t.next) { const from = L.TREE[t.stage], line = el(card, "div", null, "tg-line tg-grow"); art(line, "gota"); el(line, "i", null, "you").style.setProperty("--n", Math.round((t.both - from) / (t.next - from) * 100) + "%"); el(line, "span", t.both + "/" + t.next) }
+        if (t.next) { const line = el(card, "div", null, "tg-line tg-grow"); art(line, "gota"); el(line, "i", null, "you").style.setProperty("--n", Math.round(t.both / t.next * 100) + "%"); el(line, "span", t.both + "/" + t.next) }
         const who = el(card, "div", null, "tg-both");
         for (const [n, ok] of [["Me", t.me], ["You", t.you]]) { const s = el(who, "span", null, ok ? "ok" : ""); art(s, ok ? "corazon" : "corazon_gris"); el(s, "b", n); el(s, "small", ok ? "watered today" : "not yet today") }
         if (!t.me) this.button(card, "Water our tree", async () => {
@@ -388,7 +388,7 @@ export const pages = {
             await new Promise(ok => setTimeout(ok, calm() ? 0 : 1700));
         }, "tg-b main");
         else el(card, "small", t.you ? "Both watered it today ♥ Come back tomorrow." : "Your water is in. It counts when they water it today too.");
-        el(card, "small", "It blooms for three days on your anniversary.");
+        el(card, "small", "Once it’s a little tree, it blooms for three days on your anniversary.");
         can.setAttribute("aria-hidden", "true");
     },
 

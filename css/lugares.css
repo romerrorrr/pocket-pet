@@ -1340,7 +1340,7 @@ button.look.vacio:disabled { opacity: .45; }
 @media (max-height: 340px) { .tg-veil { padding-block: 8px; } .tg .tg-giftbox .tg-envelope, .tg-box.big { zoom: 2; } }
 @media (max-width: 760px) { .tg-stamps { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); } .tg-sheet canvas { width: 256px; height: 192px; } .tg-cards { gap: 20px 9px !important; } .tg-card b { font-size: 9px !important; } .tg-pop { bottom: 60px; } .tg-veil.wrapping .tg-stage { grid-template-columns: 140px minmax(0, 1fr); gap: 14px; } .tg-veil { padding-inline: 20px 56px; } .tg-veil.wrapping .tg-box.big { zoom: 2; } }
 @media (max-width: 720px) { .tg-table { padding-inline: 12px; } .tg-cards { gap: 20px 10px; margin-inline: -12px; padding-inline: 12px; } .tg-card small { font-size: 11px; } .tg-body { gap: 16px 13px; padding-inline: 12px; } .tg .tg-b { padding-inline: 9px; } .tg-tools .tg-note { max-width: 92px; } }
-@media (max-width: 620px) { .tg-pet { z-index: 1; } .tg-pet.me { translate: 32px 0; } .tg-pet.you { translate: -32px 0; } .tg-tools .tg-note { display: none; } }
+@media (max-width: 620px) { .tg-pet { z-index: 1; } .tg-sign, .tg-tools { z-index: 5; } .tg-card b { font-size: 8px !important; } .tg-pet.me { translate: 32px 0; } .tg-pet.you { translate: -32px 0; } .tg-tools .tg-note { display: none; } }
 @media (min-width: 1000px) and (min-height: 600px) { .tg-table { justify-content: flex-start; } .tg-cards { grid-auto-rows: 170px; } }
 @media (prefers-reduced-motion: reduce) { .tg-roomhearts img { animation-timing-function: linear !important; } .tg *, .tg-lake.linked .tg-thread { animation: none !important; } }
 

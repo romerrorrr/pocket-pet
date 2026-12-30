@@ -1,10 +1,10 @@
-const VERSION = "baozi-ef6fda3d35";
+const VERSION = "baozi-cd21534b17";
 
 const HASHES = {
-    "./js/togetherLink.js": "0e59acb0fb9d",
+    "./js/togetherLink.js": "b3a14e7996bd",
     "./js/togetherLogic.js": "355602c31ff7",
     "./js/togetherUi.js": "ee4d16c6bd0a",
-    "./js/togetherPages.js": "04574e694146",
+    "./js/togetherPages.js": "afd845b9aa2a",
     "./js/together.js": "7d8271f01231",
     "./assets/juegos/snack_tea.png": "f86eff796e3f",
     "./assets/juegos/snack_taiyaki.png": "ce8719e7ebcb",
@@ -186,7 +186,7 @@ const HASHES = {
     "./js/climaAfuera.js": "7acd1f30d101",
     "./js/lecciones.js": "bfe0b6c87cb9",
     "./js/guiones.js": "22915089d0ea",
-    "./css/lugares.css": "fb0f06b82413",
+    "./css/lugares.css": "244eccab6304",
     "./assets/encuentro/depto_vidrio.png": "8d6087eaa6b9",
     "./assets/encuentro/bote_vidrio.png": "f12438d2cd06",
     "./assets/encuentro/cabana_vidrio.png": "24c0a828c0e0",
