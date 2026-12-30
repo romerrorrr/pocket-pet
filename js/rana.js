@@ -1,3 +1,4 @@
+import { selectorJuego } from "./juegoComun.js";
 import * as E from "./fiesta_escena.js";
 
 import { leerRecordDe, guardarRecordDe, leerDificultadDe, htmlDificultad, cablearDificultad, lienzoPixel, flotante, HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
@@ -217,18 +218,25 @@ export function iniciarRana(contenedor, opts) {
         activa: () => st.vivo && (st.estado === "apuntando" || st.estado === "volando" || st.estado === "viendo")
     });
     const reloj = () => pausa.ahora();
+    let local=false, precision=false, p2=false, table=0, targetHits=0;
+    const scores=[0,0], streaks=[0,0];
+    const tables=["Cantina","Jade","Feria","Guatapé","Antique"];
+    selectorJuego(area,"Play",["Classic","Precision","Two players"],i=>{local=i===2;precision=i===1});
+    selectorJuego(area,"Table",tables,i=>{table=i});
     let caraPj = "feliz";
     let tiroPj = -1e9;
     function hud() {
         $("rana-fichas").innerHTML = `${'<i class="tejo-ficha rana-ficha"></i>'.repeat(Math.max(0, st.quedan))}`;
-        $("rana-puntos").textContent = `${st.puntos} pts`;
+        $("rana-puntos").textContent = local ? `${p2?"":"♥ "}P1 ${scores[0]} · ${p2?"♥ ":""}P2 ${scores[1]}` :
+            precision ? `Targets ${targetHits}/3 · ${st.puntos} pts` : `${st.puntos} pts`;
         $("rana-racha").innerHTML = st.hambre ? "<b>HUNGRY FROG!</b>" : [ 1, 2, 3 ].map(k => `<i class="${k <= st.racha ? "on" : ""}"></i>`).join("");
     }
     function nuevoTiro() {
         st.estado = "apuntando";
         st.quietas = st.quietas.slice(-3);
         {
-            const l = HUECOS.map((h, i) => i).filter(i => i !== st.dorado && HUECOS[i][3] <= 30);
+            const pools=[null,[1,2,5,7,11],[0,3,4,8,9,13],[1,2,4,8,10,12],[0,3,5,7,11]];
+            const l = HUECOS.map((h, i) => i).filter(i => i !== st.dorado && HUECOS[i][3] <= 30 && (!pools[table]||pools[table].includes(i)));
             st.dorado = l[Math.floor(Math.random() * l.length)];
         }
         if (st.quedan === 1) flotante(capa, "LAST DISC · DOUBLE!", 50, 24, "oro");
@@ -238,6 +246,9 @@ export function iniciarRana(contenedor, opts) {
     cablearDificultad(contenedor, CLAVE, d => {
         dif = d;
         D = DIFICULTADES_RANA[dif];
+        fondoC=null;
+        st.goldRound=!local&&!precision && Math.random()<.08;
+        if(st.goldRound)flotante(capa,"GOLDEN FROG · DOUBLE MOUTH",50,28,"oro");
         $("rana-record").textContent = `${dif.toUpperCase()} · BEST ${leerRecordRana(dif)} pts`;
         sonar("tocar");
         nuevoTiro();
@@ -306,7 +317,7 @@ export function iniciarRana(contenedor, opts) {
         const p = punteria + gauss() * desvio;
         const hasta = caida(f, p, D.pw);
         const t = reloj();
-        st.quedan -= 1;
+        if(!local) st.quedan -= 1;
         st.vuelo = {
             t0: t,
             hasta: hasta,
@@ -345,9 +356,12 @@ export function iniciarRana(contenedor, opts) {
         const fin = res.camino[res.camino.length - 1];
         const xPct = (W / 2 + fin[0]) / W * 100;
         const yPct = (res.tipo === "rana" ? BOCA.pantallaY : fin[1]) / ALTO * 100;
-        const oro = res.hueco >= 0 && res.hueco === st.dorado, doble = st.quedan === 0;
+        const oro = res.hueco >= 0 && res.hueco === st.dorado, doble = st.quedan === (local?1:0);
         res.puntos *= (oro ? 3 : 1) * (doble ? 2 : 1);
-        if (oro) st.doradas += 1;
+        if (oro) {st.doradas += 1;targetHits++}
+        if(st.goldRound && res.tipo==="rana") res.puntos*=2;
+        if(precision && !oro) res.puntos=0;
+        scores[+p2]+=res.puntos;
         st.puntos += res.puntos;
         if (st.hambre) {
             st.hambre = false;
@@ -409,7 +423,27 @@ export function iniciarRana(contenedor, opts) {
             g.fillRect(0, 0, W, ALTO);
         }
         if (vent && E.listo(vent)) g.drawImage(vent, cx - 176, 13);
-        if (E.listo(m)) g.drawImage(m, cx - 70, 40);
+        if (E.listo(m)) {
+            g.drawImage(m, cx-70,40);
+            if(table){
+                const col=["","#24776a","#9e3f32","#245783","#603b32"][table];
+                const trim=["","#9aeaca","#ffc047","#fff0ae","#d0a064"][table];
+                g.save();g.globalCompositeOperation="source-atop";
+                for(const side of [-1,1]) {
+                    for(let y=55;y<88;y++){
+                        const x=cx+side*Math.round(anchoEn(y)+2);
+                        g.fillStyle=col;g.fillRect(x-2,y,5,1);
+                        if(y%6===0){g.fillStyle=trim;g.fillRect(x-1,y,2,2)}
+                    }
+                }
+                g.fillStyle=col;g.fillRect(cx-62,90,124,6);
+                for(let j=-57;j<=57;j+=8){
+                    g.fillStyle=trim;g.fillRect(cx+j,92,3,2);
+                    if(table===3){g.fillStyle="#db653e";g.fillRect(cx+j+4,91,2,4)}
+                }
+                g.restore();
+            }
+        }
         return fondoC;
     }
     function dibujarFicha(g, x, y, r = 2.6, giro = .55) {
@@ -419,7 +453,7 @@ export function iniciarRana(contenedor, opts) {
         g.beginPath();
         g.ellipse(Math.round(x), Math.round(y), rx + 1, ry + 1, 0, 0, Math.PI * 2);
         g.fill();
-        g.fillStyle = "rgb(236,190,84)";
+        g.fillStyle = ["#ecbe54","#8fe2bf","#ef7d55","#9ad6fb","#c08358"][table];
         g.beginPath();
         g.ellipse(Math.round(x), Math.round(y), rx, ry, 0, 0, Math.PI * 2);
         g.fill();
@@ -496,6 +530,13 @@ export function iniciarRana(contenedor, opts) {
                 g.stroke();
             }
             E.poner(g, abierta ? "juegos/rana_rana.png" : "juegos/rana_rana_cerrada.png", cx + RANA.img.x, RANA.img.y - salto);
+            if(st.goldRound || table) {
+                const y=RANA.img.y-salto;
+                g.fillStyle=st.goldRound?"#ffc435":["","#60c2a7","#da4843","#509dde","#ae7746"][table];
+                g.fillRect(cx-5,y,11,3);
+                for(const dx of [-5,0,5])g.fillRect(cx+dx,y-2,1,3);
+                g.fillStyle="#fff5ac";g.fillRect(cx,y,2,2);
+            }
             if (st.hambre) {
                 g.fillStyle = `rgba(255,90,130,${(.35 + .25 * Math.sin(t / 130)).toFixed(2)})`;
                 g.beginPath();
@@ -542,6 +583,13 @@ export function iniciarRana(contenedor, opts) {
             if (k >= 1) asentar();
         }
         if (st.estado === "viendo" && !st.anim && !st.vuelo && t >= st.siguiente) {
+            if(local){
+                streaks[+p2]=st.racha;
+                p2=!p2;
+                st.racha=streaks[+p2];st.hambre=st.racha>=3;
+                if(!p2) st.quedan--;
+                if(st.quedan>0)flotante(capa,p2?"P2 · Your disc":"P1 · Your disc",50,24,"oro");
+            }
             if (st.quedan <= 0) terminar(); else nuevoTiro();
         }
         if (st.estado === "apuntando") {
@@ -601,9 +649,10 @@ export function iniciarRana(contenedor, opts) {
         pausa.destruir();
         window.removeEventListener("resize", L.medir);
         const record = leerRecordRana(dif);
-        const nuevoRecord = st.puntos > record;
+        const nuevoRecord = !local && !precision && st.puntos > record;
         if (nuevoRecord) guardarRecordDe(CLAVE, dif, st.puntos);
         alTerminar({
+            local,scores,precision:precision?targetHits:0,precisionMode:precision,gold:st.goldRound && st.ranas ? 1:0,
             puntos: st.puntos,
             ranas: st.ranas,
             huecos: st.enHuecos,
@@ -629,6 +678,7 @@ export function iniciarRana(contenedor, opts) {
         _estado: () => ({
             estado: st.estado,
             quedan: st.quedan,
+            local,scores,precision:precision?targetHits:0,precisionMode:precision,gold:st.goldRound && st.ranas ? 1:0,
             puntos: st.puntos,
             ranas: st.ranas,
             huecos: st.enHuecos

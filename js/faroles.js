@@ -456,6 +456,8 @@ export function iniciarFaroles(contenedor, opts) {
             alTerminar({
                 puntos: puntos,
                 faroles: puntos,
+                mejorFila: st.mejorFila,
+                fiebres: st.fiebres,
                 record: Math.max(record, puntos),
                 nuevoRecord: nuevoRecord,
                 dificultad: dif

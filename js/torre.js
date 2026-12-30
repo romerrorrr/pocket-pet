@@ -1,3 +1,4 @@
+import { selectorJuego } from "./juegoComun.js";
 import { leerRecordDe, guardarRecordDe, leerDificultadDe, htmlDificultad, cablearDificultad, lienzoPixel, flotante, HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
 
 import { dibujarCielo, PARADAS, TECHO } from "./torreCielo.js";
@@ -34,7 +35,7 @@ export const DIFICULTADES_TORRE = {
     }
 };
 
-const leerPisos = dif => {
+export const leerPisos = dif => {
     try {
         return Number(localStorage.getItem(`${CLAVE}_pisos_${dif}`)) || 0;
     } catch (e) {
@@ -65,8 +66,8 @@ const ORO = {
     aroLuz: "rgb(255,244,190)"
 };
 
-function piso(ctx, x, y, w, alfa = 1, oro = false) {
-    const N = C, C2 = oro ? {
+function piso(ctx, x, y, w, alfa = 1, oro = false, style=C) {
+    const N = style, C2 = oro ? {
         ...N,
         ...ORO
     } : N;
@@ -125,6 +126,12 @@ export function iniciarTorre(contenedor, opts) {
     contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-torre con-cuarto" id="area-torre">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip" id="torre-puntos">0</span>\n        <span class="juego-chip juego-combo oculto" id="torre-combo">PERFECT x2</span>\n        <span class="juego-chip torre-pisos" id="torre-pisos">0F</span>\n        <span class="torre-vidas" id="torre-vidas"></span>\n      </div>\n      <div class="juego-record" id="torre-record">STEAMER STACK</div>\n      <div class="juego-personaje torre-personaje" id="torre-personaje">${sprite("ojo_base_energia_alta.png", "boca_base_feliz.png")}</div>\n      <div class="juego-cielo" id="torre-capa"></div>\n      <div class="pista-minijuego" id="torre-pista">Tap to drop it · 4 perfect in a row win a spare · the golden ones pay more</div>\n      ${htmlDificultad("STEAMER STACK", CLAVE, dif)}\n    </div>`;
     const $ = id => contenedor.querySelector(`#${id}`);
     const area = $("area-torre");
+    const high=Math.max(...Object.keys(DIFICULTADES_TORRE).map(leerPisos));
+    const materials=[C,{...C,claro:"#c1e7c2",bambu:"#8ac3ac",aro:"#336861",aroLuz:"#75ad90"},
+        {...C,claro:"#e9e5fd",bambu:"#b9bedf",aro:"#485081",aroLuz:"#8b96be"},
+        {...C,claro:"#ffdbbc",bambu:"#dd9c98",aro:"#943c46",aroLuz:"#e57768"}];
+    let style=C;
+    selectorJuego(area,"Steamer",["Bamboo","Jade","Moon","Red silk"].slice(0,1+[14,49,92].filter(n=>high>=n).length),i=>style=materials[i]);
     blindarToques(area);
     const L = lienzoPixel(area, ALTO, "juego-lienzo torre-lienzo");
     const ctx = L.ctx;
@@ -167,8 +174,7 @@ export function iniciarTorre(contenedor, opts) {
             dir: desdeIzq ? 1 : -1,
             v: Math.min(D.vmax, D.v0 + (n - 1) * D.dv) + Math.max(0, n - 60) * .8,
             oro: n % 6 === 0,
-            vaiven: n > 24 && n % 4 === 3,
-            t: 0,
+
             min: cx() - amp - arriba.w / 2,
             max: cx() + amp - arriba.w / 2
         };
@@ -366,13 +372,12 @@ export function iniciarTorre(contenedor, opts) {
         }
         if (st.estado === "moviendo" && st.mov) {
             const m = st.mov;
-            m.t += dt;
-            m.x += m.dir * m.v * dt * (m.vaiven ? 1 + .5 * Math.sin(m.t * 3.4) : 1);
+            m.x += m.dir * m.v * dt;
             if (m.x > m.max) {
-                m.x = m.max;
+                m.x = 2 * m.max - m.x;
                 m.dir = -1;
             } else if (m.x < m.min) {
-                m.x = m.min;
+                m.x = 2 * m.min - m.x;
                 m.dir = 1;
             }
         }
@@ -419,12 +424,12 @@ export function iniciarTorre(contenedor, opts) {
         ctx.fillRect(mx, MESA + cam, 190, 2);
         ctx.fillStyle = C.mesaOsc;
         ctx.fillRect(mx, MESA + cam + 2, 190, 1);
-        st.pisos.forEach((p, i) => piso(ctx, p.x, MESA - (i + 1) * TH + cam, p.w, 1, p.oro));
+        st.pisos.forEach((p, i) => piso(ctx, p.x, MESA - (i + 1) * TH + cam, p.w, 1, p.oro,style));
         const arriba = st.pisos[st.pisos.length - 1];
         if (arriba && st.estado !== "eligiendo") baos(ctx, arriba.x, MESA - st.pisos.length * TH + cam, arriba.w, t);
         if (st.mov) {
             const y = MESA - (st.pisos.length + 1) * TH + cam - 10;
-            piso(ctx, st.mov.x, y, st.mov.w, 1, st.mov.oro);
+            piso(ctx, st.mov.x, y, st.mov.w, 1, st.mov.oro,style);
             ctx.fillStyle = "rgba(255,255,255,0.35)";
             for (let yy = y + TH; yy < y + TH + 10; yy += 3) {
                 ctx.fillRect(Math.round(st.mov.x), yy, 1, 1);
@@ -453,6 +458,7 @@ export function iniciarTorre(contenedor, opts) {
         } catch (e) {}
         alTerminar({
             puntos: st.puntos,
+            vista:st.pisos.map(({x,w,oro})=>[x-cx(),w,!!oro]),
             pisos: Math.max(0, st.pisos.length - 1),
             racha: st.mejorRacha,
             dorados: st.dorados,

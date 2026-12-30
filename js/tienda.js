@@ -1452,14 +1452,15 @@ export class Tienda {
         const clavePrimera = `jugo_${juego}`;
         let monedas = 0;
         let como = null;
-        if (!por[clavePrimera]) {
-            monedas = Math.min(JUEGO_PRIMERA_MAX, Math.floor(v));
-            if (monedas < 1) return {
-                monedas: 0,
-                como: null
-            };
+        // Older saves know only that the day's base reward was claimed.
+        const best = "mejor_" + juego;
+        const previo = por[best] ?? (por[clavePrimera] ? JUEGO_PRIMERA_MAX : 0);
+        const valor = Math.min(JUEGO_PRIMERA_MAX, Math.floor(v));
+        if (valor > previo) {
+            monedas = valor - previo;
+            por[best] = valor;
             por[clavePrimera] = 1;
-            como = "primera";
+            como = previo ? "mejora" : "primera";
         } else if ((por.juego_extras || 0) < JUEGO_EXTRAS_POR_DIA && v >= 5) {
             monedas = v >= 10 ? JUEGO_EXTRA.bueno : JUEGO_EXTRA.medio;
             como = v >= 10 ? "bueno" : "medio";
@@ -1475,7 +1476,8 @@ export class Tienda {
         };
     }
     primeraDelDia(juego, ahora = Date.now()) {
-        return !this._hoy(ahora)[`jugo_${juego}`];
+        const hoy = this._hoy(ahora);
+        return !hoy[`jugo_${juego}`] || hoy[`mejor_${juego}`] < JUEGO_PRIMERA_MAX;
     }
     ganarPorPasos(dia, pasosDelDia) {
         const corresponde = Math.min(TOPES.pasos, Math.floor(Math.max(0, pasosDelDia) / 1e3));

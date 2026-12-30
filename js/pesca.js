@@ -2059,20 +2059,30 @@ function leer(clave, valido, porDefecto) {
     }
 }
 
+export function fishingEvent(date,place,time,rain) {
+    const roll=semillaDe("weather-"+date+"-"+place)();
+    if(roll>=.30) return "";
+    if(time==="noche" && !rain) return roll<.07?"Red moon":"Shooting stars";
+    if(time==="amanecer" || rain) return "River mist";
+    return "Migration";
+}
+
 export function elegirPez(ctx, azar = Math.random) {
     const cana = CANAS[ctx.cana] || CANAS.bambu;
     const cel = PECES.find(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx) && !(ctx.yaCelestial && ctx.yaCelestial(p.id)));
     if (cel && !(ctx.miticoEnPartida ?? ctx.sinMitico) && azar() < (cel.prob || PROB_CELESTIAL) * (ctx.lluvia ? 2 : 1) * suerteEspecial(cana)) return cel;
     if (!ctx.sinMitico && azar() < probMitico(cana)) {
         const ms = PECES.filter(p => p.mitico && !p.celestial && p.lugar === ctx.lugar);
-        const m = ms.length ? ms[Math.min(ms.length - 1, Math.floor(azar() * ms.length))] : null;
+        // The special roll itself is unchanged. An unseen species gets one extra ticket in four.
+        const pool=ms.flatMap(p=>Array(ctx.yaEnLibro && !ctx.yaEnLibro(p.id)?5:4).fill(p));
+        const m = pool.length ? pool[Math.min(pool.length - 1, Math.floor(azar() * pool.length))] : null;
         if (m) return m;
     }
     const tabla = PECES.filter(p => disponible(p, ctx) && p.peso > 0).map(p => {
         let peso = p.peso;
         if (p.id === "koi_dorado" && ctx.momento === "noche") peso *= 2;
         if (p.rareza === 0) peso *= BASURA_FACTOR;
-        if (p.rareza >= 3) peso *= cana.suerte;
+        if (p.rareza >= 3) peso *= cana.suerte * (ctx.event ? 1.12 : 1);
         if (p.rareza >= 5) peso *= cana.suerte;
         return {
             p: p,
@@ -2386,7 +2396,12 @@ export function iniciarPesca(contenedor, opts) {
     const m = lienzo.getContext("2d");
     m.imageSmoothingEnabled = false;
     const fondoDe = () => E.img(`pesca/fondo_${lugar === "rio" ? "rio_" : ""}${momento}.png`);
+    const now=new Date();
+    const eventDay=[now.getFullYear(),now.getMonth()+1,now.getDate()].join("-");
+    const eventFor={};
+    for(const site of ["rio","lago"]) eventFor[site]=fishingEvent(eventDay,site,momento,lluvia);
     const ctxPesca = () => ({
+        event:eventFor[lugar],
         lugar: lugar,
         momento: momento,
         lluvia: lluvia,
@@ -2394,6 +2409,7 @@ export function iniciarPesca(contenedor, opts) {
         cana: idCana,
         sinMitico: !!st.yaMitico || !!miticoBloqueado(lugar),
         miticoEnPartida: !!st.yaMitico,
+        yaEnLibro,
         yaCelestial: yaCelestial
     });
     const PJ_X = 86;
@@ -2458,7 +2474,7 @@ export function iniciarPesca(contenedor, opts) {
         if (!caja || !delDia) return;
         const d = delDia(lugar);
         const pz = pezPorId(d.pez);
-        caja.innerHTML = `<div class="pd-carta"><img src="${arte(`pesca/pez_${pz.id}.png`)}" alt="" draggable="false" /><div><b>FISH OF THE DAY</b>${pz.nombre}<em>${d.pagado ? "✓ caught today · still ×2 points" : `×2 points · +${PREMIO_PEZ_DEL_DIA} coins`}</em></div></div>\n          <div class="pd-carta pd-tablero"><div><b>DOCK BOARD</b>${d.encargos.map(e => `<span class="${e.hecho ? "hecho" : ""}">${e.hecho ? "✓" : "◦"} ${e.texto}${e.n > 1 && !e.hecho ? ` (${e.prog}/${e.n})` : ""} <em>${e.hecho ? "done" : `+${e.premio}`}</em></span>`).join("")}</div></div>`;
+        caja.innerHTML = `<div class="pd-carta"><img src="${arte(`pesca/pez_${pz.id}.png`)}" alt="" draggable="false" /><div><b>${eventFor[lugar] ? eventFor[lugar]+" · Rare ↑" : "FISH OF THE DAY"}</b>${pz.nombre}<em>${d.pagado ? "✓ caught today · still ×2 points" : `×2 points · +${PREMIO_PEZ_DEL_DIA} coins`}</em></div></div>\n          <div class="pd-carta pd-tablero"><div><b>DOCK BOARD</b>${d.encargos.map(e => `<span class="${e.hecho ? "hecho" : ""}">${e.hecho ? "✓" : "◦"} ${e.texto}${e.n > 1 && !e.hecho ? ` (${e.prog}/${e.n})` : ""} <em>${e.hecho ? "done" : `+${e.premio}`}</em></span>`).join("")}</div></div>`;
     };
     pintarDia();
     for (const b of contenedor.querySelectorAll("[data-lugar-pesca]")) {
@@ -2585,8 +2601,12 @@ export function iniciarPesca(contenedor, opts) {
         const puntos = (pez.puntos + (grande && pez.puntos > 0 ? 1 : 0)) * (delDiaHoy ? 2 : 1);
         st.puntos += puntos;
         st.peces.push(pez.id);
+        const ordinary=pez.rareza>0&&!pez.mitico;
+        const variant=ordinary && Math.random()<.025 ? ["Pearl","Midnight","Calico"][Math.floor(Math.random()*3)] : "";
+        const find=ordinary && !variant && Math.random()<.018 ? ["Porcelain shard","Lake letter","Brass compass"][Math.floor(Math.random()*3)] : "";
         st.capturas.push({
-            id: pez.id,
+            id: pez.id, variant, find,
+            large: !!(grande && cm>=50 && cm>grandeDe(pez.id) && !st.capturas.some(c=>c.id===pez.id&&c.cm>=cm)),
             cm: cm
         });
         if (st.dia) {
@@ -2657,6 +2677,7 @@ export function iniciarPesca(contenedor, opts) {
         const chispas = pez.rareza >= 3 ? Array.from({
             length: pez.rareza >= 5 ? 10 : pez.rareza === 4 ? 6 : 4
         }, (_, j) => `<i class="pesca-chispa" style="--x:${[ 6, 92, 14, 84, 50, 2, 96, 30, 70, 40 ][j]}%;--y:${[ 18, 12, 70, 64, 4, 44, 40, 90, 88, 30 ][j]}%;--d:${j * .27 % 1.3}s"></i>`).join("") : "";
+        const special=st.capturas.at(-1);
         const antes = st.capturas.slice(0, -1).filter(c => c.id === pez.id);
         const nuevo = !esBasura(pez) && !yaEnLibro(pez.id) && !antes.length;
         const record = !nuevo && cm && cm > Math.max(grandeDe(pez.id), ...antes.map(c => c.cm || 0));
@@ -2665,6 +2686,13 @@ export function iniciarPesca(contenedor, opts) {
         }, (_, j) => `<i class="pesca-gota" style="--a:${-160 + j * 20}deg;--d:${j % 3 * .04}s"></i>`).join("");
         t.className = `pesca-tarjeta ${clase} con-salto`;
         t.innerHTML = `${pez.rareza >= 4 ? '<span class="pesca-rayos" aria-hidden="true"></span>' : ""}${chispas}${cinta ? `<span class="pesca-cinta">${cinta}</span>` : ""}${nuevo ? '<span class="pesca-sello nuevo">NEW SPECIES!</span>' : record ? `<span class="pesca-sello record">NEW RECORD · ${cm} cm</span>` : ""}<span class="pesca-salto">${gotas}<img class="${hd ? "hd" : ""}" src="${arte(`pesca/pez_${pez.id}.png`)}" alt="" draggable="false" style="width:${w}px" /></span>\n          <span class="pesca-tarjeta-nombre">${pez.nombre}</span>\n          ${estrellas ? `<span class="pesca-tarjeta-estrellas r${pez.rareza}">${estrellas}</span>` : ""}\n          <span class="pesca-tarjeta-sub">${[ cm ? `${cm} cm` : "", puntos ? `+${puntos}` : "", grande ? "Big one!" : "", delDiaHoy ? "Fish of the day! ×2" : "" ].filter(Boolean).join(" · ")}</span>\n          ${nota ? `<span class="pesca-tarjeta-nota">${nota}</span>` : ""}`;
+        if (special?.variant || special?.find) {
+            const title=t.querySelector(".pesca-tarjeta-nombre");
+            if (special.variant) {
+                t.querySelector(".pesca-salto img")?.classList.add(special.variant);
+                title.textContent=special.variant+" "+pez.nombre;
+            } else title.textContent+=" + "+special.find;
+        }
         clearTimeout(tarjeta._t);
         tarjeta._t = setTimeout(() => t.classList.add("oculto"), (pez.rareza >= 5 ? 3400 : pez.rareza === 4 ? 2600 : nota ? 2400 : 1600) + (nuevo || record ? 700 : 0));
         if (nuevo || record) setTimeout(() => sonar("hallazgo"), 350);
@@ -3346,6 +3374,35 @@ export function iniciarPesca(contenedor, opts) {
         m.clearRect(0, 0, MW, MH);
         const f = fondoDe();
         if (E.listo(f)) m.drawImage(f, 0, 0);
+        const event=eventFor[lugar];
+        if(event){
+            m.save();
+            const t=ahora/1000;
+            if(event==="Red moon"){
+                m.fillStyle="rgba(190,50,37,.17)";m.fillRect(0,0,MW,MH);
+                m.fillStyle="#ed906a";
+                for(let j=-8;j<=8;j++){
+                    const r=Math.round(Math.sqrt(72-j*j));
+                    m.fillRect(238-r,27+j,2*r,1);
+                }
+                m.fillStyle="#f5a86888";
+                for(let i=0;i<12;i++)m.fillRect(233+Math.round(4*Math.sin(i+t)),68+i*3,10-i/2,1);
+            } else if(event==="Shooting stars"){
+                const x=(t%5)*70;
+                for(let i=0;i<16;i++){
+                    m.fillStyle=i<3?"#fff4c8":"#f4c5ad77";
+                    m.fillRect(260-Math.round(x)+i,Math.round(6+(x-i)/3),1,1);
+                }
+            } else for(let i=0;i<14;i++){
+                const mist=event==="River mist";
+                const x=Math.floor((t*(mist?5:13)+i*73)%(MW+65))-60;
+                const y=mist?54+i%5*4:72+i%5*4+Math.round(Math.sin(t*3+i));
+                m.fillStyle=mist?"#e9eee938":"#20374788";
+                m.fillRect(x,y,mist?60:6,mist?5:2);
+                if(!mist)m.fillRect(x-1,y-1,1,4);
+            }
+            m.restore();
+        }
         {
             const tt = ahora / 1e3, HOR = 64;
             if (!st.brillosAgua) st.brillosAgua = Array.from({
@@ -3962,7 +4019,7 @@ export function iniciarPesca(contenedor, opts) {
         alTerminar({
             puntos: st.puntos,
             peces: st.peces.slice(),
-            capturas: st.capturas.slice(),
+            capturas: st.capturas.slice(), rain: lluvia, moment: momento,event:eventFor[lugar],
             record: Math.max(record, st.puntos),
             nuevoRecord: nuevoRecord,
             dificultad: dif,
@@ -4005,7 +4062,7 @@ export function iniciarPesca(contenedor, opts) {
             estado: st.estado,
             puntos: st.puntos,
             peces: st.peces.slice(),
-            capturas: st.capturas.slice(),
+            capturas: st.capturas.slice(), rain: lluvia, moment: momento,event:eventFor[lugar],
             lugar: lugar,
             pelea: st.pelea ? {
                 ...st.pelea

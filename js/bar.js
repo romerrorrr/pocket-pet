@@ -470,10 +470,38 @@ export function iniciarBar(contenedor, opts) {
                 return `<button class="bar-nodo ${a ? "" : "cerrado"} ${es ? "sigue" : ""} ${toca ? "toca" : ""} ${nv === NIVEL_MAX ? "maestro" : ""}" data-coctel="${c.id}" style="${onda()}" aria-label="${esc(a ? c.n : "Locked")}">\n                  ${es ? `<em>${nv ? "" : "START"}</em>` : toca ? `<em class="rep">REVIEW</em>` : ""}\n                  <span class="bar-disco"><img src="${fotoCoctel(c, nv ? "" : a ? "" : "sombra")}" alt="" draggable="false" /></span>\n                  <i class="bar-nivel">${[ 1, 2, 3, 4 ].map(q => `<s class="${q <= nv ? "on" : ""}"></s>`).join("")}</i>\n                  <strong>${a ? esc(c.n) : "???"}</strong></button>`;
             }).join("")}<button class="bar-nodo noche ${escuela.nocheAbierta(k) ? "" : "cerrado"} ${sig && sig.noche === k ? "sigue" : ""} ${escuela.noches[k] ? "hecha" : ""}" data-noche="${k}" style="${onda()}">${sig && sig.noche === k ? "<em>START</em>" : ""}<span class="bar-disco"><img src="${arte("juegos/icono_bar.png")}" alt="" draggable="false" /></span><strong>Opening night${escuela.noches[k] ? " ♥" : ""}</strong></button></div></section>`);
         });
-        pant(`${HTML_VOLVER}\n          <div class="bar-cima"><b>COCKTAIL BAR</b>\n            ${rep.length ? `<button class="boton bar-rep" data-b="repasar">Review ${rep.length}</button>` : ""}\n            <button class="boton bar-lib" data-b="recetario">Recipes</button></div>\n          <div class="bar-camino" id="bar-camino">${nodos.join("")}<div class="bar-fin">♥</div></div>`);
+        pant(`${HTML_VOLVER}\n          <div class="bar-cima"><b>COCKTAIL BAR</b>\n            ${rep.length ? `<button class="boton bar-rep" data-b="repasar">Review ${rep.length}</button>` : ""}\n            ${escuela.sabidos().length>=3?'<button class="boton bar-rep" data-b="late">After Hours</button>':""}<button class="boton bar-lib" data-b="recetario">Recipes</button></div>\n          <div class="bar-camino" id="bar-camino">${nodos.join("")}<div class="bar-fin">♥</div></div>`);
         cablearVolver(capa, () => alSalir());
         const s = $("#bar-camino"), meta = ir ? s.querySelector(`[data-coctel="${ir}"]`) : s.querySelector(".sigue") || s.lastElementChild;
         if (meta) s.scrollLeft = meta.getBoundingClientRect().left - s.getBoundingClientRect().left + s.scrollLeft - s.clientWidth / 2 + 45;
+    }
+    // These three builds share the mixing engine, outside the 32 school recipes.
+    const soft=[
+        {id:"lotustea",n:"Lotus tea",t:"Tea with fresh lime, topped with sparkling water.",i:[["te",100],["lima",10],["soda",60]],col:[188,109,47],g:"menta"},
+        {id:"pinkdawn",n:"Pink dawn",t:"I love grapefruit and a splash of grenadine.",i:[["toronja",100],["granadina",10],["soda",60]],col:[221,96,104],g:"naranja"},
+        {id:"panela",n:"Andean fizz",t:"Aguapanela and lemon, just like home.",i:[["aguapanela",100],["limon",15],["soda",60]],col:[184,119,60],g:"limon"}
+    ].map(c=>({...c,v:"highball",m:"build",h:"cubos",gas:1,u:0,zh:""}));
+    function afterHours(zero=false){
+        const drinks=barajar(zero?soft:escuela.sabidos()).slice(0,3);
+        if(drinks.length<3)return camino();
+        const order=uno(drinks);
+        const [id,guest]=uno([["chef","Sol"],["comerciante","Mei"],["fotografo","Ming"],["coleccionista","Lina"]]);
+        area.dataset.modo="leccion";
+        pant(`<div class="mj-late"><section class="papel"><img src="${arte("npcs/npc_"+id+".png")}" alt="">
+          <small>AFTER HOURS · ${guest}</small><h3>${esc(order.t)}</h3>
+          <p>Which drink am I thinking of?</p>
+          <div>${drinks.map(c=>`<button class="boton chico" data-serve="${c.id}">${esc(c.n)}</button>`).join("")}</div>
+          <button class="boton chico" data-zero>${zero?"Cocktails":"Alcohol-free"}</button>
+          <button class="boton chico boton-fantasma" data-return-bar>Back</button></section></div>`);
+        $("[data-zero]").onclick=()=>afterHours(!zero);
+        $("[data-return-bar]").onclick=()=>camino();
+        for(const btn of capa.querySelectorAll("[data-serve]"))btn.onclick=()=>{
+            if(!capa.contains(btn))return;
+            if(btn.dataset.serve!==order.id){
+                btn.disabled=true;sonar("no");
+                $(".mj-late p").textContent="Try again · "+ING[baseDe(order)].n+" in a "+VASOS[order.v].n.toLowerCase();
+            }else empezar([{t:"mezcla",c:order,guia:zero}],{t:"late",u:order.u,guest,drink:order});
+        };
     }
     function hoja(c) {
         const nv = escuela.nivel(c.id), toca = nv && escuela.d[c.id].p <= Date.now();
@@ -1133,7 +1161,7 @@ export function iniciarBar(contenedor, opts) {
         avanza();
         orden(`${c.n}!`, c.zh);
         if (!guia) lec.estrellas[c.id] = Math.min(lec.estrellas[c.id] || 3, est);
-        const txt = guia ? "Now a couple of questions, and then you make it alone." : est === 3 ? "From memory, no mistakes. You own this one." : miro ? "You peeked once. Next time, no peeking!" : fallos > 2 ? "It came out well in the end. We'll review it soon." : "Really good. Just a tiny slip.";
+        const txt = guia && lec.info.t==="late" ? "Ready to serve ♥" : guia ? "Now a couple of questions, and then you make it alone." : est === 3 ? "From memory, no mistakes. You own this one." : miro ? "You peeked once. Next time, no peeking!" : fallos > 2 ? "It came out well in the end. We'll review it soon." : "Really good. Just a tiny slip.";
         luego(() => mix && veredicto(true, guia ? "It looks delicious!" : `<i class="est">${"★".repeat(est)}<u>${"★".repeat(3 - est)}</u></i>`, txt, siguiente), 1100);
     }
     function final() {
@@ -1145,7 +1173,7 @@ export function iniciarBar(contenedor, opts) {
         for (const [id, e] of mezclas) if (escuela.sabe(id) || nuevo) dias = escuela.anotar(id, e);
         const primeraNoche = info.t === "noche" && !escuela.noches[info.u];
         if (info.t === "noche") escuela.noches[info.u] = escuela.noches[info.u] || Date.now();
-        const c = porId(mezclas.length ? mezclas[mezclas.length - 1][0] : "negroni");
+        const c = info.drink || porId(mezclas.length ? mezclas[mezclas.length - 1][0] : "negroni");
         const puntos = (nuevo ? 12 : primeraNoche ? 18 : 6) + est * 2;
         const monedas = alLeccion({
             puntos: puntos,
@@ -1154,12 +1182,12 @@ export function iniciarBar(contenedor, opts) {
             estrellas: est,
             coctel: c.id,
             nombre: c.n,
-            noche: primeraNoche
+            served:info.t==="late" && est>=2, noche: primeraNoche
         }) || 0;
         area.dataset.modo = "final";
         mix = null;
         const u = UNIDADES[info.u ?? c.u], ultima = info.t === "noche" && info.u === UNIDADES.length - 1;
-        pant(`<div class="bar-final"><div class="bar-final-baozi">${sprite(...AMOR)}</div><img class="bar-final-foto" src="${fotoCoctel(c)}" alt="" />\n          <div class="papel bar-final-carta"><small>${nuevo ? "NEW COCKTAIL LEARNED" : info.t === "noche" ? "OPENING NIGHT" : "REVIEW DONE"}</small><h3>${nuevo ? esc(c.n) : info.t === "noche" ? esc(u.n) : "Still got it!"}</h3>\n          <div class="bar-estrellas">${[ 1, 2, 3 ].map(k => `<i class="${k <= est ? "on" : ""}" style="--k:${k}">★</i>`).join("")}</div>\n          <p>${nuevo ? `The real recipe is in <b>Recipes</b> now. We'll review it ${dias === 1 ? "tomorrow" : `in ${dias} days`}, so it stays.` : info.t === "noche" ? ultima && primeraNoche ? "You finished the whole school. You're a real bartender now ♥" : primeraNoche ? "Everyone went home happy. The next unit is open!" : "Another full house!" : `Next review ${dias === 1 ? "tomorrow" : `in ${dias} days`}.`}</p>\n          ${monedas ? `<div class="bar-monedas"><img src="${arte("tienda/moneda.png")}" alt="" />+${monedas}</div>` : ""}\n          <button class="boton bar-si" data-b="a-camino">Continue</button></div></div>`);
+        pant(`<div class="bar-final"><div class="bar-final-baozi">${sprite(...AMOR)}</div><img class="bar-final-foto" src="${fotoCoctel(c)}" alt="" />\n          <div class="papel bar-final-carta"><small>${info.t==="late"?"AFTER HOURS":nuevo ? "NEW COCKTAIL LEARNED" : info.t === "noche" ? "OPENING NIGHT" : "REVIEW DONE"}</small><h3>${info.t==="late"?info.guest+(est>=2?" loved it!":" will be back."):nuevo ? esc(c.n) : info.t === "noche" ? esc(u.n) : "Still got it!"}</h3>\n          <div class="bar-estrellas">${[ 1, 2, 3 ].map(k => `<i class="${k <= est ? "on" : ""}" style="--k:${k}">★</i>`).join("")}</div>\n          <p>${info.t==="late"?esc(info.guest)+(est>=2?" · Just what I needed. Thank you ♥":" · Shall we try again?"):nuevo ? `The real recipe is in <b>Recipes</b> now. We'll review it ${dias === 1 ? "tomorrow" : `in ${dias} days`}, so it stays.` : info.t === "noche" ? ultima && primeraNoche ? "You finished the whole school. You're a real bartender now ♥" : primeraNoche ? "Everyone went home happy. The next unit is open!" : "Another full house!" : `Next review ${dias === 1 ? "tomorrow" : `in ${dias} days`}.`}</p>\n          ${monedas ? `<div class="bar-monedas"><img src="${arte("tienda/moneda.png")}" alt="" />+${monedas}</div>` : ""}\n          <button class="boton bar-si" data-b="a-camino">Continue</button></div></div>`);
         sonar("descubrimiento");
         vibrar([ 20, 40, 20, 40, 20 ]);
         alGuardar();
@@ -1210,6 +1238,7 @@ export function iniciarBar(contenedor, opts) {
             return recetario(D.receta || D.recetaLib, D.receta ? "camino" : "lista");
         }
         switch (D.b) {
+          case "late": return afterHours();
           case "sigue":
             {
                 const f = lec && lec.alSeguir;

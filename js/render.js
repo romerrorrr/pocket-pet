@@ -1513,7 +1513,7 @@ export function renderMudanza(container, {quien: quien = "baozi", texto: texto =
 
 export function renderJuegos(container, {recordSnack: recordSnack = 0, recordPesca: recordPesca = 0, recordTorre: recordTorre = 0, recordTejo: recordTejo = 0, recordRana: recordRana = 0, recordFaroles: recordFaroles = 0, cocteles: cocteles = "", retos: retos = [], libro: libro = [], primeras: primeras = {}} = {}) {
     const pescados = libro.filter(p => p.n > 0).length;
-    const moneda = j => primeras[j] ? `<span class="juego-moneda" title="First game today: coins for your score"><img src="${arte("tienda/moneda.png")}" alt="coins today" draggable="false" /></span>` : "";
+    const moneda = j => primeras[j] ? `<span class="juego-moneda" title="Improve your daily best for coins"><img src="${arte("tienda/moneda.png")}" alt="coins today" draggable="false" /></span>` : "";
     const ESCENA = {
         snack: "juegos/fondo_snack.png",
         pesca: "pesca/fondo_dia.png",

@@ -1,3 +1,6 @@
+import { CuadernoJuegos, total as totalLogros } from "./minijuegos.js";
+import { leerPisos } from "./torre.js";
+import { RIVALES } from "./tejo.js";
 import { PetState, estadoCara, especialPorEstado } from "./petState.js";
 
 import * as Personaje from "./personaje.js";
@@ -170,6 +173,7 @@ function guardarTodo() {
         restaurante: restauranteReg.aObjeto(),
         bar: escuelaBar.aObjeto(),
         retos: retos.aObjeto(),
+        juegos,
         fiestaCo: FiestaCo.aObjeto(),
         nuestroCuarto: nuestroReg.aObjeto()
     });
@@ -339,6 +343,8 @@ let restauranteReg = new Restaurante;
 let escuelaBar = new Escuela;
 
 let retos = new Retos;
+let juegos = new CuadernoJuegos();
+let paginaJuegos = "";
 
 let restaurante = null;
 
@@ -396,6 +402,8 @@ function cargarPesca(datos) {
         ...pescaReg.miticos || {},
         [p.lugar]: Date.now()
     };
+    pescaReg.intentos = {};
+    for(const l of ["lago","rio"]) if(Number.isFinite(datos.intentos?.[l])) pescaReg.intentos[l]=datos.intentos[l];
     const d = datos.dia;
     if (d && typeof d === "object" && typeof d.fecha === "string") {
         pescaReg.dia = {
@@ -881,6 +889,7 @@ function arrancar() {
         restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
         escuelaBar = Escuela.desdeObjeto(guardado.extras && guardado.extras.bar);
         retos = Retos.desdeObjeto(guardado.extras && guardado.extras.retos);
+        juegos = new CuadernoJuegos(guardado.extras?.juegos);
         FiestaCo.desdeObjeto(guardado.extras && guardado.extras.fiestaCo);
         nuestroReg = NuestroCuarto.desdeObjeto(guardado.extras && guardado.extras.nuestroCuarto);
         if (restauranteReg.reembolso) {
@@ -3898,11 +3907,18 @@ let amigoVisto = null;
 let subDe = null;
 
 function resetSubvistas() {
+    paginaJuegos = "";
     verCartas = verAlbum = verMeses = verCalendario = verPalabras = false;
     subDe = null;
 }
 
+function sincronizarJuegos() {
+    juegos.sync(pecesConHistorial(pescaReg.libro).filter(p=>p.rareza && pescaReg.libro[p.id]), escuelaBar, amigos.tejo,
+        Math.max(...["easy","normal","hard"].map(leerPisos)));
+}
+
 function datosColecciones() {
+    sincronizarJuegos();
     const pecesLibro = pecesConHistorial(pescaReg.libro);
     const pescados = pecesLibro.filter(p => pescaReg.libro[p.id]).length;
     const cartas = cartasQueLlegaron().length;
@@ -3956,6 +3972,10 @@ function datosColecciones() {
         fondo: "rgb(252,236,236)",
         color: "rgb(206,84,96)"
     }, {
+        id: "games", nombre: "Minigames", que: "Awards, catches & Tejo",
+        arte: img("juegos/icono_torre.png",48,48), n: juegos.earned, total: totalLogros,
+        fondo: "rgb(252,236,207)", color: "rgb(173,89,54)"
+    }, {
         id: "meses",
         nombre: "Our months",
         que: "One a month",
@@ -3981,7 +4001,10 @@ function renderConsulta() {
             mes: m,
             nombre: nombreDelMes(m),
             anio: m.slice(0, 4)
-        }))); else if (verPalabras) R.renderPalabrasLista(tmp, palabras.diccionario(), PALABRAS.length, hayVoz()); else R.renderColecciones(tmp, datosColecciones());
+        }))); else if (verPalabras) R.renderPalabrasLista(tmp, palabras.diccionario(), PALABRAS.length, hayVoz()); else if (paginaJuegos) {
+            sincronizarJuegos();
+            tmp.innerHTML = juegos.html(paginaJuegos,arte,pezPorId,amigos.tejo,RIVALES,claveDelDia());
+        } else R.renderColecciones(tmp, datosColecciones());
     } else if (tipo === "diary") {
         if (verCartas) R.renderCartas(tmp, cartasQueLlegaron()); else if (verAlbum) R.renderAlbum(tmp, {
             tengo: lugaresReg.desbloqueados,
@@ -4449,10 +4472,15 @@ function encuadrarPez(caja) {
 }
 
 function wireColecciones() {
+    for(const btn of screenEl.querySelectorAll("[data-page-game]")) btn.onclick=()=>{
+        paginaJuegos=btn.dataset.pageGame;
+        renderConsulta();
+    };
     for (const b of screenEl.querySelectorAll("[data-coleccion]")) {
         b.addEventListener("click", () => {
             Sonido.sonar("tocar");
             const que = b.dataset.coleccion;
+            if (que === "games") paginaJuegos = "games";
             if (que === "peces") {
                 abrirLibroPeces();
                 return;
@@ -6348,12 +6376,10 @@ function iniciarPescaJuego() {
         yaCelestial: id => (pescaReg.libro[id] || 0) > 0,
         yaEnLibro: id => (pescaReg.libro[id] || 0) > 0,
         grandeDe: id => pescaReg.grande[id] || 0,
-        miticoBloqueado: lugar => Date.now() - ((pescaReg.miticos || {})[lugar] || 0) < 5 * 864e5,
+        miticoBloqueado: lugar => Date.now() - (pescaReg.miticos?.[lugar] || 0) < 5 * 864e5 ||
+            Date.now() - (pescaReg.intentos?.[lugar] || 0) < 864e5,
         alPicarMitico: lugar => {
-            pescaReg.miticos = {
-                ...pescaReg.miticos || {},
-                [lugar]: Date.now()
-            };
+            pescaReg.intentos = {...pescaReg.intentos, [lugar]: Date.now()};
             guardarTodo();
         }
     });
@@ -6374,6 +6400,9 @@ function terminarPesca(r = {}) {
     mascota.resultadoMinijuego(buenos.length, Date.now());
     diario.anotarJuego(puntos);
     const miticos = peces.map(pezPorId).filter(p => p && p.mitico);
+    if(miticos.length) pescaReg.miticos = {...pescaReg.miticos,[r.lugar]: Date.now()};
+    r.pecesLimpios = buenos.length;
+    for (const p of miticos) if(nuevos.includes(p.id)) diario.anotarHito("Caught " + p.nombre);
     const monedasMitico = miticos.reduce((n, p) => n + tienda.ganar("mitico", p.monedas || 0), 0);
     let monedasDia = 0;
     const hechos = [];
@@ -6410,11 +6439,58 @@ function terminarPesca(r = {}) {
     const titulo = miticos.length ? `${miticos[0].nombre}!!` : nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : buenos.length ? `${buenos.length} fish!` : "No fish today…";
     const nombres = nuevos.map(id => pezPorId(id).nombre.replace(/…$/, "")).join(", ");
     const sub = nuevos.length ? `New in your fish book: ${nombres}` : hechos.length ? `Dock board: ${hechos.map(e => e.texto).join(" · ")} ✓` : `${puntos} points · best ${record}`;
-    conTransicion(() => R.renderFeedback(screenEl, titulo, {
+    finDePartida("pesca", titulo, {
         especial: buenos.length ? "euforico" : "decepcionado",
         sub: sub
-    }));
-    setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 1400);
+    });
+}
+
+function finDePartida(id,titulo,opts,round) {
+    conTransicion(()=>{
+        R.renderFeedback(screenEl,titulo,opts);
+        const row=document.createElement("div");
+        row.className="mj-actions";
+        const again=id==="pesca"?iniciarPescaJuego:id==="snack"?iniciarMinijuego:()=>iniciarJuegoTele(id);
+        for(const [label,go] of [["Play again",()=>conTransicion(again)],["Games",volverALaTele],["Home",()=>conTransicion(irACasa)]]){
+            const btn=document.createElement("button");
+            btn.className="boton chico"+(row.children.length?" boton-fantasma":"");
+            btn.textContent=label;
+            btn.onclick=()=>{
+                for(const b of row.children)b.disabled=true;
+                go();
+            };
+            row.appendChild(btn);
+        }
+        if(id==="torre" && round?.pisos){
+            const tour=document.createElement("button");
+            tour.className="boton chico boton-fantasma";tour.textContent="View tower";
+            tour.onclick=()=>{
+                const view=document.createElement("div");view.className="mj-panorama";
+                const paper=document.createElement("canvas");
+                const scale=Math.min(9,1400/round.vista.length);
+                paper.width=200;paper.height=Math.ceil(32+round.vista.length*scale);
+                const g=paper.getContext("2d");
+                g.fillStyle="#303057";g.fillRect(0,0,200,paper.height);
+                for(let i=0;i<paper.height;i+=13){
+                    g.fillStyle="#ffe3a6";g.fillRect((i*37)%200,i,1,1);
+                }
+                round.vista.forEach(([x,w,gold],i)=>{
+                    const y=paper.height-10-Math.round(i*scale);
+                    g.fillStyle=gold?"#ffc33c":"#a2603e";
+                    g.fillRect(100+Math.round(x),y,Math.ceil(w),Math.ceil(scale));
+                    g.fillStyle=gold?"#fff9bd":"#f6d199";
+                    g.fillRect(101+Math.round(x),y+1,Math.max(1,Math.ceil(w)-2),Math.max(1,Math.ceil(scale)-3));
+                });
+                view.append(paper);
+                const close=document.createElement("button");close.className="boton chico";close.textContent=round.pisos+" floors · Back";
+                close.onclick=()=>view.remove();view.append(close);
+                screenEl.append(view);
+            };
+            row.append(tour);
+        }
+        screenEl.appendChild(row);
+        pintarReto();
+    });
 }
 
 function iniciarMinijuego() {
@@ -6521,11 +6597,10 @@ function terminarMinijuego(r = {}) {
     controller.vista = "feedback";
     const titulo = nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : puntos ? `${puntos} points!` : "So close!";
     const sub = nuevoRecord && puntos > 0 ? "Best snack catcher in Hangzhou." : `Caught ${atrapadas} · best ${record}`;
-    conTransicion(() => R.renderFeedback(screenEl, titulo, {
+    finDePartida("snack", titulo, {
         especial: puntos ? "euforico" : "decepcionado",
         sub: sub
-    }));
-    setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 1200);
+    });
 }
 
 let juegoTele = null;
@@ -6541,7 +6616,8 @@ function iniciarJuegoTele(cual) {
         cambiarCara: (el, ojo, boca) => R.cambiarCara(el, ojo, boca),
         sonar: n => Sonido.sonar(n),
         vibrar: vibrar,
-        alSalir: volverALaTele
+        alSalir: volverALaTele,
+        best: juegos.best[cual]
     };
     if (cual === "torre") juegoTele = iniciarTorre(screenEl, {
         ...comunes,
@@ -6568,6 +6644,12 @@ function terminarJuegoTele(cual, r) {
     if (juegoTele) juegoTele.destruir();
     juegoTele = null;
     const puntos = r.puntos || 0;
+    if(r.local) {
+        const [a,b]=r.scores||[puntos,r.puntosRival];
+        controller.vista="feedback";
+        finDePartida(cual,!r.completo?"Match ended":a===b?"Tie!":a>b?"P1 wins!":"P2 wins!",{sub:`P1  ${a}  ·  ${b}  P2`});
+        return;
+    }
     let monedas = 0;
     let titulo;
     let sub;
@@ -6591,7 +6673,11 @@ function terminarJuegoTele(cual, r) {
         titulo = r.completo ? r.gano ? `You beat ${r.nombreRival} ${puntos}–${r.puntosRival}!` : puntos === r.puntosRival ? `A tie with ${r.nombreRival}!` : `${r.nombreRival} wins ${r.puntosRival}–${puntos}` : mechas ? `${mechas} mecha${mechas === 1 ? "" : "s"} exploded!` : puntos ? `${puntos} points!` : "Not this time…";
         sub = r.nuevoRecord && puntos > 0 ? `New record: ${puntos} pts!` : r.completo ? `“${r.frase}”` : `best ${r.record} pts`;
     }
-    if (cual === "tejo" && r.completo && r.rival) amigos.anotarTejo(r.rival, r.gano);
+    if(r.precisionMode){
+        titulo=r.precision>=3?"Three targets!":`${r.precision} targets`;
+        sub="Aim for the shining holes";
+    }
+    if (cual === "tejo" && r.completo && r.rival && puntos !== r.puntosRival) amigos.anotarTejo(r.rival, r.gano);
     monedas = tienda.ganarPorJuego(cual, r).monedas + cobrarRetos(cual, r);
     if (r.nuevoRecord && puntos > 0) monedas += tienda.ganar("record");
     const logros = cual === "torre" ? r.pisos || 0 : cual === "faroles" ? Math.floor((r.faroles || 0) / 3) : cual === "rana" ? (r.ranas || 0) * 2 + Math.floor((r.huecos || 0) / 3) : (r.mechas || 0) + (r.embocinadas || 0);
@@ -6607,16 +6693,18 @@ function terminarJuegoTele(cual, r) {
     vibrar(bien ? [ 20, 40, 20 ] : 20);
     Sonido.sonar(bien ? "hito" : "mimo");
     controller.vista = "feedback";
-    conTransicion(() => R.renderFeedback(screenEl, titulo, {
+    finDePartida(cual, titulo, {
         especial: bien ? "euforico" : "decepcionado",
         sub: sub
-    }));
-    setTimeout(() => conTransicion(irACasa), DURACION_FEEDBACK_MS + 1400);
+    },r);
 }
 
 let avisoReto = "";
 
 function cobrarRetos(cual, r) {
+    const hito=juegos.play(cual,r,claveDelDia(),pezPorId);
+    sincronizarJuegos();
+    if(hito) diario.anotarHito(hito);
     const x = retos.jugar(cual, r, claveDelDia());
     if (!x.nuevos.length) return 0;
     avisoReto = x.todos ? "All 3 dares of today done!" : `Dare done: ${x.nuevos[0].texto}`;
