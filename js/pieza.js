@@ -1,3 +1,5 @@
+import { DW, DH, paint } from "./togetherLogic.js";
+
 import { avanzar, pasillo, vidaInicial } from "./vidaMascotas.js";
 import { CUARTOS_2027 } from "./cuartos2027.js";
 import { luzCuarto, LUCES_DECORACION, LUCES_FIJAS, colorDeFoco, pulsoDeLuz, luzDePersonaje, tenirPersonaje } from "./iluminacion.js";
@@ -586,6 +588,7 @@ function brillo(clave, fuerza, noche, fuego = 0) {
 }
 
 const ETIQUETAS = {
+    huellas: "Paw prints: someone came by",
     companero: "Your partner",
     mascota: "Your pet",
     heladera: "Fridge: food and water",
@@ -651,6 +654,24 @@ function decoPos(id) {
 const DECOS_TIENDA = new Set([ "luces", "farolitos", "poster", "pecera", "bonsai", "peluche", "banderin", "orquidea", "chiva", "saco", "estufa", "bola_nieve", "postal", "gato_suerte", "fu", "anioviejo" ]);
 
 const MARCO = [ 152, 64 ];
+
+// Together: what a visit leaves on the floor, between the table and the characters.
+const HUELLAS = [ 134, 133, 168, 151 ];
+
+const dibujosEnmarcados = new Map;
+
+function dibujoEnmarcado(d) {
+    const clave = d.c.join() + d.p;
+    if (!dibujosEnmarcados.has(clave)) {
+        const c = document.createElement("canvas");
+        c.width = DW;
+        c.height = DH;
+        paint(c.getContext("2d"), d);
+        dibujosEnmarcados.clear();
+        dibujosEnmarcados.set(clave, c);
+    }
+    return dibujosEnmarcados.get(clave);
+}
 
 const REPISA = [ 212, 14 ];
 
@@ -824,6 +845,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const PIE = bcy + 21;
     cajas.companero = [ COMP_X - 22, bcy - 38, COMP_X + 22, bcy + 22 ];
     cajas.mascota = [ 40, 126, 60, 147 ];
+    cajas.huellas = HUELLAS;
     const botones = {};
     for (const [id, caja] of Object.entries(cajas)) {
         const b = document.createElement("button");
@@ -843,6 +865,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     }
     botones.companero.el.hidden = true;
     botones.mascota.el.hidden = true;
+    botones.huellas.el.hidden = true;
     const chipMascota = document.createElement("button");
     chipMascota.type = "button";
     chipMascota.className = "mas-chip";
@@ -1273,6 +1296,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const i = a ? img(srcAnim(id, e)) : null;
         if (!a || !listo(i)) {
             sprite(srcDeco(id, e), d[0], d[1]);
+            if (id === "dibujo_juntos" && e.dibujo) m.drawImage(dibujoEnmarcado(e.dibujo), d[0] + 2, d[1] + 3);
             return;
         }
         const w = i.naturalWidth / a.n;
@@ -2792,6 +2816,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
         }
         if (hayValija(e)) sprite("tienda/valija.png", VALIJA_X, 114);
+        botones.huellas.el.hidden = !e.huellas;
+        if (e.huellas) sprite("ui/together/visita.png", HUELLAS[0], HUELLAS[1]);
         if (e.fotoAnillo) {
             const f = fotoChica(e.fotoAnillo);
             sprite("tienda/deco_marco.png", MARCO[0], MARCO[1]);
