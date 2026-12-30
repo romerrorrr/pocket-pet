@@ -1341,16 +1341,58 @@ button.look.vacio:disabled { opacity: .45; }
 .pv-deseo { background: rgb(255, 253, 247); box-shadow: 0 0 0 2px var(--tinta), inset 0 -3px 0 rgb(226, 206, 176); } .pv-deseo[aria-pressed="true"] { color: rgb(178, 44, 58); }
 .pv-juntos button:active { transform: translateY(2px); }
 @media (max-height: 340px) { .tg-veil { padding-block: 8px; } .tg .tg-giftbox .tg-envelope, .tg-box.big { zoom: 2; } .tg-pop { bottom: 60px; } }
-@media (max-width: 760px) { .tg-stamps { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); } .tg-sheet canvas { width: 256px; height: 192px; } .tg-cards { gap: 20px 9px !important; } .tg-card b { font-size: 9px !important; } .tg-veil.wrapping .tg-stage { grid-template-columns: 140px minmax(0, 1fr); gap: 14px; } .tg-veil { padding-inline: 20px 56px; } .tg-veil.wrapping .tg-box.big { zoom: 2; } }
-@media (max-width: 720px) { .tg-table { padding-inline: 12px; } .tg-cards { gap: 20px 10px; margin-inline: -12px; padding-inline: 12px; } .tg-card small { font-size: 11px; } .tg-body { gap: 16px 13px; padding-inline: 12px; } .tg .tg-b { padding-inline: 9px; } .tg-tools .tg-note { max-width: 92px; } }
-@media (max-width: 760px) {
-  .tg-body > :is(.tg-fill, .tg-seal, .tg-send), .tg-body > :has(> :is(.tg-fill, .tg-seal, .tg-send)) { grid-column: 1 / -1; } .tg-body > :is(.tg-altar, :has(> .tg-altar)) { grid-column: 1 / -1; order: -1; }
-  .tg .tg-sheet canvas { width: 224px; height: 168px; } .tg-pad { gap: 0 12px; } .tg-kinds, .tg-colors { gap: 6px; } .tg .tg-kinds button { width: auto; min-width: 0; flex: 1; }
-  .tg-send .tg-plates { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tg .tg-send .tg-plate { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 2px; padding: 4px 2px 6px; }
-  .tg-both span { grid-template-columns: 1fr; justify-items: center; text-align: center; } .tg-both img { grid-row: auto; }
-  .tg-month { gap: 12px; } .tg-month span, .tg-month small { overflow-wrap: normal; } .tg-month .tg-b { white-space: normal; }
-}
-@media (max-width: 620px) { .tg .tg-sheet canvas { width: 192px; height: 144px; } .tg-tools2 { min-width: 0; } .tg-tools2 > * { min-width: 0; } .tg-tools2 .tg-row { flex-wrap: wrap; } .tg-kinds, .tg-colors { gap: 5px; } .tg-kinds img { width: 14px; height: 14px; } .tg-pet { z-index: 1; } .tg-sign, .tg-tools { z-index: 5; } .tg-card b { font-size: 8px !important; } .tg-pet.me { translate: 32px 0; } .tg-pet.you { translate: -32px 0; } .tg-tools .tg-note { display: none; } }
+@media (max-width: 760px) { .tg-veil { padding-inline: 20px 56px; } .tg-veil.wrapping .tg-stage { grid-template-columns: 140px minmax(0, 1fr); gap: 14px; } .tg-veil.wrapping .tg-box.big { zoom: 2; } }
+/* El ancho que deja el cuaderno: "m" es un iPhone con muesca, "s" uno pequeño (data-w, en js/together.js) */
+.tg:is([data-w="m"], [data-w="s"]) .tg-table { padding-inline: 12px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-cards { gap: 20px 9px !important; margin-inline: -12px; padding-inline: 12px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-card b { font-size: 9px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-card small { font-size: 11px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-body { gap: 16px 13px; padding-inline: 12px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-b { padding-inline: 9px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-tools .tg-note:not(:empty) { position: absolute; right: calc(100% + 8px); top: 0; width: max-content; max-width: 170px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-stamps { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); }
+.tg:is([data-w="m"], [data-w="s"]) .tg-body > :is(.tg-fill, .tg-seal, .tg-send), .tg:is([data-w="m"], [data-w="s"]) .tg-body > :has(> :is(.tg-fill, .tg-seal, .tg-send)) { grid-column: 1 / -1; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-body > :is(.tg-altar, :has(> .tg-altar)) { grid-column: 1 / -1; order: -1; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-sheet canvas { width: 224px; height: 168px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-pad { gap: 0 12px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-kinds, .tg:is([data-w="m"], [data-w="s"]) .tg-colors { gap: 6px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-kinds button { width: auto; min-width: 0; flex: 1; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-tools2, .tg:is([data-w="m"], [data-w="s"]) .tg-tools2 > * { min-width: 0; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-tools2 .tg-row { flex-wrap: wrap; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-send .tg-plates { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tg:is([data-w="m"], [data-w="s"]) .tg-send .tg-plate { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 2px; padding: 4px 2px 6px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-both span { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-both img { grid-row: auto; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-month { gap: 12px; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-month span, .tg:is([data-w="m"], [data-w="s"]) .tg-month small { overflow-wrap: normal; }
+.tg:is([data-w="m"], [data-w="s"]) .tg-month .tg-b { white-space: normal; }
+.tg[data-w="s"] .tg-sheet canvas { width: 192px; height: 144px; }
+.tg[data-w="s"] .tg-kinds, .tg[data-w="s"] .tg-colors { gap: 5px; }
+.tg[data-w="s"] .tg-kinds img { width: 14px; height: 14px; }
+.tg[data-w="s"] .tg-card b { font-size: 8px; }
+.tg[data-w="s"] .tg-cards { gap: 20px 6px !important; }
+.tg[data-w="s"] .tg-pet { z-index: 1; }
+.tg[data-w="s"] .tg-sign, .tg[data-w="s"] .tg-tools { z-index: 5; }
+.tg[data-w="s"] .tg-pet.me { translate: 32px 0; }
+.tg[data-w="s"] .tg-pet.you { translate: -32px 0; }
+.tg[data-w="s"] .tg-tools .tg-note, .tg[data-w="s"] .tg-top .tg-note { display: none; }
+.tg[data-w="s"] .tg-top > .tg-b:last-child { margin-left: auto; }
+
+.tg:is([data-w="m"], [data-w="s"]) .tg-treats .tg-plates { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); }
+.tg[data-w="s"] .tg-paper .tg-b { white-space: normal; } .tg[data-w="s"] .tg-marks { gap: 5px; } .tg[data-w="s"] .tg-marks img { width: 19px; height: 16px; }
+
+/* Cómo funciona cada cosa */
+.tg .tg-ask-how { padding-inline: 11px; } .tg .tg-ask-how.fresh { background: rgb(250, 214, 124); }
+.tg-ask-how.fresh::after { content: ""; position: absolute; right: -5px; top: -5px; width: 9px; height: 9px; background: rgb(216, 48, 60); box-shadow: 0 0 0 2px var(--tinta); } .tg-ask-how { position: relative; }
+.tg-veil.explaining { padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.tg-how { box-sizing: border-box; width: min(700px, 100%); max-height: 100%; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto auto 1fr; align-items: start; gap: 12px 20px; padding: 16px 18px; }
+.tg-how > * { margin: 0 !important; } .tg-howhead { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; } .tg-howhead > img { flex: none; width: 92px; height: 76px; } .tg-howhead > .small { width: 38px; height: 32px; }
+.tg-howhead b, .tg-know b { display: block; font: 400 12px/1.4 var(--fuente-display); color: rgb(150, 38, 54); } .tg-howhead p { margin: 4px 0 0 !important; font-size: 17px; line-height: 1.25; }
+.tg-steps { display: grid; gap: 9px; padding: 0; list-style: none; counter-reset: paso; } .tg-steps li { counter-increment: paso; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 11px; font-size: 16px; line-height: 1.25; }
+.tg-steps li::before { content: counter(paso); display: grid; place-items: center; width: 26px; height: 26px; font: 400 10px/1 var(--fuente-display); color: var(--oro-l); background: var(--laca); box-shadow: 0 0 0 2px var(--tinta), inset 0 2px 0 rgba(255, 255, 255, .25); }
+.tg-steps span { padding-top: 3px; }
+.tg-know { padding: 10px 12px; background: rgb(255, 236, 196); box-shadow: 0 0 0 2px rgb(196, 150, 116); } .tg-know b { font-size: 9px; } .tg-know p { margin: 6px 0 0 !important; font-size: 14px; line-height: 1.25; }
+.tg-steps { grid-row: 2 / 4; } .tg-how > .tg-b { justify-self: center; min-width: 130px; justify-content: center; }
 @media (min-width: 1000px) and (min-height: 600px) { .tg-table { justify-content: flex-start; } .tg-cards { grid-auto-rows: 170px; } }
 @media (prefers-reduced-motion: reduce) { .tg-roomhearts img { animation-timing-function: linear !important; } .tg *, .tg-lake.linked .tg-thread { animation: none !important; } }
 

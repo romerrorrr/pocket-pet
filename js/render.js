@@ -125,26 +125,44 @@ export function renderElegir(container, {cargaFallida: cargaFallida = false} = {
 
 export const TUTORIAL = [ {
     titulo: "This is your room",
-    texto: "Tap anything to use it: the fridge to eat and drink, the bucket for a bath, the TV to play, the camera for photos, the radio for music. Keep Baozi happy!",
-    arte: [ "pieza/heladera.png", "pieza/balde.png", "pieza/tele.png", "pieza/camara.png" ]
+    texto: "Tap anything to use it: the fridge to eat and drink, the bucket for a bath, the lamp to sleep, the TV to play, the camera for photos, the radio for music. Keep Baozi happy!",
+    arte: [ "pieza/balde.png", "pieza/tele.png", "pieza/camara.png", "pieza/radio.png" ]
 }, {
     titulo: "Your notebook",
-    texto: "The notebook on the little table is your diary. Write a page every night. Your friends, the shop and your settings live there too.",
+    texto: "Tap the notebook on the little table. Its tabs hold everything: your days, Together, friends, the shop, your collections and the settings. Write a page every night.",
     arte: [ "pieza/mesita.png" ]
 }, {
-    titulo: "Go out together",
-    texto: "Open the app when you're out in Hangzhou: places stamp themselves on the map on the wall. In the evening, tell Baozi your steps from the Health app.",
-    arte: [ "pieza/corcho.png", "pieza/sello_pagoda.png" ]
+    titulo: "Coins and the shop",
+    texto: "You earn coins by taking care of Baozi, writing your diary, walking and playing. In the shop there are clothes, decorations, pets and whole new rooms. Tap anything to try it before you buy it.",
+    arte: [ "ui/together/moneda.png", "ui/together/gifts.png" ]
 }, {
-    titulo: "Friends will visit",
-    texto: "Sometimes a friend knocks on the window. Say hi! They'll ask for little favors and send you gifts.",
+    titulo: "Go out together",
+    texto: "Open the app when you're out in Hangzhou: places stamp themselves on the map on the wall. In the evening, tell Baozi your steps from the Health app, or tap Steps in your diary.",
+    arte: [ "pieza/corcho.png", "pieza/reloj.png", "pieza/sello_pagoda.png" ]
+}, {
+    titulo: "Friends and the balcony",
+    texto: "Sometimes a friend knocks on the window. Say hi! They'll ask for little favors and send you gifts. When nobody is there, the window takes you to the balcony, where you can grow plants.",
     arte: [ "npcs/npc_usagi.png", "npcs/npc_mimi.png" ]
+}, {
+    titulo: "Together, for two",
+    texto: "Join your partner's phone in the Together tab and send hearts, letters, red envelopes, presents and drawings, or grow a tree between you. Every activity has a How button that explains it.",
+    arte: [ "ui/together/mail.png", "ui/together/envelopes.png", "ui/together/tree.png" ]
+}, {
+    titulo: "Your story is saved",
+    texto: "Every month becomes a little book in Collections, under Our months. Save a backup in Settings from time to time. You can see this guide again there too.",
+    arte: [ "ui/together/months.png", "ui/together/memories.png" ]
 } ];
 
 export function renderTutorial(container, i) {
     const c = TUTORIAL[i];
     const ultima = i === TUTORIAL.length - 1;
     container.innerHTML = `\n    <div class="pantalla-tutorial con-cuarto" id="pantalla-tutorial">\n      <div class="tarjeta-tutorial papel">\n        <div class="tutorial-arte">${c.arte.map(a => `<img src="${arte(a)}" alt="" draggable="false" />`).join("")}</div>\n        <div class="tutorial-titulo">${esc(c.titulo)}</div>\n        <div class="tutorial-texto">${esc(c.texto)}</div>\n        <div class="tutorial-puntos">${TUTORIAL.map((_, k) => `<i class="${k === i ? "activo" : ""}"></i>`).join("")}</div>\n        <div class="fila-botones">\n          ${ultima ? "" : `<button class="boton boton-fantasma" id="tutorial-saltar">Skip</button>`}\n          <button class="boton" id="tutorial-seguir">${ultima ? "Let's go!" : "Next"}</button>\n        </div>\n      </div>\n    </div>`;
+    // Every picture of a card at the same whole size, so all the pixels match.
+    const im = [ ...container.querySelectorAll(".tutorial-arte img") ], tope = innerHeight <= 400 ? 64 : 90;
+    Promise.all(im.map(x => x.decode().catch(() => {}))).then(() => {
+        const k = Math.max(1, Math.min(3, Math.floor(tope / Math.max(1, ...im.map(x => x.naturalHeight)))));
+        for (const x of im) x.style.cssText = `width:${x.naturalWidth * k}px;height:${x.naturalHeight * k}px`;
+    });
 }
 
 export function renderHuevo(container) {
@@ -630,7 +648,7 @@ export function renderAlbum(container, {tengo: tengo = new Set, nombre: nombre =
 export function renderMeses(container, meses, ahora = null) {
     const mil = n => Number(n || 0).toLocaleString("en-US");
     const libro = (m, abierto = false) => `<button class="libro-mes ${abierto ? "abierto" : ""}" type="button" data-abrir-mes="${esc(m.mes)}" data-m="${Number(m.mes.slice(5))}" ${abierto && !m.listo ? "disabled" : ""} aria-label="${esc(abierto ? "Peek at our " + m.nombre + " so far" : "Open our " + m.nombre + " " + m.anio)}">\n          <span class="libro-mes-tapa"><small>OUR</small><b>${esc(m.nombre)}</b><span class="libro-mes-foto">${m.foto ? `<img class="${m.propia ? "propia" : ""}" src="${m.foto}" alt="" draggable="false" />` : `<img class="dos" src="${arte("ui/together/corazon.png")}" alt="" draggable="false" />`}</span><i>${esc(m.anio)}</i></span>\n          <span class="libro-mes-datos">${abierto ? `<strong>${m.listo ? "Peek inside ♥" : "Just beginning…"}</strong>` : ""}<span>${mil(m.pasos)} steps</span><span>${m.paginas} ${m.paginas === 1 ? "page" : "pages"} · ${m.fotos} ${m.fotos === 1 ? "photo" : "photos"}</span>${m.juntos ? `<span>${mil(m.juntos)} shared in Together</span>` : ""}${abierto ? `<em><i style="width:${m.avance}%"></i></em><span>${m.faltan === 0 ? "It’s finished tonight" : m.faltan === 1 ? "Finished tomorrow" : `Finished in ${m.faltan} days`}</span>` : ""}</span>\n        </button>`;
-    container.innerHTML = `\n    ${encabezado("Our months", "btn-volver-consulta")}\n    <div class="lista-journal lista-meses">\n      <div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-meses-volver" type="button">${glifo("atras")} Diary</button></div>\n      <div class="subtitulo-lista">Our months</div>\n      <div class="estante-meses">${ahora ? libro(ahora, true) : ""}${meses.map(m => libro(m)).join("")}</div>\n      ${meses.length ? "" : `<div class="vacio-suave">When a month ends, Baozi makes a little book of it for you two ♥</div>`}\n    </div>`;
+    container.innerHTML = `\n    ${encabezado("Our months", "btn-volver-consulta")}\n    <div class="lista-journal lista-meses">\n      <div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-meses-volver" type="button">${glifo("atras")} Diary</button><button class="boton chico boton-fantasma" id="btn-meses-como" type="button">How</button></div>\n      <div class="subtitulo-lista">Our months</div>\n      <div class="estante-meses">${ahora ? libro(ahora, true) : ""}${meses.map(m => libro(m)).join("")}</div>\n      ${meses.length ? "" : `<div class="vacio-suave">When a month ends, Baozi makes a little book of it for you two ♥</div>`}\n    </div>`;
 }
 
 export function renderSobreMes(container, nombre) {

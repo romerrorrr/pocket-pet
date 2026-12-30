@@ -1,3 +1,4 @@
+import { explain } from "./togetherHow.js";
 import { CuadernoJuegos, iconoMini, total as totalLogros } from "./minijuegos.js";
 import { leerPisos } from "./torre.js";
 import { RIVALES } from "./tejo.js";
@@ -4371,6 +4372,7 @@ function renderConsulta() {
         });
         sub("btn-album-volver", () => verAlbum = false);
         sub("btn-ver-meses", () => verMeses = true);
+        document.getElementById("btn-meses-como")?.addEventListener("click", () => explain("Our months", t => Sonido.sonar(t)));
         if (mesesDeTogether) document.getElementById("btn-meses-volver")?.addEventListener("click", () => {
             Sonido.sonar("tocar");
             resetSubvistas();

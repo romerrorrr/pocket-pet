@@ -35,6 +35,8 @@ Run `supabase/migrations/202701010001_together_gifts.sql` in the SQL editor firs
 
 Together is a tab of the notebook, with its own look: one lake with a shore for each partner, a red thread between them and a red lacquer table. `python3 herramientas/arte/together.py` and `python3 herramientas/arte/together_mas.py` draw all of it (`assets/ui/together/`), the lake once for each time of day. Sections are cards that hang from the thread: add new ones to `SECTIONS` in `js/together.js`, with a 46x38 drawing. Pages live in `js/togetherPages.js`, their rules without a screen in `js/togetherLogic.js` and shared pieces in `js/togetherUi.js`. The heart on the thread sends a heart. The partner wears the last outfit they shared; until then the other friend keeps their place. The number of items already seen is kept in `localStorage` (`together_visto`), without any content.
 
+Every page has a How button. Its texts are in `js/togetherHow.js`: a new page needs its own, and a page that changes needs its text changed. The layout follows the width the notebook leaves (`data-w` on `.tg`: `l`, `m`, `s`), never the screen width, because a notch takes up to 118 pixels. Check pages with safe-area insets of 59 on both sides.
+
 ## Security and recovery
 
 The private schema has RLS and no API roles granted. The edge endpoint authenticates per-device secrets itself. The encrypted boxes use Web Crypto AES-GCM with random IVs and bound pair, sender, post ID, gate and opening time. Server-visible metadata includes IP via infrastructure, traffic times, sizes, device hashes, encrypted posts, order and release conditions. Keep function logs free of request bodies. No service key or activation code belongs in the app.
