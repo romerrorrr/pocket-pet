@@ -97,7 +97,7 @@ export const MASCOTAS = {
         bola: "pelota",
         vara: "mariposa",
         truco: "saltitos",
-        trucoNombre: "Happy hops",
+        trucoNombre: "Twirl hop",
         pieles: [ T("crema", "Cream"), T("canela", "Cinnamon"), T("moca", "Mocha"), T("nube", "Cloud"), T("moteado", "Spotted"), T("lunar", "Sakura") ]
     },
     buho: {
@@ -109,7 +109,7 @@ export const MASCOTAS = {
         bola: "pelota",
         vara: "pluma",
         truco: "aleteo",
-        trucoNombre: "Wing flutter",
+        trucoNombre: "Fly & look around",
         pieles: [ T("bosque", "Woodland"), T("lechuz", "Barn owl"), T("nieve", "Snow"), T("rojizo", "Russet"), T("ocaso", "Twilight"), T("estelar", "Peacock") ]
     },
     armadillo: {
@@ -300,6 +300,35 @@ export const ANCLAS = {
 const tiras = new Map, cuadros = new Map;
 
 export const rutaTira = (id, piel) => `assets/mascotas/p_${id}_${piel}.png`;
+
+// Cuadros propios del gesto especial: celdas de 48x44 con los pies en la última fila.
+export const CELDA_GESTO = 48;
+
+export function tiraGesto(id, piel) {
+    const k = `gesto_${id}_${piel}`;
+    if (!tiras.has(k)) {
+        const i = new Image;
+        i.src = `assets/mascotas/t_${id}_${piel}.png`;
+        tiras.set(k, i);
+    }
+    return tiras.get(k);
+}
+
+export function cuadroGesto(id, piel, n) {
+    if (!esMascota(id)) return null;
+    piel ||= MASCOTAS[id].pieles[0].id;
+    const i = tiraGesto(id, piel);
+    if (!i.complete || !i.naturalWidth) return null;
+    const k = `gesto_${id}_${piel}_${n}`;
+    if (!cuadros.has(k)) {
+        const c = document.createElement("canvas");
+        c.width = CELDA_GESTO;
+        c.height = i.naturalHeight;
+        c.getContext("2d").drawImage(i, -CELDA_GESTO * n, 0);
+        cuadros.set(k, c);
+    }
+    return cuadros.get(k);
+}
 
 export function tira(id, piel) {
     const k = `${id}_${piel}`;
