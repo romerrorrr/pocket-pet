@@ -228,7 +228,8 @@ export function selectorJuego(area, label, options, onChange, current=0) {
     const btn=document.createElement("button");
     btn.className="boton chico mj-selector";
     btn.type="button";
-    const update=()=>{btn.textContent=label+" · "+options[current]+(options.length>1?"  ›":"");onChange(current)};
+    const update=()=>{btn.innerHTML=`<small></small><b></b>${options.length>1?`<span class="mj-puntitos" aria-hidden="true">${options.map((_,i)=>`<i class="${i===current?"on":""}"></i>`).join("")}</span>`:""}`;
+        btn.children[0].textContent=label;btn.children[1].textContent=options[current];onChange(current)};
     btn.onpointerdown=e=>e.stopPropagation();
     btn.onclick=e=>{e.stopPropagation();current=(current+1)%options.length;update()};
     update();

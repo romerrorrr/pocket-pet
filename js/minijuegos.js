@@ -12,6 +12,13 @@ const goals = {
     rana: [["huecos",3,"Three holes"],["ranas",1,"Feed the frog"],["doradas",2,"Two shining holes"],["puntos",150,"Good aim"],["puntos",250,"Sharp shooter"],["ranas",3,"Three mouth shots"],["precision",3,"Target practice"],["gold",1,"Golden frog"]],
     bar: [["known",1,"First drink"],["known",3,"Three recipes"],["estrellas",3,"Three stars"],["known",8,"A full menu"],["night",1,"Opening night"],["after",3,"Three late guests"],["known",16,"Half the book"],["master",32,"Master bartender"]]
 };
+// Order of assets/juegos/iconos_mini.png, drawn by herramientas/arte/sellos_minijuegos.py.
+const ICONOS = ["amanecer","dia","atardecer","noche","lluvia","regla","hallazgo","evento","otravez","juegos","casa","torre","postal","copa"];
+// Where each friend's face starts in their 80 px portrait.
+const CARAS = {usagi:26,mimi:14,ruchong:4,chagee:17,critico:15,chef:14,coleccionista:12,fotografo:15,comerciante:12};
+const TINTAS = {pesca:"#2c6c9c",torre:"#a9662a",snack:"#c23f3a",faroles:"#a4386a",tejo:"#20695c",rana:"#4c7a34",bar:"#74479a"};
+const MESES = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+export const iconoMini = name => `<i class="mj-ico" style="--i:${ICONOS.indexOf(name)}" aria-hidden="true"></i>`;
 export const total = Object.values(goals).flat().length;
 const int = x => Number.isSafeInteger(x) && x > 0 ? Math.min(1e7,x) : 0;
 export function semana(day) {
@@ -81,11 +88,19 @@ export class CuadernoJuegos {
         return goals[id].filter(([key,n])=>old[key]<n && b[key]>=n).at(-1)?.[2];
     }
     html(tab,art,lookup,tejo,rivals,day) {
-        const button=(id,name)=>`<button class="boton chico ${tab===id?"":"boton-fantasma"}" data-page-game="${id}">${name}</button>`;
-        const img=(path,cl="")=>`<img class="${cl}" alt="" src="${art(path)}">`;
+        // Every drawing shows at exactly twice its size: one pixel size on the page.
+        const img=(path,cl="")=>`<img class="${cl}" alt="" draggable="false" srcset="${art(path)} 0.5x">`;
+        const icon=iconoMini;
+        const games=Object.keys(goals);
+        const stamp=(id,i,done)=>`<i class="mj-sello" style="--c:${done?i:9};--f:${games.indexOf(id)}" aria-hidden="true"></i>`;
+        const page=goals[tab]?tab:"";
+        const tabs=[["games","Minigames","juegos"],["album","Catch album","postal"],["cup","Tejo cup","copa"]].map(([id,name,i])=>{
+            const on=tab===id || id==="games"&&page;
+            return `<button type="button" class="mj-tab ${on?"on":""}" data-page-game="${id}" ${on?'aria-current="page"':""}>${icon(i)}${name}</button>`;
+        }).join("");
         let content="";
         if(tab==="album"){
-            content=this.cards.map(c=>{
+            const posts=this.cards.map((c,i)=>{
                 const f=lookup(c.id);
                 if(!f)return "";
                 const tone=["Pearl","Midnight","Calico"].includes(c.variant)?c.variant:"";
@@ -93,17 +108,43 @@ export class CuadernoJuegos {
                 const time=({__proto__:null,amanecer:"Dawn",dia:"Day",atardecer:"Sunset",noche:"Night"})[c.moment]||"";
                 const scene=art("pesca/fondo_"+(f.lugar==="rio"?"rio_":"")+(time?c.moment:"dia")+".png");
                 const event=["Red moon","Shooting stars","River mist","Migration"].includes(c.event)?c.event:"";
-                return `<article class="mj-post"><div style="background:center/cover url('${scene}')">${img("pesca/pez_"+f.id+".png",tone)}</div><b>${tone} ${f.nombre}</b><small>${f.lugar==="rio"?"Río Magdalena":"West Lake"} · ${c.day}<br>${time} ${c.rain?"· Rain":""} ${int(c.cm)?int(c.cm)+" cm":""} ${find} ${event}</small></article>`;
-            }).join("") || "<p>Your next extraordinary catch will leave a postcard here.</p>";
+                const [y,m,d]=c.day.split("-");
+                const notes=[time&&[c.moment,time],c.rain&&["lluvia","Rain"],int(c.cm)&&["regla",int(c.cm)+" cm"],find&&["hallazgo",find],event&&["evento",event]].filter(Boolean);
+                return `<article class="mj-post" style="--cinta:${i%4}"><i class="mj-cinta" aria-hidden="true"></i>
+                    <div class="mj-foto" style="background-image:url('${scene}')">${img("pesca/pez_"+f.id+".png",tone)}
+                    <span class="mj-mata"><b>${+d} ${MESES[m-1]||""}</b>${y}</span></div>
+                    <b class="mj-nombre">${tone} ${f.nombre}</b><small>${f.lugar==="rio"?"Río Magdalena":"West Lake"}</small>
+                    <span class="mj-notas">${notes.map(([i,t])=>`<span>${icon(i)}${t}</span>`).join("")}</span></article>`;
+            }).join("");
+            content=posts?`<div class="mj-album">${posts}</div>`:`<div class="mj-vacio">${img("juegos/pegatina_pesca.png")}<p>Your next extraordinary catch will leave a postcard here.</p></div>`;
         } else if(tab==="cup"){
-            content=`<p>Beat three different friends this week · ${this.week===semana(day)?Math.min(3,this.wins.length):0}/3<br>Weekly cups won · ${this.best.tejo.cup}</p>`+
-              Object.entries(rivals).map(([id,npc])=>`<div class="mj-row">${img("npcs/npc_"+id+".png")} ${npc.nombre} · ${tejo[id]?.[0]||0} W / ${tejo[id]?.[1]||0} L ${this.week===semana(day)&&this.wins.includes(id)?"★":""}</div>`).join("");
+            const wins=this.week===semana(day)?this.wins:[], n=Math.min(3,wins.length), cups=this.best.tejo.cup;
+            const face=id=>`<span class="mj-cara">${rivals[id]?`<img alt="" draggable="false" src="${art("npcs/npc_"+id+".png")}" style="top:${-(CARAS[id]??12)}px">`:""}</span>`;
+            content=`<section class="mj-copa"><i class="mj-trofeo ${n===3?"":"falta"}" aria-hidden="true"></i>
+                <div><h3>${n===3?"This week's cup is yours!":"Beat 3 friends this week"}</h3>
+                <div class="mj-puestos">${[0,1,2].map(i=>i<n?`<span class="mj-puesto on">${face(wins[i])}</span>`:`<span class="mj-puesto">${i+1}</span>`).join("")}<b>${n}/3</b></div></div>
+                <p><i class="mj-trofeo mini" aria-hidden="true"></i><b>${cups}</b>${cups===1?"cup":"cups"} won</p></section>
+                <div class="mj-rivales">${Object.entries(rivals).map(([id,npc])=>{
+                    const [w=0,l=0]=tejo[id]||[], won=wins.includes(id);
+                    return `<div class="mj-rival ${won?"on":""}">${face(id)}<span><b>${npc.nombre}</b><small>${w} W · ${l} L</small></span>${won?stamp("tejo",5,true):""}</div>`;
+                }).join("")}</div>`;
+        } else if(page){
+            const list=goals[page], n=this.count(page);
+            content=`<header class="mj-cabeza">${img("juegos/pegatina_"+page+".png")}<span><h3>${NOMBRE_JUEGO[page]}</h3><small>${n===list.length?"Every stamp collected!":`${n} of ${list.length} stamps`}</small></span>
+                <button type="button" class="boton chico" data-page-game="games"><i class="glifo g-atras" aria-hidden="true"></i>All games</button></header>
+                <div class="mj-sellos">${list.map(([key,goal,name],i)=>{
+                    const now=Math.min(goal,this.best[page][key]), done=now>=goal;
+                    return `<div class="mj-meta ${done?"on":""}"><span class="mj-hueco">${stamp(page,i,done)}${done?"":`<b>${now}/${goal}</b>`}</span>${name}</div>`;
+                }).join("")}</div>
+                ${page==="snack"?`<div class="mj-mercados"><b>Markets</b>${["tea","arepa","dango","cookie"].map((item,i)=>`<span class="${this.markets&(1<<i)?"on":""}">${img("juegos/snack_"+item+".png")}</span>`).join("")}</div>`:""}`;
         } else {
-            content=Object.entries(goals).map(([id,list])=>`<details class="mj-book" ${id===tab?"open":""}><summary>${img("juegos/icono_"+id+".png")} ${NOMBRE_JUEGO[id]} · ${this.count(id)}/${list.length}</summary>${list.map(([key,n,name])=>{
-                const done=this.best[id][key]>=n;
-                return `<div class="mj-row ${done?"earned":""}">${done?"★":"◇"} ${name}<small>${Math.min(n,this.best[id][key])}/${n}</small></div>`;
-            }).join("")}${id==="snack" ? ["tea","arepa","dango","cookie"].map((item,i)=>this.markets & (1<<i)?img("juegos/snack_"+item+".png"):"◇ ").join(""):""}</details>`).join("");
+            content=`<div class="mj-juegos">${games.map((id,g)=>{
+                const list=goals[id];
+                return `<button type="button" class="mj-juego" style="--cinta:${g%4}" data-page-game="${id}" aria-label="${NOMBRE_JUEGO[id]}: ${this.count(id)} of ${list.length} stamps">
+                    <i class="mj-cinta" aria-hidden="true"></i><span class="mj-pega">${img("juegos/pegatina_"+id+".png")}</span><b>${NOMBRE_JUEGO[id]}</b>
+                    <span class="mj-pips" style="--ink:${TINTAS[id]}">${list.map(([k,n])=>`<i class="${this.best[id][k]>=n?"on":""}"></i>`).join("")}</span></button>`;
+            }).join("")}<div class="mj-juego mj-total">${img("ui/col_juegos.png")}<b>${this.earned} / ${total}</b><small>stamps collected</small></div></div>`;
         }
-        return `<div class="lista-journal mj-page"><div class="fila-botones"><button class="boton chico boton-fantasma" id="btn-col-volver">‹ Collections</button>${button("games","Minigames")}${button("album","Catch album")}${button("cup","Tejo cup")}</div><div class="mj-grid">${content}</div></div>`;
+        return `<div class="lista-journal mj-page"><nav class="mj-tabs" aria-label="Minigames"><button type="button" class="boton chico" id="btn-col-volver" aria-label="Collections"><i class="glifo g-atras" aria-hidden="true"></i><span>Collections</span></button>${tabs}</nav>${content}</div>`;
     }
 }
