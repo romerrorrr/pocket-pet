@@ -67,7 +67,7 @@ export class PreguntasPareja {
         const h = fecha.getHours();
         return h >= HORA_PREGUNTA || h < 4;
     }
-    deLaNoche(clave) {
+    deLaNoche(clave, compartida = null) {
         const ya = this.porDia[clave];
         if (ya && preguntaPorId(ya.id)) return preguntaPorId(ya.id);
         const ultima = this.usadas.at(-1);
@@ -76,8 +76,8 @@ export class PreguntasPareja {
             this.usadas = [];
         }
         const orden = mezclar(this.semilla + this.ronda * 7919);
-        const id = orden.find(x => x !== ultima && !this.usadas.includes(x)) || orden.find(x => !this.usadas.includes(x));
-        this.usadas.push(id);
+        const id = preguntaPorId(compartida)?.id || orden.find(x => x !== ultima && !this.usadas.includes(x)) || orden.find(x => !this.usadas.includes(x));
+        if (!this.usadas.includes(id)) this.usadas.push(id);
         this.porDia[clave] = {
             id: id,
             respuesta: null,
@@ -129,4 +129,9 @@ export class PreguntasPareja {
         if (typeof d.avisada === "string" && DIA.test(d.avisada)) p.avisada = d.avisada;
         return p;
     }
+}
+// A shared calendar for newly assigned questions only. Keep its first 365 IDs stable.
+export function preguntaCompartida(pair, day) {
+    const ids = mezclar(parseInt(pair.slice(0, 7), 16)).filter(id => Number(id.slice(1)) <= 365);
+    return ids[Math.floor(Date.parse(day + "T00:00:00Z") / 86400000) % ids.length];
 }

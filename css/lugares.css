@@ -962,3 +962,36 @@ button.look.vacio:disabled { opacity: .45; }
 .far-gain {position:absolute;z-index:3;color:#fff0a7;font:10px var(--fuente-display);text-shadow:2px 2px #402637;pointer-events:none;animation:far-rise .64s steps(9) both}
 @keyframes far-rise {from{transform:translate(-50%,-28px)}to{transform:translate(-50%,-74px);opacity:0}}
 @media(max-width:740px){#far-meter,#far-power {left:60%;font-size:14px}.pantalla-faroles .juego-record {display:none}}
+
+/* Together · the two-phone mailbox lives outside the game save. */
+dialog.tg { margin:auto; padding:12px; width:min(850px,92vw); height:90dvh; background:#f6e6ce; color:var(--tinta); font:18px/1.15 var(--fuente-cuerpo); border:3px solid var(--tinta); box-shadow:inset 0 0 0 3px #fff5dd,0 5px #583632; text-align:left; }
+.tg[open] { display:flex; flex-direction:column; gap:6px; }
+.tg::backdrop { background:#291f36a1; }
+.tg header,.tg nav { display:flex; align-items:center; gap:5px; }
+.tg strong { font:11px var(--fuente-display); color:#923649; }
+.tg header small { flex:1; font-size:15px; }
+.tg nav { overflow-x:auto; padding:0 0 4px; touch-action:pan-x; }
+.tg button,.tg select { border:2px solid var(--tinta); background:#ffdba8; box-shadow:0 2px var(--tinta); padding:6px 10px; font:inherit; color:inherit; min-height:36px; margin:3px; }
+.tg button:disabled { opacity:.58; }
+.tg button.selected,.tg button:active { color:#fff8ea; background:#9d4351; }
+.tg nav button { flex:1; margin:0; }
+.tg section { overflow:auto; min-height:0; touch-action:pan-y; overscroll-behavior:contain; padding:2px 6px 12px; }
+.tg article { padding:10px; margin:6px 0 10px; background:#fffaec; border:2px solid #926344; box-shadow:0 3px #d8b897; overflow-wrap:anywhere; }
+.tg article.mine { background:#fae2dc; margin-left:6%; }
+.tg b,.tg small { display:block; margin:2px 0; }
+.tg p,.tg h3 { margin:6px 0; white-space:pre-wrap; }
+.tg h3 { color:#873947; font-size:20px; }
+.tg input,.tg textarea { display:block; width:100%; box-sizing:border-box; padding:7px; margin:6px 0; border:2px solid #aa8160; font:18px var(--fuente-cuerpo); color:inherit; background:white; user-select:text; -webkit-user-select:text; }
+.tg button img { width:32px; height:32px; vertical-align:middle; margin-left:6px; image-rendering:pixelated; object-fit:contain; }
+.tg .tg-strip { display:flex; overflow:auto; touch-action:pan-x; padding:6px; }
+.tg .tg-strip img { width:86px; height:74px; margin:0; image-rendering:auto; }
+.tg .tg-photo { display:block; width:min(100%,300px); margin:8px auto; }
+.tg-portrait { display:inline-block; width:96px; height:96px; vertical-align:middle; }
+.tg table { width:100%; border-collapse:collapse; margin:10px 0; text-align:center; }
+.tg tr:nth-child(even) { background:#fff6e5; }
+.tg td,.tg th { padding:4px; }
+@media(max-height:410px) {dialog.tg { padding:8px; gap:2px; height:94dvh; } .tg nav button { padding:4px; }}
+.tg header,.tg nav { flex:none; }
+.tg b,.tg h3,.tg th { font-family:var(--fuente-cuerpo); font-weight:400; }
+.tg article b { color:#873947; }
+.tg header strong { margin:0 8px; }

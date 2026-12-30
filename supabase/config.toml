@@ -1,0 +1,3 @@
+[functions.together]
+# Device credentials are checked in relay.js before any private rows are returned.
+verify_jwt = false

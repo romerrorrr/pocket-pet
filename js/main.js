@@ -117,6 +117,7 @@ import { limpiarCuaderno } from "./estiloDiario.js";
 
 import { Palabras, PALABRAS, decirEnVoz, hayVoz } from "./palabras.js";
 
+import { Together } from "./together.js";
 import { PreguntasPareja, RESPUESTAS_QUIEN, MAX_NOTA } from "./preguntas.js";
 
 import { tieneSticker, srcStickerLugar, cuantosTiene, TOTAL_ALBUM } from "./album.js";
@@ -153,6 +154,49 @@ function actualizarMarco() {
 
 let restaurandoBackup = false;
 
+let together = null;
+let receivedTogether = new Set();
+function outfitTogether(look) {
+    return Object.fromEntries(Personaje.ZONAS.map(([slot])=>[slot,look?.[slot]])
+        .filter(([,id])=>typeof id==="string" && /^[a-zA-Z0-9_]{1,65}$/.test(id) && !(id in Object.prototype)));
+}
+const apiTogether = {
+    notice: text => {if (controller.vista==="cara") decir(text,4000)},
+    answer: day => preguntasReg.respondida(day),
+    memory: day => diario.entradaDe(day)?.texto || "",
+    steps: day => diario.entradaDe(day)?.pasos || 0,
+    photos: day => [FotoDia.de(day)?.dataUrl,...Camara.fotosDelDia(day).filter(f=>f.tipo!=="final").map(f=>f.dataUrl)]
+        .filter(src=>typeof src==="string" && /^data:image\/(png|webp|jpeg);base64,/i.test(src)),
+    records: () => ({snack:leerRecord(),pesca:leerRecordPesca(),torre:leerRecordTorre(),tejo:leerRecordTejo(),
+        rana:leerRecordRana(),faroles:leerRecordFaroles(),bar:escuelaBar.sabidos().length}),
+    look: () => ({who:Personaje.actual(),outfit:outfitTogether(Personaje.ropaDe())}),
+    portrait: (root,d) => {
+        if(!Personaje.IDS.includes(d.who))return;
+        const sprite=document.createElement("span");
+        sprite.className="tg-portrait";
+        sprite.innerHTML=Personaje.conRopa(outfitTogether(d.outfit),d.who,()=>
+            R.spriteCara("ojo_base_energia_alta.png","boca_base_feliz.png",false,"",{quien:d.who,pose:"sentado"}));
+        root.append(sprite);
+    },
+    claimed: id => receivedTogether.has(id),
+    claim: (id,item) => {
+        if(restaurandoBackup||receivedTogether.has(id)||!["arepa","longjing","osmanto"].includes(item)||
+            !together.link.mail.some(x=>!x.mine&&x.id===id&&x.data.type==="gift"&&x.data.item===item))throw Error("gift");
+        if(!tienda.darComida(item))throw Error("gift");
+        receivedTogether.add(id);
+        if(!guardarTodo()){
+            receivedTogether.delete(id);
+            tienda.usarComida(item);
+            guardarTodo();
+            throw Error("storage");
+        }
+    }
+};
+function preguntaDeEstaNoche(clave) {
+    return preguntasReg.deLaNoche(clave,together?.question(clave));
+}
+
+
 function guardarTodo() {
     if (restaurandoBackup || !mascota) return false;
     const guardado = storage.guardar(mascota, npcsReg, lugaresReg, diario, cartasEntregadas, {
@@ -169,6 +213,7 @@ function guardarTodo() {
         cuaderno: estiloCuaderno,
         palabras: palabras.aObjeto(),
         preguntas: preguntasReg.aObjeto(),
+        ...(receivedTogether.size?{receivedTogether:[...receivedTogether]}:{}),
         meses: mesesReg,
         restaurante: restauranteReg.aObjeto(),
         bar: escuelaBar.aObjeto(),
@@ -747,7 +792,7 @@ function guardarPasosAnotados(p, n) {
         pasos: delDia,
         hoy: p.clave === claveDelDia()
     });
-    guardarTodo();
+    if(guardarTodo()) together?.auto("steps",{day:p.clave,n:delDia});
     if (monedas) setTimeout(() => mostrarMonedas(monedas), 500);
     preguntaPasos = null;
     vibrar([ 20, 40, 20 ]);
@@ -911,6 +956,7 @@ function arrancar() {
         jardin = Jardin.desdeObjeto(guardado.extras && guardado.extras.jardin);
         estiloCuaderno = limpiarCuaderno(guardado.extras && guardado.extras.cuaderno);
         palabras = Palabras.desdeObjeto(guardado.extras && guardado.extras.palabras);
+        if(Array.isArray(guardado.extras?.receivedTogether)) receivedTogether=new Set(guardado.extras.receivedTogether.filter(id=>typeof id==="string"&&/^[a-f0-9]{32}$/.test(id)));
         preguntasReg = PreguntasPareja.desdeObjeto(guardado.extras && guardado.extras.preguntas);
         mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
         restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
@@ -2424,7 +2470,7 @@ function talVezPreguntaDeLaNoche() {
     const clave = claveDelDiaLogico();
     if (preguntasReg.avisada === clave || preguntasReg.respondida(clave)) return false;
     preguntasReg.avisada = clave;
-    preguntasReg.deLaNoche(clave);
+    preguntaDeEstaNoche(clave);
     guardarTodo();
     if (mascota.dormida) {
         abrirPregunta(clave, "casa");
@@ -2439,7 +2485,7 @@ function talVezPreguntaDeLaNoche() {
 
 function abrirPregunta(clave, volver = "casa") {
     const ya = preguntasReg.porDia[clave];
-    preguntasReg.deLaNoche(clave);
+    preguntaDeEstaNoche(clave);
     preguntaAbierta = {
         clave: clave,
         volver: volver,
@@ -2455,7 +2501,7 @@ function abrirPregunta(clave, volver = "casa") {
 function renderPreguntaActual() {
     if (!preguntaAbierta) return conTransicion(irACasa);
     const {clave: clave} = preguntaAbierta;
-    const q = preguntasReg.deLaNoche(clave);
+    const q = preguntaDeEstaNoche(clave);
     const r = preguntasReg.porDia[clave];
     R.renderPregunta(screenEl, q, {
         fecha: fechaLegible(clave),
@@ -4235,7 +4281,7 @@ function renderConsulta() {
                     ropa: ropa
                 });
             }
-            guardarTodo();
+            if(guardarTodo()&&quien===Personaje.actual()) together?.auto("look",apiTogether.look());
             Sonido.sonar(son);
             const s = screenEl.querySelector(".cuaderno-contenido"), y = s ? s.scrollTop : 0;
             renderConsulta();
@@ -4282,6 +4328,7 @@ function renderConsulta() {
         });
     }
     if (tipo === "ajustes" || tipo === "backup") {
+        wireTogether();
         wireBackup();
         const btnRecordar=document.getElementById("btn-ajuste-recordatorios");
         btnRecordar?.addEventListener("click",async()=>{
@@ -6012,6 +6059,16 @@ function abrirEscribir(como = null) {
 
 let fotosListasPromesa = Promise.resolve();
 
+function wireTogether() {
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="aj-fila";
+    btn.id="btn-together";
+    btn.innerHTML='<span class="aj-flecha">♥</span><span class="aj-texto"><b>Together</b><small>Private mail & shared memories</small></span><span class="aj-flecha">›</span>';
+    btn.onclick=()=>together?.open();
+    screenEl.querySelector(".aj-lista")?.prepend(btn);
+}
+
 function wireBackup() {
     const mensajeEl = document.getElementById("mensaje-backup");
     const mensaje = (texto, clase = "") => {
@@ -6153,6 +6210,7 @@ async function restaurarDesdeArchivo(archivo, mensaje) {
                 mensaje("Restore cancelled. Nothing changed.");
                 return;
             }
+            await together?.pause();
             const nFotosDia = await FotoDia.importarFotos(datos.fotosDia);
             const nFotos = await Camara.importarFotos(datos.fotos);
             await Grabacion.importarVideos(datos.videos);
@@ -6748,6 +6806,8 @@ function terminarJuegoTele(cual, r) {
 let avisoReto = "";
 
 function cobrarRetos(cual, r) {
+    together?.auto("round",{game:cual});
+    if(together?.link?.state?.prefs.records) together.auto("records",{scores:apiTogether.records()});
     const hito=juegos.play(cual,r,claveDelDia(),pezPorId);
     sincronizarJuegos();
     if(hito) diario.anotarHito(hito);
@@ -7018,6 +7078,7 @@ window.__mochi = {
     }
 };
 
+together = new Together(apiTogether);
 arrancar();
 
 let nuestroAbierto = null;
