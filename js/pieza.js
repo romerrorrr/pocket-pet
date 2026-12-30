@@ -2037,6 +2037,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const fig = Personaje.figura(pose === "parado" ? "parado" : "sentado", c.quien);
         const respira = pose === "sentado" && Math.floor(ahora / 760) % 3 === 1 ? -1 : 0;
         tenirPersonaje(compX, compTinX, luzActor(x, PIE - 23 + respira));
+        sombraApoyo(compC, x, fig.pies, volteado);
         m.save();
         m.translate(x, 0);
         m.scale(volteado ? -1 : 1, 1);
@@ -2080,7 +2081,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const PIE_MASCOTA = 147;
     const mas = vidaInicial(null, LUGARES_MASCOTA[0]);
     let entorno, claveEntorno;
-    // Una sombra plana, del mismo tono en toda la elipse, para los dos personajes y las mascotas.
+    // Una sombra plana, del mismo tono en toda la elipse, para las mascotas y sus juguetes.
     function sombraPiso(cx, cy, rx, ry) {
         m.save();
         m.globalCompositeOperation = "multiply";
@@ -2089,6 +2090,27 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             const w = Math.round(rx * Math.sqrt(1 - (y / (ry + .6)) ** 2));
             m.fillRect(Math.round(cx) - w, cy + y, 2 * w + 1, 1);
         }
+        m.restore();
+    }
+    // La sombra de los personajes sale de su propia figura: solo asoma justo debajo de lo que apoyan (manos, pies, cola),
+    // pegada al contorno. Una elipse aparte los hacía ver flotando sobre el cojín.
+    const APOYO = 122;
+    const pisC = document.createElement("canvas");
+    pisC.width = pisC.height = 96;
+    const pisX = pisC.getContext("2d");
+    function sombraApoyo(figura, x, pies, volteado = false) {
+        pisX.globalCompositeOperation = "source-over";
+        pisX.clearRect(0, 0, 96, 96);
+        for (const [dx, dy] of [ [ -1, 1 ], [ 1, 1 ], [ 0, 2 ] ]) pisX.drawImage(figura, dx, dy);
+        pisX.globalCompositeOperation = "source-in";
+        pisX.fillStyle = "rgb(158,152,176)";
+        pisX.fillRect(0, 0, 96, 96);
+        const arriba = APOYO - PIE + pies;
+        m.save();
+        m.globalCompositeOperation = "multiply";
+        m.translate(Math.round(x), PIE - pies);
+        m.scale(volteado ? -1 : 1, 1);
+        m.drawImage(pisC, 0, arriba, 96, 96 - arriba, -48, arriba, 96, 96 - arriba);
         m.restore();
     }
     // El alien se asoma en la pantalla un momento.
@@ -2371,44 +2393,10 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     fuegoC.width = MW;
     fuegoC.height = MH;
     const f = fuegoC.getContext("2d");
-    let silueta = null;
-    const silC = document.createElement("canvas");
-    silC.width = MW;
-    silC.height = MH;
-    const sil = silC.getContext("2d", {
-        willReadFrequently: true
-    });
     function llamas(fuegoXs, ahora, dormido) {
         f.clearRect(0, 0, MW, MH);
         dibujarLlamas(fuegoXs, ahora, dormido);
-        if (silueta) {
-            const {c: c, tx: tx, ty: ty, sx: sx, sy: sy, pies: pies} = silueta;
-            const zx0 = Math.max(0, fuegoXs[0] - 4);
-            const zx1 = Math.min(MW - 1, fuegoXs[1] + 4);
-            const zy0 = 40;
-            const zh = PIEZA.piso - zy0;
-            sil.setTransform(1, 0, 0, 1, 0, 0);
-            sil.clearRect(zx0, zy0, zx1 - zx0 + 1, zh);
-            sil.setTransform(sx, 0, 0, sy, tx, ty);
-            sil.drawImage(c, -48, -pies, 96, 96);
-            sil.setTransform(1, 0, 0, 1, 0, 0);
-            const d = sil.getImageData(zx0, zy0, zx1 - zx0 + 1, zh).data;
-            const w = zx1 - zx0 + 1;
-            const arriba = new Array(w).fill(Infinity);
-            for (let i = 0; i < w; i++) {
-                for (let j = 0; j < zh; j++) {
-                    if (d[(j * w + i) * 4 + 3] > 40) {
-                        arriba[i] = zy0 + j;
-                        break;
-                    }
-                }
-            }
-            for (let i = 0; i < w; i++) {
-                let top = Infinity;
-                for (let k = Math.max(0, i - 2); k <= Math.min(w - 1, i + 2); k++) top = Math.min(top, arriba[k]);
-                if (top !== Infinity) f.clearRect(zx0 + i, top - 2, 1, MH);
-            }
-        }
+        // Los personajes se dibujan después y tapan lo suyo: aquí no se recorta nada.
         m.drawImage(fuegoC, 0, 0);
     }
     function dibujarLlamas([x0, x1], ahora, dormido) {
@@ -2897,10 +2885,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             m.fillStyle = p.color || "rgb(214,70,80)";
             m.fillRect(Math.round(ppx), Math.round(ppy), 2, 2);
         }
-        {
-            sombraPiso(actor.x, 129, actor.pose === "sentado" ? 22 : 13, 2);
-            if (e.companero) sombraPiso(COMP_X, 129, 20, 2);
-        }
         m.save();
         m.globalCompositeOperation = "multiply";
         const fuego = datosCuarto.fuego ? e.dormido ? .45 : 1 : 0;
@@ -3074,20 +3058,13 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             const rim = BORDE_LUZ[luzDe(e)];
             if (rim) luzDeBorde(actC, act, tin, rim, volteado ? -rim.lado : rim.lado, rim.a * (gris ? .5 : 1));
             tenirPersonaje(act, tin, luzActor(x0 + 48, y0 + fig.pies - 23));
+            sombraApoyo(actC, x0 + 48, fig.pies, volteado);
             m.save();
             m.translate(x0 + 48, y0 + fig.pies);
             m.scale(volteado ? -ex : ex, ey);
             m.translate(-48, -fig.pies);
             m.drawImage(actC, 0, 0);
             m.restore();
-            silueta = {
-                c: actC,
-                tx: x0 + 48,
-                ty: y0 + fig.pies,
-                sx: volteado ? -ex : ex,
-                sy: ey,
-                pies: fig.pies
-            };
         }
         personajeAlta = !pixelado ? {
             x0: x0,
@@ -3158,14 +3135,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 g.scale(p.volteado ? -p.ex : p.ex, p.ey * (p.alto < 1 ? 1 : 1));
                 g.drawImage(comp, -48 * k, -p.fig.pies * k, 96 * k, 96 * k);
                 g.restore();
-                silueta = {
-                    c: comp,
-                    tx: p.x0 + 48,
-                    ty: p.y0 + p.fig.pies,
-                    sx: p.volteado ? -p.ex : p.ex,
-                    sy: p.ey,
-                    pies: p.fig.pies
-                };
             }
         }
         ubicarBotonesFiesta(e);
