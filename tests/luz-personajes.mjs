@@ -32,6 +32,12 @@ const pieza=readFileSync(new URL("../js/pieza.js",import.meta.url),"utf8");
 assert.match(pieza,/tenirPersonaje\(compX, compTinX, luzActor\(/);
 assert.match(pieza,/tenirPersonaje\(act, tin, luzActor\(/);
 assert.doesNotMatch(pieza,/esMantou\(\)\s*\?\s*LUZ_CLARO/);
+// La sombra de apoyo sale de la figura compuesta de cada uno, y la chimenea no se borra detrás de nadie.
+assert.match(pieza,/sombraApoyo\(compC, x, fig\.pies/);
+assert.match(pieza,/sombraApoyo\(actC, x0 \+ 48, fig\.pies/);
+assert.doesNotMatch(pieza,/sombraPiso\((actor\.x|COMP_X)/);
+const llamas=pieza.slice(pieza.indexOf("function llamas("),pieza.indexOf("function dibujarLlamas("));
+assert.equal(llamas.match(/clearRect/g).length,1);
 const our=readFileSync(new URL("../js/nuestroCuarto.js",import.meta.url),"utf8");
 assert.doesNotMatch(our,/c\.a\.quien\s*!==\s*"baozi"/);
 console.log("PASS: shared character lighting, local light, sleep, full outfit and no unlit redraw");

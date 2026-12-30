@@ -111,6 +111,7 @@ Vale para cualquier pantalla, no solo para los cuartos.
   Ejecutar `node tests/iluminacion.mjs`.
 - **Baozi y Mantou reciben la misma luz y sus prendas también.** Aplicar el tinte sobre la figura
   compuesta, según su posición; nunca excluir a uno de la sombra del cuarto ni redibujarlo sin ella.
+  Su sombra es `sombraApoyo`: sale de la figura y va pegada a lo que apoyan; una elipse suelta los hace ver flotando.
   Ejecutar `node tests/luz-personajes.mjs`.
 - Las preguntas diarias viven en `js/preguntas.js`, `js/diario.js` y `js/preguntasExtra.js`: 365 de pareja y 365 del diario, en inglés natural. Nunca cambies ni reasignes IDs ya usados ni el texto de preguntas guardadas. Conserva el ciclo de fechas del diario (sin repetir durante 365 días, igual en ambos teléfonos) y prueba las migraciones con `node tests/preguntas-365.mjs`.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash: `python3 herramientas/cuartos/actualizar_sw.py`.
