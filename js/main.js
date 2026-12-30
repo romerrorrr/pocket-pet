@@ -183,6 +183,8 @@ const SW_BUSCAR_CADA_MS = 6 * 60 * 60 * 1e3;
 
 const SW_APLICAR_TRAS_MS = 30 * 60 * 1e3;
 const SW_PRECARGAR_CADA_MS = 30 * 60 * 1e3;
+// Borrar el caché de la versión anterior solo cuando la app ya abrió con calma.
+const SW_LIMPIAR_TRAS_MS = 15e3;
 
 function momentoTranquiloParaActualizar() {
     return !!mascota && controller.vista === "cara" && !lenteAbierto && !finalOcupado() && !Final.secuenciaEnCurso();
@@ -213,6 +215,7 @@ function registrarServiceWorker() {
                 } catch (e) {}
             };
             precargarFechas(true);
+            setTimeout(() => navigator.serviceWorker.controller?.postMessage({tipo: "limpiar_viejos"}), SW_LIMPIAR_TRAS_MS);
             window.addEventListener("online", () => precargarFechas(true));
             // También si se deja el juego abierto al cambiar de día.
             setInterval(() => precargarFechas(), SW_PRECARGAR_CADA_MS);

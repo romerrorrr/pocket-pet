@@ -108,6 +108,9 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - Cada archivo nuevo o cambiado va en `sw.js` con su hash: `python3 herramientas/cuartos/actualizar_sw.py`.
   La instalación descarga lo ya publicado; la app abierta y con red adelanta hasta siete días. Las descargas parciales
   no invalidan el caché activo. No añadas recursos de una entrega futura al bloque permanente.
+- **Abrir rápido:** `actualizar_sw.py` también anota cada módulo en `index.html` para que bajen juntos. En `sw.js`, la
+  activación no debe esperar nada pesado (el caché viejo se borra después, con `limpiar_viejos`): mientras activa, la
+  pantalla está negra. La pantalla de carga es `#screen:empty`, en `css/style.css`.
 - Las fechas de lanzamiento también limitan los estilos nuevos de Our Room y la pesca. Los diseños ya guardados y
   capturas previas se conservan incluso al salir del modo de desbloqueo total.
 - Pruebas: `for t in tests/*.mjs; do node "$t"; done`

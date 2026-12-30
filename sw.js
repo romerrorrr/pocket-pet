@@ -1,4 +1,4 @@
-const VERSION = "baozi-b2e2c7dcda";
+const VERSION = "baozi-fea2ae5b9d";
 
 const HASHES = {
     "./assets/juegos/snack_tea.png": "f86eff796e3f",
@@ -865,7 +865,7 @@ const HASHES = {
     "./assets/fiesta/casa_e.png": "b91f676803c8",
     "./assets/tienda/acc_amarillo.png": "ba3a9660d34c",
     "./assets/tienda/deco_anioviejo.png": "ddbd5ccf6064",
-    "./": "90e51bac66b6",
+    "./": "4e9c3f7e6ed8",
     "./assets/amigos/acc_antenas.png": "3351eb86b705",
     "./assets/amigos/acc_boina.png": "e31101ba9242",
     "./assets/amigos/acc_corona.png": "6cf6861e8251",
@@ -1745,10 +1745,10 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "c94d9d26c7d8",
+    "./css/style.css": "c53ee5dac73d",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
-    "./index.html": "90e51bac66b6",
+    "./index.html": "4e9c3f7e6ed8",
     "./js/actuadores.js": "54ad41d76039",
     "./js/album.js": "a16b7a25c74a",
     "./js/amigos.js": "9b68d23633d5",
@@ -1784,7 +1784,7 @@ const HASHES = {
     "./js/juego.js": "92074a64546a",
     "./js/juegoComun.js": "9132f57f41f6",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "c6d01ae1e891",
+    "./js/main.js": "813ee454988c",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
@@ -4714,12 +4714,24 @@ self.addEventListener("install", (evento => {
 
 self.addEventListener("message", (evento => {
     if (evento.data && evento.data.tipo === "activar") self.skipWaiting();
+    if (evento.data && evento.data.tipo === "limpiar_viejos") evento.waitUntil(limpiarViejos().catch(() => {}));
     if (evento.data && evento.data.tipo === "precargar_fechas") evento.waitUntil(precargarFechas());
 }));
 
+// Activar no espera a que se borre el caché anterior: mientras dura la activación, la página
+// no recibe ni el HTML, y con miles de dibujos eso dejaba la pantalla negra varios segundos.
 self.addEventListener("activate", (evento => {
-    evento.waitUntil(caches.keys().then((claves => Promise.all(claves.filter((c => c !== VERSION && c.startsWith("baozi-"))).map((c => caches.delete(c)))))).then((() => self.clients.claim())));
+    evento.waitUntil(self.clients.claim());
 }));
+
+// El caché anterior se borra después, con la app ya dibujada.
+async function limpiarViejos() {
+    const viejos = (await caches.keys()).filter(c => c !== VERSION && c.startsWith("baozi-"));
+    // Si otra versión se está instalando o espera su turno, uno de esos cachés puede ser el suyo.
+    const {installing, waiting} = self.registration;
+    if (installing || waiting) return;
+    for (const c of viejos) await caches.delete(c);
+}
 
 const deEstaVersion = (pedido, opciones) => caches.open(VERSION).then((c => c.match(pedido, opciones)));
 
