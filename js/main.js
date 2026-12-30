@@ -101,7 +101,7 @@ import * as MapaDia from "./mapaDia.js";
 
 import * as Corcho from "./corchoReal.js";
 
-import { crearVisor } from "./visorMapa.js";
+import { crearVisor, separarPuntos } from "./visorMapa.js";
 
 import * as Fechas from "./fechas.js";
 
@@ -155,7 +155,7 @@ let restaurandoBackup = false;
 
 function guardarTodo() {
     if (restaurandoBackup || !mascota) return false;
-    return storage.guardar(mascota, npcsReg, lugaresReg, diario, cartasEntregadas, {
+    const guardado = storage.guardar(mascota, npcsReg, lugaresReg, diario, cartasEntregadas, {
         final: Final.estadoParaGuardar(),
         personaje: Personaje.actual(),
         amigos: amigos.aObjeto(),
@@ -176,6 +176,30 @@ function guardarTodo() {
         juegos,
         fiestaCo: FiestaCo.aObjeto(),
         nuestroCuarto: nuestroReg.aObjeto()
+    });
+    if (guardado && avisoSinGuardar) {
+        avisoSinGuardar = 0;
+        if (controller.vista === "cara") decir("All saved again ♥", 4e3);
+    }
+    return guardado;
+}
+
+const REPETIR_SIN_GUARDAR_MS = 15 * 60 * 1e3;
+
+let avisoSinGuardar = 0;
+
+// Si el teléfono no tiene espacio, se dice en un momento tranquilo y se ofrece la copia de seguridad.
+async function talVezAvisarSinGuardar(ahora = Date.now()) {
+    if (!storage.progresoSinGuardar() || restaurandoBackup || document.hidden) return;
+    if (!momentoTranquiloParaActualizar() || document.querySelector("dialog[open]")) return;
+    if (avisoSinGuardar && ahora - avisoSinGuardar < REPETIR_SIN_GUARDAR_MS) return;
+    avisoSinGuardar = ahora;
+    const si = await confirmar("I couldn't save", "This phone may be out of space, so today's progress could be lost if you close me. Save a backup now, then free up some space.", {aceptar: "Save backup", cancelar: "Later"});
+    if (!si) return;
+    conTransicion(() => {
+        controller.abrirConsulta("ajustes");
+        renderVistaActual();
+        document.getElementById("btn-exportar-backup")?.scrollIntoView({block: "center"});
     });
 }
 
@@ -3036,16 +3060,21 @@ function montarVisor(real) {
             s: caja.clientWidth / Corcho.pxPorKm(11)
         };
     }
+    let escala = null, sitios = [];
     visor = crearVisor(caja, {
         capa: img,
         w: real.enc.w,
         h: real.enc.h,
         vista: vistaMapa,
         alMover: ({s: s, tx: tx, ty: ty}) => {
-            for (const b of sellos) {
-                b.style.left = `${tx + Number(b.dataset.mx) * s}px`;
-                b.style.top = `${ty + Number(b.dataset.my) * s}px`;
+            if (s !== escala) {
+                escala = s;
+                sitios = separarPuntos(sellos.map(b => ({x: Number(b.dataset.mx) * s, y: Number(b.dataset.my) * s})), SEPARACION_SELLOS_PX);
             }
+            sellos.forEach((b, i) => {
+                b.style.left = `${tx + sitios[i].x}px`;
+                b.style.top = `${ty + sitios[i].y}px`;
+            });
             if (visor) vistaMapa = visor.vista();
         }
     });
@@ -3115,10 +3144,11 @@ function renderMapaActual() {
             renderMapaActual();
         });
     }
+    if (!real) separarSellosDelDibujo();
     for (const b of screenEl.querySelectorAll("[data-lugar]")) {
-        b.addEventListener("click", () => {
+        b.addEventListener("click", e => {
             Sonido.sonar("tocar");
-            mapaSeleccion = siguienteEnLaPila(b.dataset.lugar, sellados);
+            mapaSeleccion = lugarMasCercano(e, b);
             formLugar = null;
             sellarIgual = null;
             renderMapaActual();
@@ -3189,19 +3219,31 @@ function renderMapaActual() {
     }
 }
 
-function siguienteEnLaPila(id, sellados) {
-    if (id !== mapaSeleccion) return id;
-    const actual = LUGARES.find(l => l.id === id);
-    if (!actual) return id;
-    const real = Corcho.listo();
-    const s = vistaMapa ? vistaMapa.s : 1;
-    const enPapel = posicionEnPapel(mapaCiudad || CIUDADES[0]);
-    const pos = l => real ? Corcho.posicion(l.lat, l.lon) : enPapel(l.lat, l.lon);
-    const juntos = (a, b) => real ? Math.hypot(a.x - b.x, a.y - b.y) * s < 16 : Math.hypot(a.x - b.x, (a.y - b.y) * .5) < .025;
-    const p0 = pos(actual);
-    const pila = lugaresDeCiudad(mapaCiudad || CIUDADES[0], sellados).filter(l => juntos(pos(l), p0));
-    if (pila.length < 2) return id;
-    return pila[(pila.findIndex(l => l.id === id) + 1) % pila.length].id;
+// Las zonas para tocar son más grandes que los puntos: gana el punto más cercano al dedo.
+function lugarMasCercano(e, boton) {
+    if (!e.clientX && !e.clientY) return boton.dataset.lugar;
+    let mejor = boton, cerca = Infinity;
+    for (const b of screenEl.querySelectorAll("[data-lugar]")) {
+        const r = b.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY);
+        if (d < cerca) {
+            cerca = d;
+            mejor = b;
+        }
+    }
+    return mejor.dataset.lugar;
+}
+
+const SEPARACION_SELLOS_PX = 22;
+
+function separarSellosDelDibujo() {
+    const caja = screenEl.querySelector(".mapa-papel:not(.real)");
+    if (!caja || !caja.clientWidth) return;
+    const w = caja.clientWidth, h = caja.clientHeight, sellos = [ ...caja.querySelectorAll(".sello-mapa") ];
+    const p = separarPuntos(sellos.map(b => ({x: parseFloat(b.style.left) / 100 * w, y: parseFloat(b.style.top) / 100 * h})), SEPARACION_SELLOS_PX, {w, h, borde: 9});
+    sellos.forEach((b, i) => {
+        b.style.left = `${p[i].x / w * 100}%`;
+        b.style.top = `${p[i].y / h * 100}%`;
+    });
 }
 
 let formLugar = null;
@@ -5992,7 +6034,7 @@ function wireBackup() {
                 } else if (r !== "cancelado") mensaje("Couldn't export the backup. Try again?", "error");
                 return;
             }
-            if (!guardarTodo()) throw new Error("couldn't save current progress");
+            if (!guardarTodo() && !storage.progresoSinGuardar()) throw new Error("couldn't save current progress");
             mensaje("Preparing your full backup…");
             await fotosListasPromesa;
             const resultados = await Promise.allSettled([Camara.fotosParaBackup(), FotoDia.fotosParaBackup(), Final.dijoQueSi() ? Grabacion.videosParaBackup() : Promise.resolve([]), Clips.clipsParaBackup()]);
@@ -6861,6 +6903,7 @@ function tick() {
     if (guardadoAuto.deberiaGuardar(ahora)) {
         if (guardarTodo()) guardadoAuto.marcarGuardado(ahora);
     }
+    void talVezAvisarSinGuardar(ahora);
 }
 
 setInterval(tick, 5e3);

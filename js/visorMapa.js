@@ -1,5 +1,34 @@
 const UMBRAL_ARRASTRE_PX = 6;
 
+// Lugares muy cercanos caían uno encima del otro. Los aparta lo justo para poder tocar cada uno.
+export function separarPuntos(puntos, min, caja = null) {
+    const r = puntos.map(p => ({x: p.x, y: p.y}));
+    for (let vuelta = 0; vuelta < 80; vuelta++) {
+        let movio = false;
+        for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+            let dx = r[j].x - r[i].x, dy = r[j].y - r[i].y, d = Math.hypot(dx, dy);
+            if (d >= min - .1) continue;
+            if (d < .01) {
+                dx = Math.cos(j * 2.4);
+                dy = Math.sin(j * 2.4);
+                d = 1;
+            }
+            const falta = (min - Math.hypot(r[j].x - r[i].x, r[j].y - r[i].y)) / 2;
+            r[i].x -= dx / d * falta;
+            r[i].y -= dy / d * falta;
+            r[j].x += dx / d * falta;
+            r[j].y += dy / d * falta;
+            movio = true;
+        }
+        if (caja) for (const p of r) {
+            p.x = Math.max(caja.borde, Math.min(caja.w - caja.borde, p.x));
+            p.y = Math.max(caja.borde, Math.min(caja.h - caja.borde, p.y));
+        }
+        if (!movio) break;
+    }
+    return r;
+}
+
 export function crearVisor(caja, {capa: capa, w: w, h: h, vista: vista, alMover: alMover = () => {}}) {
     let vw = 1;
     let vh = 1;
