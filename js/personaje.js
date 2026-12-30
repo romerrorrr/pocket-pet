@@ -96,6 +96,7 @@ export const ropaDe = (quien = id) => ropa[quien] || {};
 const TRAS_EL_PIE = new Set([ "collar_saturno", "mochila", "ruana", ...TRAS_EL_PIE_2027 ]);
 
 function arteDeAcc(a, quien, pose) {
+    if (a === "amarillo" && quien === "baozi") return "tienda/acc_amarillo_baozi.png";
     if (quien === "baozi" && pose !== "parado" && TRAS_EL_PIE.has(a)) return `tienda/acc_${a}_sentado.png`;
     if (POR_POSE.has(a)) return `tienda/acc_${a}${quien === "mantou" ? "_mantou" : ""}${pose === "parado" ? "" : "_sentado"}.png`;
     return quien === "mantou" && ACC_MANTOU[a] || ACCESORIOS_TIENDA[a] || ARTE_FIESTA[a] || `amigos/acc_${a}.png`;

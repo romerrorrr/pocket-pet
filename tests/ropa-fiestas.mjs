@@ -15,6 +15,7 @@ for(const [date,auto] of [["2026-12-25","gorronoel"],["2026-12-31","amarillo"],[
         const empty=clothes(who,pose);
         for(const path of empty)assert.ok(sw.includes('"./assets/'+path+'":'),date+": "+who+" "+path);
         assert.equal(empty.length,auto?1:0);
+        if(auto==="amarillo")assert.deepEqual(empty,[who==="baozi"?"tienda/acc_amarillo_baozi.png":"tienda/acc_amarillo.png"]);
         const outfit={cabeza:"astas",cuerpo:"sueter"};
         P.vestir({[who]:outfit});
         const layers=clothes(who,pose);
