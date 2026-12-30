@@ -1,3 +1,4 @@
+import {howButton} from "./togetherHow.js";
 import { Link, deviceStore, transport } from "./togetherLink.js";
 import { preguntaPorId, preguntaCompartida } from "./preguntas.js";
 import { semana } from "./minijuegos.js";
@@ -141,6 +142,10 @@ export class Together {
     }
     mount(root){
         this.root=root;this.tab="Home";this.confirm=false;
+        // The space left by the notebook decides the layout, not the screen: a notch takes a lot of it.
+        this.watching?.disconnect();
+        const fit=()=>{const w=root.clientWidth;if(w)root.dataset.w=w<480?"s":w<632?"m":"l"};
+        this.watching=new ResizeObserver(fit);this.watching.observe(root);fit();
         this.render();
         if(!this.link)this.ready.then(()=>{if(this.root===root&&this.visible)this.render()});
     }
@@ -176,6 +181,7 @@ export class Together {
         art(back,"corazon");el(back,"span","Back");
         back.onclick=()=>this.go("Home");
         el(top,"h2",this.tab,"tg-title");
+        howButton(top,this.tab,this.api.sound);
         this.statusLine(top);
         this.button(top,"Sync",()=>this.sync(),"tg-b");
         const body=el(box,"section",null,"tg-body tg-in-"+(PAGES[this.tab]||this.tab).toLowerCase());
@@ -220,6 +226,7 @@ export class Together {
             art(thread,"corazon_gris","tg-heart");
             this.statusLine(table);
             this.note.hidden=!this.status;
+            howButton(el(lake,"div",null,"tg-tools"),"Pairing",this.api.sound);
             if(!link){el(table,"p",this.error||"Opening your mailbox…","tg-paper");return}
             return this.pairing(table,s);
         }
@@ -236,6 +243,7 @@ export class Together {
         }
         const tools=el(lake,"div",null,"tg-tools");
         this.statusLine(tools);
+        howButton(tools,"Home",this.api.sound);
         const key=el(tools,"button",null,"tg-b tg-key");key.type="button";key.setAttribute("aria-label","Privacy");
         art(key,"llave");key.onclick=()=>this.go("Privacy");
         const day=claveDelDiaLogico(),rows=this.rows,today=rows.filter(x=>x.data.day===day);

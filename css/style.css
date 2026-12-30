@@ -3743,7 +3743,7 @@ html[data-momento="noche"] .pantalla-encuentro .npc-grande:not(.npc-sombra) { fi
 .tutorial-puntos i.activo { background: var(--rosa); }
 @media (max-height: 400px) {
   .tutorial-arte, .tutorial-arte img { height: 48px; min-height: 48px; }
-  .tutorial-texto { font-size: 14px; }
+  .tutorial-texto { font-size: 16px; line-height: 1.35; max-width: 56ch; }
 }
 
 .pasos-ayuda { font-family: var(--fuente-cuerpo); font-size: 13px; color: rgba(22, 20, 22, 0.75); display: flex; align-items: center; gap: 6px; }
