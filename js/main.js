@@ -6659,9 +6659,9 @@ function terminarJuegoTele(cual, r) {
         titulo = r.nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : r.pisos ? `${r.pisos} steamers tall!` : "Oops!";
         sub = `${puntos} points · best ${r.record}`;
     } else if (cual === "faroles") {
-        bien = (r.faroles || 0) > 0;
-        titulo = r.nuevoRecord && puntos > 0 ? `New record: ${puntos}!` : r.faroles ? `${r.faroles} lantern${r.faroles === 1 ? "" : "s"} together!` : "The lake is quiet tonight…";
-        sub = `${puntos} points · best ${r.record}`;
+        bien = puntos > 0;
+        titulo = bien ? (r.nuevoRecord ? "New record!" : "Festival Fever") : "The lake is quiet tonight…";
+        sub = `${puntos.toLocaleString("en-US")} pts · best ${r.record.toLocaleString("en-US")} · ${r.faroles} lights · ×${r.combo} · ${r.festivales} fever${r.festivales===1?"":"s"}`;
     } else if (cual === "rana") {
         bien = puntos > 0;
         const ranas = r.ranas || 0;

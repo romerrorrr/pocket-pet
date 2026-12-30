@@ -1,6 +1,7 @@
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques, htmlDificultad, cablearDificultad, leerDificultadDe, leerRecordDe, guardarRecordDe, lienzoPixel, imagen, lista } from "./juegoComun.js";
 
-const CLAVE = "baozi_record_faroles";
+const ORIGINAL = "baozi_record_faroles";
+const CLAVE = ORIGINAL + "_festival";
 
 const ALTO = 160;
 
@@ -29,7 +30,61 @@ export const DESEOS = [ "“More walks by the lake.”", "“Dumplings every Sun
 
 const AGUA_Y = 64;
 
-const MAX_FILA = 600;
+// Only the newest tail can be cut. Launched lights remain safe and count
+// towards the original goals. Arcade points never drive coins or pet stats.
+const TAIL = 36;
+const WINDOW = 3200;
+const POWERS = ["magnet", "ice", "double"];
+const LABELS = {magnet:"Magnet", ice:"Frozen boats", double:"Double points"};
+const TINT = {magnet:"#f69bd8", ice:"#8becff", double:"#9ff1ad"};
+export class Festival {
+    points = 0;
+    safe = 0;
+    chain = 0;
+    combo = 1;
+    best = 1;
+    rescues = 0;
+    fevers = 0;
+    until = 0;
+    ends = {magnet:0, ice:0, double:0, fever:0};
+    tick(now) {
+        if(now >= this.until) {
+            this.chain = 0;
+            this.combo = 1;
+        }
+    }
+    catchLight(f, now) {
+        this.tick(now);
+        this.until = now + WINDOW;
+        this.chain++;
+        this.combo = 2 ** Math.min(5, Math.floor(this.chain / 3));
+        this.best = Math.max(this.best, this.combo);
+        if(f.power) this.ends[f.power] = now + 5000;
+        const tier = f.oro ? Math.min(3, f.tier || 0) : 0;
+        if(f.oro && f.vuelto && now >= this.ends.fever && ++this.rescues === 3) {
+            this.rescues = 0;
+            this.fevers++;
+            this.ends.fever = now + 7000;
+        }
+        const bonus = (now < this.ends.double ? 2 : 1) * (now < this.ends.fever ? 2 : 1);
+        const gain = (f.oro ? 9 * 3 ** tier : 3) * this.combo * bonus;
+        this.points += gain;
+        return gain;
+    }
+    append(fila, f, head) {
+        const tail = fila.at(-1) || head;
+        const count = f.oro ? 3 : 1;
+        for(let i=0;i<count;i++) {
+            fila.push({x:tail.x, y:tail.y, oro:f.oro, tier:f.oro ? Math.min(3,(f.tier||0)+1) : 0});
+        }
+        if(fila.length > TAIL) {
+            const sent = fila.splice(0, fila.length-TAIL);
+            this.safe += sent.length;
+            return sent;
+        }
+        return [];
+    }
+}
 
 export function dondeCorta(fila, bote) {
     for (let i = 0; i < fila.length; i++) {
@@ -39,13 +94,24 @@ export function dondeCorta(fila, bote) {
     return -1;
 }
 
-const HTML_COMO = `\n  <div class="far-como">\n    <div><b>1</b><span class="far-ico yo">♥</span>Drag your finger: your lantern follows it</div>\n    <div><b>2</b><span class="far-ico fila">● ● ●</span>Touch loose lanterns: they join your line</div>\n    <div><b>3</b><span class="far-ico bote">▬</span>Boats cut your line and set lanterns loose</div>\n    <div class="far-truco"><b>4</b><span class="far-ico oro">★ ×3</span><span>Each golden one you catch becomes <u>three</u>. Let a boat cut them… and catch them again!</span></div>\n  </div>`;
+const HTML_COMO = `
+  <div class="far-como">
+    <div><b>1</b><span class="far-ico yo">♥</span>Drag to collect lights. Keep moving to build a ×32 combo.</div>
+    <div><b>2</b><span class="far-ico oro">★ ×3</span>Boats cut the line. Each gold you rescue triples again!</div>
+    <div class="far-truco"><b>3</b><span class="far-ico oro">FEVER</span>Rescue 3 gold for 7 seconds of fireworks and double points.</div>
+    <div><b>4</b><span class="far-ico bote">U * ×2</span>Magnet, frozen boats or double points for 5 seconds.</div>
+  </div>`;
 
 export function iniciarFaroles(contenedor, opts) {
     const {arte: arte, sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}} = opts;
-    let dif = leerDificultadDe(CLAVE);
+    let dif = leerDificultadDe(ORIGINAL);
+    const game = new Festival();
+    const classic = leerRecordDe(ORIGINAL);
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     let D = DIFICULTADES_FAROLES[dif];
-    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-faroles" id="area-faroles">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip far-chip-fila" id="far-puntos">♥ 0</span>\n        <span class="juego-chip far-chip-oro oculto" id="far-oro">★ 0</span>\n        <span class="juego-chip" id="far-tiempo">60</span>\n      </div>\n      <div class="juego-record" id="far-record">LANTERNS ON THE LAKE</div>\n      <div class="far-deseo oculto" id="far-deseo"></div>\n      <div class="far-aviso oculto" id="far-aviso"></div>\n      ${htmlDificultad("LANTERNS ON THE LAKE", CLAVE, dif).replace('<div class="juego-dificultad-botones">', HTML_COMO + '<div class="juego-dificultad-botones">')}\n    </div>`;
+    contenedor.innerHTML = `\n    <div class="pantalla-juego pantalla-faroles" id="area-faroles">\n      ${HTML_VOLVER}\n      <div class="juego-hud">\n        <span class="juego-chip far-chip-fila" id="far-puntos">0</span>\n        <span class="juego-chip far-chip-oro oculto" id="far-oro">×1</span>\n        <span class="juego-chip" id="far-tiempo">60</span>\n      </div>\n      <div id="far-meter"><i></i><span></span></div>
+      <div id="far-power"></div>
+      <div class="juego-record" id="far-record"></div>\n      <div class="far-deseo oculto" id="far-deseo"></div>\n      <div class="far-aviso oculto" id="far-aviso"></div>\n      ${htmlDificultad("FESTIVAL FEVER", CLAVE, dif).replace('<div class="juego-dificultad-botones">', HTML_COMO + (classic ? `<small class="far-classic">Original Lanterns · best ${classic}</small>` : "") + '<div class="juego-dificultad-botones">')}\n    </div>`;
     const $ = id => contenedor.querySelector(`#${id}`);
     const area = $("area-faroles");
     blindarToques(area);
@@ -73,6 +139,10 @@ export function iniciarFaroles(contenedor, opts) {
         t0: 0,
         tFin: 0,
         proximo: 0,
+        nextPower: 4500,
+        powerIndex: Math.floor(Math.random()*3),
+        rising: [],
+        lastSound: -1000,
         vivo: true,
         raf: 0,
         deseos: [ ...DESEOS ].sort(() => Math.random() - .5)
@@ -84,7 +154,7 @@ export function iniciarFaroles(contenedor, opts) {
         if (!st.vivo) return;
         if (st.estado === "eligiendo") alSalir(); else terminar(true);
     });
-    cablearDificultad(contenedor, CLAVE, d => {
+    cablearDificultad(contenedor, ORIGINAL, d => {
         dif = d;
         D = DIFICULTADES_FAROLES[dif];
         $("far-record").textContent = `${dif.toUpperCase()} · BEST ${leerRecordFaroles(dif)}`;
@@ -114,19 +184,19 @@ export function iniciarFaroles(contenedor, opts) {
             v: (i % 2 ? -1 : 1) * (14 + Math.random() * 8) * D.vel,
             w: 30
         }));
-        for (let i = 0; i < 6; i++) soltarUno(true);
+        for (let i = 0; i < 6; i++) soltarUno(true, null, i===2);
         sonar("tocar");
-        aviso("Gather the loose lanterns ♥", 2600);
+        aviso("Guide gold into a boat, then rescue it!", 2500);
     }
-    function soltarUno(alInicio = false) {
-        const hay = st.fila.some(q => q.oro) || st.sueltos.some(q => q.oro);
-        const oro = Math.random() < .1 || !alInicio && !hay && pausa.ahora() - st.t0 > 7e3;
+    function soltarUno(alInicio=false, power=null, guaranteed=false) {
+        const left = Math.random()<.5;
+        const needed = !st.fila.some(f=>f.oro) && !st.sueltos.some(f=>f.oro);
+        const oro = !power && (guaranteed || needed || Math.random()<.18);
         st.sueltos.push({
-            x: alInicio ? 40 + Math.random() * (L.W - 70) : Math.random() < .5 ? -8 : L.W + 8,
-            y: AGUA_Y + 14 + Math.random() * (ALTO - AGUA_Y - 24),
-            vx: (Math.random() < .5 ? -1 : 1) * (3 + Math.random() * 5),
-            fase: Math.random() * 6.28,
-            oro: oro
+            x: alInicio || power ? 35 + Math.random()*(L.W-70) : left ? 4 : L.W-4,
+            y: AGUA_Y+16+Math.random()*(ALTO-AGUA_Y-26),
+            vx: (left?1:-1)*(9+Math.random()*11),
+            fase:Math.random()*6.28, oro, power, life:power?8:16
         });
     }
     function aMundo(e) {
@@ -193,9 +263,16 @@ export function iniciarFaroles(contenedor, opts) {
             vy: (Math.random() - .5) * 16,
             fase: Math.random() * 6.28,
             oro: f.oro,
-            recien: 1,
+            tier: f.tier,
+            life: 7,
+            recien: .65,
             vuelto: f.oro
         });
+        // Keep the latest rescues reachable even after repeated collisions.
+        while(st.sueltos.length>48) {
+            const index=st.sueltos.findIndex(f=>!f.power);
+            st.sueltos.splice(index,1);
+        }
         const oros = sueltan.filter(f => f.oro).length;
         st.yo.escudo = 1.2;
         if (oros) {
@@ -203,7 +280,7 @@ export function iniciarFaroles(contenedor, opts) {
             st.fiebre = pausa.ahora();
             sonar("hallazgo");
             vibrar([ 20, 30, 20, 30, 40 ]);
-            aviso(`GOLDEN RUSH! ${oros} golden loose · catch them, each is ×3`, 2200);
+            if(pausa.ahora()>=game.ends.fever) aviso(`${oros} gold loose · rescue for ×3!`, 1250);
             const el = $("far-aviso");
             if (el) el.classList.add("oro");
             return;
@@ -256,6 +333,93 @@ export function iniciarFaroles(contenedor, opts) {
         ctx.fillRect(x + (izq ? -b.w / 2 + 2 : b.w / 2 - 3), y - 3, 1, 2);
         ctx.fillStyle = "rgba(180,200,240,0.4)";
         ctx.fillRect(izq ? x + b.w / 2 : x - b.w / 2 - 6, y + 5, 6, 1);
+        if(t<game.ends.ice) {
+            ctx.fillStyle="#76ccee";ctx.fillRect(x-16,y,32,3);ctx.fillRect(x-8,y-7,16,2);
+            ctx.fillStyle="#e0ffff";
+            for(let i=-14;i<=14;i+=4)ctx.fillRect(x+i,y,2,3+Math.abs(i)%5);
+        }
+    }
+    const meter=$("far-meter"), bar=meter.querySelector("i");
+    function label(el,txt) {
+        if(el.textContent!==txt) el.textContent=txt;
+    }
+    function hud(now) {
+        const fever=game.ends.fever>now;
+        label($("far-puntos"),game.points.toLocaleString("en-US"));
+        const chip=$("far-oro");
+        chip.classList.remove("oculto");
+        label(chip,"×"+game.combo);
+        const fraction=Math.max(0,(game.until-now)/WINDOW);
+        bar.style.transform=`scaleX(${Math.round(100*fraction)/100})`;
+        meter.classList.toggle("hot",fever);
+        label(meter.lastElementChild,fever ? "FESTIVAL FEVER · "+Math.ceil((game.ends.fever-now)/1000)+"s" :
+            `★ ${game.rescues}/3  ·  ${game.safe+st.fila.length} lights`);
+        label($("far-power"),POWERS.filter(k=>game.ends[k]>now).map(k=>LABELS[k]+" "+Math.ceil((game.ends[k]-now)/1000)+"s").join(" · "));
+    }
+    // Draw glyphs on the pixel grid rather than relying on the system emoji font.
+    const glyphs={
+        ice:["1001001","0101010","0011100","1111111","0011100","0101010","1001001"],
+        magnet:["1100011","1100011","0000000","1100011","1100011","0111110","0011100"],
+        double:["0000111","0000001","1010111","0100100","1010111"]
+    };
+    function powerLight(f,t) {
+        const x=Math.round(f.x),y=Math.round(f.y-7+Math.sin(t/290));
+        ctx.fillStyle=TINT[f.power];
+        ctx.globalAlpha=.2;
+        ctx.fillRect(x-10,y-10,21,21);
+        ctx.globalAlpha=1;
+        ctx.fillStyle="#301f3c";ctx.fillRect(x-7,y-7,15,15);
+        ctx.fillStyle=TINT[f.power];ctx.fillRect(x-6,y-5,13,11);
+        ctx.fillRect(x-5,y-6,11,13);ctx.fillRect(x-1,y+8,3,3);
+        ctx.fillStyle="#fffbea";ctx.fillRect(x-4,y-5,6,1);
+        ctx.fillStyle="#352542";
+        const glyph=glyphs[f.power];
+        glyph.forEach((line,j)=>{
+            for(let i=0;i<7;i++) if(line[i]==="1")ctx.fillRect(x+i-3,y+j-(glyph.length>>1),1,1);
+        });
+    }
+    function sky(now) {
+        const final=st.estado==="subiendo";
+        if((!final && now>=game.ends.fever) || !game.points) return;
+        const t=final ? now-st.tFin : now-game.ends.fever+7000;
+        const scale=final ? 1+[1000,10000,100000,1000000].filter(n=>game.points>=n).length : 3;
+        const glow=ctx.createLinearGradient(0,0,0,86);
+        glow.addColorStop(0,"#33224a77");glow.addColorStop(.7,"#f381583e");glow.addColorStop(1,"#f3815800");
+        ctx.fillStyle=glow;ctx.fillRect(0,0,L.W,86);
+        // Distant festival lights have a fixed drawing cost even at millions of points.
+        for(let i=0;i<scale*48;i++){
+            const x=(i*89+Math.round(3*Math.sin(i+t/700)))%L.W;
+            const y=(69+(i*29%69)-Math.floor(t/(reduce?400:75+i%55))%69)%69;
+            ctx.fillStyle=i%3?"#ff9c58":"#ffe598";
+            ctx.fillRect(x,y,1,2);
+            if(i%7===0){ctx.fillStyle="#dc4936";ctx.fillRect(x-1,y,3,3);ctx.fillStyle="#fff1ab";ctx.fillRect(x,y+1,1,1)}
+        }
+        if(reduce)return;
+        for(let j=0;j<scale;j++){
+            const phase=t-j*236;
+            if(phase<0)continue;
+            const k=phase%1440/1440;
+            const x=Math.floor(L.W*(.13+((j*47+Math.floor(phase/1440)*29)%75)/100));
+            const y=22+(j*11)%20;
+            const c=["#ffc567","#7ae8df","#ff91ae","#c6acff","#f8df8a"][j];
+            if(k<.18){
+                ctx.fillStyle="#fff5ce";ctx.fillRect(x,Math.round(67-(67-y)*k/.18),1,5);
+                continue;
+            }
+            const u=(k-.18)/.82,r=(1-(1-u)**3)*(17+3*j);
+            ctx.globalAlpha=Math.min(1,(1-u)*2);
+            for(let i=0;i<24;i++){
+                const a=i*Math.PI/12+j;
+                for(let m=0;m<3;m++){
+                    const rad=r*(1-m*.11)*(i%2?.72:1);
+                    ctx.fillStyle=m===0?"#fff8d3":c;
+                    ctx.fillRect(x+Math.round(Math.cos(a)*rad),y+Math.round(Math.sin(a)*rad+u*u*11),1,1);
+                }
+            }
+            ctx.fillStyle=c;
+            for(let i=0;i<8;i++)ctx.fillRect(x-4+Math.round(3*Math.sin(t/230+i)),70+i*3,8-i,1);
+            ctx.globalAlpha=1;
+        }
     }
     function cuadro() {
         if (!st.vivo) return;
@@ -277,6 +441,7 @@ export function iniciarFaroles(contenedor, opts) {
         if (st.estado === "jugando") {
             const t = ahora - st.t0;
             const resta = Math.max(0, DURACION_MS - t);
+            if(resta<=0){ $("far-tiempo").textContent="0"; terminar(); return; }
             const s = Math.ceil(resta / 1e3);
             const el = $("far-tiempo");
             if (el && el.textContent !== String(s)) el.textContent = String(s);
@@ -290,12 +455,22 @@ export function iniciarFaroles(contenedor, opts) {
                 y: yo.y
             });
             acomodarFila();
-            if (t > st.proximo && st.sueltos.length < 7) {
+            if(t>=st.nextPower && st.sueltos.length<48) {
+                soltarUno(false,POWERS[st.powerIndex++ % 3]);
+                st.nextPower=t+8500;
+            }
+            game.tick(ahora);
+            if (t > st.proximo && st.sueltos.length < 48 && st.sueltos.filter(f=>!f.vuelto && !f.power).length < 10) {
                 soltarUno();
-                st.proximo = t + 900 + Math.random() * 900;
+                st.proximo = t + (ahora<game.ends.fever ? 260 : 540+Math.random()*380);
             }
             for (const f of st.sueltos) {
-                f.x += f.vx * dt * D.vel;
+                f.life-=dt;
+                if(!f.recien && ahora<game.ends.magnet && Math.hypot(f.x-yo.x,f.y-yo.y)<68) {
+                    f.x+=(yo.x-f.x)*dt*6;
+                    f.y+=(yo.y-f.y)*dt*6;
+                } else f.x += f.vx * dt * D.vel;
+                if(f.recien && (f.x<7 || f.x>L.W-7)) f.vx=f.x<7?Math.abs(f.vx):-Math.abs(f.vx);
                 f.fase += dt;
                 f.y += Math.sin(f.fase) * 3 * dt;
                 f.y = Math.max(AGUA_Y + 10, Math.min(ALTO - 4, f.y));
@@ -305,45 +480,60 @@ export function iniciarFaroles(contenedor, opts) {
                     if (!f.recien) f.vx = Math.sign(f.vx) * (3 + Math.random() * 5);
                 }
             }
-            st.sueltos = st.sueltos.filter(f => f.x > -20 && f.x < L.W + 20);
+            st.sueltos = st.sueltos.filter(f => f.life>0 && f.x > -10 && f.x < L.W + 10);
             for (const f of st.sueltos) {
                 if (!f.recien && Math.hypot(f.x - yo.x, f.y - yo.y) < 13) {
                     f.juntado = true;
-                    const cola = st.fila[st.fila.length - 1] || yo;
-                    for (let k = 0; k < (f.oro ? 3 : 1) && st.fila.length < MAX_FILA; k++) st.fila.push({
-                        x: cola.x,
-                        y: cola.y,
-                        oro: f.oro
-                    });
-                    if (f.oro) st.cayendo.push({
+                    const before = game.fevers;
+                    const gain = game.catchLight(f,ahora);
+                    for(const sent of game.append(st.fila,f,yo)) {
+                        if(st.rising.length<16) st.rising.push({...sent,life:1});
+                    }
+                    if(game.fevers>before) {
+                        aviso("Festival Fever! · Double points",1800);
+                        sonar("hallazgo");
+                    } else if(f.power) aviso(LABELS[f.power]+" · 5s",1300);
+                    if(!reduce && (f.oro || gain>=800) && ahora >= (st.nextPop || 0)) {
+                        st.nextPop=ahora+480;
+                        area.querySelector(".far-gain")?.remove();
+                        const pop=document.createElement("span");
+                        pop.className="far-gain";
+                        pop.style.left=Math.max(10,Math.min(90,100*f.x/L.W))+"%";
+                        pop.style.top=100*f.y/ALTO+"%";
+                        pop.textContent="+"+gain.toLocaleString("en-US");
+                        area.append(pop);
+                        setTimeout(()=>pop.remove(),640);
+                    }
+                    if (f.oro && !reduce && st.cayendo.length<3) st.cayendo.push({
                         x: f.x,
-                        y: f.y - 14,
+                        y: f.y - 30,
                         vida: 1,
                         grande: !!f.vuelto
                     });
                     st.juntados += 1;
-                    st.mejorFila = Math.max(st.mejorFila, st.fila.length);
-                    for (let k = 0; k < (f.vuelto ? 12 : 6); k++) st.chispas.push({
+                    st.mejorFila = Math.max(st.mejorFila, game.safe+st.fila.length);
+                    for (let k = 0; st.chispas.length<120 && k < (f.vuelto ? 12 : 6); k++) st.chispas.push({
                         x: f.x,
                         y: f.y - 6,
                         vx: (Math.random() - .5) * 30,
                         vy: -20 - Math.random() * 20,
                         vida: .6
                     });
-                    sonar(f.oro ? "poder" : "farol");
-                    vibrar(f.oro ? [ 15, 30, 15 ] : 10);
-                    if (f.oro) {
-                        if (!f.vuelto) aviso("Golden lantern: +3!", 1300);
-                    } else if (st.juntados % 4 === 1) deseo();
+                    if(ahora-st.lastSound>=90) {
+                        sonar(f.oro || f.power ? "poder" : "farol");
+                        vibrar(f.oro ? [15,30,15] : 10);
+                        st.lastSound=ahora;
+                    }
+                    if(!f.oro && !f.power && st.juntados%12===1) deseo();
                 }
             }
             st.sueltos = st.sueltos.filter(f => !f.juntado);
             for (const b of st.botes) {
-                b.x += b.v * dt;
+                if(ahora>=game.ends.ice) b.x += b.v * dt;
                 if (b.x < -b.w) b.x = L.W + b.w;
                 if (b.x > L.W + b.w) b.x = -b.w;
             }
-            if (yo.escudo <= 0) {
+            if (yo.escudo <= 0 && ahora>=game.ends.ice) {
                 for (const b of st.botes) {
                     if (Math.abs(b.x - yo.x) < b.w / 2 + 2 && yo.y > b.y - 6 && yo.y < b.y + 9) {
                         if (st.fila.length) cortar(Math.max(0, st.fila.length - 2)); else {
@@ -360,20 +550,24 @@ export function iniciarFaroles(contenedor, opts) {
                     }
                 }
             }
-            $("far-puntos").textContent = `♥ ${st.fila.length}`;
-            const oros = st.fila.reduce((n, q) => n + (q.oro ? 1 : 0), 0), libres = st.sueltos.reduce((n, q) => n + (q.oro ? 1 : 0), 0), chip = $("far-oro");
-            chip.classList.toggle("oculto", !oros && !libres);
-            chip.textContent = libres ? `★ ${oros}  +${libres * 3}!` : `★ ${oros}`;
-            chip.classList.toggle("fiebre", libres > 1);
-            if (resta <= 0) terminar();
+            hud(ahora);
+
         } else if (st.estado === "subiendo") {
             const k = (ahora - st.tFin) / 1e3;
-            st.yo.y -= dt * 40 * Math.min(1, k);
+            st.yo.y -= dt * 68 * Math.min(1, k);
             st.fila.forEach((f, i) => {
-                if (k > i * Math.min(.05, 1.5 / Math.max(1, st.fila.length))) f.y -= dt * (36 + i % 3 * 6);
+                if (k > i * Math.min(.04, 1 / Math.max(1, st.fila.length))) f.y -= dt * (68 + i % 3 * 8);
                 f.x += Math.sin(ahora / 400 + i) * dt * 6;
             });
         }
+        sky(ahora);
+        for(const f of st.rising){
+            f.life-=dt;
+            f.y-=dt*62;
+            ctx.fillStyle="#ffd16a";
+            ctx.fillRect(Math.round(f.x),Math.round(f.y),3,4);
+        }
+        st.rising=st.rising.filter(f=>f.life>0);
         const tt = ahora;
         const cosas = [ ...st.botes.map(b => ({
             y: b.y + 4,
@@ -381,7 +575,9 @@ export function iniciarFaroles(contenedor, opts) {
         })), ...st.sueltos.map(f => ({
             y: f.y,
             f: () => {
-                if (!f.recien || Math.floor(tt / 120) % 2) farol(f.x, f.y, tt, {
+                if(f.power)powerLight(f,tt);
+                else farol(f.x, f.y, tt, {
+                    apagado: !!f.recien,
                     oro: f.oro
                 });
             }
@@ -392,9 +588,21 @@ export function iniciarFaroles(contenedor, opts) {
             })
         })) ];
         if (st.estado !== "eligiendo") cosas.push({
-            y: st.yo.y,
+            y: Infinity,
             f: () => {
-                const parpadea = st.yo.escudo > 0 && Math.floor(st.yo.escudo * 8) % 2 === 0;
+                if(tt<game.ends.magnet) {
+                    ctx.fillStyle="#ffb3d8";
+                    for(let i=0;i<32;i++){
+                        const angle=i*Math.PI/16+tt/900;
+                        ctx.fillRect(Math.round(st.yo.x+67*Math.cos(angle)),Math.round(st.yo.y+67*Math.sin(angle)),2,1);
+                    }
+                }
+                const parpadea = !reduce && st.yo.escudo > 0 && Math.floor(st.yo.escudo * 8) % 2 === 0;
+                const px=Math.round(st.yo.x), py=Math.round(st.yo.y);
+                ctx.fillStyle="#371a35";
+                ctx.fillRect(px-8,py-17,17,20);
+                ctx.fillStyle="#ffb1c5";
+                ctx.fillRect(px-7,py-16,15,18);
                 farol(st.yo.x, st.yo.y, tt, {
                     grande: true,
                     apagado: parpadea
@@ -405,7 +613,7 @@ export function iniciarFaroles(contenedor, opts) {
                 [ [ 0, 0 ], [ 1, 0 ], [ 3, 0 ], [ 4, 0 ], [ 0, 1 ], [ 1, 1 ], [ 2, 1 ], [ 3, 1 ], [ 4, 1 ], [ 1, 2 ], [ 2, 2 ], [ 3, 2 ], [ 2, 3 ] ].forEach(([dx, dy]) => ctx.fillRect(hx + dx, hy + dy, 1, 1));
             }
         });
-        if (st.fila.length) {
+        if (st.fila.length && st.estado==="jugando") {
             ctx.strokeStyle = "rgba(255,210,140,0.35)";
             ctx.lineWidth = 1;
             ctx.beginPath();
@@ -414,7 +622,8 @@ export function iniciarFaroles(contenedor, opts) {
             ctx.stroke();
         }
         cosas.sort((a, b) => a.y - b.y).forEach(c => c.f());
-        for (const q of st.sueltos) if (q.oro && (!q.recien || Math.floor(tt / 120) % 2)) {
+        for (const q of st.sueltos) if (q.oro && (reduce || !q.recien || Math.floor(tt / 120) % 2)) {
+            if(Math.hypot(q.x-st.yo.x,q.y-st.yo.y)<19)continue;
             const r = 8 + 2 * Math.sin(tt / 160 + q.fase), x = Math.round(q.x), y = Math.round(q.y - 6);
             ctx.fillStyle = `rgba(255,240,170,${(.5 + .4 * Math.sin(tt / 130 + q.fase)).toFixed(2)})`;
             for (const [dx, dy] of [ [ 0, -1 ], [ 0, 1 ], [ -1, 0 ], [ 1, 0 ] ]) ctx.fillRect(Math.round(x + dx * r) - (dx ? 1 : 0), Math.round(y + dy * r) - (dy ? 1 : 0), dx ? 3 : 1, dy ? 3 : 1);
@@ -443,26 +652,32 @@ export function iniciarFaroles(contenedor, opts) {
     st.raf = requestAnimationFrame(cuadro);
     function terminar(apurado = false) {
         if (!st.vivo || st.estado === "fin" || st.estado === "subiendo") return;
-        const puntos = st.fila.length;
+        const puntos = game.points;
+        const faroles = game.safe+st.fila.length;
         const record = leerRecordFaroles(dif);
         const nuevoRecord = puntos > record;
         if (nuevoRecord) guardarRecordDe(CLAVE, dif, puntos);
         st.estado = "subiendo";
         st.tFin = pausa.ahora();
-        if (puntos && !apurado) aviso(`${puntos} lantern${puntos === 1 ? "" : "s"} rise to the sky ♥`, 2400);
+        st.sueltos=[];
+        area.querySelector(".far-gain")?.remove();
+        meter.hidden=true;
+        $("far-deseo").classList.add("oculto");
+        $("far-power").textContent="";
+        if (puntos && !apurado) aviso(`${faroles} lights · best combo ×${game.best}`, 2700);
         setTimeout(() => {
             if (!st.vivo) return;
             st.estado = "fin";
             alTerminar({
                 puntos: puntos,
-                faroles: puntos,
+                faroles, combo:game.best, festivales:game.fevers,
                 mejorFila: st.mejorFila,
                 fiebres: st.fiebres,
                 record: Math.max(record, puntos),
                 nuevoRecord: nuevoRecord,
                 dificultad: dif
             });
-        }, apurado || !puntos ? 300 : 2600);
+        }, apurado || !puntos ? 300 : 3100);
     }
     return {
         destruir() {
@@ -473,7 +688,7 @@ export function iniciarFaroles(contenedor, opts) {
         terminar: terminar,
         _estado: () => ({
             estado: st.estado,
-            puntos: st.fila.length,
+            puntos: game.points, combo:game.combo, festivales:game.fevers, seguros:game.safe,
             fila: st.fila.length,
             juntados: st.juntados,
             oros: st.fila.filter(q => q.oro).length,

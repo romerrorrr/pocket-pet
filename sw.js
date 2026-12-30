@@ -1,4 +1,4 @@
-const VERSION = "baozi-7171c214f2";
+const VERSION = "baozi-53b98cc637";
 
 const HASHES = {
     "./assets/juegos/snack_tea.png": "f86eff796e3f",
@@ -179,7 +179,7 @@ const HASHES = {
     "./js/climaAfuera.js": "7acd1f30d101",
     "./js/lecciones.js": "bfe0b6c87cb9",
     "./js/guiones.js": "22915089d0ea",
-    "./css/lugares.css": "eef5c344be60",
+    "./css/lugares.css": "ef3b7e728738",
     "./assets/encuentro/depto_vidrio.png": "8d6087eaa6b9",
     "./assets/encuentro/bote_vidrio.png": "f12438d2cd06",
     "./assets/encuentro/cabana_vidrio.png": "24c0a828c0e0",
@@ -1771,7 +1771,7 @@ const HASHES = {
     "./js/escena_cuarto_datos.js": "6a41e2946cef",
     "./js/escena_datos.js": "7d2cbd64c853",
     "./js/estiloDiario.js": "d4591d9ed918",
-    "./js/faroles.js": "28c7abe88d69",
+    "./js/faroles.js": "84f451e551b1",
     "./js/fechas.js": "ce2c76de4421",
     "./js/fiestas.js": "8ea72b7f8ae8",
     "./js/final.js": "3a1c9872d684",
@@ -1783,7 +1783,7 @@ const HASHES = {
     "./js/juego.js": "92074a64546a",
     "./js/juegoComun.js": "d47a0fbfdb67",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "4cf2c7bee574",
+    "./js/main.js": "993b26cf15b5",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
@@ -1800,7 +1800,7 @@ const HASHES = {
     "./js/pixelar.js": "783661a7613b",
     "./js/pregunta.js": "75865efc6a8d",
     "./js/preguntas.js": "8d833d0de43e",
-    "./js/render.js": "bc8510fc55e4",
+    "./js/render.js": "28f061602322",
     "./js/restaurante.js": "c098feff9352",
     "./js/sensores.js": "15eacf4f7fb2",
     "./js/sonido.js": "6f7dba1905ca",
@@ -1808,7 +1808,7 @@ const HASHES = {
     "./js/tejo.js": "2995d304bd30",
     "./js/tele.js": "ae0d51aa5cd8",
     "./js/tele_canales.js": "4808183c56bd",
-    "./js/tienda.js": "44f8e0860375",
+    "./js/tienda.js": "104f60a7254c",
     "./js/torre.js": "14cb4892f3e5",
     "./js/ventana.js": "543fdb4a2ba0",
     "./js/ventana_cuartos_datos.js": "596afc0e697b",

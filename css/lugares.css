@@ -937,3 +937,24 @@ button.look.vacio:disabled { opacity: .45; }
   .col-nombre { font-size: 12px; }
   .col-num, .col-datos .col-pie .col-que { font-size: 15px; }
 }
+
+/* Festival Fever */
+.pantalla-faroles .juego-dificultad { overflow:auto; justify-content:safe center; gap:9px; padding:12px 0 }
+.pantalla-faroles .far-como {max-width:min(450px,76vw); margin-bottom:0}
+.far-classic {color:var(--papel);font:14px var(--fuente-cuerpo)}
+.pantalla-faroles .juego-hud {pointer-events:none}
+.pantalla-faroles .juego-chip {font-size:clamp(9px,2.8vh,13px)}
+#far-tiempo {margin-left:auto}
+#far-meter,#far-power {position:absolute;top: max(8px,env(safe-area-inset-top));left:52%;transform:translateX(-50%);font:16px var(--fuente-cuerpo);white-space:nowrap;pointer-events:none;color:#fff7dc;text-shadow:1px 2px #241527;z-index:4}
+#far-meter {background:#241a34d9;width:clamp(155px,24vw,245px);text-align:center;padding:3px 0 7px}
+#far-meter i {position:absolute;left:0;bottom:0;height:4px;width:100%;background:#ffbd57;transform-origin:left}
+#far-meter.hot {background:#983845}
+#far-meter.hot i {background:#fff398}
+#far-power {margin-top:34px;color:#acf5f3}
+.pantalla-faroles:has(.juego-dificultad) #far-meter {display:none}
+.pantalla-faroles .far-aviso,.pantalla-faroles .far-deseo {top:22%;bottom:auto;white-space:nowrap;font:16px var(--fuente-cuerpo);background:var(--papel);color:var(--tinta);box-shadow:0 0 0 2px var(--tinta)}
+.pantalla-faroles .far-aviso.oro {background:#ffdf92}
+.pantalla-faroles:has(.far-aviso:not(.oculto)) .far-deseo {display:none}
+.far-gain {position:absolute;z-index:3;color:#fff0a7;font:10px var(--fuente-display);text-shadow:2px 2px #402637;pointer-events:none;animation:far-rise .64s steps(9) both}
+@keyframes far-rise {from{transform:translate(-50%,-28px)}to{transform:translate(-50%,-74px);opacity:0}}
+@media(max-width:740px){#far-meter,#far-power {left:60%;font-size:14px}.pantalla-faroles .juego-record {display:none}}

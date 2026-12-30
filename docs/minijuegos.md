@@ -4,7 +4,7 @@ El acceso a Minigames está en el cuaderno de colecciones. El álbum vive aquí 
 
 ## Partidas y progreso
 
-- Lanterns conserva su multiplicador, su límite de 600 y los récords anteriores. Solo se pasan al cuaderno la mejor fila y las fiebres que la partida ya calculaba. Antes de modificar la jugabilidad, probar un sistema de combos con riesgo y recompensa.
+- Festival Fever dura 60 segundos. Cada tres recogidas sube el combo hasta ×32. Se pierde tras 3,2 segundos sin recoger luces. Un dorado se convierte en tres incluso después de un corte. El valor base por dorado aumenta de 9 a 27, 81 y 243 según sus rescates. Tres rescates fuera de Fever activan siete segundos de puntos dobles y más apariciones. Imán, hielo y puntos dobles duran cinco segundos. Los multiplicadores de Fever y del poder doble se acumulan. Los barcos pueden cortar los últimos 36 faroles. Los anteriores suben al cielo y cuentan para el total. Las monedas dependen de las luces conservadas. El récord de puntos está separado del histórico.
 - Steamer Stack mantiene las dificultades y la progresión entre pisos. Cada recorrido es uniforme. Probar los pisos 27, 31 y 63, pausa y vuelta. Los materiales se abren con 14, 49 y 92 pisos.
 - En Tejo la mecha dorada conserva su posición desde el lanzamiento y retoma el movimiento al apuntar. Tres victorias contra rivales distintos en la misma semana local desde el lunes dan una copa. Un empate no cuenta como derrota.
 - En un mismo teléfono juegan dos personas por turnos. Tejo tiene nueve lanzamientos por persona y Rana diez. Se excluyen estas partidas de la economía, misiones, copas y récords individuales. Las cinco mesas comparten la geometría de Rana y varían los objetivos dorados y los acabados.
