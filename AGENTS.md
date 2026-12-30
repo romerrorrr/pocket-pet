@@ -86,6 +86,9 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - Lo demás se registra en `js/semanal.js`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
   va ahí. Los sitios libres están en `ESPACIOS`, en `herramientas/arte/mueble.py`.
+- **Ni los personajes, ni sus cojines, ni la valija tapan la mesa, la tele o la canasta.** Baozi es ancho: cuando viven
+  juntos va en el cojín del centro y Mantou a la derecha, sin importar cuál eligió la persona. Los sitios salen de `asiento` y
+  `lugarValija`, en `js/pieza.js`. Al agregar un cuarto o cambiar `lados`, ejecutar `node tests/asientos.mjs`.
 - **Dos decoraciones nunca se enciman: una reemplaza a la otra.** El cuarto principal usa posiciones fijas diseñadas para su arte; no añadir arrastre libre. Las confirmaciones deben usar el diálogo de papel del juego, nunca alert/confirm/prompt nativos. Después de agregar o mover una, corre
   `node herramientas/cuartos/choques.cjs --escribir`: mide todas en todos los cuartos, escribe los pares que se turnan en
   `js/choquesDeco.js` y avisa si alguna queda detrás de un personaje.
@@ -97,6 +100,11 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - **El gesto especial de cada mascota** tiene cuadros propios: `herramientas/arte/gestos_mascotas.py` los dibuja en sus seis
   colores y `js/gestosMascota.js` tiene los tiempos y las partículas, iguales para el jardín y para el cuarto. Una mascota o un
   color nuevo también necesita el suyo. Ejecutar `node tests/gestos-mascotas.mjs`.
+- **Lo que hacen las mascotas en el cuarto** está en `js/vidaMascotas.js`. Cada una tiene su rutina propia con los muebles
+  (el gato busca el sol o el fuego, el dragón calienta el té, el búho se posa en la tele, el alien sale en la pantalla…): una
+  mascota nueva necesita una que no tenga ninguna otra. **Cada cuarto nuevo necesita su hallazgo** en `js/hallazgosMascota.js`:
+  una cosa pequeña de ese lugar que cae, rueda, flota o camina y con la que juegan todas. Con movimiento reducido se quedan
+  tranquilas. Ejecutar `node tests/mascotas-cuartos.mjs`.
 - **Las luces tienen que iluminar el entorno, no solamente el sprite.** Al añadir una lámpara, farol, fuego u objeto
   luminoso, registrar su posición y color reales en `js/iluminacion.js`; probar de día, al amanecer, al atardecer y
   de noche, también en Our Room si el objeto es movible, y mantener su animación sin halos de objetos retirados.

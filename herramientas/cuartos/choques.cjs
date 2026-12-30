@@ -44,11 +44,11 @@ const medir = async () => {
     for (const [ nombre, cuarto, repisa ] of [ ...D.CUARTOS_DECO.map(c => [ c, c, false ]), [ "recuerdos", "depto", true ] ]) {
         D.ponerRecuerdos(repisa);
         const ids = P.TODAS_LAS_DECOS(), m = Object.fromEntries(ids.map(id => [ id, P.medidasDeco(id, cuarto, repisa) ]));
-        const una = m[ids[0]], lados = una.lados, bx = C.PIEZA.baozi[0], pie = C.PIEZA.baozi[1] + 21;
+        const una = m[ids[0]], { solo, juntos } = una.asientos, pie = C.PIEZA.baozi[1] + 21;
         const pone = (q, cx) => { for (const pose of [ "sentado", "parado" ]) x.drawImage(cuerpos[q + pose], cx - 48, pie - F.figura(pose, q).pies); };
         const personajes = {
-            principal: pintar(() => { for (const q of [ "baozi", "mantou" ]) pone(q, lados ? lados[q] : bx); }),
-            otro: pintar(() => { for (const q of [ "baozi", "mantou" ]) pone(q, lados ? lados[q] : bx + 58); })
+            solo: pintar(() => { for (const q of [ "baozi", "mantou" ]) pone(q, solo[q]); }),
+            juntos: pintar(() => { for (const q of [ "baozi", "mantou" ]) pone(q, juntos[q]); })
         };
         const objetos = {};
         if (repisa) { const i = await foto("pieza/repisa_recuerdos.png"); objetos.recuerdos = pintar(() => x.drawImage(i, 212, 14)); }

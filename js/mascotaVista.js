@@ -371,7 +371,24 @@ export function abrirMascota(o) {
     function mira(x) {
         if (Math.abs(x - P.x) > 5) P.dir = x < P.x ? -1 : 1;
     }
+    // Cómo corre cada una cuando lleva prisa: el conejo a saltos, el búho volando, el armadillo hecho bola, el alien
+    // planeando y la nutria de panza en la frenada. Las demás corren con sus patas (o se arrastran).
+    // d y las alturas van en píxeles del dibujo.
+    const CARRERA = {
+        conejo: d => { const u = d / 30 % 1; return { n: u < .55 ? 1 : 4, alt: 12 * Math.sin(Math.PI * u) }; },
+        buho: (d, t) => ({ n: [ 0, 1, 2, 1 ][Math.floor(t / .09) % 4], alt: 15 + 2 * Math.sin(t * 7) }),
+        armadillo: d => ({ n: 0, rot: Math.floor(d / 7), alt: 0 }),
+        alien: (d, t) => ({ n: 1, alt: 9 + 1.5 * Math.sin(t * 6) }),
+        nutria: (d, t, frena) => frena ? { n: Math.floor(t / .17) % 2, alt: 0 } : null
+    };
+    const sinCarrera = () => {
+        if (!P.gesto?.corre) return;
+        P.gesto = null;
+        P.alt = 0;
+    };
     function* ir(a, corre = false, cerca = 1) {
+        const estilo = corre && bola?.en !== "boca" && !matchMedia("(prefers-reduced-motion: reduce)").matches && CARRERA[id];
+        let recorre = 0, dura = 0;
         const meta = () => lim(typeof a === "function" ? a() : a, MIN - 30, W + 60);
         const vmax = corre ? 118 : 44, ac = corre ? 420 : 200;
         if (Math.abs(meta() - P.x) <= cerca) return;
@@ -397,14 +414,24 @@ export function abrirMascota(o) {
             const m = Math.min(Math.abs(d), Math.max(9, Math.abs(P.v)) * dt);
             P.x += s * m;
             P.paso += m;
-            pon(Math.abs(P.v) > 66 ? "corre" : "camina");
-            if (id !== "alien" && P.pose === "corre" && Math.random() < dt * 9) mota("polvo", P.x - P.dir * 22, SUELO - 1, {
+            const v = Math.abs(P.v), paso = estilo && v > 46 ? estilo(recorre += m / K, dura += dt, freno < vmax) : null;
+            if (paso) {
+                // Despega y aterriza según la velocidad, sin brincos entre un modo y otro.
+                P.gesto = { rot: 0, dx: 0, ...paso, corre: true };
+                P.alt = paso.alt * K * lim((v - 46) / 40, 0, 1);
+                pon("gesto");
+            } else {
+                sinCarrera();
+                pon(v > 66 ? "corre" : "camina");
+            }
+            if (id !== "alien" && (P.pose === "corre" || paso && P.alt < 4) && Math.random() < dt * 9) mota("polvo", P.x - P.dir * 22, SUELO - 1, {
                 vx: -P.dir * 9,
                 vy: -7,
                 dura: .45
             });
         }
         P.v = 0;
+        sinCarrera();
         yield* espera(.07, "pie");
     }
     function* saltar(xf, alto, base = 0, alCaer = null) {
@@ -465,6 +492,7 @@ export function abrirMascota(o) {
     let pendiente = null;
     const lista = () => P.libre || P.corta && P.alt === 0;
     function empieza(g, corta = false) {
+        sinCarrera();
         P.corta = corta;
         P.guion = g;
         P.libre = false;
@@ -474,6 +502,7 @@ export function abrirMascota(o) {
         ultimaAccion = reloj;
     }
     const descansa = () => {
+        sinCarrera();
         P.guion = ocio();
         P.libre = true;
     };
@@ -993,7 +1022,7 @@ export function abrirMascota(o) {
         if (!sp) return;
         if (id === "alien" && !tina) haloAlien(c, P.x, SUELO, K, (vuelo + (g ? P.alt : 0)) / K, reloj * 1000);
         const h = sp.height, x0 = -Math.floor(w / 2) * K, inc = s.inc || 0, baja = s.baja || 0, aire = P.alt > 0 && !tina;
-        const efectos = capa => g && efectosGesto(id, c, { x: P.x, piso: SUELO + 1, k: K, t: P.t, alt: P.alt / K, lado: P.lado, dir: P.dir, capa });
+        const efectos = capa => g && !g.corre && efectosGesto(id, c, { x: P.x, piso: SUELO + 1, k: K, t: P.t, alt: P.alt / K, lado: P.lado, dir: P.dir, capa });
         efectos(0);
         c.save();
         c.translate(Math.round(P.x + P.giro), Math.round(SUELO + 1 - P.alt - vuelo));

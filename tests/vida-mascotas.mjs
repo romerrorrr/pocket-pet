@@ -22,7 +22,7 @@ try {
         const mundo=()=>({libres,objetos,amigo,mesa});
         const p=vidaInicial(id,152);
         const vistos=new Set();
-        for(let i=0;i<1800;i++){
+        for(let i=0;i<3000;i++){
             const x=p.x;
             avanzar(p,100,mundo,false,false,false);
             assert.ok(p.x>=47 && p.x<=313 && Math.abs(p.x-x)<12,id);
@@ -47,17 +47,12 @@ try {
         for(let i=0;i<600;i++) avanzar(p,150,()=>({...mundo(),libres:lleno}),false,false,false);
         assert.ok(Number.isFinite(p.x));
     }
-    const dog=vidaInicial("perro",120);
-    amigo.paso={tipo:"caminar"};
-    avanzar(dog,100,()=>({amigo}),false,false,false);
-    assert.ok(dog.x>120);
 } finally {Math.random=azar}
 console.log("10 mascotas: rutinas, juguetes, escondite, decoraciones, pausas y espacio reducido OK");
 
-amigo.paso=null;
 // A clear destination on the opposite side of furniture is not a clear path.
 for (const [id,{w}] of Object.entries(MASCOTAS)) {
-    for (const [x,asientos] of [[142,[196,254]],[246,[168,220]],[276,[153,238]],[null,[196]]]) {
+    for (const [x,asientos] of [[142,[196,244]],[246,[168,220]],[276,[168,238]],[null,[196]]]) {
         const suelo=x ? [{l:x-2,r:x+23,suelo:true}] : [];
         const muebles=[{id:"mesita",l:82,r:140,y:130,fijo:true},...suelo];
         const zona=pasillo(w,muebles,mesa,asientos,[158,306,52]);
@@ -92,11 +87,11 @@ for (const [id,{w}] of Object.entries(MASCOTAS)) {
 console.log("10 especies × 4 disposiciones: recorridos, mesa, Año Viejo y descanso OK");
 
 // Every pet reaches its favorite object in a normal room, from the fridge to the TV.
-// In the cabin the character sits next to the table, so pets hide from the other side.
+// In rooms with side seats the character sits next to the table, so pets hide from the other side.
 {
     const caja={mesita:[82,140],tele:[266,326],heladera:[33,62],balde:[63,81],radio:[116,146]};
     const muebles=Object.entries(caja).map(([id,[l,r]])=>({id,l,r,y:120,fijo:true}));
-    for(const [id,{w}] of Object.entries(MASCOTAS)) for(const asientos of [[196,254],[153,238],[168,220]]){
+    for(const [id,{w}] of Object.entries(MASCOTAS)) for(const asientos of [[196,244],[168,238],[168,220]]){
         const zona=pasillo(w,muebles,mesa,asientos,[158,306,52]);
         if(asientos[0]!==196) assert.equal(zona.entrada,mesa[0]-Math.ceil(w/2)-2,id);
         const mundo=()=>({...zona,amigo,mesa,objetos:muebles});

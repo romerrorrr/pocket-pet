@@ -7,11 +7,11 @@ const wire = source.slice(source.indexOf('        const lista = screenEl.querySe
 const node = () => ({children:[],style:{},append(...a){this.children.push(...a)},prepend(x){this.children.unshift(x)},replaceWith(x){this.msg=x}});
 const list=node(), shared=[], errors=[], now=new Date();
 const content = '♥ 你好 <b>Hola</b>';
-new Function('screenEl','document','window','navigator','Fechas','todasLasFechas','arte','Sonido','File',wire)(
+new Function('screenEl','document','window','navigator','Fechas','todasLasFechas','arte','Sonido','File','pedirNota','informar',wire)(
     {querySelector:()=>list},{createElement:node,createTextNode:x=>x},
-    {matchMedia:()=>({matches:true}),prompt:()=>content,alert:x=>errors.push(x)},
+    {matchMedia:()=>({matches:true})},
     {canShare:()=>true,share:async x=>shared.push(x)},Fechas,
-    ()=>[{tipo:'cumple',dia:now.getDate(),mes:now.getMonth()+1}],x=>x,{sonar(){}},File);
+    ()=>[{tipo:'cumple',dia:now.getDate(),mes:now.getMonth()+1}],x=>x,{sonar(){}},File,async()=>content,x=>errors.push(x));
 const [gift,actions]=list.children;
 gift.children[1].onclick();
 assert.match(gift.children[0].src,/abierto/);
