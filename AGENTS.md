@@ -123,4 +123,6 @@ Vale para cualquier pantalla, no solo para los cuartos.
   pantalla está negra. La pantalla de carga es `#screen:empty`, en `css/style.css`.
 - Las fechas de lanzamiento también limitan los estilos nuevos de Our Room y la pesca. Los diseños ya guardados y
   capturas previas se conservan incluso al salir del modo de desbloqueo total.
+- **Together** (cartas, sobres, regalos, dibujos, árbol, visitas) se explica en `docs/together.md`. El resumen de cada mes vive solo en
+  "Our months": no crear otro. Los módulos nuevos de `js/` se agregan a mano en `HASHES` y `SHELL`, en `sw.js`.
 - Pruebas: `for t in tests/*.mjs; do node "$t"; done`
