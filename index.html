@@ -12,12 +12,11 @@
     <link rel="stylesheet" href="css/glifos.css" />
     <link rel="stylesheet" href="css/fondos.css" />
     <link rel="stylesheet" href="css/lugares.css" />
+    <link rel="stylesheet" href="css/girar.css" />
     
     <!-- modulos: los escribe herramientas/cuartos/actualizar_sw.py -->
     <link rel="modulepreload" href="js/main.js" />
     <link rel="modulepreload" href="js/libroColeccion.js" />
-    <link rel="modulepreload" href="js/togetherLink.js" />
-    <link rel="modulepreload" href="js/together.js" />
     <link rel="modulepreload" href="js/minijuegos.js" />
     <link rel="modulepreload" href="js/torre.js" />
     <link rel="modulepreload" href="js/tejo.js" />
@@ -44,6 +43,7 @@
     <link rel="modulepreload" href="js/director.js" />
     <link rel="modulepreload" href="js/dialogo.js" />
     <link rel="modulepreload" href="js/arte.js" />
+    <link rel="modulepreload" href="js/girar.js" />
     <link rel="modulepreload" href="js/config.js" />
     <link rel="modulepreload" href="js/deseos.js" />
     <link rel="modulepreload" href="js/decoEspacios.js" />
@@ -77,6 +77,7 @@
     <link rel="modulepreload" href="js/decorar.js" />
     <link rel="modulepreload" href="js/estiloDiario.js" />
     <link rel="modulepreload" href="js/palabras.js" />
+    <link rel="modulepreload" href="js/together.js" />
     <link rel="modulepreload" href="js/preguntas.js" />
     <link rel="modulepreload" href="js/album.js" />
     <link rel="modulepreload" href="js/nuestroMes.js" />
@@ -94,10 +95,10 @@
     <link rel="modulepreload" href="js/escena.js" />
     <link rel="modulepreload" href="js/mapa_final.js" />
     <link rel="modulepreload" href="js/pregunta.js" />
+    <link rel="modulepreload" href="js/iluminacion.js" />
     <link rel="modulepreload" href="js/choquesDeco.js" />
     <link rel="modulepreload" href="js/cuartos2027.js" />
     <link rel="modulepreload" href="js/vidaMascotas.js" />
-    <link rel="modulepreload" href="js/iluminacion.js" />
     <link rel="modulepreload" href="js/gestosMascota.js" />
     <link rel="modulepreload" href="js/hallazgosMascota.js" />
     <link rel="modulepreload" href="js/fiesta_pieza.js" />
@@ -114,6 +115,7 @@
     <link rel="modulepreload" href="js/barArte.js" />
     <link rel="modulepreload" href="js/zipFotos.js" />
     <link rel="modulepreload" href="js/fiesta_datos.js" />
+    <link rel="modulepreload" href="js/togetherLink.js" />
     <link rel="modulepreload" href="js/escena_datos.js" />
     <link rel="modulepreload" href="js/escena_cuarto_datos.js" />
     <link rel="modulepreload" href="js/tele_canales.js" />
@@ -139,8 +141,12 @@
   </head>
   <body>
     <div id="aviso-rotar">
-      <img class="icono-rotar" src="assets/menu/menu_play.png" alt="" />
-      <div class="texto-rotar">Turn your phone sideways — Baozi lives in landscape.</div>
+      <canvas class="girar-cuarto" aria-hidden="true"></canvas>
+      <div class="girar-cartel">
+        <h2 class="girar-titulo">Turn your phone</h2>
+        <div class="girar-telefono" aria-hidden="true"></div>
+        <p class="texto-rotar">Baozi lives in landscape</p>
+      </div>
     </div>
     <div class="marco-manito pantalla-completa">
       

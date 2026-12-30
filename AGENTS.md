@@ -73,6 +73,9 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - **El cuarto acompaña:** la nevera, los juegos, las cartas, el balcón y las visitas muestran el cuarto puesto.
 - **Todos los balcones son un porche de frente:** techo, puerta a la izquierda, dos postes, baranda, ventana con
   jardinera a la derecha, banca, tapete y un objeto. `herramientas/cuartos/porches.py` ya tiene esa construcción.
+- **La app es horizontal.** En vertical solo se ve el aviso de girar (`css/girar.css` y `js/girar.js`), con el cuarto puesto
+  y quienes viven ahí. Tapa solo cualquier pantalla o diálogo que cuelgue de `<body>`: no agregues diseños para vertical ni otra
+  regla para el aviso. Ejecutar `node tests/girar.mjs`.
 - **Miniaturas:** recortes a tamaño real, nunca una captura reducida.
 
 ## Al agregar otras cosas (decoraciones, accesorios, peces)
