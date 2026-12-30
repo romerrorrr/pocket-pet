@@ -119,7 +119,7 @@ export const CUARTOS = {
         objetos: {heladera:[33,57,62,119]},
         jardinera:[100,71],jardineraColor:[[231,175,89],[38,80,84],[24,56,62]],repisa:[210,14],npcOffset:[8,12],
         lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
-        decos:{poster:[37,35],anioviejo:[246,118],maletas:[35,119],locomotora:[82,101],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122],te:[83,107]}
+        decos:{fu:[246,86],poster:[37,35],anioviejo:[246,118],maletas:[35,119],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122]}
     },
     libreria: {
         luces: { farol: [ 246, 24, 92, [ 255, 206, 132 ] ] },
@@ -129,7 +129,7 @@ export const CUARTOS = {
         luces: {farol:[246,24,92,[255,214,150]],lampara:null},
         jardinera:[98,73],jardineraColor:[[255,223,142],[181,121,59],[122,74,44]],repisa:[210,14],npcOffset:[8,12],
         lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
-        decos:{telescopio:[33,104],planetario:[84,95],anioviejo:[246,118],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122],te:[83,107]}
+        decos:{telescopio:[33,104],planetario:[84,95],anioviejo:[246,118],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122]}
     },
     ceramica: {
         luces: { farol: [249, 32, 92, [255, 196, 141]], lampara: null },
@@ -140,7 +140,7 @@ export const CUARTOS = {
         lados: {baozi: 168, mantou: 220},
         compPaso: 6,
         cojin: true,
-        decos: {"tanuki":[77,85],"kintsugi":[116,97],"furin":[63,36],"maceta":[94,64],"pecera":[194,42],"bola_nieve":[185,46],"yuanyang":[212,49],"ovni":[309,67],"bonsai":[80,64],"luces":[255,4],"banderin":[28,0],"te":[103,103],"chiva":[272,130],"estufa":[296,129],"peluche":[115,131],"saco":[274,126]}
+        decos: {"tanuki":[77,85],"kintsugi":[116,97],"furin":[63,36],"maceta":[94,64],"pecera":[194,42],"bola_nieve":[185,46],"yuanyang":[212,49],"ovni":[309,67],"bonsai":[80,64],"luces":[255,4],"banderin":[28,0],"chiva":[272,130],"estufa":[296,129],"peluche":[115,131],"saco":[274,126]}
     },
     te: {
         luces: {
@@ -169,7 +169,7 @@ export const CUARTOS = {
             saco: [ 203, 126 ],
             anioviejo: [ 276, 117 ]
         },
-        mascotas: [ 116, 52, 306 ]
+        mascotas: [ 306, 52, 195 ]
     },
     finca: {
         luces: {
@@ -606,8 +606,8 @@ const BAYER = [ [ 0, 8, 2, 10 ], [ 12, 4, 14, 6 ], [ 3, 11, 1, 9 ], [ 15, 7, 13,
 const DECORACIONES = {
     maceta: [ 108, 71 ],
     ovni: [ 311, 65 ],
-    cuadro: [ 85, 91 ],
-    te: [ 83, 107 ],
+    cuadro: [ 85, 93 ],
+    te: [ 83, 110 ],
     luces: [ 258, 12 ],
     farolitos: [ 86, 10 ],
     poster: [ 36, 72 ],
@@ -2058,7 +2058,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             });
         }
     }
-    const LUGARES_MASCOTA = CUARTOS[cuarto].mascotas || [ 152, 52, 306 ];
+    const LUGARES_MASCOTA = CUARTOS[cuarto].mascotas || [ 158, 306, 52 ];
     const PIE_MASCOTA = 147;
     const mas = vidaInicial(null, LUGARES_MASCOTA[0]);
     let entorno, claveEntorno;

@@ -3936,10 +3936,50 @@ html[data-momento="noche"] .pantalla-encuentro .npc-grande:not(.npc-sombra) { fi
 }
 
 .item-tienda { width: 11%; }
+.item-heladera[hidden] { display: none; }
+.flecha-nevera {
+  position: absolute;
+  top: 87.5%;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--tinta);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.flecha-nevera::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background: var(--papel);
+  box-shadow: 0 0 0 2px var(--tinta), 2px 3px 0 2px rgba(0, 0, 0, 0.3);
+}
+.flecha-nevera .glifo { position: relative; }
+.flecha-nevera.izq { left: 22%; }
+.flecha-nevera.der { left: 77.5%; }
+.flecha-nevera.der .glifo { transform: scaleX(-1); }
+.flecha-nevera:active { transform: translate(-50%, calc(-50% + 2px)); }
+.pagina-nevera {
+  position: absolute;
+  left: 77.5%;
+  top: 73.5%;
+  transform: translate(-50%, -50%);
+  padding: 3px 4px;
+  font-family: var(--fuente-display);
+  font-size: 8px;
+  color: var(--tinta);
+  background: var(--papel);
+  box-shadow: 0 0 0 2px var(--tinta);
+}
 .cuantos-tienda {
   position: absolute;
-  right: -18%;
-  top: 2%;
+  right: -8%;
+  top: -6%;
+  z-index: 1;
   padding: 2px 3px;
   font-family: var(--fuente-display);
   font-size: 8px;
@@ -5355,7 +5395,7 @@ button.nota-polaroid {
 }
 
 .item-tienda.manana img { opacity: 0.45; filter: grayscale(0.6); }
-.item-tienda.manana .cuantos-tienda { right: -40%; background: var(--rosa-oscuro); }
+.item-tienda.manana .cuantos-tienda { right: 50%; transform: translateX(50%); background: var(--rosa-oscuro); }
 .item-tienda.sacude { animation: rest-no 0.3s steps(3); }
 @keyframes rest-no { 33% { translate: -4px 0; } 66% { translate: 4px 0; } }
 

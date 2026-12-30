@@ -38,37 +38,41 @@ export function sitios(ancho, objetos, preferidos) {
     return libres.length ? libres : [mejor];
 }
 
-// The floor is a single lane. Never join two gaps separated by a solid object.
-// A pet can pass in front of a seated character but prefers to rest elsewhere.
+// Floor decorations are solid. The low table is not a wall: there is open floor in
+// front of it, so a pet may walk past, but it never stops there. The same goes for
+// seated characters: pets pass in front of them and rest elsewhere.
+const delante=(x,radio,mesa)=>x+radio>mesa[0] && x-radio<mesa[2];
 export function pasillo(ancho, objetos, mesa, asientos, preferidos) {
     const radio=Math.ceil(ancho/2)+2;
     const solidos=objetos.filter(o=>o.suelo);
-    const mesaSolida={l:mesa[0],r:mesa[2],suelo:true};
-    const barreras=[mesaSolida,...solidos];
     const tramos=[];
     for(let x=47;x<=313;x++) {
-        if(barreras.some(o=>x+radio>o.l && x-radio<o.r)) continue;
+        if(solidos.some(o=>x+radio>o.l && x-radio<o.r)) continue;
         const ultimo=tramos.at(-1);
         if(!ultimo || ultimo.at(-1)!==x-1) tramos.push([x]);
         else ultimo.push(x);
     }
-    const tramo=tramos.sort((a,b)=>b.length-a.length)[0];
+    const utiles=t=>t.filter(x=>!delante(x,radio,mesa)).length;
+    const tramo=tramos.sort((a,b)=>utiles(b)-utiles(a) || b.length-a.length)[0];
     if(!tramo) {
-        const [x]=sitios(ancho,barreras,preferidos);
-        return {min:x,max:x,libres:[x],entrada:null};
+        const [x]=sitios(ancho,[{l:mesa[0],r:mesa[2],suelo:true},...solidos],preferidos);
+        return {min:x,max:x,radio,libres:[x],entrada:null};
     }
     const min=tramo[0],max=tramo.at(-1);
     const candidatos=[...new Set([...preferidos.filter(x=>x>=min && x<=max),...tramo])];
     const separacion=x=>Math.min(...asientos.map(cx=>Math.abs(x-cx)));
-    let libres=candidatos.filter(x=>separacion(x)>=20+radio);
+    const lejosDeMesa=candidatos.filter(x=>!delante(x,radio,mesa));
+    const reposo=lejosDeMesa.length ? lejosDeMesa : candidatos;
+    let libres=reposo.filter(x=>separacion(x)>=20+radio);
     if (!libres.length) {
-        const mejor=Math.max(...candidatos.map(separacion));
-        libres=candidatos.filter(x=>separacion(x)>=mejor-2);
+        const mejor=Math.max(...reposo.map(separacion));
+        libres=reposo.filter(x=>separacion(x)>=mejor-2);
     }
-    // Enter from a clear side only. Keep the entire hiding path clear of props.
-    const puerta=mesa[2]+radio;
-    const entrada=min===puerta && !solidos.some(o=>o.l<puerta+radio && o.r>mesa[0]) ? puerta : null;
-    return {min,max,entrada,libres,recorrido:candidatos};
+    // Hide from whichever side is clear of props and of the seated characters.
+    const limpia=(x,l,r)=>x>=min && x<=max && separacion(x)>=20+radio && !solidos.some(o=>o.l<r && o.r>l);
+    const der=mesa[2]+radio, izq=mesa[0]-radio;
+    const entrada=limpia(der,mesa[0],der+radio) ? der : limpia(izq,izq-radio,mesa[2]) ? izq : null;
+    return {min,max,radio,entrada,libres,recorrido:candidatos};
 }
 
 function plan(p, mundo) {
@@ -97,8 +101,10 @@ function plan(p, mundo) {
         objeto ||= elegir(opciones.filter(o=>o.id!==p.anterior)) || elegir(opciones);
         p.anterior = objeto.id;
         const aprox = x=>mundo.min==null ? cerca(x) : Math.max(mundo.min,Math.min(mundo.max,x));
-        const izquierda = aprox(objeto.l-15), derecha = aprox(objeto.r+15);
-        fin = Math.abs(izquierda-objeto.l+15)<=Math.abs(derecha-objeto.r-15) ? izquierda : derecha;
+        // Stand beside the object, preferably not in front of the table, and take the short way.
+        const costo = ([ideal,x])=>4*Math.abs(x-ideal) + Math.abs(x-p.x)/2 +
+            (mundo.radio && delante(x,mundo.radio,mesa) ? 60 : 0);
+        fin = [objeto.l-15,objeto.r+15].map(x=>[x,aprox(x)]).sort((a,b)=>costo(a)-costo(b))[0][1];
     }
     if (tipo==="seguir") fin=cerca(amigo.x-34*amigo.dir);
     if (tipo==="esconder") {
