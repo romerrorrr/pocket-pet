@@ -98,7 +98,7 @@ const TRAS_EL_PIE = new Set([ "collar_saturno", "mochila", "ruana", ...TRAS_EL_P
 function arteDeAcc(a, quien, pose) {
     if (quien === "baozi" && pose !== "parado" && TRAS_EL_PIE.has(a)) return `tienda/acc_${a}_sentado.png`;
     if (POR_POSE.has(a)) return `tienda/acc_${a}${quien === "mantou" ? "_mantou" : ""}${pose === "parado" ? "" : "_sentado"}.png`;
-    return quien === "mantou" && ACC_MANTOU[a] || ACCESORIOS_TIENDA[a] || `amigos/acc_${a}.png`;
+    return quien === "mantou" && ACC_MANTOU[a] || ACCESORIOS_TIENDA[a] || ARTE_FIESTA[a] || `amigos/acc_${a}.png`;
 }
 
 function capasDeRopa(puesta, quien, pose) {
@@ -208,8 +208,8 @@ export function caraMantou(estado) {
 let accesorioFiesta = null;
 
 const ARTE_FIESTA = {
-    gorronoel: 1,
-    amarillo: 1
+    gorronoel: ACCESORIOS_TIENDA.gorronoel,
+    amarillo: "tienda/acc_amarillo.png"
 };
 
 export function ponerAccesorioDeFiesta(a) {
@@ -222,7 +222,8 @@ export function capas(archivoOjo, archivoBoca, pose = "parado", quien = id) {
     const puesta = {
         ...ropaDe(quien)
     };
-    if (accesorioFiesta && !probando) puesta.cabeza = accesorioFiesta;
+    // La fiesta solo completa una cabeza libre, sin cambiar el conjunto guardado.
+    if (accesorioFiesta && !puesta.cabeza && !probando) puesta.cabeza = accesorioFiesta;
     if (probando) puesta[zonaDe(probando)] = probando;
     return [ ...capasBase(archivoOjo, archivoBoca, pose, quien), ...capasDeRopa(puesta, quien, pose) ];
 }

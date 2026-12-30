@@ -1,4 +1,4 @@
-const VERSION = "baozi-bfe2a51fd7";
+const VERSION = "baozi-3dce6ca549";
 
 const HASHES = {
     "./js/girar.js": "270f35b99fc3",
@@ -1801,7 +1801,7 @@ const HASHES = {
     "./js/nuestroMes.js": "e50df1f89db6",
     "./js/oculto.js": "60ca0f0316de",
     "./js/palabras.js": "e77905a22bc8",
-    "./js/personaje.js": "1797c8fa45fa",
+    "./js/personaje.js": "dbed93238fa7",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
     "./js/pesca.js": "8952d22a4d04",
     "./js/petState.js": "4c8afd29ccc1",
