@@ -57,12 +57,14 @@ for (const cuarto of CUARTOS_DECO) {
             for (const [ o, m ] of muebles) assert.equal(comun(cuerpo, m), 0, `${donde} (${pose}) tapa ${o}`);
             if (juntos) assert.ok(comun(cuerpo, valija) === 0, `${donde} (${pose}) tapa la valija`);
         }
-        // El cojín mide 54 px como mucho. Solo se permite que pase por delante de las patas del mueble de la tele.
-        assert.ok(x - 27 > cajas.mesita[2], `${donde}: el cojín tapa la mesa`);
-        assert.ok(x + 26 <= cajas.tele[0] + 10, `${donde}: el cojín tapa la tele`);
+        // El cojín mide 54 px como mucho; el que se copia para Mantou, 42, y cabe entero antes de la tele.
+        const copiado = juntos && quien === "mantou" && !C.lados, medio = copiado ? 21 : 27;
+        assert.ok(x - medio > cajas.mesita[2], `${donde}: el cojín tapa la mesa`);
+        assert.ok(x + medio - 1 < cajas.tele[0], `${donde}: el cojín tapa la tele`);
     }
     const [ b, m ] = IDS.map(q => asiento(cuarto, q, true));
-    assert.ok(m - b >= 52, `${cuarto}: los cojines se enciman`);
+    assert.ok(m - b >= (C.lados ? 52 : 48), `${cuarto}: los cojines se enciman`);
+    assert.ok(!C.cojin || C.lados, `${cuarto}: el cojín suelto necesita sus dos lados`);
     if (C.cojin) assert.ok(existsSync(ruta(rutaCuarto("cojin.png", cuarto))), `${cuarto}: falta cojin.png`);
 }
 console.log(`PASS: ${CUARTOS_DECO.length} cuartos con la mesa, la tele y la canasta a la vista`);

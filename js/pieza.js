@@ -3,6 +3,7 @@ import { CUARTOS_2027 } from "./cuartos2027.js";
 import { luzCuarto, LUCES_DECORACION, LUCES_FIJAS, colorDeFoco, pulsoDeLuz, luzDePersonaje, tenirPersonaje } from "./iluminacion.js";
 import { COSITAS, haloAlien, alturaAlien, MASCOTAS, tira, tiraGesto, cuadroGesto, cuadroDe, cuadroPiel } from "./mascotas.js";
 import { GESTOS, efectosGesto } from "./gestosMascota.js";
+import { HALLAZGOS, dibujarHallazgo, dibujarEfecto, dibujarSenal } from "./hallazgosMascota.js";
 
 import { crearFiestaPieza, PESEBRE, REGALOS } from "./fiesta_pieza.js";
 
@@ -201,7 +202,7 @@ export const CUARTOS = {
 
 // Baozi es ancho (hojas y pies), así que cuando viven juntos siempre va en el cojín del centro y Mantou, más angosto,
 // a la derecha: ahí ninguno tapa la mesa ni la tele. Lo comprueba tests/asientos.mjs.
-const PAREJA = { baozi: PIEZA.baozi[0], mantou: 250 };
+const PAREJA = { baozi: PIEZA.baozi[0], mantou: 244 };
 
 export function asiento(id, quien, acompanado) {
     const lados = CUARTOS[id].lados;
@@ -906,13 +907,6 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const tinC = document.createElement("canvas");
     tinC.width = tinC.height = 96;
     const tin = tinC.getContext("2d");
-    const LUZ_CLARO = {
-        amanecer: [ 246, 226, 224 ],
-        atardecer: [ 244, 214, 196 ],
-        noche: [ 178, 178, 218 ],
-        dormido: [ 128, 132, 188 ],
-        siesta: [ 176, 172, 184 ]
-    };
     const BORDE_LUZ = {
         dia: {
             col: [ 255, 248, 228 ],
@@ -2086,16 +2080,70 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const PIE_MASCOTA = 147;
     const mas = vidaInicial(null, LUGARES_MASCOTA[0]);
     let entorno, claveEntorno;
+    // Una sombra plana, del mismo tono en toda la elipse, para los dos personajes y las mascotas.
+    function sombraPiso(cx, cy, rx, ry) {
+        m.save();
+        m.globalCompositeOperation = "multiply";
+        m.fillStyle = "rgb(158,152,176)";
+        for (let y = -Math.floor(ry); y <= ry; y++) {
+            const w = Math.round(rx * Math.sqrt(1 - (y / (ry + .6)) ** 2));
+            m.fillRect(Math.round(cx) - w, cy + y, 2 * w + 1, 1);
+        }
+        m.restore();
+    }
+    // El alien se asoma en la pantalla un momento.
+    function senalEnTele(x0, y0, x1, y1) {
+        if (mas.senal > 0) dibujarSenal(m, x0, y0, x1, y1, mas.senal);
+    }
+    // Borde de arriba de la tele de cada cuarto: la primera fila donde ya hay mueble y no solo antena.
+    const perchas = new Map;
+    function perchaDeTele(e, visibles) {
+        const rel = rutaCuarto("tele.png"), i = img(rel);
+        if (!listo(i) || e.fiestas?.navidad) return null;
+        if (!perchas.has(rel)) {
+            const w = i.naturalWidth, h = i.naturalHeight, c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            const cx = c.getContext("2d");
+            cx.drawImage(i, 0, 0);
+            const d = cx.getImageData(0, 0, w, h).data;
+            let sitio = null;
+            for (let y = 0; y < h && !sitio; y++) {
+                const xs = [];
+                for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 200) xs.push(x);
+                if (xs.length >= 26) sitio = [ (xs[0] + xs.at(-1)) / 2, y ];
+            }
+            perchas.set(rel, sitio);
+        }
+        const sitio = perchas.get(rel);
+        if (!sitio) return null;
+        const x = Math.round(cajas.tele[0] + sitio[0]), y = cajas.tele[1] + sitio[1];
+        const ocupada = visibles.some(id => {
+            const d = decoPos(id), a = d && img(srcDeco(id, e));
+            return d && listo(a) && d[0] < x + 12 && d[0] + a.naturalWidth > x - 12 && d[1] < y && d[1] + a.naturalHeight > y - 20;
+        });
+        return ocupada ? null : { x, h: PIE_MASCOTA - y };
+    }
+    // El lugar más tibio del piso: el sol de la ventana o, sin sol, el fuego o el farol del cuarto.
+    function calorDelPiso(e, visibles) {
+        const clave = luzDe(e), sol = clave === "dia" || clave === "amanecer" || clave === "atardecer";
+        if (sol && (!e.clima || e.clima === "despejado")) return (VX0 + VX1) / 2 + (PIE_MASCOTA - VY1) * inclinacionHaz;
+        const fuego = CUARTOS[cuarto].fuego, deco = visibles.find(id => id === "estufa" || id === "fogata");
+        if (fuego) return (fuego[0] + fuego[1]) / 2;
+        if (deco && decoPos(deco)) return decoPos(deco)[0] + 12;
+        const fijo = (LUCES_FIJAS[cuarto] || []).find(l => l.tipo === "fuego");
+        return fijo ? fijo.focos[0][0] : lucesDelCuarto().farol?.[0] ?? 246;
+    }
     function entornoMascota(e, visibles) {
         const fc=e.fiestaCo || {};
         const clave = [cuarto, mas.id, e.companero?.quien, e.companero?.valija, e.peluche,
-            fc.anioViejo, fc.pesebre, fc.maleta, e.fiestas?.navidad, ...visibles].join("|");
+            fc.anioViejo, fc.pesebre, fc.maleta, e.fiestas?.navidad, luzDe(e), e.clima, ...visibles].join("|");
         if (!entorno || claveEntorno !== clave) {
             const objetos = ["mesita", "tele", "heladera", "balde", "radio"].map(id => {
                 const [l, ,r, y] = cajas[id];
                 return {id,l,r,y:y-4,fijo:true};
             });
-            let listoTodo = true;
+            let listoTodo = mas.id !== "buho" || listo(img(rutaCuarto("tele.png")));
             for (const id of visibles) {
                 const d = decoPos(id);
                 if (!d) continue;
@@ -2115,7 +2163,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
             if(hayValija(e)) bloquear([VALIJA_X,0,VALIJA_X+16]);
             const asientos=e.companero ? [bcx,COMP_X] : [bcx];
-            entorno = {objetos, mesa:cajas.mesita, amigo:actor,
+            entorno = {objetos, mesa:cajas.mesita, amigo:actor, personas:asientos, como:HALLAZGOS[cuarto]?.como,
+                calor:calorDelPiso(e, visibles), percha:mas.id === "buho" ? perchaDeTele(e, visibles) : null,
                 ...pasillo(MASCOTAS[mas.id].w,objetos,cajas.mesita,asientos,LUGARES_MASCOTA)};
             claveEntorno = listoTodo ? clave : null;
         }
@@ -2144,7 +2193,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (!previo || mas.x<mundo.min || mas.x>mundo.max) mas.x=mundo.libres[0];
         }
         const tocada = mas.corazon && ahora - mas.corazon < (e.mascotaCuidar ? 5200 : 2400);
-        avanzar(mas, dt, () => mundo, e.quieto || sinUI, e.dormido, tocada);
+        avanzar(mas, dt, () => mundo, e.quieto || sinUI || movimientoReducido?.matches, e.dormido, tocada);
+        if (mas.golpe && !(ahora - golpes[mas.golpe] < 300)) golpes[mas.golpe] = ahora;
     }
     function cuadroMascota(id, ahora) {
         if (mas.cuadro != null) return mas.cuadro;
@@ -2159,24 +2209,33 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const otro = {
             serpiente: Math.floor(ahora / 1700) % 2 === 1,
             perro: Math.floor(ahora / 240) % 2 === 1,
-            capibara: ahora % 5200 < 400,
-            cabra: Math.floor(ahora / 900) % 5 === 0,
             panda: Math.floor(ahora / 900) % 4 === 0,
             dragon: Math.floor(ahora / 800) % 3 === 0
         }[id];
         return otro === undefined ? Math.floor(ahora / 650) % 4 === 0 ? 1 : 0 : otro ? 1 : 0;
     }
+    const cosaC = document.createElement("canvas"), cosaTinC = document.createElement("canvas"), masTinC = document.createElement("canvas");
+    cosaC.width = cosaC.height = cosaTinC.width = cosaTinC.height = 16;
+    masTinC.width = masC.width;
+    masTinC.height = masC.height;
+    const cosaX = cosaC.getContext("2d"), cosaTinX = cosaTinC.getContext("2d"), masTinX = masTinC.getContext("2d");
     function accesorioMascota(id, x, y, luz) {
         const i = img("mascotas/cositas.png");
         if (!listo(i)) return;
-        m.save();
-        m.globalAlpha = luz ? .83 : 1;
-        m.drawImage(i, COSITAS.indexOf(id)*16,0,16,16,Math.round(x)-8,Math.round(y)-8,16,16);
-        m.restore();
+        cosaX.clearRect(0, 0, 16, 16);
+        cosaX.drawImage(i, COSITAS.indexOf(id) * 16, 0, 16, 16, 0, 0, 16, 16);
+        tenirPersonaje(cosaX, cosaTinX, luz);
+        m.drawImage(cosaC, Math.round(x) - 8, Math.round(y) - 8);
     }
     function jugarMascota(x, ahora, luz) {
-        const j = mas.juguete;
+        const j = mas.juguete, o1 = mas.hallazgo;
         if (j) accesorioMascota(j.id,j.x,PIE_MASCOTA-j.h,luz);
+        for (const c of mas.sueltos || []) accesorioMascota(c.id,c.x,PIE_MASCOTA-c.h,luz);
+        if (o1) {
+            if (Math.abs(o1.x - x) > 12) sombraPiso(o1.x, PIE_MASCOTA, Math.max(1, 3 - Math.floor(o1.h / 20)), 0);
+            dibujarHallazgo(m, cuarto, o1, PIE_MASCOTA, luz);
+        }
+        for (const f of mas.efectos || []) dibujarEfecto(m, f, PIE_MASCOTA);
         if (!mas.brillo) return;
         const o = mas.accion.objeto;
         const t = (mas.tiempo-mas.accion.viaje)/mas.accion.duracion;
@@ -2201,7 +2260,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             m.fillRect(a-r,b,2*r+1,1);m.fillRect(a,b-r,1,2*r+1);
         }
     }
-    function dibujarMascota(e, ahora) {
+    function dibujarMascota(e, ahora, luzActor) {
         const b = botones.mascota;
         if (b) b.el.hidden = !mas.id;
         if (!mas.id) {
@@ -2211,40 +2270,34 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         const normal = cuadroPiel(mas.id, e.mascotaPiel, cuadroMascota(mas.id, ahora)) || ultimoCuadro;
         if (!normal) return;
         ultimoCuadro = normal;
-        const g = mas.gesto, propio = g && g.n != null && cuadroGesto(mas.id, e.mascotaPiel, g.n), sp = propio || normal;
+        // g lleva las partículas del gesto especial; una rutina puede usar los mismos cuadros sin ellas.
+        const g = mas.gesto, q = g || mas.propio, propio = q && q.n != null && cuadroGesto(mas.id, e.mascotaPiel, q.n), sp = propio || normal;
         const x = Math.round(mas.x);
         const rs = normal.width > 24 ? 12 : 8;
         const piso = PIE_MASCOTA - Math.round(mas.fondo * (PIE_MASCOTA - cajas.mesita[3]+3));
-        if (!mas.fondo) for (let xx = x - rs; xx <= x + rs; xx++) {
-            for (let yy = PIE_MASCOTA - 1; yy <= PIE_MASCOTA + 1; yy++) {
-                if (((xx - x) / (rs + .5)) ** 2 + ((yy - PIE_MASCOTA) / 1.6) ** 2 <= 1 && BAYER[(yy % 4 + 4) % 4][(xx % 4 + 4) % 4] < 10) pixel(xx, yy, "rgb(22,24,46)");
-            }
-        }
+        const vuelo = Math.max(Math.round(mas.altura), mas.id === "alien" && !mas.fondo && !g && !movimientoReducido?.matches ? Math.round(alturaAlien(ahora, mas.pose === "dormida")) : -99);
+        // Mientras más alto, más chica la sombra.
+        if (!mas.fondo && !mas.posado) sombraPiso(x, PIE_MASCOTA, Math.max(4, rs - Math.floor(Math.max(0, vuelo) / 5)), 1);
         const sw = sp.width;
         const sh = sp.height;
         if (masC.width !== sw || masC.height !== sh) {
-            masC.width = sw;
-            masC.height = sh;
+            masC.width = masTinC.width = sw;
+            masC.height = masTinC.height = sh;
         }
         masX.globalCompositeOperation = "source-over";
         masX.clearRect(0, 0, sw, sh);
         masX.drawImage(sp, 0, 0);
-        const luz = LUZ_CLARO[luzDe(e)];
-        if (luz) {
-            masX.globalCompositeOperation = "multiply";
-            masX.fillStyle = `rgb(${luz.join(",")})`;
-            masX.fillRect(0, 0, sw, sh);
-            masX.globalCompositeOperation = "destination-in";
-            masX.drawImage(sp, 0, 0);
-            masX.globalCompositeOperation = "source-over";
-        }
-        const vuelo = Math.round(mas.altura) + (mas.id === "alien" && !mas.fondo && !g ? Math.round(alturaAlien(ahora, mas.pose === "dormida")) : 0);
-        if (mas.id === "alien" && vuelo && !mas.fondo) haloAlien(m, x, PIE_MASCOTA, 1, vuelo, ahora);
+        // La misma luz del cuarto que reciben Baozi y Mantou, en el lugar donde está la mascota.
+        const luz = luzActor(x, piso - Math.max(0, vuelo) - 9);
+        tenirPersonaje(masX, masTinX, luz);
+        if (mas.id === "alien" && vuelo > 0 && !mas.fondo) haloAlien(m, x, PIE_MASCOTA, 1, vuelo, ahora);
         const y0 = piso - vuelo - (sh - 1) + offsetGolpe("mascota", ahora);
         const efectos = capa => g && efectosGesto(mas.id, m, { x, piso: PIE_MASCOTA + 1, k: 1, t: g.t, alt: vuelo, lado: g.lado, dir: mas.dir, capa });
         efectos(0);
         // Cut out only opaque pixels of this room's table, retaining the room lighting.
         if (mas.fondo) {
+            // Detrás de la mesa puede agacharse: lo que queda bajo el piso no se pinta.
+            if (vuelo < 0) masX.clearRect(0, sh + vuelo, sw, -vuelo);
             const mesa = img(rutaCuarto("mesita.png"));
             if (listo(mesa)) {
                 masX.save();
@@ -2258,16 +2311,11 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m.save();
         m.translate(x, 0);
         m.scale(mas.dir < 0 ? -1 : 1, 1);
-        if (propio && g.rot) {
+        if (propio && q.rot) {
             const [ox, oy] = GESTOS[mas.id].eje;
             m.translate(ox, piso + 1 - vuelo - oy);
-            m.rotate(g.rot * Math.PI / 2);
+            m.rotate(q.rot * Math.PI / 2);
             m.translate(-ox, vuelo + oy - piso - 1);
-        }
-        if (mas.giro) {
-            m.translate(0,piso-9);
-            m.rotate(mas.giro*Math.PI/2);
-            m.translate(0,9-piso);
         }
         m.drawImage(masC, -Math.floor(sw / 2), y0);
         m.restore();
@@ -2741,11 +2789,12 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         } else if (e.companero) {
             const f = img(rutaCuarto("fondo.png"));
             if (listo(f)) {
-                // El cojín pintado en el fondo se copia para Mantou.
-                const dx = PAREJA.mantou - bcx0;
-                const fila = (y, xa, xb) => m.drawImage(f, xa, y, xb - xa + 1, 1, xa + dx, y, xb - xa + 1, 1);
-                fila(123, bcx0 - 21, bcx0 - 21);
-                fila(123, bcx0 + 21, bcx0 + 21);
+                // El cojín pintado en el fondo se copia para Mantou sin su franja del centro: así cabe entre Baozi y la tele.
+                const dx = PAREJA.mantou - bcx0, corte = 6;
+                const trozo = (y, xa, xb, d) => m.drawImage(f, xa, y, xb - xa + 1, 1, xa + dx + d, y, xb - xa + 1, 1);
+                const fila = (y, xa, xb) => { trozo(y, xa, bcx0 - corte - 1, corte); trozo(y, bcx0 + corte, xb, -corte); };
+                trozo(123, bcx0 - 21, bcx0 - 21, corte);
+                trozo(123, bcx0 + 21, bcx0 + 21, -corte);
                 for (let y = 124; y <= 133; y++) fila(y, Math.floor(bcx0 - 21 - (y - 124) * .5), Math.ceil(bcx0 + 21 + (y - 124) * .5));
                 fila(134, bcx0 - 27, bcx0 + 26);
                 fila(135, bcx0 - 25, bcx0 + 25);
@@ -2817,6 +2866,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             m.fillStyle = "rgb(22,24,28)";
             m.fillRect(px0, py0 + tv, px1 - px0 + 1, py1 - py0 + 1);
         }
+        senalEnTele(px0, py0 + tv, px1, py1 + tv);
         if (teleViva && ahora > proximoColorTele) {
             proximoColorTele = ahora + 500;
             try {
@@ -2848,13 +2898,8 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             m.fillRect(Math.round(ppx), Math.round(ppy), 2, 2);
         }
         {
-            const ax = Math.round(actor.x);
-            const rx = actor.pose === "sentado" ? 22 : 13;
-            for (let yy = 127; yy <= 130; yy++) {
-                for (let xx = ax - rx - 2; xx <= ax + rx; xx++) {
-                    if (((xx - ax + 2) / rx) ** 2 + ((yy - 128.5) / 2) ** 2 <= 1 && BAYER[yy % 4][xx % 4] < 11) pixel(xx, yy, "rgb(22,24,46)");
-                }
-            }
+            sombraPiso(actor.x, 129, actor.pose === "sentado" ? 22 : 13, 2);
+            if (e.companero) sombraPiso(COMP_X, 129, 20, 2);
         }
         m.save();
         m.globalCompositeOperation = "multiply";
@@ -3054,7 +3099,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             fig: fig,
             alto: alto
         } : null;
-        dibujarMascota(e, ahora);
+        dibujarMascota(e, ahora, luzActor);
         if (fi.medianoche) papelitos(ahora);
         if (!sinUI) for (const id of e.avisos) aviso(id, ahora);
         if (e.deseo === "nuevo" && !e.dormido && !sinUI) {
