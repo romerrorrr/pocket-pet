@@ -420,7 +420,7 @@ export function renderPostal(container, lugar, foto, fechaMs) {
     container.innerHTML = `\n    <div class="pantalla-postal">\n      <figure class="postal grande">\n        <div class="postal-foto">${imagenDePostal(lugar, foto)}${stickerBaozi()}</div>\n        <img class="postal-sello" src="${arte("pieza/sello_" + lugar.sello + ".png")}" alt="" draggable="false" />\n        <figcaption>\n          <div class="postal-nombre">${esc(lugar.nombre)}</div>\n          <div class="postal-fecha">${esc(fechaDeMs(fechaMs))}</div>\n        </figcaption>\n      </figure>\n      <div class="fila-botones">\n        ${foto ? `<button class="boton boton-fantasma boton-galeria" id="btn-postal-guardar" type="button">Save to Photos</button>` : ""}\n        <button class="boton" id="btn-postal-listo">${glifo("pin")} Pin it on the board</button>\n      </div>\n    </div>`;
 }
 
-export const PESTANAS_CUADERNO = [ [ "diary", "Days" ], [ "npcs", "Friends" ], [ "stats", "Baozi" ], [ "shop", "Shop" ], [ "colecciones", "Collections" ], [ "ajustes", "Settings" ] ];
+export const PESTANAS_CUADERNO = [ [ "diary", "Days" ], [ "together", "Together" ], [ "npcs", "Friends" ], [ "stats", "Baozi" ], [ "shop", "Shop" ], [ "colecciones", "Collections" ], [ "ajustes", "Settings" ] ];
 
 export function renderCuaderno(container, pestana, contenido, estilo = null) {
     const cl = estilo ? `hojas-${estilo.hojas} anillos-${estilo.anillos}` : "";

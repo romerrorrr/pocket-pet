@@ -161,6 +161,8 @@ function outfitTogether(look) {
         .filter(([,id])=>typeof id==="string" && /^[a-zA-Z0-9_]{1,65}$/.test(id) && !(id in Object.prototype)));
 }
 const apiTogether = {
+    sound: tipo => Sonido.sonar(tipo),
+    badge: () => marcarPestanaTogether(),
     notice: text => {if (controller.vista==="cara") decir(text,4000)},
     answer: day => preguntasReg.respondida(day),
     memory: day => diario.entradaDe(day)?.texto || "",
@@ -170,12 +172,12 @@ const apiTogether = {
     records: () => ({snack:leerRecord(),pesca:leerRecordPesca(),torre:leerRecordTorre(),tejo:leerRecordTejo(),
         rana:leerRecordRana(),faroles:leerRecordFaroles(),bar:escuelaBar.sabidos().length}),
     look: () => ({who:Personaje.actual(),outfit:outfitTogether(Personaje.ropaDe())}),
-    portrait: (root,d) => {
+    portrait: (root,d,love) => {
         if(!Personaje.IDS.includes(d.who))return;
         const sprite=document.createElement("span");
         sprite.className="tg-portrait";
         sprite.innerHTML=Personaje.conRopa(outfitTogether(d.outfit),d.who,()=>
-            R.spriteCara("ojo_base_energia_alta.png","boca_base_feliz.png",false,"",{quien:d.who,pose:"sentado"}));
+            R.spriteCara(love?"ojo_especial_enamorado.png":"ojo_base_energia_alta.png",love?"boca_especial_enamorado.png":"boca_base_feliz.png",false,"",{quien:d.who,pose:"sentado"}));
         root.append(sprite);
     },
     claimed: id => receivedTogether.has(id),
@@ -4159,7 +4161,7 @@ function renderConsulta() {
         conVideo: Final.dijoQueSi(),
         recordatorios: Recordatorios.estadoRecordatorios(),
         navidad: Fiestas.esTemporadaNavidad()
-    }); else R.renderProgress(tmp, mascota, lugaresReg);
+    }); else if (tipo === "together") tmp.innerHTML = '<div class="tg"></div>'; else R.renderProgress(tmp, mascota, lugaresReg);
     const cabecera = tmp.querySelector(".encabezado-vista");
     if (cabecera) cabecera.remove();
     R.renderCuaderno(screenEl, tipo === "backup" ? "ajustes" : tipo, tmp.innerHTML, estiloCuaderno);
@@ -4170,6 +4172,8 @@ function renderConsulta() {
     }
     encuadrarAccesorios(screenEl);
     if (tipo === "shop") wireTienda();
+    if (tipo === "together") together?.mount(screenEl.querySelector(".tg"));
+    marcarPestanaTogether();
     const pestanaTienda = screenEl.querySelector('.cuaderno-pestanas [data-pestana="shop"]');
     if (pestanaTienda && tienda.nuevas().length) pestanaTienda.classList.add("con-novedad");
     if (tipo === "diary") wireDiario();
@@ -4328,7 +4332,6 @@ function renderConsulta() {
         });
     }
     if (tipo === "ajustes" || tipo === "backup") {
-        wireTogether();
         wireBackup();
         const btnRecordar=document.getElementById("btn-ajuste-recordatorios");
         btnRecordar?.addEventListener("click",async()=>{
@@ -6059,14 +6062,8 @@ function abrirEscribir(como = null) {
 
 let fotosListasPromesa = Promise.resolve();
 
-function wireTogether() {
-    const btn=document.createElement("button");
-    btn.type="button";
-    btn.className="aj-fila";
-    btn.id="btn-together";
-    btn.innerHTML='<span class="aj-flecha">♥</span><span class="aj-texto"><b>Together</b><small>Private mail & shared memories</small></span><span class="aj-flecha">›</span>';
-    btn.onclick=()=>together?.open();
-    screenEl.querySelector(".aj-lista")?.prepend(btn);
+function marcarPestanaTogether() {
+    screenEl.querySelector('.cuaderno-pestanas [data-pestana="together"]')?.classList.toggle("con-novedad", !!together?.unread());
 }
 
 function wireBackup() {

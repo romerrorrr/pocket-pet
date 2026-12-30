@@ -6,7 +6,7 @@ Private asynchronous mailbox for one couple. Keep the installed origin and exist
 
 1. Keep both existing installations. Export normal backups before updating. These backups deliberately exclude the connection and mailbox.
 2. The owner runs `select pocket_pair.activate();` in the Supabase SQL editor of the configured project. Keep the result private. It expires in 30 minutes. A new code replaces the previous unused one. No code can be issued while linked.
-3. Settings → Together on phone A. Paste the code, then Create invite. Transfer the invitation directly in private to B within ten minutes. The invitation contains the encryption key. Never include it in screenshots, issue trackers, messages to support, links or logs. Clear copied codes afterwards.
+3. Notebook → Together on phone A. Paste the code, then Create invite. Transfer the invitation directly in private to B within ten minutes. The invitation contains the encryption key. Never include it in screenshots, issue trackers, messages to support, links or logs. Clear copied codes afterwards.
 4. On B tap Join. Verify the six digits from B in person on A. Confirm pair on A, then Sync on B. Both can now see Privacy. All automatic switches start off.
 5. Send a heart before sending anything personal. Check both directions on Wi-Fi and mobile data. Pending posts retry when the app is visible, on resume, online events and Sync. The app does not require continuous connectivity or background execution.
 
@@ -16,6 +16,10 @@ Private asynchronous mailbox for one couple. Keep the installed origin and exist
 - Optional future step totals, outfit changes, score summaries and game names with dates for weekly challenges. Steps use the last total per phone per date. The Monday challenge alternates three games and three days per partner. No locations, contact list, inventories, fish lists or game saves are posted.
 - The current couple question is kept if already assigned. New calendar assignments use the pair ID and game day. No old answers are uploaded. If both assignments differ, start next night. Each person must explicitly submit before the relay returns their partner's answer to the same question. A gate checks submission, not sincerity. The relay enforces the capsule delay.
 - Accepting a treat adds the item with its receipt ID in one local game save. Restoring an older save can revert both. Automatic sharing is switched off on backup restore. Previously queued sends are still queued.
+
+## The page
+
+Together is a tab of the notebook, with its own look: one lake with a shore for each partner, a red thread between them and a red lacquer table. `python3 herramientas/arte/together.py` draws all of it (`assets/ui/together/`), the lake once for each time of day. Sections are cards that hang from the thread: add new ones to `SECTIONS` in `js/together.js`, with a 46x38 drawing. The heart on the thread sends a heart. The partner wears the last outfit they shared; until then the other friend keeps their place. The number of items already seen is kept in `localStorage` (`together_visto`), without any content.
 
 ## Security and recovery
 
