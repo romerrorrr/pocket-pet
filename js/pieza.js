@@ -119,7 +119,7 @@ export const CUARTOS = {
         luces: {farol:[249,32,92,[255,193,120]],lampara:null},
         objetos: {heladera:[33,57,62,119]},
         jardinera:[100,71],jardineraColor:[[231,175,89],[38,80,84],[24,56,62]],repisa:[210,14],npcOffset:[8,12],
-        lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
+        lados:{baozi:168,mantou:220},valija:248,compPaso:6,cojin:true,
         decos:{fu:[246,86],poster:[37,35],anioviejo:[246,118],maletas:[35,119],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122]}
     },
     libreria: {
@@ -129,7 +129,7 @@ export const CUARTOS = {
     observatorio: {
         luces: {farol:[246,24,92,[255,214,150]],lampara:null},
         jardinera:[98,73],jardineraColor:[[255,223,142],[181,121,59],[122,74,44]],repisa:[210,14],npcOffset:[8,12],
-        lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
+        lados:{baozi:168,mantou:220},valija:248,compPaso:6,cojin:true,
         decos:{telescopio:[33,104],planetario:[84,95],anioviejo:[246,118],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122]}
     },
     ceramica: {
@@ -139,6 +139,7 @@ export const CUARTOS = {
         repisa: [210, 14],
         npcOffset: [8, 12],
         lados: {baozi: 168, mantou: 220},
+        valija: 248,
         compPaso: 6,
         cojin: true,
         decos: {"tanuki":[77,85],"kintsugi":[116,97],"furin":[63,36],"maceta":[94,64],"pecera":[194,42],"bola_nieve":[185,46],"yuanyang":[212,49],"ovni":[309,67],"bonsai":[80,64],"luces":[255,4],"banderin":[28,0],"chiva":[272,130],"estufa":[296,129],"peluche":[115,131],"saco":[274,126]}
@@ -161,9 +162,10 @@ export const CUARTOS = {
         fuego: [ 172, 220 ],
         jardinera: [ 99, 73 ],
         lados: {
-            baozi: 153,
+            baozi: 168,
             mantou: 238
         },
+        valija: 197,
         cojin: true,
         decos: {
             peluche: [ 184, 128 ],
@@ -196,6 +198,18 @@ export const CUARTOS = {
         jardinera: [ 99, 66 ]
     }
 };
+
+// Baozi es ancho (hojas y pies), así que cuando viven juntos siempre va en el cojín del centro y Mantou, más angosto,
+// a la derecha: ahí ninguno tapa la mesa ni la tele. Lo comprueba tests/asientos.mjs.
+const PAREJA = { baozi: PIEZA.baozi[0], mantou: 250 };
+
+export function asiento(id, quien, acompanado) {
+    const lados = CUARTOS[id].lados;
+    return lados ? lados[quien] : acompanado ? PAREJA[quien] : PIEZA.baozi[0];
+}
+
+// La valija de los primeros días va en el piso libre, sin tapar la mesa ni la tele.
+export const lugarValija = id => CUARTOS[id].valija || 150;
 
 let cuarto = "depto";
 
@@ -652,8 +666,12 @@ export function medidasDeco(id, enCuarto, repisa = false) {
     const teniaRepisa = hayRecuerdos();
     ponerRecuerdos(repisa);
     cuarto = cuartoValido(enCuarto);
-    const lado = CUARTOS[cuarto].lados;
-    const r = { lugar: decoPos(id), src: srcDeco(id, {}), cuadros: ANIM_DECO[id]?.n || 1, anim: ANIM_DECO[id] ? srcAnim(id, {}) : null, objetos: objetosDelCuarto(), lados: lado || null };
+    const sillas = { solo: {}, juntos: {} };
+    for (const q of Personaje.IDS) {
+        sillas.solo[q] = asiento(cuarto, q, false);
+        sillas.juntos[q] = asiento(cuarto, q, true);
+    }
+    const r = { lugar: decoPos(id), src: srcDeco(id, {}), cuadros: ANIM_DECO[id]?.n || 1, anim: ANIM_DECO[id] ? srcAnim(id, {}) : null, objetos: objetosDelCuarto(), asientos: sillas };
     cuarto = antes;
     ponerRecuerdos(teniaRepisa);
     return r;
@@ -787,15 +805,20 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
     const toques = raiz.querySelector(".pieza-toques");
     const globo = raiz.querySelector("#linea-mochi");
     const globoComp = raiz.querySelector("#linea-companero");
+    // Los asientos y los muebles se miden una sola vez: primero hay que saber de qué cuarto.
+    const inicial = estado();
+    if (inicial.cuarto) ponerCuarto(inicial.cuarto);
     const cajas = objetosDelCuarto();
     const [vx0, vy0, vx1, vy1] = PIEZA.vidrio;
     cajas.ventana = [ vx0, vy0, vx1, vy1 ];
     const [bcx0, bcy] = PIEZA.baozi;
-    const lados = CUARTOS[cuarto].lados;
     const otro = Personaje.actual() === "baozi" ? "mantou" : "baozi";
-    const bcx = lados ? lados[Personaje.actual()] : bcx0;
-    const COMP_X = lados ? lados[otro] : bcx + 58;
-    const LADO_COMP = COMP_X > bcx ? 1 : -1;
+    // Mudarse cambia de pantalla y vuelve a crear la pieza, así que basta con mirarlo aquí.
+    const bcx = asiento(cuarto, Personaje.actual(), !!inicial.companero);
+    const COMP_X = asiento(cuarto, otro, true);
+    const VALIJA_X = lugarValija(cuarto);
+    // En Año Viejo el muñeco usa ese mismo rincón: esa noche la valija no se muestra.
+    const hayValija = e => !!e.companero?.valija && !(e.fiestaCo?.anioViejo && Math.abs(decoPos("anioviejo")[0] - VALIJA_X) < 22);
     cajas.baozi = [ bcx - 26, bcy - 38, bcx + 24, bcy + 22 ];
     const PIE = bcy + 21;
     cajas.companero = [ COMP_X - 22, bcy - 38, COMP_X + 22, bcy + 22 ];
@@ -1246,7 +1269,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (fc.pesebre) sitios.push(PESEBRE);
         if (fc.maleta) sitios.push([ 79, 131, 94, 150 ]);
         if (fc.anioViejo && id !== "anioviejo") { const [ x, y ] = decoPos("anioviejo"); sitios.push([ x, y, x + 22, y + 32 ]); }
-        if (e.companero && e.companero.valija) { const x = LADO_COMP > 0 ? COMP_X + 28 : COMP_X - 46; sitios.push([ x, 114, x + 16, 128 ]); }
+        if (hayValija(e)) sitios.push([ VALIJA_X, 114, VALIJA_X + 16, 128 ]);
         return sitios.some(([ x0, y0, x1, y1 ]) => Math.min(x1, d[0] + i.naturalWidth) - Math.max(x0, d[0]) > 2 && Math.min(y1, d[1] + i.naturalHeight) - Math.max(y0, d[1]) > 2);
     }
     function dibujarDeco(id, e, ahora) {
@@ -2090,10 +2113,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
                 bloquear(REGALOS);
                 bloquear([ARBOL.x,0,ARBOL.x+ARBOL.ancho]);
             }
-            if(e.companero?.valija) {
-                const x=LADO_COMP>0 ? COMP_X+28 : COMP_X-46;
-                bloquear([x,0,x+16]);
-            }
+            if(hayValija(e)) bloquear([VALIJA_X,0,VALIJA_X+16]);
             const asientos=e.companero ? [bcx,COMP_X] : [bcx];
             entorno = {objetos, mesa:cajas.mesita, amigo:actor,
                 ...pasillo(MASCOTAS[mas.id].w,objetos,cajas.mesita,asientos,LUGARES_MASCOTA)};
@@ -2721,16 +2741,17 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         } else if (e.companero) {
             const f = img(rutaCuarto("fondo.png"));
             if (listo(f)) {
-                const dx = COMP_X - bcx;
+                // El cojín pintado en el fondo se copia para Mantou.
+                const dx = PAREJA.mantou - bcx0;
                 const fila = (y, xa, xb) => m.drawImage(f, xa, y, xb - xa + 1, 1, xa + dx, y, xb - xa + 1, 1);
-                fila(123, bcx - 21, bcx - 21);
-                fila(123, bcx + 21, bcx + 21);
-                for (let y = 124; y <= 133; y++) fila(y, Math.floor(bcx - 21 - (y - 124) * .5), Math.ceil(bcx + 21 + (y - 124) * .5));
-                fila(134, bcx - 27, bcx + 26);
-                fila(135, bcx - 25, bcx + 25);
+                fila(123, bcx0 - 21, bcx0 - 21);
+                fila(123, bcx0 + 21, bcx0 + 21);
+                for (let y = 124; y <= 133; y++) fila(y, Math.floor(bcx0 - 21 - (y - 124) * .5), Math.ceil(bcx0 + 21 + (y - 124) * .5));
+                fila(134, bcx0 - 27, bcx0 + 26);
+                fila(135, bcx0 - 25, bcx0 + 25);
             }
         }
-        if (e.companero && e.companero.valija) sprite("tienda/valija.png", LADO_COMP > 0 ? COMP_X + 28 : COMP_X - 46, 114);
+        if (hayValija(e)) sprite("tienda/valija.png", VALIJA_X, 114);
         if (e.fotoAnillo) {
             const f = fotoChica(e.fotoAnillo);
             sprite("tienda/deco_marco.png", MARCO[0], MARCO[1]);

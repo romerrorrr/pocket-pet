@@ -86,6 +86,9 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - Lo demás se registra en `js/semanal.js`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
   va ahí. Los sitios libres están en `ESPACIOS`, en `herramientas/arte/mueble.py`.
+- **Ni los personajes, ni sus cojines, ni la valija tapan la mesa, la tele o la canasta.** Baozi es ancho: cuando viven
+  juntos va en el cojín del centro y Mantou a la derecha, sin importar cuál eligió la persona. Los sitios salen de `asiento` y
+  `lugarValija`, en `js/pieza.js`. Al agregar un cuarto o cambiar `lados`, ejecutar `node tests/asientos.mjs`.
 - **Dos decoraciones nunca se enciman: una reemplaza a la otra.** El cuarto principal usa posiciones fijas diseñadas para su arte; no añadir arrastre libre. Las confirmaciones deben usar el diálogo de papel del juego, nunca alert/confirm/prompt nativos. Después de agregar o mover una, corre
   `node herramientas/cuartos/choques.cjs --escribir`: mide todas en todos los cuartos, escribe los pares que se turnan en
   `js/choquesDeco.js` y avisa si alguna queda detrás de un personaje.
