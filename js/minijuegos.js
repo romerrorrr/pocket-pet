@@ -100,7 +100,7 @@ export class CuadernoJuegos {
         }).join("");
         let content="";
         if(tab==="album"){
-            const posts=this.cards.map((c,i)=>{
+            const posts=this.cards.map(c=>{
                 const f=lookup(c.id);
                 if(!f)return "";
                 const tone=["Pearl","Midnight","Calico"].includes(c.variant)?c.variant:"";
@@ -110,7 +110,7 @@ export class CuadernoJuegos {
                 const event=["Red moon","Shooting stars","River mist","Migration"].includes(c.event)?c.event:"";
                 const [y,m,d]=c.day.split("-");
                 const notes=[time&&[c.moment,time],c.rain&&["lluvia","Rain"],int(c.cm)&&["regla",int(c.cm)+" cm"],find&&["hallazgo",find],event&&["evento",event]].filter(Boolean);
-                return `<article class="mj-post" style="--cinta:${i%4}"><i class="mj-cinta" aria-hidden="true"></i>
+                return `<article class="mj-post">
                     <div class="mj-foto" style="background-image:url('${scene}')">${img("pesca/pez_"+f.id+".png",tone)}
                     <span class="mj-mata"><b>${+d} ${MESES[m-1]||""}</b>${y}</span></div>
                     <b class="mj-nombre">${tone} ${f.nombre}</b><small>${f.lugar==="rio"?"Río Magdalena":"West Lake"}</small>

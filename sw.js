@@ -1,4 +1,4 @@
-const VERSION = "baozi-8ca595e3c8";
+const VERSION = "baozi-b2e2c7dcda";
 
 const HASHES = {
     "./assets/juegos/snack_tea.png": "f86eff796e3f",
@@ -13,7 +13,7 @@ const HASHES = {
     "./assets/juegos/snack_bunuelos.png": "a0b9bc467193",
     "./assets/juegos/snack_bun.png": "22c59f1f0ec9",
     "./assets/juegos/snack_arepa.png": "5b726e59d683",
-    "./js/minijuegos.js": "99e9b847c264",
+    "./js/minijuegos.js": "625dc6ed586e",
     "./assets/tienda/deco_nudo_destino.png": "01d84f0602fe",
     "./assets/tienda/anim_nudo_destino.png": "286ac2805940",
     "./js/gestosMascota.js": "c4143e7195ff",
@@ -1745,7 +1745,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "730fa931547c",
+    "./css/style.css": "c94d9d26c7d8",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "90e51bac66b6",

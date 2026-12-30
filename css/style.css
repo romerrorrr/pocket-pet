@@ -7628,7 +7628,7 @@ button.mj-juego:active { transform:translateY(2px); box-shadow:0 0 0 2px var(--t
 .mj-mercados span { display:grid; place-items:center; width:48px; height:48px; box-shadow:inset 0 0 0 2px rgb(191,166,138); background:rgb(244,236,218); }
 .mj-mercados span:not(.on) img { filter:brightness(0); opacity:.16; }
 .mj-mercados span.on { background:rgb(255,253,247); box-shadow:inset 0 0 0 2px rgb(194,63,58); }
-.mj-album { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr)); gap:22px 16px; align-items:start; padding:10px 4px; }
+.mj-album { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr)); gap:16px 16px; align-items:start; padding:5px 4px; }
 .mj-post { position:relative; display:grid; gap:4px; padding:8px 8px 10px; background:rgb(255,253,247); box-shadow:0 0 0 2px var(--tinta), 3px 4px 0 2px rgba(60,34,20,.28); }
 .mj-foto { position:relative; display:grid; place-items:center; min-height:116px; padding:6px 0; overflow:hidden; background:50% 30% / 720px 320px; image-rendering:pixelated; box-shadow:inset 0 0 0 2px rgba(22,20,22,.35); }
 .mj-mata { position:absolute; right:-44px; top:4px; width:100px; height:52px; padding:14px 48px 0 0; text-align:center; font:600 10px/1.15 var(--fuente-cuerpo); color:rgb(106,74,120); background:url("../assets/juegos/matasellos.png") 0 0 / 100px 52px; }
