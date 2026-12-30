@@ -1,4 +1,4 @@
-const VERSION = "baozi-8a0b16423d";
+const VERSION = "baozi-28e365c4f9";
 
 const HASHES = {
     "./assets/juegos/snack_tea.png": "f86eff796e3f",
@@ -1797,7 +1797,7 @@ const HASHES = {
     "./js/personajes_datos.js": "1e07aa1bcd0e",
     "./js/pesca.js": "8952d22a4d04",
     "./js/petState.js": "4c8afd29ccc1",
-    "./js/pieza.js": "302e2af70fe5",
+    "./js/pieza.js": "8f5f9d32bc20",
     "./js/pieza_datos.js": "bb4ebcf16e65",
     "./js/pixelar.js": "783661a7613b",
     "./js/pregunta.js": "75865efc6a8d",

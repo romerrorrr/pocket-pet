@@ -2008,6 +2008,9 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         corazon: 0,
         proxCorazon: performance.now() + 12e3
     };
+    // La luz se mide a una altura fija sobre el piso: el mapa es tramado y, si la muestra sube y baja con la
+    // respiración o un salto, el color de toda la figura parpadea.
+    const ALTURA_LUZ = 23;
     function dibujarCompanero(e, ahora, luzActor) {
         const c = e.companero;
         const b = botones.companero;
@@ -2036,7 +2039,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         if (rimC) luzDeBorde(compC, compX, compTinX, rimC, volteado ? -rimC.lado : rimC.lado, rimC.a * (e.clima && e.clima !== "despejado" ? .5 : 1));
         const fig = Personaje.figura(pose === "parado" ? "parado" : "sentado", c.quien);
         const respira = pose === "sentado" && Math.floor(ahora / 760) % 3 === 1 ? -1 : 0;
-        tenirPersonaje(compX, compTinX, luzActor(x, PIE - 23 + respira));
+        tenirPersonaje(compX, compTinX, luzActor(x, PIE - ALTURA_LUZ));
         sombraApoyo(compC, x, fig.pies, volteado);
         m.save();
         m.translate(x, 0);
@@ -3057,7 +3060,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             }
             const rim = BORDE_LUZ[luzDe(e)];
             if (rim) luzDeBorde(actC, act, tin, rim, volteado ? -rim.lado : rim.lado, rim.a * (gris ? .5 : 1));
-            tenirPersonaje(act, tin, luzActor(x0 + 48, y0 + fig.pies - 23));
+            tenirPersonaje(act, tin, luzActor(x0 + 48, PIE - ALTURA_LUZ));
             sombraApoyo(actC, x0 + 48, fig.pies, volteado);
             m.save();
             m.translate(x0 + 48, y0 + fig.pies);

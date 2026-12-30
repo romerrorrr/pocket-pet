@@ -31,6 +31,10 @@ assert.ok(acciones.some(a=>a[0]==="figura"&&a[1]==="multiply"));
 const pieza=readFileSync(new URL("../js/pieza.js",import.meta.url),"utf8");
 assert.match(pieza,/tenirPersonaje\(compX, compTinX, luzActor\(/);
 assert.match(pieza,/tenirPersonaje\(act, tin, luzActor\(/);
+// Respirar o saltar mueve la figura, pero no la muestra de luz: si no, el color parpadea sobre el mapa tramado.
+assert.match(pieza,/luzActor\(x, PIE - ALTURA_LUZ\)/);
+assert.match(pieza,/luzActor\(x0 \+ 48, PIE - ALTURA_LUZ\)/);
+assert.doesNotMatch(pieza,/luzActor\([^;]*(respira|y0|salto)/);
 assert.doesNotMatch(pieza,/esMantou\(\)\s*\?\s*LUZ_CLARO/);
 // La sombra de apoyo sale de la figura compuesta de cada uno, y la chimenea no se borra detrás de nadie.
 assert.match(pieza,/sombraApoyo\(compC, x, fig\.pies/);
