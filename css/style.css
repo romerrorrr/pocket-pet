@@ -7542,3 +7542,44 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
   .pp-cuidado .pp-comida { opacity: 1; transform: translate(81%,81%); }
   .pp-cuidado .pp-bebida { transform: translate(59%,74%); }
 }
+
+/* Minigames use the notebook's paper, fonts and buttons. */
+.mj-actions, .mj-panorama {
+  position:absolute; inset:auto 0 max(10px,env(safe-area-inset-bottom)); display:flex;
+  gap:8px; align-items:center; justify-content:center; flex-wrap:wrap; z-index:35;
+}
+.mj-actions .boton, .mj-selector.boton { font: 17px var(--fuente-cuerpo); min-height:36px; padding:5px 12px; }
+.mj-panorama { inset:0; overflow:auto; background:#303057; align-items:flex-start; z-index:36 }
+.mj-panorama canvas { width:min(80vw,500px); image-rendering:pixelated }
+.mj-panorama button { position:fixed; right:max(16px,env(safe-area-inset-right));top:18px }
+.mj-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:9px;align-items:start;padding:12px 4px 28px; }
+.mj-page .fila-botones { display:flex;flex-wrap:wrap;gap:6px; }
+.mj-book,.mj-post,.mj-row,.mj-grid p { color:var(--tinta); background:var(--papel);border:2px solid var(--tinta); box-shadow:2px 3px var(--tinta); padding:8px;font:17px var(--fuente-cuerpo);margin:0; }
+.mj-book summary {cursor:pointer;line-height:32px}
+.mj-book img,.mj-row img {width:34px;height:34px;object-fit:contain;vertical-align:middle;image-rendering:pixelated}
+.mj-book .mj-row {border:none;border-top:1px dashed #af8a69;box-shadow:none;padding:7px 0}
+.mj-row small {float:right}
+.mj-row.earned {color:#346749}
+.mj-post {display:grid;gap:5px}
+.mj-post div {display:grid;place-items:center;height:90px;background:#254b5c}
+.mj-post img {width:90%;height:82px;object-fit:contain;image-rendering:pixelated}
+.mj-post .Pearl,.pesca-salto img.Pearl {filter:grayscale(.85) brightness(1.55)}
+.mj-post .Midnight,.pesca-salto img.Midnight {filter:hue-rotate(185deg) brightness(.74) saturate(1.5)}
+.mj-post .Calico,.pesca-salto img.Calico {filter:sepia(.85) saturate(2.25)}
+.mj-late {position:absolute;inset:0;background:rgba(36,18,35,.55);display:grid;place-items:center;overflow:auto;padding:12px}
+.mj-late section {max-width:510px;padding:16px;text-align:center;color:var(--tinta);font:18px var(--fuente-cuerpo)}
+.mj-late img {width:70px;height:70px;object-fit:contain;display:block;margin:auto;image-rendering:pixelated}
+.mj-late small {font:11px var(--fuente-display)}
+.mj-late h3,.mj-late p {margin:7px}
+.mj-late button {margin:4px}
+@media(max-height:380px) { .juego-dificultad:has(.mj-selector) { gap:7px;overflow:auto } .mj-late img {height:48px} }
+.mj-late section.papel {min-height:0;overflow:visible;gap:6px}
+.pantalla-bar .bar-cima {flex-wrap:wrap;justify-content:flex-end}
+.pantalla-bar .bar-cima .boton {padding:5px 9px}
+.pantalla-snack .snack-pedido img.mj-guest {position:static;display:block;width:26px;height:25px;object-fit:contain}
+.pantalla-snack .snack-pedido img[src*="snack_"] {width:34px;height:34px;top:2px;left:2px}
+.juego-dificultad:has(.mj-selector) {justify-content:safe center;overflow:auto;padding:10px}
+.pantalla-snack .juego-item[src*="snack_"] {width:min(15vh,72px);height:min(15vh,72px)}
+body:has(.mj-actions) .reto-listo {bottom:auto;top:max(12px,env(safe-area-inset-top))}
+.mj-page .fila-botones .boton {font:16px var(--fuente-cuerpo);min-height:36px}
+.mj-actions .boton-fantasma {background:#282034cf;color:var(--papel)}

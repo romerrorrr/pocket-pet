@@ -1,3 +1,4 @@
+import { selectorJuego } from "./juegoComun.js";
 import * as E from "./fiesta_escena.js";
 
 import { leerRecordDe, guardarRecordDe, leerDificultadDe, htmlDificultad, cablearDificultad, lienzoPixel, flotante, HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
@@ -223,7 +224,11 @@ export function iniciarTejo(contenedor, opts) {
     };
     const ids = ["usagi","mimi","ruchong","chagee"];
     st.rival = opts.rival && RIVALES[opts.rival] ? opts.rival : ids[Math.floor(Math.random() * ids.length)];
-    const RIV = RIVALES[st.rival];
+    let local=false, RIV=RIVALES[st.rival];
+    selectorJuego(area,"Match",["vs "+RIV.nombre,"Two players"],i=>{
+        local=i===1;
+        RIV=local?{nombre:"P2",gana:"Well played!",pierde:"Well played!"}:RIVALES[st.rival];
+    });
     const pausa = crearPausa(area, {
         activa: () => st.vivo && (st.estado === "apuntando" || st.estado === "volando" || st.estado === "viendo")
     });
@@ -242,7 +247,7 @@ export function iniciarTejo(contenedor, opts) {
     function hud() {
         const enRonda = Math.max(0, st.quedan - (RONDAS - st.ronda) * POR_RONDA);
         $("tejo-tejos").innerHTML = `R${Math.min(st.ronda, RONDAS)} ${'<i class="tejo-ficha"></i>'.repeat(enRonda)}`;
-        $("tejo-puntos").innerHTML = `<b class="${st.turno === "yo" ? "va" : ""}">You ${st.puntos}</b><b class="${st.turno === "yo" ? "" : "va"}">${RIV.nombre} ${st.puntosRival}</b>`;
+        $("tejo-puntos").innerHTML = `<b class="${st.turno === "yo" ? "va" : ""}">${local?"P1":"You"} ${st.puntos}</b><b class="${st.turno === "yo" ? "" : "va"}">${RIV.nombre} ${st.puntosRival}</b>`;
         const v = $("tejo-viento");
         if (D.viento > 0 && st.estado !== "eligiendo") {
             const fuerza = Math.abs(st.viento) / D.viento;
@@ -270,7 +275,7 @@ export function iniciarTejo(contenedor, opts) {
         $("tejo-record").textContent = `${dif.toUpperCase()} · BEST ${leerRecordTejo(dif)} pts`;
         sonar("tocar");
         nuevoTiro();
-        cartel(`YOU vs ${RIV.nombre.toUpperCase()}`, "3 rounds · 3 throws each");
+        cartel(`${local?"P1":"YOU"} vs ${RIV.nombre.toUpperCase()}`, "3 rounds · 3 throws each");
         setTimeout(() => {
             const p = $("tejo-pista");
             if (p) p.classList.add("oculto");
@@ -341,9 +346,9 @@ export function iniciarTejo(contenedor, opts) {
             if (hasta.y > CAJ.y1) hasta.y = Math.min(ALTO - 40, CAJ.y1 + (hasta.y - CAJ.y1) * 1.6);
             if (hasta.y < CAJ.y0) hasta.y = Math.max(20, hasta.y);
         }
-        st.quedan -= 1;
+        if(st.turno==="yo") st.quedan -= 1;
         st.vuelo = {
-            de: "yo",
+            de: st.turno,
             t0: reloj(),
             hasta: hasta,
             res: res
@@ -356,10 +361,14 @@ export function iniciarTejo(contenedor, opts) {
     }
     const rivalX = () => Math.min(92, Math.round(L.W / 2) - 34);
     function lanzarRival() {
-        const [sx, sy] = PUNTERIA_RIVAL[dif], meta = st.ronda === 3 && Math.random() < .5 ? st.mechas.find(m => m.dorada) : null;
+        const [sx, sy] = PUNTERIA_RIVAL[dif];
+        const [spread, attack] = ({coleccionista:[.92,.1],comerciante:[1.16,.65],
+            chef:[.85,0],fotografo:[.95,.85],critico:[.83,.32]})[st.rival] || [1, .25];
+        const live = st.mechas.filter(m => m.viva);
+        const meta = Math.random() < attack ? live.find(m=>m.dorada) || live[Math.floor(Math.random()*live.length)] : null;
         const hasta = {
-            x: (meta ? meta.x : 0) + gauss() * sx,
-            y: (meta ? meta.y : BOC.y) + gauss() * sy
+            x: (meta ? meta.x : 0) + gauss() * sx * spread,
+            y: (meta ? meta.y : BOC.y) + gauss() * sy * spread
         };
         const res = puntuar(hasta.x, hasta.y, st.mechas);
         st.vuelo = {
@@ -381,6 +390,7 @@ export function iniciarTejo(contenedor, opts) {
         const cx = W / 2;
         const xPct = (cx + hasta.x) / W * 100;
         const yPct = hasta.y / ALTO * 100;
+        if (mio && res.tipo==="dorada") st.gold=1;
         if (mio) st.puntos += res.puntos; else st.puntosRival += res.puntos;
         if (res.tipo !== "fuera") {
             st.clavados.push({
@@ -430,9 +440,13 @@ export function iniciarTejo(contenedor, opts) {
     }
     function despuesDeVer() {
         for (const m of st.mechas) m.viva = true;
-        if (st.turno === "yo") {
+        if (st.turno === "yo" && !st.manoDada) {
             st.turno = "rival";
-            lanzarRival();
+            if (local) {
+                st.estado="apuntando";
+                hud();
+                cartel("P2","Your throw");
+            } else lanzarRival();
             return;
         }
         if (!st.manoDada) st.turno = "yo";
@@ -470,7 +484,10 @@ export function iniciarTejo(contenedor, opts) {
                 sonar("poder");
             }
         }
-        if (st.quedan <= 0) terminar(); else nuevoTiro();
+        if (st.quedan <= 0) terminar(); else {
+            nuevoTiro();
+            if(local && tirados%POR_RONDA) cartel("P1","Your throw");
+        }
     }
     let fondoC = null;
     let fondoListo = false;
@@ -580,9 +597,13 @@ export function iniciarTejo(contenedor, opts) {
             for (let k = 0; k < 5; k++) g.fillRect(Math.round(x - 3 + k / 2 + lado * k / 5), y + k, 6 - k, 1);
         }
         const dorada = st.mechas.find(m => m.dorada);
-        if (dorada && st.estado !== "volando") {
-            dorada.x = Math.cos(t / 1500) * 19;
-            dorada.y = BOC.y + Math.sin(t / 1500) * 8.5;
+        if (dorada) {
+            // Keep the target at the scored position in flight. Resume its own clock.
+            const dt = Math.max(0, Math.min(50, t - (dorada.last ?? t)));
+            dorada.last = t;
+            if (st.estado === "apuntando") dorada.ms = (dorada.ms || 0) + dt;
+            dorada.x = Math.cos((dorada.ms || 0) / 1500) * 19;
+            dorada.y = BOC.y + Math.sin((dorada.ms || 0) / 1500) * 8.5;
         }
         for (const c of st.clavados) dibujarTejo(g, cx + c.x, c.y, 2.5, .55, c.de === "rival");
         if (st.manoMarca && t - st.manoMarca.t0 < 1400 && Math.floor(t / 180) % 2) {
@@ -629,7 +650,7 @@ export function iniciarTejo(contenedor, opts) {
         }
         if (st.vuelo) {
             const k = Math.min(1, (t - st.vuelo.t0) / 720);
-            const suyo = st.vuelo.de === "rival";
+            const suyo = !local && st.vuelo.de === "rival";
             const x0 = cx + (suyo ? rivalX() - 14 : MANO.x);
             const y0 = MANO.y;
             const x1 = cx + st.vuelo.hasta.x;
@@ -692,7 +713,7 @@ export function iniciarTejo(contenedor, opts) {
         {
             const d = t - (st.tiroRival || -1e9), feliz = t < (st.animoRival || 0), sr = d >= 0 && d < 360 ? Math.sin(Math.PI * d / 360) * 7 : feliz ? Math.abs(Math.sin(t / 110)) * 5 : 0;
             const x = cx + rivalX(), im = E.img(`npcs/npc_${st.rival}${feliz ? "_saludo" : ""}.png`);
-            if (E.listo(im)) {
+            if (!local && E.listo(im)) {
                 g.fillStyle = "rgba(0,0,0,.28)";
                 g.fillRect(x - 15, PIE, 30, 2);
                 g.drawImage(im, 0, 0, 80, 80, Math.round(x - 32), Math.round(PIE - 64 - sr), 64, 64);
@@ -723,17 +744,17 @@ export function iniciarTejo(contenedor, opts) {
         pausa.destruir();
         window.removeEventListener("resize", L.medir);
         const record = leerRecordTejo(dif);
-        const nuevoRecord = st.puntos > record;
+        const nuevoRecord = !local && st.puntos > record;
         if (nuevoRecord) guardarRecordDe(CLAVE, dif, st.puntos);
         alTerminar({
             puntos: st.puntos,
             mechas: st.mechasRotas,
             embocinadas: st.embocinadas,
             rival: st.rival,
-            nombreRival: RIV.nombre,
+            local, gold:st.gold||0, nombreRival: RIV.nombre,
             puntosRival: st.puntosRival,
-            gano: st.quedan <= 0 && st.puntos > st.puntosRival,
-            completo: st.quedan <= 0,
+            gano: st.ronda > RONDAS && st.puntos > st.puntosRival,
+            completo: st.ronda > RONDAS,
             frase: st.puntos > st.puntosRival ? RIV.pierde : RIV.gana,
             manos: st.manos || 0,
             record: Math.max(record, st.puntos),

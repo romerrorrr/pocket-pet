@@ -222,3 +222,15 @@ export function crearPausa(area, {activa: activa = () => true, alPausar: alPausa
 export function multiplicador(combo) {
     return combo >= 30 ? 4 : combo >= 20 ? 3 : combo >= 10 ? 2 : 1;
 }
+// A short selector inside the game's own difficulty card, removed on start.
+export function selectorJuego(area, label, options, onChange, current=0) {
+    const menu=area.querySelector(".juego-dificultad");
+    const btn=document.createElement("button");
+    btn.className="boton chico mj-selector";
+    btn.type="button";
+    const update=()=>{btn.textContent=label+" · "+options[current]+(options.length>1?"  ›":"");onChange(current)};
+    btn.onpointerdown=e=>e.stopPropagation();
+    btn.onclick=e=>{e.stopPropagation();current=(current+1)%options.length;update()};
+    update();
+    menu.appendChild(btn);
+}

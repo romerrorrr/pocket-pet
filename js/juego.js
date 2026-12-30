@@ -1,3 +1,4 @@
+import { selectorJuego } from "./juegoComun.js";
 import { crearAmbiente } from "./ambiente.js";
 
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
@@ -112,6 +113,14 @@ export function iniciarJuego(contenedor, opts) {
     crearAmbiente(contenedor.querySelector("#area-minijuego"), "snack", opts.arte);
     const area = contenedor.querySelector("#area-minijuego");
     blindarToques(area);
+    const menus=[["haws","tea","bun"],["arepa","bunuelos","empanada"],["dango","taiyaki","ice"],["cookie","cocoa","cane"]];
+    let market=0, foods=[];
+    const today=new Date();
+    selectorJuego(area,"Market",["Hangzhou","Colombian bakery","Matsuri","Christmas"],i=>{
+        market=i;
+        area.dataset.market=i;
+        foods=[...menus[i].map(name=>"juegos/snack_"+name+".png"),...BUENAS.slice(0,3)];
+    },today.getMonth()===11 && today.getDate()>=20 ? 3 : Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000)%4);
     const cielo = contenedor.querySelector("#juego-cielo");
     const pj = contenedor.querySelector("#caja-cara-minijuego");
     const $ = id => contenedor.querySelector(`#${id}`);
@@ -203,7 +212,7 @@ export function iniciarJuego(contenedor, opts) {
             st.proxPoder = t + 8e3 + Math.random() * 4e3;
         }
         const falta = st.pedido.filter(p => !p.ya);
-        const que = falta.length && Math.random() < .42 ? falta[Math.floor(Math.random() * falta.length)].src : BUENAS[Math.floor(Math.random() * BUENAS.length)];
+        const que = falta.length && Math.random() < .42 ? falta[Math.floor(Math.random() * falta.length)].src : foods[Math.floor(Math.random() * foods.length)];
         const src = poder ? PODERES[poder].src : tipo === "chile" ? CHILE : tipo === "dorado" ? DORADO : que;
         const el = document.createElement("img");
         el.className = `juego-item ${tipo}`;
@@ -291,14 +300,16 @@ export function iniciarJuego(contenedor, opts) {
         pintarHud();
     }
     function nuevoPedido() {
-        const l = BUENAS.slice().sort(() => Math.random() - .5).slice(0, 3);
+        const guest=["Lina","Mei","Ming","Sol"][(market+st.pedidos)%4];
+        const first=foods[(market+st.pedidos)%3];
+        const l = [first,...foods.filter(f=>f!==first).sort(()=>Math.random()-.5).slice(0,2)];
         st.pedido = l.map(src => ({
             src: src,
             ya: false
         }));
         const c = $("juego-pedido");
         c.classList.remove("oculto", "listo");
-        c.innerHTML = `<small>ORDER</small>${l.map(s => `<span><img src="${arte(s)}" alt="" draggable="false" /></span>`).join("")}<b>+${PEDIDO_PREMIO}</b>`;
+        c.innerHTML = `<small><img class="mj-guest" src="${arte("npcs/npc_"+["coleccionista","comerciante","fotografo","chef"][(market+st.pedidos)%4]+".png")}" alt="">${guest}</small>${l.map(s => `<span><img src="${arte(s)}" alt="" draggable="false" /></span>`).join("")}<b>+${PEDIDO_PREMIO}</b>`;
     }
     function servirPedido(item) {
         if (item.tipo !== "buena" || !st.pedido.length) return;
@@ -416,7 +427,7 @@ export function iniciarJuego(contenedor, opts) {
             alTerminar({
                 puntos: st.puntos,
                 atrapadas: st.atrapadas,
-                pedidos: st.pedidos,
+                market, pedidos: st.pedidos,
                 picantes: st.picantes,
                 poderes: st.poderes,
                 combo: st.mejorCombo,
