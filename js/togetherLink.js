@@ -43,21 +43,23 @@ export async function deviceStore(){
     return {
         load:()=>new Promise((ok,no)=>{
             const tx=db.transaction(["link","mail"]);
-            const state=tx.objectStore("link").get(1),mail=tx.objectStore("mail").getAll();
-            tx.oncomplete=()=>ok([state.result,mail.result]);tx.onabort=()=>no(tx.error);
+            const state=tx.objectStore("link").get(1),book=tx.objectStore("link").get(2),mail=tx.objectStore("mail").getAll();
+            tx.oncomplete=()=>ok([state.result,mail.result,book.result]);tx.onabort=()=>no(tx.error);
         }),
         photo:seq=>new Promise((ok,no)=>{
             const req=db.transaction("photos").objectStore("photos").get(seq);
             req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error);
         }),
-        save:(before,after,items=[],photos=[])=>new Promise((ok,no)=>{
+        save:(before,after,items=[],photos=[],book=null)=>new Promise((ok,no)=>{
             const tx=db.transaction(["link","mail","photos"],"readwrite"),link=tx.objectStore("link"),mail=tx.objectStore("mail");
             const read=link.get(1);
             read.onsuccess=()=>{
                 if(read.result?.rev!==before?.rev){tx.abort();return}
+                // The book of coins and presents outlives the pair: it is what the game save is checked against.
+                if(book)link.put(book,2);
                 const gallery=tx.objectStore("photos");
                 if(!after||after.removing){gallery.clear();mail.clear()}
-                if(!after){link.clear();return}
+                if(!after){link.delete(1);return}
                 link.put(after,1);
                 for(const x of photos)gallery.put(x,x.seq);
                 for(const x of items)mail.put(x,x.seq);
@@ -66,24 +68,26 @@ export async function deviceStore(){
         })
     };
 }
+const WEEK=7*86400000;
 const initial=(role,pair,key)=>({pair,key,role,secret:random(32),state:"waiting",cursor:0,pending:[],queue:[],prefs:{}});
 export class Link {
     constructor(store,send){
         this.store=store;
         this.send=send;
         this.mail=[];
+        this.book={};
         this.tail=Promise.resolve();
     }
     async init(){
-        const [state,items]=await this.store.load();
-        this.state=state;
+        const [state,items,book]=await this.store.load();
+        this.state=state;this.book=book||{};
         if(state && !state.removing)this.mail=await this.read(items);
         return this;
     }
     async read(items){
         const out=[];
         for(const m of items){
-            try{out.push({seq:m.seq,mine:m.sender===this.state.role,id:m.id,data:await open(this.state,m)})}
+            try{out.push({seq:m.seq,mine:m.sender===this.state.role,id:m.id,opens:m.opens,data:await open(this.state,m)})}
             catch{throw Error("integrity")}
         }
         return out;
@@ -100,11 +104,58 @@ export class Link {
         if(data.type!=="photo")throw Error("integrity");
         return data.src;
     }
-    async save(next,items=[],photos=[]){
+    async save(next,items=[],photos=[],entries=null){
         const data=next?{...next,rev:random(12)}:undefined;
-        await this.store.save(this.state,data,items,photos);
-        this.state=data;
+        const lost=this.linked&&(!data||data.removing)?this.refunds():{};
+        const book={...entries,...lost,...this.book};
+        const changed=Object.keys(book).length!==Object.keys(this.book).length;
+        await this.store.save(this.state,data,items,photos,changed?book:null);
+        this.state=data;this.book=book;
         if(!data||data.removing)this.mail=[];
+    }
+    // Every coin or present that crosses between phones is written here once, by id, together with
+    // the post itself. The game applies what its save does not have yet: nothing is lost or repeated.
+    //   s<id> left this phone · r<id> received · b<id> came back
+    opened(id){return this.mail.some(x=>!x.mine&&x.data?.type==="opened"&&x.data.ref===id)}
+    // When the pair ends, what nobody opened returns to whoever paid for it.
+    refunds(){
+        const out={};
+        for(const [key,e] of Object.entries(this.book)){
+            const id=key.slice(1);
+            if(key[0]==="s"&&e.pair===this.state.pair&&e.coins&&!this.opened(id))out["b"+id]={coins:-e.coins,at:Date.now()};
+        }
+        return out;
+    }
+    get waiting(){
+        return Object.entries(this.book).filter(([key,e])=>key[0]==="s"&&e.pair===this.state?.pair&&!this.book["b"+key.slice(1)]&&!this.opened(key.slice(1)))
+            .map(([key,e])=>({id:key.slice(1),...e}));
+    }
+    // Asks the server to settle posts. entry(state,id) is what the book writes for each one.
+    settle(claims,entry){
+        return this.run(async()=>{
+            if(!this.linked)throw Error("unlinked");
+            const s=this.state,res=await this.request("sync",{posts:[],cursor:s.cursor,pending:[],claims});
+            if(res.state!=="linked")throw Error("offline");
+            if(!Array.isArray(res.settled))throw Error("update");
+            const entries={},states={};
+            for(const {id,state} of res.settled){
+                states[id]=state;
+                const e=entry(state,id);
+                if(e)Object.assign(entries,e);
+            }
+            await this.save({...s,v:res.v},[],[],entries);
+            return states;
+        });
+    }
+    // What was not opened in seven days comes home.
+    async comeBack(now=Date.now()){
+        const role=this.state?.role,late=this.linked?this.waiting.filter(e=>e.coins&&now>=Math.max(e.at,e.opens||0)+WEEK).slice(0,12):[];
+        if(!late.length)return;
+        await this.settle(late.map(e=>({id:e.id,sender:role})),(state,id)=>{
+            const coins=-late.find(e=>e.id===id).coins;
+            if(state==="returned"||state==="gone")return {["b"+id]:{coins,at:now}};
+            if(state==="opened")return {["b"+id]:{coins:0,at:now}};
+        });
     }
     get linked(){return this.state?.state==="linked"&&!this.state.removing}
     get invitation(){
@@ -155,20 +206,20 @@ export class Link {
             if(this.linked)return this.save({...this.state,prefs:{...this.state.prefs,...fields}});
         });
     }
-    enqueue(data,opens=0){
+    enqueue(data,opens=0,entry=null,more=null){
         const pair=this.state?.pair;
         return this.run(async()=>{
             if(!this.linked||pair!==this.state.pair)throw Error("unlinked");
             const s=this.state;
-            if(data.type==="answer"&&(this.mail.some(x=>x.mine&&x.data.type==="answer"&&x.data.day===data.day)||s.queue.some(x=>x.answer===data.day)))throw Error("daily");
-            if(data.type==="gift" && (this.mail.some(x=>x.mine&&x.data.type==="gift"&&x.data.day===data.day)||s.queue.some(x=>x.gift===data.day)))throw Error("daily");
+            const once=["answer","gift","water","visit"].includes(data.type)?data.type+data.day:"";
+            if(once&&(this.mail.some(x=>x.mine&&x.data.type+x.data.day===once)||s.queue.some(x=>x.once===once||x[data.type]===data.day)))throw Error("daily");
             const gate=data.type==="answer"?await hash([s.key,data.day,data.q].join(":")):"";
             const m={id:random(16),sender:s.role,gate,opens};
             m.box=await seal(s,m,data);
             if(m.box.length>340000)throw Error("large");
-            if(data.type==="answer")m.answer=data.day;
-            if(data.type==="gift")m.gift=data.day;
-            await this.save({...s,queue:[...s.queue,m]});
+            if(once)m.once=once;
+            await this.save({...s,queue:[...s.queue,m]},[],[],{...more,...entry&&{["s"+m.id]:{...entry,pair:s.pair,opens,at:Date.now()}}});
+            return m.id;
         });
     }
     leave(){
@@ -210,7 +261,7 @@ export class Link {
                     index[i]={...m,box:await seal(s,m,x.data)};
                 }
                 const queue=s.queue.slice(posts.length);
-                await this.save({...s,queue,cursor:res.cursor,pending:[...s.pending.slice(6),...res.locked]},index,gallery);
+                await this.save({...s,v:res.v||1,queue,cursor:res.cursor,pending:[...s.pending.slice(6),...res.locked]},index,gallery);
                 this.mail.push(...incoming);
                 this.mail.sort((a,b)=>a.seq-b.seq);
                 if(!res.more&&!queue.length)break;

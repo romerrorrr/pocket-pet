@@ -117,6 +117,8 @@ import { limpiarCuaderno } from "./estiloDiario.js";
 
 import { Palabras, PALABRAS, decirEnVoz, hayVoz } from "./palabras.js";
 
+import { paint as paintTogether, drawing as leerDibujo, monthTogether } from "./togetherLogic.js";
+import { MASCOTAS, PRECIO_PIEL } from "./mascotas.js";
 import { Together } from "./together.js";
 import { PreguntasPareja, RESPUESTAS_QUIEN, MAX_NOTA } from "./preguntas.js";
 
@@ -156,6 +158,51 @@ let restaurandoBackup = false;
 
 let together = null;
 let receivedTogether = new Set();
+// Entries of the Together book this save already has (see togetherLink.js), and the drawing on the easel.
+let libroTogether = new Set(), dibujoTogether = null, visitaTogether = null;
+const DIBUJO = "dibujo_juntos";
+function aplicarLibro(libro) {
+    if (!mascota || !tienda || restaurandoBackup) return;
+    let nuevas = 0, entran = 0;
+    for (const [clave, e] of Object.entries(libro || {})) {
+        if (libroTogether.has(clave) || !e) continue;
+        libroTogether.add(clave);
+        nuevas++;
+        const antes = tienda.monedas;
+        if (e.item) recibirRegalo(e); else tienda.monedas = Math.max(0, tienda.monedas + (Number.isSafeInteger(e.coins) ? e.coins : 0));
+        entran += Math.max(0, tienda.monedas - antes);
+    }
+    if (!nuevas) return;
+    guardarTodo();
+    mostrarMonedas(entran);
+}
+const pielDeRegalo = (id, piel) => piel && MASCOTAS[id]?.pieles.some((p, i) => p.id === piel && i) && !tienda.mascotitas.esRegalo(id, piel) ? piel : null;
+// What the other one already has becomes its price in coins: a present is never lost.
+function recibirRegalo({item, piel, price}) {
+    const c = productoTienda(item), tope = Number.isSafeInteger(price) ? Math.max(0, price) : 0;
+    if (!c || c.noSeVende) { tienda.monedas += tope; return; }
+    const suPiel = c.tipo === "mascota" ? pielDeRegalo(item, piel) : null;
+    if (c.tipo === "comida") tienda.darComida(item); else if (c.tipo === "semilla") tienda.darSemillas(c.planta);
+    else if (tienda.tiene(item)) tienda.monedas += Math.min(tope, c.precio);
+    else {
+        tienda.compradas.add(item);
+        if (c.tipo === "decoracion") tienda.recibirDeco(item, [...amigos.decoraciones(), ...tienda.decoraciones()]);
+    }
+    if (suPiel) {
+        if (tienda.mascotitas.tienePiel(item, suPiel)) tienda.monedas += Math.min(tope, PRECIO_PIEL);
+        else { tienda.mascotitas.ficha(item).pieles.push(suPiel); tienda.mascotitas.ponerPiel(item, suPiel); }
+    }
+    tienda.vistas.add(item);
+}
+const isoDia = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// The framed drawing hangs on the wall in Our Room: only the frame, without the easel.
+function cuadroColgado() {
+    const c = document.createElement("canvas"), g = c.getContext("2d");
+    c.width = 36; c.height = 28;
+    for (const [x, y, w, h, q] of [[0,0,36,28,"#2a1418"],[1,1,34,26,"#c88c4c"],[1,1,34,1,"#f0c484"],[1,1,1,26,"#f0c484"],[1,26,34,1,"#8a5430"],[34,2,1,25,"#8a5430"]]) { g.fillStyle = q; g.fillRect(x, y, w, h); }
+    paintTogether(g, dibujoTogether, 2, 2);
+    return c.toDataURL();
+}
 function outfitTogether(look) {
     return Object.fromEntries(Personaje.ZONAS.map(([slot])=>[slot,look?.[slot]])
         .filter(([,id])=>typeof id==="string" && /^[a-zA-Z0-9_]{1,65}$/.test(id) && !(id in Object.prototype)));
@@ -172,18 +219,18 @@ const apiTogether = {
     records: () => ({snack:leerRecord(),pesca:leerRecordPesca(),torre:leerRecordTorre(),tejo:leerRecordTejo(),
         rana:leerRecordRana(),faroles:leerRecordFaroles(),bar:escuelaBar.sabidos().length}),
     look: () => ({who:Personaje.actual(),outfit:outfitTogether(Personaje.ropaDe())}),
-    portrait: (root,d,love) => {
+    portrait: (root,d,love,asleep) => {
         if(!Personaje.IDS.includes(d.who))return;
         const sprite=document.createElement("span");
         sprite.className="tg-portrait";
         sprite.innerHTML=Personaje.conRopa(outfitTogether(d.outfit),d.who,()=>
-            R.spriteCara(love?"ojo_especial_enamorado.png":"ojo_base_energia_alta.png",love?"boca_especial_enamorado.png":"boca_base_feliz.png",false,"",{quien:d.who,pose:"sentado"}));
+            R.spriteCara(asleep?"ojo_dormida.png":love?"ojo_especial_enamorado.png":"ojo_base_energia_alta.png",asleep?"boca_dormida.png":love?"boca_especial_enamorado.png":"boca_base_feliz.png",false,"",{quien:d.who,pose:"sentado"}));
         root.append(sprite);
     },
     claimed: id => receivedTogether.has(id),
     claim: (id,item) => {
         if(restaurandoBackup||receivedTogether.has(id)||!["arepa","longjing","osmanto"].includes(item)||
-            !together.link.mail.some(x=>!x.mine&&x.id===id&&x.data.type==="gift"&&x.data.item===item))throw Error("gift");
+            !together.link.mail.some(x=>!x.mine&&x.id===id&&["gift","visit"].includes(x.data.type)&&x.data.item===item))throw Error("gift");
         if(!tienda.darComida(item))throw Error("gift");
         receivedTogether.add(id);
         if(!guardarTodo()){
@@ -192,8 +239,93 @@ const apiTogether = {
             guardarTodo();
             throw Error("storage");
         }
-    }
+    },
+    coins: () => tienda.monedas,
+    book: aplicarLibro,
+    buzz: ms => vibrar(ms),
+    name: quien => Personaje.nombre(Personaje.IDS.includes(quien) ? quien : Personaje.actual()),
+    rain: () => Clima.llueve(Clima.tipo()),
+    tell: (titulo,texto) => informar(titulo,texto),
+    thing: (id,piel) => {
+        const c=productoTienda(id);
+        if(!c||c.noSeVende)return null;
+        const suya=c.tipo==="mascota"?pielDeRegalo(id,piel):null;
+        return {name:c.nombre,price:tienda.precioDe(c)+(suya?PRECIO_PIEL:0),html:R.vistaTienda({...c,...suya?{piel:suya}:{}},Personaje.IDS.find(q=>q!==Personaje.actual())),
+            where:{comida:"It’s in your fridge.",semilla:"Plant it on the balcony.",accesorio:"It’s in your closet.",decoracion:"It’s with your decorations.",cuarto:"Move in from the shop, whenever you like.",mascota:"It’s waiting in your collection.",cana:"Take it fishing.",sticker:"Find it in the camera."}[c.tipo]||"It’s ready in Our Room."};
+    },
+    owns: (id,piel) => {
+        const c=productoTienda(id);
+        return !!c&&!["comida","semilla"].includes(c.tipo)&&tienda.tiene(id)&&(c.tipo!=="mascota"||!pielDeRegalo(id,piel)||tienda.mascotitas.tienePiel(id,piel));
+    },
+    shop: () => screenEl.querySelector('.cuaderno-pestanas [data-pestana="shop"]')?.click(),
+    preview: id => verPrevia(id,()=>together.render()),
+    dates: () => todasLasFechas().map(f=>({name:f.nombre,days:Fechas.diasHasta(f),day:isoDia(Fechas.proximaVez(f))})).sort((a,b)=>a.days-b.days),
+    bloom: () => {
+        for(let k=0;k<3;k++){
+            const d=new Date;d.setDate(d.getDate()-k);
+            const f=todasLasFechas().find(f=>["aniversario","boda"].includes(f.tipo)&&Fechas.diasHasta(f,d)===0);
+            if(f)return f.nombre;
+        }
+        return "";
+    },
+    framed: () => dibujoTogether&&tienda.tiene(DIBUJO)&&tienda.estaPuesta(DIBUJO)?dibujoTogether.c.join()+dibujoTogether.p:"",
+    frame: async d => {
+        const ids=()=>[...amigos.decoraciones(),...tienda.decoraciones()];
+        if(!d){
+            if(tienda.estaPuesta(DIBUJO))tienda.alternarDeco(DIBUJO,ids());
+        }else{
+            const suyas=decosDelCuarto(),quita=tienda.reemplazaDeco(DIBUJO,suyas.map(x=>x.id)).map(id=>suyas.find(x=>x.id===id)?.nombre||id);
+            if(quita.length&&!(tienda.tiene(DIBUJO)&&tienda.estaPuesta(DIBUJO))&&
+                !await confirmar("Put it in your room?",`${quita.join(", ")} will go into storage in this room. Nothing will be lost.`,{aceptar:"Frame it",imagen:arte("tienda/deco_dibujo_juntos_muestra.png")}))return;
+            dibujoTogether=d;
+            if(!tienda.tiene(DIBUJO)){tienda.compradas.add(DIBUJO);tienda.vistas.add(DIBUJO);tienda.recibirDeco(DIBUJO,ids())}
+            if(!tienda.estaPuesta(DIBUJO))tienda.alternarDeco(DIBUJO,ids());
+            Sonido.sonar("guardado");
+        }
+        guardarTodo();
+    },
+    months: mes => {
+        if(mes&&resumenDe(mes)){abrirMes(mes,"together");return}
+        resetSubvistas();
+        subDe="colecciones";verMeses=mesesDeTogether=true;
+        controller.abrirConsulta("colecciones");
+        renderVistaActual();
+    },
+    room: () => talVezTogether()
 };
+// Together in the room: hearts that were sent while you were away, and what a visit left on the floor.
+function talVezTogether() {
+    if(!together||controller.vista!=="cara"||!mascota||finalOcupado())return;
+    const {hearts,visit}=together.inRoom;
+    visitaTogether=visit;
+    if(!hearts||visita||document.hidden)return;
+    together.shownInRoom("h");
+    const capa=document.createElement("div");
+    capa.className="tg-roomhearts";capa.setAttribute("aria-hidden","true");
+    const n=movimientoReducido()?1:Math.min(14,6+hearts*2);
+    for(let i=0;i<n;i++){
+        const c=document.createElement("img");
+        c.src=arte("ui/together/corazon.png");c.alt="";
+        c.style.left=8+i*61%84+"%";c.style.animationDelay=i*170+"ms";
+        capa.append(c);
+    }
+    document.getElementById("app").append(capa);
+    setTimeout(()=>capa.remove(),6000);
+    Sonido.sonar("mimo");vibrar([20,60,20]);
+    if(!mascota.dormida)decir(hearts===1?"Someone is thinking of you ♥":`${hearts} hearts for you! Someone is thinking of you ♥`,5000);
+}
+function movimientoReducido() { return matchMedia("(prefers-reduced-motion: reduce)").matches; }
+async function verVisita() {
+    const x=visitaTogether;
+    if(!x)return;
+    const quien=apiTogether.name(x.data.who),item=["arepa","longjing","osmanto"].includes(x.data.item)?x.data.item:"",c=item&&productoTienda(item);
+    Sonido.sonar("hallazgo");
+    if(!await informar(`${quien} came by ♥`,c?`They knocked, looked around your room and left you this: ${c.nombre}.`:"They only wanted to give you a hug. There are paw prints all over the floor.",{aceptar:c?"Keep it":"Hug back",imagen:arte(c?c.arte:"ui/together/corazon.png")}))return;
+    try{if(c&&!receivedTogether.has(x.id))apiTogether.claim(x.id,item)}catch{}
+    together.shownInRoom("v");visitaTogether=null;
+    if(!c)together.post("heart").catch(()=>{});
+    decir(c?"It smells so good! ♥":"I sent a hug back ♥",3000);
+}
 function preguntaDeEstaNoche(clave) {
     return preguntasReg.deLaNoche(clave,together?.question(clave));
 }
@@ -216,6 +348,8 @@ function guardarTodo() {
         palabras: palabras.aObjeto(),
         preguntas: preguntasReg.aObjeto(),
         ...(receivedTogether.size?{receivedTogether:[...receivedTogether]}:{}),
+        ...(libroTogether.size?{libroTogether:[...libroTogether]}:{}),
+        ...(dibujoTogether?{dibujoTogether}:{}),
         meses: mesesReg,
         restaurante: restauranteReg.aObjeto(),
         bar: escuelaBar.aObjeto(),
@@ -568,6 +702,7 @@ let verCartas = false;
 let verAlbum = false;
 
 let verMeses = false;
+let mesesDeTogether = false;
 
 let verCalendario = false;
 
@@ -959,6 +1094,8 @@ function arrancar() {
         estiloCuaderno = limpiarCuaderno(guardado.extras && guardado.extras.cuaderno);
         palabras = Palabras.desdeObjeto(guardado.extras && guardado.extras.palabras);
         if(Array.isArray(guardado.extras?.receivedTogether)) receivedTogether=new Set(guardado.extras.receivedTogether.filter(id=>typeof id==="string"&&/^[a-f0-9]{32}$/.test(id)));
+        libroTogether = new Set((Array.isArray(guardado.extras?.libroTogether) ? guardado.extras.libroTogether : []).filter(k => typeof k === "string" && /^[srb][a-f0-9]{32}$/.test(k)));
+        dibujoTogether = leerDibujo(guardado.extras?.dibujoTogether);
         preguntasReg = PreguntasPareja.desdeObjeto(guardado.extras && guardado.extras.preguntas);
         mesesReg = cargarMeses(guardado.extras && guardado.extras.meses);
         restauranteReg = Restaurante.desdeObjeto(guardado.extras && guardado.extras.restaurante);
@@ -1104,6 +1241,9 @@ function confirmarNombre() {
     npcsReg = new RegistroNPCs;
     lugaresReg = new RegistroLugares;
     tienda = new Tienda;
+    // A new game starts clean: what the Together book already moved belongs to the old one.
+    libroTogether = new Set(Object.keys(together?.link?.book || {}));
+    dibujoTogether = null;
     aplicarCuarto();
     deseos = Deseos.desdeObjeto(null, DESEOS_PROPIOS);
     cargarPesca(null);
@@ -1231,6 +1371,7 @@ function renderVistaActual() {
             alTocar: tocarObjeto,
             alRayo: alRayo
         });
+        talVezTogether();
         break;
 
       case "heladera":
@@ -1464,6 +1605,8 @@ function estadoPieza() {
         } : null,
         globoCompanero: globoCompanero,
         fotoAnillo: Final.dijoQueSi() ? fotoDelAnillo() : null,
+        dibujo: dibujoTogether,
+        huellas: !!visitaTogether && !finalOcupado(),
         clima: Clima.tipo(),
         temperatura: Clima.temperatura(),
         diaEspecial: fechaEnCuarto,
@@ -1574,6 +1717,10 @@ function tocarObjeto(id) {
             });
             break;
         }
+
+      case "huellas":
+        verVisita();
+        break;
 
       case "mesita":
         Sonido.sonar("tocar");
@@ -4001,7 +4148,7 @@ let subDe = null;
 
 function resetSubvistas() {
     paginaJuegos = "";
-    verCartas = verAlbum = verMeses = verCalendario = verPalabras = false;
+    mesesDeTogether = verCartas = verAlbum = verMeses = verCalendario = verPalabras = false;
     subDe = null;
 }
 
@@ -4090,11 +4237,7 @@ function renderConsulta() {
         if (verCartas) R.renderCartas(tmp, cartasQueLlegaron()); else if (verAlbum) R.renderAlbum(tmp, {
             tengo: lugaresReg.desbloqueados,
             nombre: nombreDeLugar
-        }); else if (verMeses) R.renderMeses(tmp, mesesDisponibles().map(m => ({
-            mes: m,
-            nombre: nombreDelMes(m),
-            anio: m.slice(0, 4)
-        }))); else if (verPalabras) R.renderPalabrasLista(tmp, palabras.diccionario(), PALABRAS.length, hayVoz()); else if (paginaJuegos) {
+        }); else if (verMeses) R.renderMeses(tmp, mesesDisponibles().map(tapaDelMes), mesEnCurso()); else if (verPalabras) R.renderPalabrasLista(tmp, palabras.diccionario(), PALABRAS.length, hayVoz()); else if (paginaJuegos) {
             sincronizarJuegos();
             tmp.innerHTML = juegos.html(paginaJuegos,arte,pezPorId,amigos.tejo,RIVALES,claveDelDia());
         } else R.renderColecciones(tmp, datosColecciones());
@@ -4102,11 +4245,7 @@ function renderConsulta() {
         if (verCartas) R.renderCartas(tmp, cartasQueLlegaron()); else if (verAlbum) R.renderAlbum(tmp, {
             tengo: lugaresReg.desbloqueados,
             nombre: nombreDeLugar
-        }); else if (verMeses) R.renderMeses(tmp, mesesDisponibles().map(m => ({
-            mes: m,
-            nombre: nombreDelMes(m),
-            anio: m.slice(0, 4)
-        }))); else if (verCalendario) R.renderCalendario(tmp, diario, {
+        }); else if (verMeses) R.renderMeses(tmp, mesesDisponibles().map(tapaDelMes), mesEnCurso()); else if (verCalendario) R.renderCalendario(tmp, diario, {
             ...cal,
             hoy: claveDelDia(),
             primera: diario.primeraFecha(),
@@ -4194,7 +4333,7 @@ function renderConsulta() {
         });
     }
     if (tipo === "diary" || tipo === "colecciones") {
-        if (tipo === "colecciones") for (const b of screenEl.querySelectorAll("#btn-cartas-volver, #btn-album-volver, #btn-meses-volver")) b.innerHTML = `${R.glifo("atras")} Collections`;
+        if (tipo === "colecciones") for (const b of screenEl.querySelectorAll("#btn-cartas-volver, #btn-album-volver, #btn-meses-volver")) b.innerHTML = `${R.glifo("atras")} ${mesesDeTogether && b.id === "btn-meses-volver" ? "Together" : "Collections"}`;
         const ver = document.getElementById("btn-ver-cartas");
         if (ver) ver.addEventListener("click", () => {
             Sonido.sonar("tocar");
@@ -4230,8 +4369,13 @@ function renderConsulta() {
         });
         sub("btn-album-volver", () => verAlbum = false);
         sub("btn-ver-meses", () => verMeses = true);
-        sub("btn-meses-volver", () => verMeses = false);
-        for (const b of screenEl.querySelectorAll("[data-abrir-mes]")) b.addEventListener("click", () => abrirMes(b.dataset.abrirMes, "diario"));
+        if (mesesDeTogether) document.getElementById("btn-meses-volver")?.addEventListener("click", () => {
+            Sonido.sonar("tocar");
+            resetSubvistas();
+            controller.abrirConsulta("together");
+            renderVistaActual();
+        }); else sub("btn-meses-volver", () => verMeses = false);
+        for (const b of screenEl.querySelectorAll("[data-abrir-mes]")) b.addEventListener("click", () => abrirMes(b.dataset.abrirMes, verMeses ? { tipo: tipo, together: mesesDeTogether } : "diario"));
         const abrirCal = () => {
             verCalendario = true;
             const dia = anclaDiario ? centroDeVentana() : claveDelDia();
@@ -4885,6 +5029,15 @@ function verPrevia(id, repintar = () => {}) {
             return f.length ? f[f.length - 1].dataUrl : null;
         },
         comprar: comprarEnTienda,
+        regalar: tienda.disponibles().includes(c) ? piel => {
+            previaAbierta?.cerrar();
+            const suya = c.tipo === "mascota" ? pielDeRegalo(c.id, piel) : null, t = apiTogether.thing(c.id, suya);
+            together?.wrap({id: c.id, piel: suya, name: t.name, html: t.html, price: t.price}, () => {
+                if (controller.vista === "consulta") repintar({recien: null, falta: null});
+            });
+        } : null,
+        deseado: () => !!together?.wished(c.id),
+        desear: () => together?.link?.linked ? together.wish(c.id) : (apiTogether.tell("Together first", "Link your two phones in the Together tab, and they will see your wishlist."), null),
         meta: id => {
             tienda.ponerMeta(id);
             guardarTodo();
@@ -5267,7 +5420,11 @@ function extrasDelMes(mes) {
     const sig = m === 12 ? 1 : m + 1;
     const corto = MESES_CORTOS[sig - 1];
     const proximo = todasLasFechas().filter(f => f.mes === sig).sort((a, b) => a.dia - b.dia).map(f => `${corto} ${f.dia} · ${f.nombre}`);
+    const anterior = mesAnterior(`${mes}-01`), previo = resumenDe(anterior);
     return {
+        juntos: juntosDelMes(mes),
+        antes: previo ? { nombre: nombreDelMes(anterior), pasos: previo.pasos } : null,
+        hastaHoy: mes === mesDe(hoy),
         preguntas: preguntas,
         palabras: idx.map(i => PALABRAS[i]),
         puntos: puntos,
@@ -5327,6 +5484,27 @@ function mesesDisponibles() {
     return meses.filter(m => resumenDe(m));
 }
 
+// Everything shared in Together that month, for its book and for its cover.
+const juntosDelMes = mes => together?.link?.linked ? monthTogether(together.rows, mes) : null;
+function tapaDelMes(mes) {
+    const r = resumenDe(mes), j = juntosDelMes(mes), foto = r?.fotosDestacadas.find(f => f.propia) || r?.fotosDestacadas[0];
+    return {
+        mes: mes,
+        nombre: nombreDelMes(mes),
+        anio: mes.slice(0, 4),
+        foto: foto?.foto || null,
+        propia: !!foto?.propia,
+        pasos: r?.pasos || 0,
+        paginas: r?.paginas || 0,
+        fotos: r?.fotos || 0,
+        juntos: j ? j.hearts[0] + j.hearts[1] + j.letters + j.envelopes + j.presents + j.visits + j.answers + j.photos + j.drawn + j.wishes : 0
+    };
+}
+function mesEnCurso() {
+    const hoy = claveDelDia(), mes = mesDe(hoy), dias = new Date(Number(hoy.slice(0, 4)), Number(hoy.slice(5, 7)), 0).getDate(), d = Number(hoy.slice(8, 10));
+    return { ...tapaDelMes(mes), listo: !!resumenDe(mes), faltan: dias - d, avance: Math.round(d / dias * 100) };
+}
+
 let mesAbierto = null;
 
 let librito = null;
@@ -5339,7 +5517,8 @@ function entregarMes(mes) {
 }
 
 function abrirMes(mes, volver) {
-    entregarMes(mes);
+    // Peeking at this month doesn't replace the finished book that arrives on the 1st.
+    if (mes < mesDe(claveDelDia())) entregarMes(mes);
     mesAbierto = {
         mes: mes,
         volver: volver
@@ -5380,7 +5559,20 @@ function renderMesActual() {
             librito = null;
             mesAbierto = null;
             Musica.detener();
-            conTransicion(volver === "diario" ? irAlDiario : irACasa);
+            conTransicion(volver?.tipo ? () => {
+                // Back on the shelf, where this little book came from.
+                resetSubvistas();
+                if (volver.tipo === "colecciones") subDe = "colecciones";
+                verMeses = true;
+                mesesDeTogether = volver.together;
+                controller.abrirConsulta(volver.tipo);
+                controller.vista = "consulta";
+                renderVistaActual();
+            } : volver === "diario" ? irAlDiario : volver === "together" ? () => {
+                controller.abrirConsulta("together");
+                controller.vista = "consulta";
+                renderVistaActual();
+            } : irACasa);
         }
     });
 }
@@ -5928,7 +6120,7 @@ let escribiendo = {
 };
 
 function irAlDiario() {
-    verCartas = verAlbum = verMeses = verCalendario = false;
+    mesesDeTogether = verCartas = verAlbum = verMeses = verCalendario = false;
     controller.abrirConsulta("diary");
     controller.vista = "consulta";
     renderVistaActual();
@@ -7094,8 +7286,9 @@ function abrirNuestro() {
     });
     const companero = mudanza && mudanza.estado === "vive" ? companeroId() : null;
     Sonido.sonar("tocar");
+    const colgado = dibujoTogether && cuadroColgado();
     nuestroAbierto = abrirNuestroCuarto({
-        arte: arte,
+        arte: rel => colgado && rel === "tienda/deco_dibujo_juntos_muestra.png" ? colgado : arte(rel),
         cuarto: nuestroReg,
         catalogo: cat,
         sonar: n => Sonido.sonar(n),

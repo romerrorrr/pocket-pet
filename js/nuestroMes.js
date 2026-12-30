@@ -1,3 +1,5 @@
+import { DW, DH, paint } from "./togetherLogic.js";
+
 const MESES = [ "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" ];
 
 const PUNTOS_ANIMO = {
@@ -27,7 +29,7 @@ export function mesSiguiente(mes) {
 const escrita = e => !!e && (!!e.animo || !!(e.texto && e.texto.trim()));
 
 export function resumenDelMes(mes, datos) {
-    const {entradas: entradas = [], fotosDelDia: fotosDelDia = () => [], nombreLugar: nombreLugar = id => id, arteLugar: arteLugar = () => null, conSticker: conSticker = () => false, preguntas: preguntas = [], palabras: palabras = [], puntos: puntosMapa = [], proximo: proximo = []} = datos;
+    const {entradas: entradas = [], fotosDelDia: fotosDelDia = () => [], nombreLugar: nombreLugar = id => id, arteLugar: arteLugar = () => null, conSticker: conSticker = () => false, preguntas: preguntas = [], palabras: palabras = [], puntos: puntosMapa = [], proximo: proximo = [], juntos: juntos = null, antes: antes = null, hastaHoy: hastaHoy = false} = datos;
     const delMes = entradas.filter(e => e && typeof e.fecha === "string" && e.fecha.startsWith(mes)).sort((a, b) => a.fecha < b.fecha ? -1 : 1);
     const conAlgo = delMes.filter(e => e.pasos > 0 || (e.lugares || []).length || escrita(e) || e.fotos > 0 || e.cuidados > 0 || e.juegos > 0);
     if (conAlgo.length < 3) return null;
@@ -122,6 +124,9 @@ export function resumenDelMes(mes, datos) {
     const destacada = pregs.filter(q => q.nota && q.nota.trim()).sort((a, b) => (b.tipo === "abierta") - (a.tipo === "abierta") || b.nota.length - a.nota.length)[0] || null;
     return {
         mes: mes,
+        juntos: juntos,
+        antes: antes,
+        hastaHoy: hastaHoy,
         nombre: nombreDelMes(mes),
         siguiente: nombreDelMes(mesSiguiente(mes)),
         pasos: pasos,
@@ -201,14 +206,29 @@ export function cartaDelMes(r, {nombre: nombre = ""} = {}) {
     if (r.lugares.length >= 2) f.push(`We found ${r.lugares.length} new places. I keep all the stickers under my pillow.`); else if (r.lugares.length === 1) f.push(`${r.primerLugar} — our new place. I want to go back with you.`);
     if (r.fotos >= 5) f.push("You took so many photos of us. I look cute in all of them, right?");
     if (tristes >= 3) f.push("Some days were heavy. I'm here on the hard days too, always."); else if (lindos >= 5) f.push("You smiled a lot this month. That's my favorite thing in the world.");
+    if (r.juntos && r.juntos.hearts[0] && r.juntos.hearts[1]) f.push(`${r.juntos.hearts[0] + r.juntos.hearts[1]} hearts flew between you two. I felt every one.`); else if (r.juntos && r.juntos.letters) f.push("You two wrote to each other. I didn't read it. Okay, I read a little.");
     if (r.preguntas && r.preguntas.total) f.push("And I loved our little questions at night.");
     if (r.mejorRacha >= 7) f.push(`${r.mejorRacha} diary pages in a row! You're amazing.`);
     if (!f.length) f.push("Every day with you is my favorite day.");
     return {
         saludo: `Dear ${nombre || "you"},`,
         frases: f.slice(0, 3),
-        cierre: `See you in ${r.siguiente}. I love you ♥`
+        cierre: r.hastaHoy ? `And ${r.nombre} isn't over yet. I love you ♥` : `See you in ${r.siguiente}. I love you ♥`
     };
+}
+
+// A small drawing from Together, as an image that can be enlarged without smoothing.
+function enImagen(d) {
+    const c = document.createElement("canvas");
+    c.width = DW * 8;
+    c.height = DH * 8;
+    paint(c.getContext("2d"), d, 0, 0, 8);
+    return c.toDataURL();
+}
+
+function comparaMes(r) {
+    const mas = r.antes && !r.hastaHoy ? r.pasos - r.antes.pasos : 0;
+    return mas >= 1000 && r.antes.pasos ? `<br /><b>+${mil(mas)}</b> steps more than ${r.antes.nombre}` : "";
 }
 
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({
@@ -373,7 +393,7 @@ export function abrirLibrito(contenedor, r, opts = {}) {
         tipo: "libro",
         clase: "mz-numeros",
         izq: `\n      ${washi(`${N} IN NUMBERS`, "left:7%;top:7%;--r:-3deg")}\n      <div class="mz-ticket mz-aparece" style="left:7%;top:24%;width:60%;--r:-2deg;--d:.1"><small>ADMIT TWO · ${MES3} ${ANIO}</small><b data-cuenta="${r.pasos}" data-tic>0</b><span>STEPS TOGETHER</span></div>\n      <div class="mz-estampilla mz-aparece" style="right:8%;top:19%;--r:6deg;--d:.35"><b data-cuenta="${r.lugares.length}">0</b><span>NEW ${r.lugares.length === 1 ? "PLACE" : "PLACES"}</span></div>\n      <div class="mz-recorte mz-aparece" style="left:9%;bottom:9%;--r:2deg;--d:.55"><b data-cuenta="${r.paginas}">0</b><span>diary ${r.paginas === 1 ? "page" : "pages"}${r.mejorRacha > 1 ? `<br />best streak: ${r.mejorRacha} days` : ""}</span></div>\n      <div class="mz-mini-polaroid mz-aparece" style="right:8%;bottom:8%;--r:-5deg;--d:.75"><div class="mz-mp-foto">${fotoMini ? `<img src="${fotoMini.foto}" alt="" draggable="false" />` : glifo("camara")}</div><b data-cuenta="${r.fotos}">0</b><span>${r.fotos === 1 ? "photo" : "photos"}</span></div>`,
-        der: `\n      ${mano(`What a month${nombre ? `, ${esc(nombre)}` : ""}! ♥<br />Look at everything we did…`, "left:12%;top:16%;--r:-3deg;--d:.9")}\n      ${stickers("euforico", {
+        der: `\n      ${mano(`${r.hastaHoy ? "So far, so good" : "What a month"}${nombre ? `, ${esc(nombre)}` : ""}! ♥<br />Look at everything we did…${comparaMes(r)}`, "left:12%;top:12%;--r:-3deg;--d:.9")}\n      ${stickers("euforico", {
             cara2: "enamorado"
         })}`,
         tarjeta: {
@@ -562,6 +582,25 @@ export function abrirLibrito(contenedor, r, opts = {}) {
                 titulo: "WORDS WE LEARNED",
                 cara: "euforico",
                 lineas: ws.slice(0, 4).map(w => `${w.es} · ${w.zh} · ${w.en}`)
+            }
+        });
+    }
+    if (r.juntos) {
+        // What you two shared in Together, on the same scrapbook as everything else.
+        const j = r.juntos, corazones = j.hearts[0] + j.hearts[1], ver = n => arte(`ui/together/${n}.png`);
+        const cosas = [ [ corazones, "corazon", "heart" ], [ j.letters, "mail", "letter" ], [ j.envelopes, "envelopes", "red envelope" ], [ j.presents, "gifts", "present" ], [ j.visits, "visits", "visit" ], [ j.watered, "tree", "tree day" ], [ j.wishes, "jar", "wish come true" ], [ j.drawn, "drawings", "drawing" ] ].filter(([ n ]) => n > 0).slice(0, 6);
+        const plural = (n, t) => n === 1 ? t : t === "wish come true" ? "wishes come true" : t + "s";
+        const cuadros = j.drawings.map((x, k) => `<figure class="mz-foto mz-dibujo mz-aparece" style="${j.drawings.length > 1 ? [ "left:7%;top:8%", "left:47%;top:18%" ][k] : "left:22%;top:8%;width:52%"};--r:${[ -4, 3 ][k]}deg;--d:${(.3 + k * .3).toFixed(2)}"><div class="mz-cinta"></div><img src="${enImagen(x.d)}" alt="" draggable="false" /><figcaption>${x.mine ? "DRAWN BY ME" : "DRAWN BY YOU"}</figcaption></figure>`).join("");
+        vistas.push({
+            tipo: "libro",
+            clase: "mz-juntos",
+            izq: `\n        ${washi("BETWEEN US", "left:7%;top:7%;--r:-2deg")}\n        ${mano(corazones ? `<b data-cuenta="${corazones}" data-tic>0</b> ${plural(corazones, "heart")} on the red thread` : "Everything we sent each other ♥", "left:10%;top:20%;--r:-1deg;--d:.1")}\n        <div class="mz-hilos">${cosas.filter(([ , a ]) => a !== "corazon").map(([ n, a, t ], k) => `<div class="mz-cosa mz-aparece" style="--r:${[ -2, 2, -1, 3, -3 ][k % 5]}deg;--d:${(.25 + k * .15).toFixed(2)}"><img src="${ver(a)}" alt="" draggable="false" /><b data-cuenta="${n}">0</b><span>${plural(n, t)}</span></div>`).join("")}</div>`,
+            der: `${cuadros}${j.note ? `<div class="mz-ficha mz-aparece" style="left:9%;${cuadros ? "bottom:7%" : "top:14%"};width:76%;--r:-1deg;--d:.9"><div class="mz-cinta"></div><small>You wrote me</small><span data-sin-nombre>“${esc(j.note)}”</span></div>` : cuadros ? mano("our little drawings ♥", "right:9%;bottom:12%;--r:-3deg;--d:1") : ""}${cuadros || j.note ? "" : stickers("enamorado")}`,
+            tarjeta: {
+                titulo: "BETWEEN US",
+                cara: "enamorado",
+                lineas: cosas.map(([ n, , t ]) => `${mil(n)} ${plural(n, t)}`),
+                fotos: j.drawings.map(x => ({ foto: enImagen(x.d) }))
             }
         });
     }

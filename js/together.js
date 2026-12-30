@@ -2,19 +2,26 @@ import { Link, deviceStore, transport } from "./togetherLink.js";
 import { preguntaPorId, preguntaCompartida } from "./preguntas.js";
 import { semana } from "./minijuegos.js";
 import { claveDelDiaLogico } from "./diario.js";
+import { el, field, art, nice, monthName } from "./togetherUi.js";
+import { pages } from "./togetherPages.js";
+import { tree, trip, wishes, clock, whole as num } from "./togetherLogic.js";
 
 const URL_RELAY = "https://lqkhiebszrwouaeickdf.supabase.co/functions/v1/together";
 const gifts = {arepa:"Arepa",osmanto:"Osmanthus cake",longjing:"Longjing tea"};
 const games = {snack:"Snack Rain",torre:"Steamer Stack",faroles:"Lanterns",tejo:"Tejo",rana:"Rana",pesca:"Fishing",bar:"Bar recipes"};
 const MAIL = ["letter","message","heart","gift","capsule"], KEPT = ["answer","photo","memory"];
-// Each card of the main page hangs from the thread. New sections go here.
-const SECTIONS = [["Mail","mail","Letters & treats"],["Today","today","Steps & question"],["Memories","memories","All you shared"],["Games","games","This week’s goal"]];
-const NAMES = {letter:"Letter",message:"Note",heart:"A heart",gift:"A treat",capsule:"Time capsule",answer:"Tonight’s question",photo:"Photo",memory:"Diary page"};
-const ART = "assets/ui/together/";
-const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const nice = day => MONTHS[Number(day.slice(5,7))-1]+" "+Number(day.slice(8));
-const SEEN = "together_visto";
-const num = v => Number.isSafeInteger(v)&&v>=0?v:0;
+// Each card of the main page hangs from a thread. New sections go here: [name, drawing, what it is].
+const SECTIONS = [
+    [["Mail","mail","Letters & treats"],["Envelopes","envelopes","Send lucky coins"],["Gifts","gifts","With a bow"],["Drawings","drawings","Draw for me"],["Open when","openwhen","Sealed letters"]],
+    [["Today","today","Steps & question"],["Our tree","tree","Water it together"],["Two skies","skies","Your time, mine"],["Visits","visits","Knock, knock"],["Games","games","This week’s goal"]],
+    [["Our trip","trip","Steps become cities"],["Wish jar","jar","Plans for two"],["Memories","memories","All you shared"],["Our months","months","Our little books"]]
+];
+const PAGES = {Envelopes:"envelopes",Gifts:"gifts",Drawings:"drawings","Open when":"openwhen","Our tree":"tree","Two skies":"skies",Visits:"visits","Our trip":"trip","Wish jar":"jar"};
+// What counts as new in each section.
+const NEWS = {Mail:MAIL,Memories:KEPT,Envelopes:["envelope"],Gifts:["present","want"],Drawings:["drawing"],"Open when":["openwhen"],Visits:["visit"],"Wish jar":["wish","wishdone"]};
+const NAMES = {letter:"Letter",message:"Note",heart:"A heart",gift:"A treat",capsule:"Time capsule",answer:"Tonight’s question",photo:"Photo",memory:"Diary page",wishdone:"A wish came true",openwhen:"Open when…"};
+const ARRIVED = {envelope:"A red envelope for you ♥",present:"There’s a present for you ♥",drawing:"A new drawing for you ♥",openwhen:"A sealed letter arrived ♥",want:"Something new on their wishlist ♥",wish:"A new wish in our jar ♥",wishdone:"One of our wishes came true ♥",water:"They watered our tree ♥",opened:"They opened what you sent ♥"};
+const SEEN = "together_visto", ROOM = "together_cuarto";
 const valid = d => typeof d?.day==="string" && /^\d{4}-\d{2}-\d{2}$/.test(d.day) && typeof d.type==="string";
 const latest = (rows,type,mine) => rows.findLast(x=>x.mine===mine&&x.data.type===type)?.data;
 export function steps(rows){
@@ -29,25 +36,6 @@ export function challenge(rows,day){
     return {goal:field==="game"?"Play 3 different games each":"Play on 3 different days each",
         counts:[true,false].map(m=>new Set(week.filter(x=>x.mine===m).map(x=>x.data[field])).size)};
 }
-function el(root,tag,text,cls){
-    const node=document.createElement(tag);
-    if(text!=null)node.textContent=String(text);
-    if(cls)node.className=cls;
-    root.append(node);
-    return node;
-}
-function field(root,placeholder,multi=false){
-    const n=el(root,multi?"textarea":"input");
-    n.placeholder=placeholder;n.setAttribute("aria-label",placeholder);
-    n.autocomplete="off";n.spellcheck=false;n.autocapitalize="off";
-    n.maxLength=multi?1200:200;
-    return n;
-}
-function art(root,name,cls){
-    const im=el(root,"img",null,cls);
-    im.src=ART+name+".png";im.alt="";im.draggable=false;
-    return im;
-}
 async function photoCopy(src){
     const im=new Image(); im.src=src;await im.decode();
     const scale=Math.min(1,480/Math.max(im.width,im.height));
@@ -56,14 +44,16 @@ async function photoCopy(src){
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);
     return c.toDataURL("image/jpeg",.78);
 }
-const errors={empty:"Write a note first.",daily:"Already sent today.",large:"This photo is too big.",expired:"Invitation expired or closed.",invite:"Check the invitation.",
+const errors={empty:"Write something first.",coins:"Not enough coins yet.",blank:"Draw something first.",date:"Pick a day first.",gift:"Already picked up.",update:"The shared mailbox needs its update before it can carry coins and presents.",daily:"Already sent today.",large:"This photo is too big.",expired:"Invitation expired or closed.",invite:"Check the invitation.",
     denied:"Check the code or link. Only two phones can join.",pin:"Check the six digits.",storage:"Storage changed. Reopen the app.",integrity:"Could not verify the mail. Sync stopped."};
 export class Together {
     constructor(api,send=transport(URL_RELAY)){
         this.api=api;
         this.tab="Home";
+        this.errors=errors;
         this.ready=deviceStore().then(store=>new Link(store,send).init()).then(link=>{
             this.link=link;
+            this.api.book(link.book);
             const tick=()=>{if(!document.hidden&&link.state&&!this.busy)this.sync()};
             window.addEventListener("online",tick);
             document.addEventListener("visibilitychange",tick);
@@ -75,7 +65,7 @@ export class Together {
     }
     async pause(){
         await this.ready;
-        if(this.link?.linked)await this.link.prefs({steps:false,records:false,round:false,look:false});
+        if(this.link?.linked)await this.link.prefs({steps:false,records:false,round:false,look:false,clock:false});
     }
     auto(type,details){
         if(!this.link?.linked||!this.link.state.prefs[type])return;
@@ -93,21 +83,47 @@ export class Together {
         const before=this.link.state.state, count=this.link.mail.length;
         try{
             await this.link.sync();
+            await this.link.comeBack().catch(()=>{});
             this.status=this.link.state?.queue.length?"Waiting to send":"Up to date";
-            if(this.link.mail.length>count&&this.link.mail.slice(count).some(x=>!x.mine&&[...MAIL,...KEPT].includes(x.data?.type)))
-                this.api.notice("New mail in Together ♥");
+            this.news(count);
+            this.keepClock();
         }catch(e){this.status=errors[e.message]||"Offline · will retry"}
         if(!this.link.state)this.draft="";
-        if(this.link.mail.length!==count)this.api.badge?.();
+        this.api.book(this.link.book);
+        if(this.link.mail.length!==count){this.api.badge?.();this.api.room()}
         if(!this.visible)return;
         const changed=this.link.mail.length!==count;
         const draft=[...this.root.querySelectorAll("textarea,input:not([readonly])")].some(n=>n.value);
         if(before!==this.link.state?.state||(changed&&!this.beating&&!draft&&!this.busy&&!this.root.querySelector(".tg-strip .selected")))this.render();
         else if(this.note&&!this.beating)this.note.textContent=changed&&!this.busy?"Mail updated · tap Sync to refresh":this.status;
     }
+    news(count){
+        const fresh=this.link.mail.slice(count).filter(x=>!x.mine).map(x=>x.data?.type);
+        const special=Object.keys(ARRIVED).find(t=>fresh.includes(t));
+        // Hearts and visits have their own moment in the room.
+        if(special)this.api.notice(ARRIVED[special]);
+        else if(fresh.some(t=>t!=="heart"&&[...MAIL,...KEPT].includes(t)))this.api.notice("New mail in Together ♥");
+    }
+    // Travelling changes the clock they see, only while sharing it is on.
+    keepClock(){
+        if(!this.link.linked||!this.link.state.prefs.clock)return;
+        const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+        if(this.zone===tz||latest(this.rows,"clock",true)?.tz===tz)return;
+        this.zone=tz;this.post("clock",{tz}).catch(()=>{});
+    }
+    // What the room has not shown yet: hearts to fly and the last visit. Kept by position, without content.
+    get inRoom(){
+        const at=this.roomSeen(),fresh=this.link?.linked?this.rows.filter(x=>!x.mine):[];
+        return {hearts:fresh.filter(x=>x.data.type==="heart"&&x.seq>num(at.h)).length,visit:fresh.findLast(x=>x.data.type==="visit"&&x.seq>num(at.v))||null};
+    }
+    roomSeen(){try{return JSON.parse(localStorage.getItem(ROOM))||{}}catch{return {}}}
+    shownInRoom(what){
+        try{localStorage.setItem(ROOM,JSON.stringify({...this.roomSeen(),[what]:Math.max(0,...this.rows.map(x=>x.seq))}))}catch{}
+    }
+    stepsOf(rows){return steps(rows)}
     // Counts, not positions: a time capsule arrives late but keeps its old place in the mailbox.
     theirs(section){
-        const types=section==="Mail"?MAIL:KEPT;
+        const types=NEWS[section];
         return this.rows.filter(x=>!x.mine&&types.includes(x.data.type)).length;
     }
     seen(){
@@ -115,11 +131,11 @@ export class Together {
     }
     unread(section){
         if(!this.link?.linked)return 0;
-        if(!section)return this.unread("Mail")+this.unread("Memories");
-        return section==="Mail"||section==="Memories"?Math.max(0,this.theirs(section)-num(this.seen()[section])):0;
+        if(!section)return Object.keys(NEWS).reduce((n,s)=>n+this.unread(s),0);
+        return NEWS[section]?Math.max(0,this.theirs(section)-num(this.seen()[section])):0;
     }
     see(section){
-        if(section!=="Mail"&&section!=="Memories")return;
+        if(!NEWS[section])return;
         try{localStorage.setItem(SEEN,JSON.stringify({...this.seen(),[section]:this.theirs(section)}))}catch{}
         this.api.badge?.();
     }
@@ -162,12 +178,13 @@ export class Together {
         el(top,"h2",this.tab,"tg-title");
         this.statusLine(top);
         this.button(top,"Sync",()=>this.sync(),"tg-b");
-        const body=el(box,"section",null,"tg-body tg-"+this.tab.toLowerCase());
+        const body=el(box,"section",null,"tg-body tg-in-"+(PAGES[this.tab]||this.tab).toLowerCase());
         const day=claveDelDiaLogico(),rows=this.rows;
         this.see(this.tab);
         if(this.tab==="Privacy")return this.privacy(body,s);
         if(this.tab==="Games")return this.games(body,day,rows);
         if(this.tab==="Today")return this.today(body,day,rows.filter(x=>x.data.day===day));
+        if(PAGES[this.tab])return this[PAGES[this.tab]](body,day,rows);
         if(this.tab==="Memories")return this.memories(body,day,rows);
         this.mail(body,rows);
     }
@@ -187,7 +204,7 @@ export class Together {
             const f=el(lake,"div",null,"tg-pet "+side);
             f.dataset.who=look.who;
             art(f,"sombra","tg-shadow");
-            this.api.portrait(f,look,linked);
+            this.api.portrait(f,look,linked,side==="you"&&linked&&!!clock(latest(this.rows,"clock",false))?.asleep);
             el(f,"span",side==="me"?"Me":"You","tg-name");
         }
         const thread=el(lake,"div",null,"tg-thread");
@@ -223,18 +240,28 @@ export class Together {
         art(key,"llave");key.onclick=()=>this.go("Privacy");
         const day=claveDelDiaLogico(),rows=this.rows,today=rows.filter(x=>x.data.day===day);
         const [a,b]=steps(today),{counts}=challenge(rows,day),kept=rows.filter(x=>KEPT.includes(x.data.type)).length;
-        const line={Mail:news?news+" new for you":"",Today:a+b?(a+b).toLocaleString("en-US")+" steps today":"",
-            Memories:kept?kept+(kept===1?" memory":" memories"):"",Games:"Me "+Math.min(3,counts[0])+"/3 · You "+Math.min(3,counts[1])+"/3"};
-        const cards=el(table,"div",null,"tg-cards");
-        for(const [name,picture,about] of SECTIONS){
-            const card=el(cards,"button",null,"tg-card");card.type="button";card.dataset.go=name;
-            art(card,"pinza","tg-clip");
-            art(card,picture,"tg-art");
-            el(card,"b",name);
-            el(card,"small",line[name]||about);
-            const n=this.unread(name);
-            if(n)el(card,"span",n>9?"9+":n,"tg-count");
-            card.onclick=()=>this.go(name);
+        const t=tree(rows,day),way=trip(steps(rows).reduce((x,y)=>x+y)),stars=wishes(rows).filter(w=>!w.done).length;
+        const sky=clock(latest(rows,"clock",false)),fresh=n=>n+" new for you";
+        const line={Today:a+b?(a+b).toLocaleString("en-US")+" steps today":"",Memories:kept?kept+(kept===1?" memory":" memories"):"",
+            Games:"Me "+Math.min(3,counts[0])+"/3 · You "+Math.min(3,counts[1])+"/3","Our tree":t.me?t.you?"Both watered it ♥":"Waiting for you":t.you?"Your turn today":"",
+            "Two skies":sky?"It’s "+sky.time+" there":"","Our trip":way.next?way.at||way.km?"Next: "+way.next.name:"":"The whole way ♥","Wish jar":stars?stars+(stars===1?" wish":" wishes"):""};
+        for(const group of SECTIONS){
+            const cards=el(table,"div",null,"tg-cards");cards.style.setProperty("--n",group.length);
+            for(const [name,picture,about] of group){
+                const card=el(cards,"button",null,"tg-card");card.type="button";card.dataset.go=name;
+                art(card,"pinza","tg-clip");
+                art(card,picture,"tg-art");
+                el(card,"b",name);
+                const n=this.unread(name);
+                el(card,"small",n?fresh(n):line[name]||about);
+                if(n)el(card,"span",n>9?"9+":n,"tg-count");
+                card.onclick=()=>name==="Our months"?this.api.months():this.go(name);
+            }
+        }
+        if(sky){
+            const tag=lake.querySelector(".tg-pet.you .tg-name");
+            tag.textContent="You · "+sky.time;
+            if(sky.asleep)el(lake.querySelector(".tg-pet.you"),"span","z Z z","tg-zzz");
         }
     }
     async sendHeart(thread){
@@ -294,9 +321,12 @@ export class Together {
         const card=el(body,"article",null,"tg-paper");
         el(card,"h3","Automatic sharing");
         el(card,"p","Only future updates. Photos, diary entries and answers always need a tap.");
-        for(const [type,label] of Object.entries({steps:"Daily step totals",look:"Outfit changes",records:"Best scores after play",round:"Game and date for weekly goals"})){
+        for(const [type,label] of Object.entries({steps:"Daily step totals",look:"Outfit changes",records:"Best scores after play",round:"Game and date for weekly goals",clock:"My local time (time zone only)"})){
             const on=!!s.prefs[type];
-            const b=this.button(card,"",()=>this.link.prefs({[type]:!on}),"tg-switch");
+            const b=this.button(card,"",async()=>{
+                await this.link.prefs({[type]:!on});
+                if(type==="clock")await this.post("clock",{tz:on?"":Intl.DateTimeFormat().resolvedOptions().timeZone});
+            },"tg-switch");
             b.setAttribute("role","switch");b.setAttribute("aria-checked",on);
             el(b,"span",label);
             el(el(b,"span",null,"aj-llave"+(on?" on":"")),"i");
@@ -304,10 +334,11 @@ export class Together {
         const safe=el(body,"article",null,"tg-paper");
         el(safe,"h3","Your mailbox");
         el(safe,"p","Mail is encrypted on these devices. The server sees timing, sizes and pairing metadata. Anyone with access to an unlocked phone may read mail. Keep both devices safe. Backups do not restore this mailbox.");
-        el(safe,"p","Unlink deletes both partners’ shared mailbox on the server when online. The other phone clears on its next sync. Copies already saved elsewhere remain. Your individual games stay intact.");
+        el(safe,"p","Unlink deletes both partners’ shared mailbox on the server when online. The other phone clears on its next sync. Copies already saved elsewhere remain. Your individual games stay intact, and coins inside anything still unopened come back to whoever sent them.");
         this.button(safe,this.confirm?"Delete shared mailbox for both":"Unlink phones",async()=>{
             if(!this.confirm){this.confirm=true;return}
-            await this.link.leave();this.confirm=false;await this.sync();
+            await this.link.sync().catch(()=>{});
+            await this.link.leave();this.confirm=false;this.api.book(this.link.book);await this.sync();
         },"tg-b "+(this.confirm?"main":"quiet"));
         if(this.confirm)this.button(safe,"Keep paired",()=>{this.confirm=false},"tg-b");
     }
@@ -391,17 +422,19 @@ export class Together {
         const bar=el(body,"div",null,"tg-month tg-paper");
         const options=el(bar,"select");options.setAttribute("aria-label","Month");
         for(const month of new Set([day.slice(0,7),...rows.map(x=>x.data.day.slice(0,7)).sort().reverse()])){
-            el(options,"option",MONTHS[Number(month.slice(5))-1]+" "+month.slice(0,4)).value=month;
+            el(options,"option",monthName(month)).value=month;
         }
         options.value=this.month||day.slice(0,7);
         if(!options.value)options.value=day.slice(0,7);
         options.onchange=()=>{this.month=options.value;this.render()};
         const month=rows.filter(x=>x.data.day.startsWith(options.value)),[a,b]=steps(month);
         const count=t=>month.filter(x=>x.data.type===t).length;
-        for(const [n,what] of [[a+b,"steps"],[count("photo"),"photos"],[count("answer"),"answers"]]){
+        for(const [n,what] of [[a+b,"steps"],[count("photo"),"photos"],[count("answer"),"answers"],[count("drawing"),"drawings"]]){
             const c=el(bar,"span");el(c,"b",n.toLocaleString("en-US"));el(c,"small",what);
         }
-        this.list(el(body,"div",null,"tg-wall"),month.filter(x=>["answer","memory","photo","letter","capsule"].includes(x.data.type)),"wall","This page is waiting for your first memory ♥");
+        const read=x=>x.data.type!=="openwhen"||(x.mine?this.link.opened(x.id):!!this.link.book["r"+x.id]);
+        const book=el(bar,"button","Our month’s book","tg-b main");book.type="button";book.onclick=()=>this.api.months(options.value);
+        this.list(el(body,"div",null,"tg-wall"),month.filter(x=>["answer","memory","photo","letter","capsule","drawing","wishdone","openwhen"].includes(x.data.type)&&read(x)),"wall","This page is waiting for your first memory ♥");
     }
     games(body,day,rows){
         const {goal,counts}=challenge(rows,day),done=counts.every(n=>n>=3);
@@ -431,7 +464,9 @@ export class Together {
     }
     list(body,rows,kind,empty){
         if(!rows.length&&empty)el(body,"p",empty,"tg-paper tg-empty");
-        for(const {id,seq,data:d,mine} of rows.slice().reverse()){
+        for(const row of rows.slice().reverse()){
+            const {id,seq,data:d,mine}=row;
+            if(d.type==="drawing"){this.postcard(body,row,false);continue}
             const card=el(body,"article",null,"tg-item "+d.type+(mine?" mine":""));
             el(card,"small",(mine?"Me":"You")+" · "+nice(d.day)+" · "+NAMES[d.type]);
             if(d.type==="heart")art(card,"corazon","tg-bigheart");
@@ -454,3 +489,4 @@ export class Together {
         }
     }
 }
+Object.assign(Together.prototype,pages);
