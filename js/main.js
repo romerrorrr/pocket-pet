@@ -4506,8 +4506,10 @@ function renderConsulta() {
         });
     }
     for (const b of screenEl.querySelectorAll(".cuaderno-pestanas [data-pestana]")) {
+        // Our months opened from Together: it is still Together's tab.
+        if (mesesDeTogether) b.classList.toggle("activa", b.dataset.pestana === "together");
         b.addEventListener("click", () => {
-            if (b.dataset.pestana === controller.consultaActual) return;
+            if (mesesDeTogether) resetSubvistas(); else if (b.dataset.pestana === controller.consultaActual) return;
             Sonido.sonar("tocar");
             controller.abrirConsulta(b.dataset.pestana);
             renderConsulta();

@@ -85,11 +85,11 @@ export function fill(pixels, i, color) {
 export const WHEN = [
     ["miss", "you miss me", "Open it any time you need to."],
     ["hard", "you had a hard day", "For the end of a day like that."],
-    ["sleep", "you can’t sleep", "It opens from 10 pm to 5 am."],
+    ["proud", "you did something great", "Celebrate first. Then open it."],
     ["rain", "it’s raining", "It opens when it rains where you are."],
     ["smile", "you need to smile", "Open it any time you need to."],
-    ["proud", "you did something great", "Celebrate first. Then open it."],
-    ["date", "it’s a special day", "It stays locked until that date."]
+    ["date", "it’s a special day", "It stays locked until that date."],
+    ["sleep", "you can’t sleep", "It opens from 10 pm to 5 am."]
 ];
 export const canOpen = (when, { hour, rain }) => when === "sleep" ? hour >= 22 || hour < 5 : when === "rain" ? !!rain : true;
 

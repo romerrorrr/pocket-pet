@@ -227,7 +227,7 @@ export const pages = {
             choices(card, "tg-papers", L.WRAPS, form.wrap, (q, id) => q.classList.add(id), id => { form.wrap = id; b.remove(); b = this.box(pack, id, true); this.api.sound("hoja") });
             const text = field(card, "A note on the ribbon…", false, 160);
             const dates = this.api.dates().filter(f => f.days > 0 && f.days <= 365).slice(0, 2);
-            const when = el(card, "div", null, "tg-when"), date = dateField(when), chips = choices(when, "tg-chips", [["now", "Now"], ...dates.map(f => [f.day, f.name + " · " + nice(f.day)]), ["date", "Another day"]], "now", (q, id, label) => q.textContent = label, id => {
+            const when = el(card, "div", null, "tg-when"), date = dateField(when), chips = choices(when, "tg-chips", [["now", "Now"], ...dates.map(f => [f.day, f.name[0].toUpperCase() + f.name.slice(1) + " · " + nice(f.day)]), ["date", "Another day"]], "now", (q, id, label) => q.textContent = label, id => {
                 form.when = id; date.hidden = id !== "date"; tell();
             });
             when.append(date); date.hidden = true; date.onchange = tell;
@@ -381,7 +381,7 @@ export const pages = {
         el(card, "p", t.next ? `It grows when you both water it on the same day. ${t.next - t.both} more ${t.next - t.both === 1 ? "day" : "days"} to its next size.` : "It’s fully grown. It still loves a little water from both of you.");
         if (t.next) { const line = el(card, "div", null, "tg-line tg-grow"); art(line, "gota"); el(line, "i", null, "you").style.setProperty("--n", Math.round(t.both / t.next * 100) + "%"); el(line, "span", t.both + "/" + t.next) }
         const who = el(card, "div", null, "tg-both");
-        for (const [n, ok] of [["Me", t.me], ["You", t.you]]) { const s = el(who, "span", null, ok ? "ok" : ""); art(s, ok ? "corazon" : "corazon_gris"); el(s, "b", n); el(s, "small", ok ? "watered today" : "not yet today") }
+        for (const [n, ok] of [["Me", t.me], ["You", t.you]]) { const s = el(who, "span", null, ok ? "ok" : ""); art(s, ok ? "corazon" : "corazon_gris"); el(s, "b", n); el(s, "small", ok ? "watered it" : "not yet") }
         if (!t.me) this.button(card, "Water our tree", async () => {
             await this.post("water"); scene.classList.add("wet"); this.api.sound("verter");
             for (let i = 0; i < 8; i++) { const d = art(scene, "gota", "tg-drop"); d.style.animationDelay = 350 + i * 130 + "ms"; d.style.setProperty("--x", i * 7 % 26 + "px") }
@@ -395,7 +395,7 @@ export const pages = {
     // ------------------------------------------------------------ our trip
     trip(body, day, rows) {
         const [a, b] = this.stepsOf(rows), t = L.trip(a + b), here = L.TRIP[t.at], land = here.land, K = { cn: [95, 42, 5.6, 5], co: [-80, 12.8, 12.4, 12] }[land];
-        const place = q => [Math.round((q.lon - K[0]) * K[2]), Math.round((K[1] - q.lat) * K[3])], map = el(body, "article", null, "tg-paper tg-map"), box = el(map, "div");
+        const place = q => [Math.round((q.lon - K[0]) * K[2]), Math.round((K[1] - q.lat) * K[3])], map = el(body, "article", null, "tg-paper tg-map"), box = el(el(map, "div"), "div");
         art(box, "mapa_" + land); const c = canvas(box, 170, 120), g = c.getContext("2d");
         const px = (x, y, w, h, q) => { g.fillStyle = q; g.fillRect(Math.round(x), Math.round(y), w, h) };
         // The country's stretch of the route: walked in red, the rest in dots.
@@ -406,7 +406,9 @@ export const pages = {
         }
         for (let i = i0; i <= i1; i++) { const [x, y] = place(L.TRIP[i]); px(x - 2, y - 2, 5, 5, "#2a1418"); px(x - 1, y - 1, 3, 3, i <= t.at ? "#ffd45c" : "#fff6e2") }
         const next = t.next && t.next.land === land ? place(t.next) : place(here), at = place(here), k = t.leg ? t.done / t.leg : 0;
-        const pin = el(box, "span", null, "tg-pin2"); art(pin, "corazon"); pin.style.left = (at[0] + (next[0] - at[0]) * k) / 170 * 100 + "%"; pin.style.top = (at[1] + (next[1] - at[1]) * k) / 120 * 100 + "%";
+        const pin = el(box, "span", null, "tg-pin2"); art(pin, "corazon"); const X = (at[0] + (next[0] - at[0]) * k) * 2, Y = (at[1] + (next[1] - at[1]) * k) * 2; pin.style.left = X + "px"; pin.style.top = Y + "px";
+        // Always at twice its size, with the heart in sight: the map moves instead of shrinking.
+        box.style.left = `clamp(100% - 340px, 50% - ${X}px, 0px)`; box.style.top = `clamp(100% - 240px, 50% - ${Y - 16}px, 0px)`;
         const card = el(body, "article", null, "tg-paper tg-road"); heading(card, t.next ? here.name + " → " + t.next.name : "We made it to " + here.name + " ♥");
         el(card, "div", Math.floor(t.km).toLocaleString("en-US") + " km", "tg-big"); el(card, "small", "walked together, with every step you shared");
         if (t.next) {

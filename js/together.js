@@ -241,7 +241,7 @@ export class Together {
         const day=claveDelDiaLogico(),rows=this.rows,today=rows.filter(x=>x.data.day===day);
         const [a,b]=steps(today),{counts}=challenge(rows,day),kept=rows.filter(x=>KEPT.includes(x.data.type)).length;
         const t=tree(rows,day),way=trip(steps(rows).reduce((x,y)=>x+y)),stars=wishes(rows).filter(w=>!w.done).length;
-        const sky=clock(latest(rows,"clock",false)),fresh=n=>n+" new for you";
+        const sky=clock(latest(rows,"clock",false)),fresh=n=>n+" new ♥";
         const line={Today:a+b?(a+b).toLocaleString("en-US")+" steps today":"",Memories:kept?kept+(kept===1?" memory":" memories"):"",
             Games:"Me "+Math.min(3,counts[0])+"/3 · You "+Math.min(3,counts[1])+"/3","Our tree":t.me?t.you?"Both watered it ♥":"Waiting for you":t.you?"Your turn today":"",
             "Two skies":sky?"It’s "+sky.time+" there":"","Our trip":way.next?way.at||way.km?"Next: "+way.next.name:"":"The whole way ♥","Wish jar":stars?stars+(stars===1?" wish":" wishes"):""};
