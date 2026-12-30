@@ -1,4 +1,4 @@
-const VERSION = "baozi-86b2d333a8";
+const VERSION = "baozi-7178504833";
 
 const HASHES = {
     "./assets/juegos/snack_tea.png": "f86eff796e3f",
@@ -181,7 +181,7 @@ const HASHES = {
     "./js/climaAfuera.js": "7acd1f30d101",
     "./js/lecciones.js": "bfe0b6c87cb9",
     "./js/guiones.js": "22915089d0ea",
-    "./css/lugares.css": "1d700885b1e0",
+    "./css/lugares.css": "dd773a0bf254",
     "./assets/encuentro/depto_vidrio.png": "8d6087eaa6b9",
     "./assets/encuentro/bote_vidrio.png": "f12438d2cd06",
     "./assets/encuentro/cabana_vidrio.png": "24c0a828c0e0",
@@ -1746,7 +1746,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "c53ee5dac73d",
+    "./css/style.css": "405f7d252549",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "dd201b0517bb",
@@ -1785,7 +1785,7 @@ const HASHES = {
     "./js/juego.js": "92074a64546a",
     "./js/juegoComun.js": "9132f57f41f6",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "813ee454988c",
+    "./js/main.js": "9e9dbc934259",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
@@ -1806,7 +1806,7 @@ const HASHES = {
     "./js/restaurante.js": "c098feff9352",
     "./js/sensores.js": "15eacf4f7fb2",
     "./js/sonido.js": "6f7dba1905ca",
-    "./js/storage.js": "03ee1d9fe71d",
+    "./js/storage.js": "b679eaa99542",
     "./js/tejo.js": "2995d304bd30",
     "./js/tele.js": "ae0d51aa5cd8",
     "./js/tele_canales.js": "4808183c56bd",
@@ -1815,7 +1815,7 @@ const HASHES = {
     "./js/ventana.js": "543fdb4a2ba0",
     "./js/ventana_cuartos_datos.js": "596afc0e697b",
     "./js/ventana_datos.js": "89085c0e0956",
-    "./js/visorMapa.js": "d43e983511db",
+    "./js/visorMapa.js": "5b163a477407",
     "./manifest.webmanifest": "a9c7ff9b8b0a",
     "./assets/cuarto2/ceramica_ventana.png": "0057f5311608",
     "./assets/cuarto2/ceramica_ventana_amanecer.png": "2fcada33a5ea",

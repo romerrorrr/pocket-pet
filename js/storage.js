@@ -21,6 +21,11 @@ let principalIlegible = false;
 
 let cargaFallida = false;
 
+// Lo último que no cupo en el teléfono: la copia de seguridad se arma con esto y no con lo viejo.
+let sinGuardar = null;
+
+export const progresoSinGuardar = () => sinGuardar !== null;
+
 const hoyLocal = () => {
     const d = new Date;
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -55,8 +60,10 @@ export function guardar(mascota, npcs, lugares, diario = null, cartasEntregadas 
         localStorage.setItem(CLAVE_GUARDADO, texto);
         principalIlegible = false;
         cargaFallida = false;
+        sinGuardar = null;
         return true;
     } catch (e) {
+        sinGuardar = datos;
         console.error("No se pudo guardar el progreso:", e);
         return false;
     }
@@ -204,7 +211,7 @@ function otrasClaves() {
 export function armarBackup({fotos: fotos = [], videos: videos = [], fotosDia: fotosDia = [], clips = []} = {}) {
     let crudo = null;
     try {
-        crudo = localStorage.getItem(CLAVE_GUARDADO);
+        crudo = sinGuardar ? JSON.stringify(sinGuardar) : localStorage.getItem(CLAVE_GUARDADO);
     } catch (e) {
         return null;
     }

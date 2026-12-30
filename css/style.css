@@ -3222,9 +3222,8 @@ html[data-momento="noche"] .pantalla-encuentro .npc-grande:not(.npc-sombra) { fi
   background: rgb(255, 236, 242);
   box-shadow: 0 0 0 2px var(--tinta), 3px 4px 0 1px rgba(0, 0, 0, 0.18);
   color: var(--tinta);
-  animation: latido-suave 2.4s steps(2) infinite;
 }
-.tarjeta-hoy.escrita { background: rgb(246, 244, 236); animation: none; }
+.tarjeta-hoy.escrita { background: rgb(246, 244, 236); }
 .tarjeta-hoy-lapiz { color: var(--rosa-oscuro); }
 .tarjeta-hoy-texto { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .tarjeta-hoy-titulo { font-family: var(--fuente-display); font-size: 9px; letter-spacing: 0.04em; }
@@ -5263,6 +5262,7 @@ button.nota-polaroid {
 .rest-esp { flex: 1; }
 .rest-fama { color: rgb(232, 168, 30); letter-spacing: 1px; font-size: 13px; font-family: var(--fuente-cuerpo); }
 .rest-card.papel { min-height: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; padding: 8px 10px; text-align: left; font-size: 14px; line-height: 1.25; }
+.rest-col > .rest-card.papel { box-shadow: 0 0 0 2px var(--tinta), 3px 3px 0 2px rgba(0, 0, 0, 0.25); }
 .rest-card small { font-size: 12px; opacity: 0.75; }
 .rest-comida { width: 40px; height: 40px; }
 
@@ -6468,7 +6468,7 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 
 .cabeza-diario.cabeza-v113 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: stretch; }
 .cabeza-v113 .tarjeta-hoy { min-width: 0; }
-.cabeza-v113 .tarjeta-hoy-frase { -webkit-line-clamp: 1; }
+.cabeza-v113 .tarjeta-hoy-frase { display: block; overflow: visible; }
 .tarjeta-hoy-racha { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-family: var(--fuente-cuerpo); font-weight: 600; font-size: 11px; color: var(--rosa-oscuro); white-space: nowrap; }
 .racha-puntos { display: inline-flex; gap: 3px; }
 .racha-puntos i { width: 8px; height: 8px; display: block; background: rgb(226, 210, 212); box-shadow: 0 0 0 1px rgba(22, 20, 22, 0.3); }

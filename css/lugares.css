@@ -252,12 +252,15 @@ button.aj-fila:active { transform: translateY(2px); }
 .pantalla-juego:has(.juego-dificultad) .pista-minijuego { z-index: 7; bottom: 14px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; max-width: 84%; padding: 5px 12px; color: var(--tinta); font-size: 13px; text-shadow: none; opacity: 1; animation: none; background: rgb(255, 250, 238); box-shadow: 0 0 0 2px var(--tinta); }
 .ritmo-canciones .boton, .ritmo-canciones .boton.boton-fantasma, .ritmo-sync .boton { color: var(--tinta); background: rgb(255, 250, 238); border: 0; box-shadow: 0 0 0 2px var(--tinta), 0 3px 0 2px rgba(0, 0, 0, .35); }
 .ritmo-canciones .boton:not(.boton-fantasma) { background: rgb(255, 196, 222); }
+/* El menú va a la derecha: Baozi pesca a la izquierda y se le tiene que ver la cara. */
+.pantalla-pesca .pesca-inicio { padding-left: 31%; }
 .pesca-inicio .juego-dificultad-titulo { padding: 8px 20px 7px; font-size: 14px; }
 @media (max-width: 700px) {
   .pesca-inicio { gap: 8px; }
+  .pd-tablero { min-width: 0; }
+  .pd-tablero span { white-space: normal; }
   .tarjeta-hoy-racha { font-size: 10px; }
-  .mapa-cabecera .colecciones { width: calc(100% - 200px); flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .mapa-cabecera .colecciones > * { flex: none; white-space: nowrap; }
+  .mapa-cabecera .colecciones > * { white-space: nowrap; }
   .tienda-barra .billetera { padding-inline: 5px 7px; font-size: 9px; gap: 4px; }
   .tienda-barra .tabs-tienda { gap: 0; } .tienda-barra .tab-tienda { min-width: 38px; padding-inline: 1px; }
 }
