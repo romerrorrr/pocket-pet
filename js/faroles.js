@@ -1,7 +1,7 @@
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques, htmlDificultad, cablearDificultad, leerDificultadDe, leerRecordDe, guardarRecordDe, lienzoPixel, imagen, lista } from "./juegoComun.js";
 
 const ORIGINAL = "baozi_record_faroles";
-const CLAVE = ORIGINAL + "_festival";
+const CLAVE = ORIGINAL + "_lastlight";
 
 const ALTO = 160;
 
@@ -30,16 +30,31 @@ export const DESEOS = [ "“More walks by the lake.”", "“Dumplings every Sun
 
 const AGUA_Y = 64;
 
-// Only the newest tail can be cut. Launched lights remain safe and count
-// towards the original goals. Arcade points never drive coins or pet stats.
+// Adjacent lights travel in bundles. Every bundle can still be cut.
+// Its actual count feeds the notebook, its current value feeds the scoreboard.
 const TAIL = 36;
 const WINDOW = 3200;
 const POWERS = ["magnet", "ice", "double"];
-const LABELS = {magnet:"Magnet", ice:"Frozen boats", double:"Double points"};
+const LABELS = {magnet:"Magnet", ice:"Frozen boats", double:"Double red"};
 const TINT = {magnet:"#f69bd8", ice:"#8becff", double:"#9ff1ad"};
 export class Festival {
     points = 0;
-    safe = 0;
+    lights = 0;
+    peak = 0;
+    recount(line) {
+        this.points = 0;
+        this.lights = 0;
+        for(const light of line) {
+            this.points += light.value;
+            this.lights += light.count;
+        }
+        this.peak=Math.max(this.peak,this.points);
+    }
+    cut(line,index) {
+        const lost=line.splice(index);
+        this.recount(line);
+        return lost;
+    }
     chain = 0;
     combo = 1;
     best = 1;
@@ -60,29 +75,40 @@ export class Festival {
         this.combo = 2 ** Math.min(5, Math.floor(this.chain / 3));
         this.best = Math.max(this.best, this.combo);
         if(f.power) this.ends[f.power] = now + 5000;
-        const tier = f.oro ? Math.min(3, f.tier || 0) : 0;
+
         if(f.oro && f.vuelto && now >= this.ends.fever && ++this.rescues === 3) {
             this.rescues = 0;
             this.fevers++;
             this.ends.fever = now + 7000;
         }
         const bonus = (now < this.ends.double ? 2 : 1) * (now < this.ends.fever ? 2 : 1);
-        const gain = (f.oro ? 9 * 3 ** tier : 3) * this.combo * bonus;
-        this.points += gain;
-        return gain;
+        // Streaks and power-ups boost new red lanterns. Repeated rescues
+        // only multiply gold, never the combo or a previous power-up.
+        const count=f.count ?? 1;
+        const value=f.value ?? (f.oro ? 1 : this.combo*bonus);
+        return {count,value,oro:f.oro,gain:value*(f.oro?3:1)};
     }
-    append(fila, f, head) {
-        const tail = fila.at(-1) || head;
-        const count = f.oro ? 3 : 1;
-        for(let i=0;i<count;i++) {
-            fila.push({x:tail.x, y:tail.y, oro:f.oro, tier:f.oro ? Math.min(3,(f.tier||0)+1) : 0});
+    append(line, bundle, head) {
+        const tail=line.at(-1)||head;
+        const n=bundle.oro?3:1;
+        for(let i=0;i<n;i++) {
+            line.push({x:tail.x,y:tail.y,oro:bundle.oro,count:bundle.count,value:bundle.value});
         }
-        if(fila.length > TAIL) {
-            const sent = fila.splice(0, fila.length-TAIL);
-            this.safe += sent.length;
-            return sent;
+        while(line.length>TAIL) {
+            // Merge nearby peers of the same colour without banking any value.
+            let a=0,b=1,min=Infinity;
+            for(let i=0;i<line.length-1;i++){
+                let j=i+1;
+                while(j<line.length && line[j].oro!==line[i].oro)j++;
+                if(j===line.length)continue;
+                const cost=(line[i].count+line[j].count)*(j-i);
+                if(cost<min){min=cost;a=i;b=j}
+            }
+            line[a].count+=line[b].count;
+            line[a].value+=line[b].value;
+            line.splice(b,1);
         }
-        return [];
+        this.recount(line);
     }
 }
 
@@ -96,10 +122,10 @@ export function dondeCorta(fila, bote) {
 
 const HTML_COMO = `
   <div class="far-como">
-    <div><b>1</b><span class="far-ico yo">♥</span>Drag to collect lights. Keep moving to build a ×32 combo.</div>
-    <div><b>2</b><span class="far-ico oro">★ ×3</span>Boats cut the line. Each gold you rescue triples again!</div>
-    <div class="far-truco"><b>3</b><span class="far-ico oro">FEVER</span>Rescue 3 gold for 7 seconds of fireworks and double points.</div>
-    <div><b>4</b><span class="far-ico bote">U * ×2</span>Magnet, frozen boats or double points for 5 seconds.</div>
+    <div><b>1</b><span class="far-ico yo">♥</span>Drag to collect. Only the lights you hold at 0 count.</div>
+    <div><b>2</b><span class="far-ico oro">★ ×3</span>Boats cut your line. Rescue gold for ×3. The crown marks the biggest prize.</div>
+    <div class="far-truco"><b>3</b><span class="far-ico oro">FEVER</span>Rescue 3 gold for fireworks and double red points.</div>
+    <div><b>4</b><span class="far-ico bote">U * ×2</span>Powers last 5s. Combos boost new red lights.</div>
   </div>`;
 
 export function iniciarFaroles(contenedor, opts) {
@@ -141,7 +167,7 @@ export function iniciarFaroles(contenedor, opts) {
         proximo: 0,
         nextPower: 4500,
         powerIndex: Math.floor(Math.random()*3),
-        rising: [],
+
         lastSound: -1000,
         vivo: true,
         raf: 0,
@@ -255,7 +281,9 @@ export function iniciarFaroles(contenedor, opts) {
         }
     }
     function cortar(i) {
-        const sueltan = st.fila.splice(i);
+        const previous=game.points;
+        const sueltan = game.cut(st.fila,i);
+        const loss=(previous-game.points).toLocaleString("en-US");
         for (const [k, f] of sueltan.entries()) st.sueltos.push({
             x: f.x,
             y: f.y,
@@ -263,31 +291,35 @@ export function iniciarFaroles(contenedor, opts) {
             vy: (Math.random() - .5) * 16,
             fase: Math.random() * 6.28,
             oro: f.oro,
-            tier: f.tier,
+            value:f.value, count:f.count,
             life: 7,
-            recien: .65,
+            recien: 1,
             vuelto: f.oro
         });
         // Keep the latest rescues reachable even after repeated collisions.
         while(st.sueltos.length>48) {
-            const index=st.sueltos.findIndex(f=>!f.power);
+            let index=-1;
+            for(let j=0;j<st.sueltos.length;j++){
+                const q=st.sueltos[j];
+                if(!q.power && (index<0 || (q.value||1)<(st.sueltos[index].value||1)))index=j;
+            }
             st.sueltos.splice(index,1);
         }
         const oros = sueltan.filter(f => f.oro).length;
-        st.yo.escudo = 1.2;
+        st.yo.escudo = 1.6;
         if (oros) {
             st.fiebres += 1;
             st.fiebre = pausa.ahora();
             sonar("hallazgo");
             vibrar([ 20, 30, 20, 30, 40 ]);
-            if(pausa.ahora()>=game.ends.fever) aviso(`${oros} gold loose · rescue for ×3!`, 1250);
+            aviso(`−${loss} · Rescue gold ×3!`, 1100);
             const el = $("far-aviso");
             if (el) el.classList.add("oro");
             return;
         }
         sonar("no");
         vibrar([ 30, 40, 30 ]);
-        aviso(sueltan.length === 1 ? "A boat! One lantern floated away" : `A boat! ${sueltan.length} lanterns floated away`);
+        aviso(`−${loss} · Bring them back!`, 950);
     }
     function farol(x, y, t, {oro: oro = false, apagado: apagado = false, grande: grande = false} = {}) {
         const s = grande ? 1.3 : 1;
@@ -346,6 +378,7 @@ export function iniciarFaroles(contenedor, opts) {
     function hud(now) {
         const fever=game.ends.fever>now;
         label($("far-puntos"),game.points.toLocaleString("en-US"));
+        $("far-puntos").style.fontSize=game.points>=10000000?"9px":"";
         const chip=$("far-oro");
         chip.classList.remove("oculto");
         label(chip,"×"+game.combo);
@@ -353,7 +386,7 @@ export function iniciarFaroles(contenedor, opts) {
         bar.style.transform=`scaleX(${Math.round(100*fraction)/100})`;
         meter.classList.toggle("hot",fever);
         label(meter.lastElementChild,fever ? "FESTIVAL FEVER · "+Math.ceil((game.ends.fever-now)/1000)+"s" :
-            `★ ${game.rescues}/3  ·  ${game.safe+st.fila.length} lights`);
+            `★ ${game.rescues}/3  ·  ${game.lights} lights`);
         label($("far-power"),POWERS.filter(k=>game.ends[k]>now).map(k=>LABELS[k]+" "+Math.ceil((game.ends[k]-now)/1000)+"s").join(" · "));
     }
     // Draw glyphs on the pixel grid rather than relying on the system emoji font.
@@ -382,7 +415,7 @@ export function iniciarFaroles(contenedor, opts) {
         const final=st.estado==="subiendo";
         if((!final && now>=game.ends.fever) || !game.points) return;
         const t=final ? now-st.tFin : now-game.ends.fever+7000;
-        const scale=final ? 1+[1000,10000,100000,1000000].filter(n=>game.points>=n).length : 3;
+        const scale=final ? 1+[100,1000,10000,70000].filter(n=>game.points>=n).length : 3;
         const glow=ctx.createLinearGradient(0,0,0,86);
         glow.addColorStop(0,"#33224a77");glow.addColorStop(.7,"#f381583e");glow.addColorStop(1,"#f3815800");
         ctx.fillStyle=glow;ctx.fillRect(0,0,L.W,86);
@@ -485,12 +518,11 @@ export function iniciarFaroles(contenedor, opts) {
                 if (!f.recien && Math.hypot(f.x - yo.x, f.y - yo.y) < 13) {
                     f.juntado = true;
                     const before = game.fevers;
-                    const gain = game.catchLight(f,ahora);
-                    for(const sent of game.append(st.fila,f,yo)) {
-                        if(st.rising.length<16) st.rising.push({...sent,life:1});
-                    }
+                    const bundle=game.catchLight(f,ahora);
+                    const gain=bundle.gain;
+                    game.append(st.fila,bundle,yo);
                     if(game.fevers>before) {
-                        aviso("Festival Fever! · Double points",1800);
+                        aviso("Festival Fever! · Double red",1800);
                         sonar("hallazgo");
                     } else if(f.power) aviso(LABELS[f.power]+" · 5s",1300);
                     if(!reduce && (f.oro || gain>=800) && ahora >= (st.nextPop || 0)) {
@@ -511,7 +543,7 @@ export function iniciarFaroles(contenedor, opts) {
                         grande: !!f.vuelto
                     });
                     st.juntados += 1;
-                    st.mejorFila = Math.max(st.mejorFila, game.safe+st.fila.length);
+                    st.mejorFila = Math.max(st.mejorFila, game.lights);
                     for (let k = 0; st.chispas.length<120 && k < (f.vuelto ? 12 : 6); k++) st.chispas.push({
                         x: f.x,
                         y: f.y - 6,
@@ -533,10 +565,14 @@ export function iniciarFaroles(contenedor, opts) {
                 if (b.x < -b.w) b.x = L.W + b.w;
                 if (b.x > L.W + b.w) b.x = -b.w;
             }
+            // A boat must clear the player before it can cut again.
+            for(const b of st.botes) if(Math.abs(b.x-yo.x)>b.w/2+5 || Math.abs(b.y-yo.y)>11) b.contact=false;
             if (yo.escudo <= 0 && ahora>=game.ends.ice) {
                 for (const b of st.botes) {
+                    if(b.contact)continue;
                     if (Math.abs(b.x - yo.x) < b.w / 2 + 2 && yo.y > b.y - 6 && yo.y < b.y + 9) {
-                        if (st.fila.length) cortar(Math.max(0, st.fila.length - 2)); else {
+                        b.contact=true;
+                        if (st.fila.length) cortar(0); else {
                             yo.escudo = 1.2;
                             sonar("no");
                             vibrar(30);
@@ -551,6 +587,12 @@ export function iniciarFaroles(contenedor, opts) {
                 }
             }
             hud(ahora);
+            if(resta<=5000){
+                el.style.background="#a93542";
+                el.style.color="#fff1b4";
+                label(meter.lastElementChild,"HOLD YOUR LINE · "+s);
+                $("far-deseo").classList.add("oculto");
+            }
 
         } else if (st.estado === "subiendo") {
             const k = (ahora - st.tFin) / 1e3;
@@ -561,13 +603,6 @@ export function iniciarFaroles(contenedor, opts) {
             });
         }
         sky(ahora);
-        for(const f of st.rising){
-            f.life-=dt;
-            f.y-=dt*62;
-            ctx.fillStyle="#ffd16a";
-            ctx.fillRect(Math.round(f.x),Math.round(f.y),3,4);
-        }
-        st.rising=st.rising.filter(f=>f.life>0);
         const tt = ahora;
         const cosas = [ ...st.botes.map(b => ({
             y: b.y + 4,
@@ -628,6 +663,14 @@ export function iniciarFaroles(contenedor, opts) {
             ctx.fillStyle = `rgba(255,240,170,${(.5 + .4 * Math.sin(tt / 130 + q.fase)).toFixed(2)})`;
             for (const [dx, dy] of [ [ 0, -1 ], [ 0, 1 ], [ -1, 0 ], [ 1, 0 ] ]) ctx.fillRect(Math.round(x + dx * r) - (dx ? 1 : 0), Math.round(y + dy * r) - (dy ? 1 : 0), dx ? 3 : 1, dy ? 3 : 1);
         }
+        // Mark the most valuable loose bundle with a small pixel crown.
+        const prize=st.sueltos.reduce((a,f)=>f.oro && f.value>(a?.value??8)?f:a,null);
+        if(prize){
+            const x=Math.round(prize.x),y=Math.round(prize.y)-21;
+            ctx.fillStyle="#4e2736";ctx.fillRect(x-5,y-1,11,7);
+            ctx.fillStyle="#ffe68c";ctx.fillRect(x-4,y+2,9,3);
+            for(const dx of [-4,0,4])ctx.fillRect(x+dx,y,1,3);
+        }
         for (const c of st.cayendo) {
             c.y -= dt * 16;
             c.vida -= dt * 1.1;
@@ -653,7 +696,9 @@ export function iniciarFaroles(contenedor, opts) {
     function terminar(apurado = false) {
         if (!st.vivo || st.estado === "fin" || st.estado === "subiendo") return;
         const puntos = game.points;
-        const faroles = game.safe+st.fila.length;
+        const faroles = game.lights;
+        if(apurado && pausa.ahora()-st.t0<DURACION_MS){alSalir();return}
+        hud(pausa.ahora());
         const record = leerRecordFaroles(dif);
         const nuevoRecord = puntos > record;
         if (nuevoRecord) guardarRecordDe(CLAVE, dif, puntos);
@@ -664,20 +709,20 @@ export function iniciarFaroles(contenedor, opts) {
         meter.hidden=true;
         $("far-deseo").classList.add("oculto");
         $("far-power").textContent="";
-        if (puntos && !apurado) aviso(`${faroles} lights · best combo ×${game.best}`, 2700);
+        if (puntos) aviso(`${faroles} lights · best combo ×${game.best}`, 2700);
         setTimeout(() => {
             if (!st.vivo) return;
             st.estado = "fin";
             alTerminar({
                 puntos: puntos,
-                faroles, combo:game.best, festivales:game.fevers,
+                faroles, pico:game.peak, combo:game.best, festivales:game.fevers,
                 mejorFila: st.mejorFila,
                 fiebres: st.fiebres,
                 record: Math.max(record, puntos),
                 nuevoRecord: nuevoRecord,
                 dificultad: dif
             });
-        }, apurado || !puntos ? 300 : 3100);
+        }, !puntos ? 300 : 3100);
     }
     return {
         destruir() {
@@ -688,7 +733,7 @@ export function iniciarFaroles(contenedor, opts) {
         terminar: terminar,
         _estado: () => ({
             estado: st.estado,
-            puntos: game.points, combo:game.combo, festivales:game.fevers, seguros:game.safe,
+            puntos: game.points, combo:game.combo, festivales:game.fevers, pico:game.peak,
             fila: st.fila.length,
             juntados: st.juntados,
             oros: st.fila.filter(q => q.oro).length,
@@ -699,8 +744,9 @@ export function iniciarFaroles(contenedor, opts) {
             st.fila.push({
                 x: st.yo.x,
                 y: st.yo.y,
-                oro: true
+                oro: true, count:1, value:1
             });
+            game.recount(st.fila);
         },
         _irAlMasCercano() {
             const f = st.sueltos.find(x => !x.recien);

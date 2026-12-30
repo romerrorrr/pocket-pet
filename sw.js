@@ -1,4 +1,4 @@
-const VERSION = "baozi-53b98cc637";
+const VERSION = "baozi-ed396991a4";
 
 const HASHES = {
     "./assets/juegos/snack_tea.png": "f86eff796e3f",
@@ -1771,7 +1771,7 @@ const HASHES = {
     "./js/escena_cuarto_datos.js": "6a41e2946cef",
     "./js/escena_datos.js": "7d2cbd64c853",
     "./js/estiloDiario.js": "d4591d9ed918",
-    "./js/faroles.js": "84f451e551b1",
+    "./js/faroles.js": "97da273df96b",
     "./js/fechas.js": "ce2c76de4421",
     "./js/fiestas.js": "8ea72b7f8ae8",
     "./js/final.js": "3a1c9872d684",
@@ -1783,7 +1783,7 @@ const HASHES = {
     "./js/juego.js": "92074a64546a",
     "./js/juegoComun.js": "d47a0fbfdb67",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "993b26cf15b5",
+    "./js/main.js": "e16abf1d428c",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",

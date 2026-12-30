@@ -56,31 +56,43 @@ for(let i=1;i<=15;i++){
 }
 festival.tick(4700);
 assert.equal(festival.combo,1);
-const gold={oro:true};
-festival.append(line,gold,head);
-assert.equal(line.length,3);
-const cut=line.splice(0);
-for(const light of cut){
-    festival.catchLight({...light,vuelto:true},5000);
-    festival.append(line,light,head);
+function collect(f,t){
+    const bundle=festival.catchLight(f,t);
+    festival.append(line,bundle,head);
+    return bundle.gain;
 }
-assert.equal(line.length,9);
+collect({oro:true},5000);
+assert.equal(festival.points,3);
+const cut=festival.cut(line,0);
+assert.equal(festival.points,0);
+for(const light of cut) collect({...light,vuelto:true},5000);
+assert.equal(festival.points,9);
 assert.equal(festival.fevers,1);
 assert.equal(festival.ends.fever,12000);
-assert.equal(festival.catchLight({power:"double"},5100),3*2*2*2);
+const red=collect({power:"double"},5100);
+assert.equal(red,2*2*2);
 assert.equal(festival.ends.double,10100);
+const [loose]=festival.cut(line,9);
+assert.equal(collect(loose,5200),red);
 for(const power of ["magnet","ice"]){
-    festival.catchLight({power},5500);
+    collect({power},5500);
     assert.equal(festival.ends[power],10500);
 }
-for(let i=0;i<1000;i++){
-    const recovered={oro:true,tier:3,vuelto:true};
-    festival.catchLight(recovered,6000+i*10);
-    festival.append(line,recovered,head);
+festival.cut(line,0);
+collect({oro:true},13000);
+for(let i=0;i<10;i++){
+    const dropped=festival.cut(line,0);
+    assert.equal(festival.points,0);
+    for(const f of dropped)collect({...f,vuelto:true},15000+i*2000);
+    assert.equal(festival.points,3**(i+2));
+    assert.equal(festival.lights,festival.points);
     assert.ok(line.length<=36);
 }
-assert.equal(festival.safe+line.length,3009);
-assert.ok(festival.points>1000000);
+const peak=festival.points;
+const last=festival.cut(line,5);
+assert.equal(festival.points,peak-last.reduce((n,f)=>n+f.value,0));
+assert.equal(festival.peak,peak);
+assert.ok(festival.points<peak);
 assert.equal(festival.combo,32);
 const payLights=(faroles,puntos)=>new Tienda().ganarPorJuego("faroles",{faroles,puntos}).monedas;
 assert.equal(payLights(10,festival.points),5);
