@@ -16,7 +16,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 
 
 def huella(f):
-    return hashlib.sha256((RAIZ / f).read_bytes()).hexdigest()[:12]
+    return hashlib.sha256((RAIZ / ("index.html" if f == "./" else f)).read_bytes()).hexdigest()[:12]
 
 
 def git(*args):
@@ -52,8 +52,23 @@ def _del_cuarto(id):
     return ["./" + f for f in todos if f in exactos or f.startswith(prefijos)]
 
 
+def precargar_modulos():
+    """Anota en index.html todos los módulos: el navegador los pide juntos y no uno detrás de otro."""
+    lista = ["main.js", "libroColeccion.js"]
+    for f in lista:
+        js = (RAIZ / "js" / f).read_text()
+        for g in re.findall(r'^(?:import|export|\})[^;"\']*["\']\./(\w+\.js)["\']', js, re.M):
+            if g not in lista:
+                lista.append(g)
+    enlaces = "".join(f'    <link rel="modulepreload" href="js/{f}" />\n' for f in lista)
+    html = (RAIZ / "index.html").read_text()
+    html = re.sub(r"(<!-- modulos:.*?-->\n).*?( *<!-- fin modulos -->)", lambda m: m[1] + enlaces + m[2], html, flags=re.S)
+    (RAIZ / "index.html").write_text(html)
+
+
+precargar_modulos()
 s = (RAIZ / "sw.js").read_text()
-hashes = dict(re.findall(r'"(\./[^"]+)": "([0-9a-f]{12})"', s))
+hashes = dict(re.findall(r'"(\./[^"]*)": "([0-9a-f]{12})"', s))
 cambiados = 0
 for f, viejo in hashes.items():
     nuevo = huella(f)

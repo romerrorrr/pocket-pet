@@ -25,6 +25,16 @@ for(const entry of ["./js/exportarFotos.js","./js/zipFotos.js"])assert.ok(SHELL.
 let activation;
 handlers.activate({waitUntil:p=>activation=p});
 await activation;
+// La activación no espera el borrado; el borrado llega después y respeta una versión en camino.
+assert.deepEqual(deleted,[]);
+const limpiar=async()=>{let t;handlers.message({data:{tipo:"limpiar_viejos"},waitUntil:p=>t=p});await t;};
+for(const etapa of ["installing","waiting"]){
+    ctx.self.registration[etapa]={};
+    await limpiar();
+    assert.deepEqual(deleted,[],etapa);
+    ctx.self.registration[etapa]=null;
+}
+await limpiar();
 assert.deepEqual(deleted,["baozi-before"]);
 let responded=false;
 handlers.fetch({request:{method:"GET",url:"https://example.test/unrelated/app.js",destination:"script"},respondWith:()=>{responded=true;}});
@@ -39,5 +49,8 @@ console.log("PASS: cached shell hashes, module completeness, activation isolatio
     for (const f of usados) for (const [ , g ] of readFileSync(new URL(`../js/${f}`, import.meta.url), "utf8").matchAll(/["']\.\/([\w]+\.js)["']/g)) usados.add(g);
     const faltan = [ ...usados ].filter(f => !(shell.includes(`"./js/${f}"`) && sw.includes(`"./js/${f}": "`)));
     if (usados.size < 50) throw new Error("No se leyeron los módulos");
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    const sinPrecarga = [ ...usados ].filter(f => !html.includes(`rel="modulepreload" href="js/${f}"`));
+    if (sinPrecarga.length) throw new Error(`Corre actualizar_sw.py; faltan en index.html: ${sinPrecarga.join(", ")}`);
     if (faltan.length) throw new Error(`Faltan en sw.js: ${faltan.join(", ")}`);
 }

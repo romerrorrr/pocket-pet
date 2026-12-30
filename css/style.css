@@ -361,6 +361,34 @@ img { -webkit-user-drag: none; }
 
 #screen.sin-margen { padding: 0; }
 
+/* Mientras la app carga, #screen está vacío. Sale solo si tarda, y se va con el primer dibujo. */
+#screen:empty {
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+#screen:empty::before {
+  content: "";
+  width: 74px;
+  height: 76px;
+  /* assets/juegos/pegatina_torre.png, incrustada: tiene que verse antes de que baje nada más */
+  background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACUAAAAmCAYAAABDClKtAAABTElEQVR42mNkIAKs7Mr5jy4WXjaFkRI5fICFGAeFFXdhk/rPwMDAQI4cMQ7D66D/f79RHWMLQbIc9OvbGzhGt4QcOZIdhs9B6BaQK4fPYYyE0tDvn98YqA1Y2bng7FW9ZRiJnxGfg4KttRhoBdYevYbTYThzX7C1FkNVmgXNHBVsrYXiMKKLhCePXjAMBMDrKAsXBwYGBgaGd88eMAhJKVCVvWjHApz2MjEMQjDqKKqkqRN7DiA41x5Qn00opPBUvHQHjPQuNLEVnugFKAu9C00YOLswiaFt1gmsBSjLYCo08TqKloUmMQXoaDk1/ApPmheaBArQQRlSjNhKcnoUnvgKUBZsBSc9Ck98BSjLYCs4sTqKXgUnjI2tAB0tp4ZX4UnXghNHITr4Q2rt0Wt0KzhxFaA0H4eieMxqIB2G7iBGQmOb9AAUDTfSCwAAlF4GssRmiG4AAAAASUVORK5CYII=") center / 74px 76px no-repeat;
+  image-rendering: pixelated;
+  animation: carga-aparece 1ms 350ms both, carga-salta 900ms 350ms steps(1) infinite;
+}
+#screen:empty::after {
+  content: "Steaming up...";
+  color: var(--crema);
+  font: 10px/1.4 var(--fuente-display);
+  animation: carga-aparece 1ms 350ms both;
+}
+@keyframes carga-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes carga-salta {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+  75% { transform: translateY(-4px); }
+}
+
 .marco-manito.pantalla-completa { padding: 0; }
 
 .marco-manito.pantalla-completa #app {
