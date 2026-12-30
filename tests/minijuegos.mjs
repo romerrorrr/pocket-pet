@@ -45,6 +45,20 @@ assert.equal(saved.best.snack.markets,4);
 assert.equal(saved.earned,book.earned);
 assert.equal(total,57);
 for(const tab of ["games","cup","album"])assert.ok(!saved.html(tab,s=>s,pezPorId,{},RIVALES,day).includes("undefined"));
+// Every page of the section: valid markup, drawings that exist and one stamp per goal.
+const {existsSync,readFileSync}=await import("node:fs");
+const hoja=readFileSync(new URL("../assets/juegos/sellos.png",import.meta.url));
+assert.deepEqual([hoja.readUInt32BE(16),hoja.readUInt32BE(20)],[310,217]);
+let metas=0;
+for(const tab of ["games","cup","album","pesca","torre","snack","faroles","tejo","rana","bar"]){
+    const html=saved.html(tab,s=>"assets/"+s,pezPorId,{},RIVALES,day);
+    assert.ok(!/undefined|NaN|--i:-1|--f:-1/.test(html),tab);
+    assert.ok(html.includes('id="btn-col-volver"'));
+    metas+=html.split('class="mj-meta').length-1;
+    for(const [,f] of html.matchAll(/(?:src|srcset)="([^" ]+)/g)) assert.ok(existsSync(new URL("../"+f,import.meta.url)),f);
+}
+assert.equal(metas,total);
+assert.ok(new CuadernoJuegos().html("album",s=>s,pezPorId,{},RIVALES,day).includes("mj-vacio"));
 const events=new Set(Array.from({length:100},(_,i)=>fishingEvent(String(i),"rio","noche",false)));
 assert.equal(events.size,3);
 console.log("PASS: fair payouts, legacy lantern scores, goals, cup, catch album and save roundtrip");

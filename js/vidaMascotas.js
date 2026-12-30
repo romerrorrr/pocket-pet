@@ -1,3 +1,5 @@
+import { GESTOS } from "./gestosMascota.js";
+
 // Local animation only. One shuffled round guarantees play, exploration and hiding.
 export const perfiles = {
     gato: ["acecho", "ovillo", 39, "mesita"],
@@ -18,7 +20,7 @@ const arco = t => Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
 
 export function vidaInicial(id, x) {
     return {id, x, dir: 1, pose:"quieta", corazon:0, parpadeo:0, espera:1200,
-        ultima:null, anterior:null, ronda:[], tiempo:0, accion:null, altura:0, fondo:0, giro:0, cuadro:null, juguete:null};
+        ultima:null, anterior:null, ronda:[], tiempo:0, accion:null, altura:0, fondo:0, giro:0, cuadro:null, juguete:null, gesto:null};
 }
 
 // Clearance accounts for the actual pet width and the visible floor decorations.
@@ -38,44 +40,48 @@ export function sitios(ancho, objetos, preferidos) {
     return libres.length ? libres : [mejor];
 }
 
-// The floor is a single lane. Never join two gaps separated by a solid object.
-// A pet can pass in front of a seated character but prefers to rest elsewhere.
+// Floor decorations are solid. The low table is not a wall: there is open floor in
+// front of it, so a pet may walk past, but it never stops there. The same goes for
+// seated characters: pets pass in front of them and rest elsewhere.
+const delante=(x,radio,mesa)=>x+radio>mesa[0] && x-radio<mesa[2];
 export function pasillo(ancho, objetos, mesa, asientos, preferidos) {
     const radio=Math.ceil(ancho/2)+2;
     const solidos=objetos.filter(o=>o.suelo);
-    const mesaSolida={l:mesa[0],r:mesa[2],suelo:true};
-    const barreras=[mesaSolida,...solidos];
     const tramos=[];
     for(let x=47;x<=313;x++) {
-        if(barreras.some(o=>x+radio>o.l && x-radio<o.r)) continue;
+        if(solidos.some(o=>x+radio>o.l && x-radio<o.r)) continue;
         const ultimo=tramos.at(-1);
         if(!ultimo || ultimo.at(-1)!==x-1) tramos.push([x]);
         else ultimo.push(x);
     }
-    const tramo=tramos.sort((a,b)=>b.length-a.length)[0];
+    const utiles=t=>t.filter(x=>!delante(x,radio,mesa)).length;
+    const tramo=tramos.sort((a,b)=>utiles(b)-utiles(a) || b.length-a.length)[0];
     if(!tramo) {
-        const [x]=sitios(ancho,barreras,preferidos);
-        return {min:x,max:x,libres:[x],entrada:null};
+        const [x]=sitios(ancho,[{l:mesa[0],r:mesa[2],suelo:true},...solidos],preferidos);
+        return {min:x,max:x,radio,libres:[x],entrada:null};
     }
     const min=tramo[0],max=tramo.at(-1);
     const candidatos=[...new Set([...preferidos.filter(x=>x>=min && x<=max),...tramo])];
     const separacion=x=>Math.min(...asientos.map(cx=>Math.abs(x-cx)));
-    let libres=candidatos.filter(x=>separacion(x)>=20+radio);
+    const lejosDeMesa=candidatos.filter(x=>!delante(x,radio,mesa));
+    const reposo=lejosDeMesa.length ? lejosDeMesa : candidatos;
+    let libres=reposo.filter(x=>separacion(x)>=20+radio);
     if (!libres.length) {
-        const mejor=Math.max(...candidatos.map(separacion));
-        libres=candidatos.filter(x=>separacion(x)>=mejor-2);
+        const mejor=Math.max(...reposo.map(separacion));
+        libres=reposo.filter(x=>separacion(x)>=mejor-2);
     }
-    // Enter from a clear side only. Keep the entire hiding path clear of props.
-    const puerta=mesa[2]+radio;
-    const entrada=min===puerta && !solidos.some(o=>o.l<puerta+radio && o.r>mesa[0]) ? puerta : null;
-    return {min,max,entrada,libres,recorrido:candidatos};
+    // Hide from whichever side is clear of props and of the seated characters.
+    const limpia=(x,l,r)=>x>=min && x<=max && separacion(x)>=20+radio && !solidos.some(o=>o.l<r && o.r>l);
+    const der=mesa[2]+radio, izq=mesa[0]-radio;
+    const entrada=limpia(der,mesa[0],der+radio) ? der : limpia(izq,izq-radio,mesa[2]) ? izq : null;
+    return {min,max,radio,entrada,libres,recorrido:candidatos};
 }
 
 function plan(p, mundo) {
     const [rasgo, juguete, velocidad, favorito] = perfiles[p.id];
     const {libres, objetos, mesa, amigo} = mundo;
     if (!p.ronda.length) {
-        p.ronda = ["jugar","mirar","esconder","curiosear",rasgo,rasgo];
+        p.ronda = ["jugar","mirar","esconder","curiosear",rasgo,"gesto"];
         if (p.ultima && Math.random()<.45) p.ronda.push("siesta");
     }
     const opciones = p.ronda.filter(k=>k!==p.ultima);
@@ -97,8 +103,10 @@ function plan(p, mundo) {
         objeto ||= elegir(opciones.filter(o=>o.id!==p.anterior)) || elegir(opciones);
         p.anterior = objeto.id;
         const aprox = x=>mundo.min==null ? cerca(x) : Math.max(mundo.min,Math.min(mundo.max,x));
-        const izquierda = aprox(objeto.l-15), derecha = aprox(objeto.r+15);
-        fin = Math.abs(izquierda-objeto.l+15)<=Math.abs(derecha-objeto.r-15) ? izquierda : derecha;
+        // Stand beside the object, preferably not in front of the table, and take the short way.
+        const costo = ([ideal,x])=>4*Math.abs(x-ideal) + Math.abs(x-p.x)/2 +
+            (mundo.radio && delante(x,mundo.radio,mesa) ? 60 : 0);
+        fin = [objeto.l-15,objeto.r+15].map(x=>[x,aprox(x)]).sort((a,b)=>costo(a)-costo(b))[0][1];
     }
     if (tipo==="seguir") fin=cerca(amigo.x-34*amigo.dir);
     if (tipo==="esconder") {
@@ -106,17 +114,28 @@ function plan(p, mundo) {
         fin=mundo.entrada ?? (Math.abs(izq-mesa[0]+18)<Math.abs(der-mesa[2]-18) ? izq : der);
     }
     if (tipo==="siesta") fin=cerca(p.x);
+    let lado=1, cabe=0;
+    if (tipo==="gesto") {
+        // The gesture may travel: go where it fits, and shorten it when the room is crowded.
+        const libre=new Set(libres), {alcance}=GESTOS[p.id];
+        const paso=(x,d)=>{ let n=0; while(n<alcance && libre.has(x+d*(n+1))) n++; return n; };
+        const sitio=[p.x,...lejos.length ? lejos : libres].map(Math.round).filter(x=>libre.has(x))
+            .map(x=>{ const der=paso(x,1), izq=paso(x,-1); return [x,der>=izq?1:-1,Math.max(der,izq)]; })
+            .sort((a,b)=>b[2]-a[2] || Math.abs(a[0]-p.x)-Math.abs(b[0]-p.x))[0];
+        if (sitio) [fin,lado,cabe]=sitio; else fin=cerca(p.x);
+        cabe=alcance ? cabe/alcance : 0;
+    }
     const distancia = Math.abs(fin-p.x);
     const viaje = 1000*distancia/Math.max(velocidad,distancia/5);
-    const duracion = ({esconder:3700,siesta:4800,malabares:3000,orbitar:3000,merienda:2900})[tipo] || 2000;
-    p.accion={tipo,fin,origen:p.x,viaje,duracion,objeto,juguete};
+    const duracion = ({esconder:3700,siesta:4800,malabares:3000,orbitar:3000,merienda:2900,gesto:1000*GESTOS[p.id].dur})[tipo] || 2000;
+    p.accion={tipo,fin,origen:p.x,viaje,duracion,objeto,juguete,lado,cabe};
     p.tiempo=0;
 }
 
 export function avanzar(p, dt, mundo, pausa, dormido, tocada) {
     if (p.fondo && (dormido || pausa || tocada)) p.x=p.accion.fin;
     p.altura=p.fondo=p.giro=0;
-    p.cuadro=p.juguete=p.brillo=null;
+    p.cuadro=p.juguete=p.brillo=p.gesto=null;
     if (dormido || pausa || tocada) {
         p.accion=null;
         p.pose=dormido?"dormida":"quieta";
@@ -183,6 +202,13 @@ export function avanzar(p, dt, mundo, pausa, dormido, tocada) {
         p.dir=(a.fin>(mesa[0]+mesa[2])/2?-1:1)*(s<.5?1:-1);
         p.pose=f<1?"camina":"quieta";
         p.altura= f===1 ? 9*arco((s-.36)/.3) : 0;
+    } else if (k==="gesto") {
+        const seg=Math.min(1,s)*a.duracion/1000, g=GESTOS[p.id].en(seg);
+        p.gesto={...g,t:seg,lado:a.lado};
+        p.cuadro=g.b ?? 3;
+        p.x=a.fin+a.lado*g.dx*a.cabe;
+        p.dir=a.lado*(g.dir||1);
+        p.altura=g.alt;
     } else if (k==="siesta") p.pose="dormida";
     else if (k==="orbitar" || k==="malabares") {
         const r=s*Math.PI*4;

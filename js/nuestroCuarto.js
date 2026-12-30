@@ -776,12 +776,19 @@ export function abrirNuestroCuarto(o) {
                     a.espera = 3 + Math.random() * 6;
                 } else {
                     a.x += Math.sign(d) * Math.min(Math.abs(d), v * dt);
+                    // Se acerca o se aleja de a poco mientras camina, sin saltar de altura.
+                    a.pie = Math.round(a.pie0 + (a.metaPie - a.pie0) * Math.min(1, Math.abs(a.x - a.x0) / Math.max(1, Math.abs(a.meta - a.x0))));
                     a.paso += dt * 6;
                     a.espejo = d > 0 ? a.tipo === "personaje" : a.tipo !== "personaje";
                 }
             } else if ((a.espera -= dt) <= 0) {
-                a.meta = 40 + Math.random() * 280;
-                a.pie = a.tipo === "mascota" ? 140 + Math.round(Math.random() * 10) : 146 + Math.round(Math.random() * 8);
+                // Un sitio que no esté ocupado por otro: nadie se para encima de nadie.
+                const lejos = x => Math.min(...actores.filter(b => b !== a).map(b => Math.abs(b.meta - x)));
+                const sitios = Array.from({ length: 12 }, () => 40 + Math.random() * 280);
+                a.meta = sitios.find(x => lejos(x) >= 42) ?? sitios.sort((x, y) => lejos(y) - lejos(x))[0];
+                a.x0 = a.x;
+                a.pie0 = a.pie;
+                a.metaPie = a.tipo === "mascota" ? 140 + Math.round(Math.random() * 10) : 146 + Math.round(Math.random() * 8);
                 a.paso = 0;
             }
         }

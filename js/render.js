@@ -268,7 +268,13 @@ export const HELADERA = [ {
     nombre: "Watermelon"
 } ];
 
-const xTienda = (i, n) => n <= 3 ? 76 + i * 24 : 100 + (i - (n - 1) / 2) * Math.min(24, 156 / (n - 1));
+// The shop shelf fits four things between the fridge walls. The rest wait on the next page.
+export const POR_ESTANTE = 4;
+const xTienda = (i, n) => {
+    const enFila = Math.min(POR_ESTANTE, n - Math.floor(i / POR_ESTANTE) * POR_ESTANTE);
+    return 99 + (i % POR_ESTANTE - (enFila - 1) / 2) * 23;
+};
+let estanteNevera = 0;
 
 const X_MACETAS = [ 40, 80, 120, 160 ];
 
@@ -311,9 +317,21 @@ export function renderJardin(container, {momento: momento = "dia", cuarto: cuart
 }
 
 export function renderHeladera(container, especiales = []) {
-    const deLaTienda = especiales.map((it, i) => `\n      <button class="item-heladera item-tienda ${it.manana ? "manana" : ""}" data-comida-tienda="${esc(it.id)}"\n        style="left:${xTienda(i, especiales.length) / 200 * 100}%;top:${98 / 112 * 100}%" aria-label="${esc(it.nombre)} (${it.n})">\n        <img src="${arte(it.arte)}" alt="" draggable="false" />\n        <span class="cuantos-tienda">${it.manana ? "Tomorrow" : `×${it.n}`}</span>\n        <span class="etiqueta-item">${esc(it.nombre)}</span>\n      </button>`).join("");
+    const paginas = Math.max(1, Math.ceil(especiales.length / POR_ESTANTE));
+    estanteNevera = Math.min(estanteNevera, paginas - 1);
+    const deLaTienda = especiales.map((it, i) => `\n      <button class="item-heladera item-tienda ${it.manana ? "manana" : ""}" data-comida-tienda="${esc(it.id)}" data-estante="${Math.floor(i / POR_ESTANTE)}" ${Math.floor(i / POR_ESTANTE) === estanteNevera ? "" : "hidden"}\n        style="left:${xTienda(i, especiales.length) / 200 * 100}%;top:${98 / 112 * 100}%" aria-label="${esc(it.nombre)} (${it.n})">\n        <img src="${arte(it.arte)}" alt="" draggable="false" />\n        <span class="cuantos-tienda">${it.manana ? "Tomorrow" : `×${it.n}`}</span>\n        <span class="etiqueta-item">${esc(it.nombre)}</span>\n      </button>`).join("");
     const items = deLaTienda + HELADERA.map((it, i) => `\n      <button class="item-heladera" data-comida="${it.accion}" data-item="${it.src}" ${i === 0 ? 'id="btn-heladera-feed"' : it.src.endsWith("agua.png") ? 'id="btn-heladera-water"' : ""}\n        style="left:${it.x / 200 * 100}%;top:${it.y / 112 * 100}%" aria-label="${esc(it.nombre)}">\n        <img src="${arte(it.src)}" alt="" draggable="false" />\n        <span class="etiqueta-item">${esc(it.nombre)}</span>\n      </button>`).join("");
-    container.innerHTML = `\n    <div class="pantalla-heladera con-cuarto">\n      <div class="heladera-caja">\n        <img class="heladera-fondo" src="${arte(rutaCuarto("heladera_adentro.png"))}" alt="" draggable="false" />\n        ${items}\n      </div>\n      <div class="heladera-espia">${spriteCara("ojo_especial_hambriento.png", "boca_especial_hambriento.png")}</div>\n      <button class="boton-volver volver-flotante" id="btn-volver-heladera" aria-label="Close the fridge">${glifo("atras")}</button>\n    </div>`;
+    const flecha = (d, nombre) => `<button class="flecha-nevera ${d < 0 ? "izq" : "der"}" type="button" data-pasa="${d}" aria-label="${nombre}">${glifo("atras")}</button>`;
+    const flechas = paginas > 1 ? `${flecha(-1, "Previous shelf")}${flecha(1, "Next shelf")}<span class="pagina-nevera" aria-live="polite"></span>` : "";
+    container.innerHTML = `\n    <div class="pantalla-heladera con-cuarto">\n      <div class="heladera-caja">\n        <img class="heladera-fondo" src="${arte(rutaCuarto("heladera_adentro.png"))}" alt="" draggable="false" />\n        ${items}\n        ${flechas}\n      </div>\n      <div class="heladera-espia">${spriteCara("ojo_especial_hambriento.png", "boca_especial_hambriento.png")}</div>\n      <button class="boton-volver volver-flotante" id="btn-volver-heladera" aria-label="Close the fridge">${glifo("atras")}</button>\n    </div>`;
+    if (paginas < 2) return;
+    const pasar = d => {
+        estanteNevera = (estanteNevera + d + paginas) % paginas;
+        for (const b of container.querySelectorAll("[data-estante]")) b.hidden = +b.dataset.estante !== estanteNevera;
+        container.querySelector(".pagina-nevera").textContent = `${estanteNevera + 1}/${paginas}`;
+    };
+    for (const b of container.querySelectorAll("[data-pasa]")) b.addEventListener("click", () => pasar(+b.dataset.pasa));
+    pasar(0);
 }
 
 const MESES = [ "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" ];

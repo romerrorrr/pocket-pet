@@ -1,4 +1,4 @@
-import { CuadernoJuegos, total as totalLogros } from "./minijuegos.js";
+import { CuadernoJuegos, iconoMini, total as totalLogros } from "./minijuegos.js";
 import { leerPisos } from "./torre.js";
 import { RIVALES } from "./tejo.js";
 import { PetState, estadoCara, especialPorEstado } from "./petState.js";
@@ -3973,7 +3973,7 @@ function datosColecciones() {
         color: "rgb(206,84,96)"
     }, {
         id: "games", nombre: "Minigames", que: "Awards, catches & Tejo",
-        arte: img("juegos/icono_torre.png",48,48), n: juegos.earned, total: totalLogros,
+        arte: img("ui/col_juegos.png",64,52), n: juegos.earned, total: totalLogros,
         fondo: "rgb(252,236,207)", color: "rgb(173,89,54)"
     }, {
         id: "meses",
@@ -4473,6 +4473,7 @@ function encuadrarPez(caja) {
 
 function wireColecciones() {
     for(const btn of screenEl.querySelectorAll("[data-page-game]")) btn.onclick=()=>{
+        Sonido.sonar("hoja");
         paginaJuegos=btn.dataset.pageGame;
         renderConsulta();
     };
@@ -6451,10 +6452,10 @@ function finDePartida(id,titulo,opts,round) {
         const row=document.createElement("div");
         row.className="mj-actions";
         const again=id==="pesca"?iniciarPescaJuego:id==="snack"?iniciarMinijuego:()=>iniciarJuegoTele(id);
-        for(const [label,go] of [["Play again",()=>conTransicion(again)],["Games",volverALaTele],["Home",()=>conTransicion(irACasa)]]){
+        for(const [label,go,dibujo] of [["Play again",()=>conTransicion(again),"otravez"],["Games",volverALaTele,"juegos"],["Home",()=>conTransicion(irACasa),"casa"]]){
             const btn=document.createElement("button");
-            btn.className="boton chico"+(row.children.length?" boton-fantasma":"");
-            btn.textContent=label;
+            btn.className="boton";
+            btn.innerHTML=iconoMini(dibujo)+label;
             btn.onclick=()=>{
                 for(const b of row.children)b.disabled=true;
                 go();
@@ -6463,7 +6464,7 @@ function finDePartida(id,titulo,opts,round) {
         }
         if(id==="torre" && round?.pisos){
             const tour=document.createElement("button");
-            tour.className="boton chico boton-fantasma";tour.textContent="View tower";
+            tour.className="boton";tour.innerHTML=iconoMini("torre")+"View tower";
             tour.onclick=()=>{
                 const view=document.createElement("div");view.className="mj-panorama";
                 const paper=document.createElement("canvas");

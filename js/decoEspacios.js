@@ -5,7 +5,13 @@ import { CUARTOS_2027 } from "./cuartos2027.js";
 // Physical slots, not item ownership. A pair only conflicts when both use the
 // same visible space in that room. Functional furniture is never a slot.
 export const CUARTOS_DECO = Object.freeze(["depto","te","bote","cabana","finca","guatape","cartagena","chunjie","ceramica","expreso","observatorio","libreria",...Object.keys(CUARTOS_2027)]);
+// Row where the outline of each low table starts: things stand right on it.
+const MESA = { ceramica: 122, expreso: 116, observatorio: 117 };
+const SOBRE_MESA = { te: [83,9], cuadro: [85,26], locomotora: [82,16] }; // x, height
 export function posicionDeco(cuarto,id) {
+    const mesa = MESA[cuarto] || 119;
+    if (SOBRE_MESA[id]) return [SOBRE_MESA[id][0], mesa - SOBRE_MESA[id][1]];
+    if (ESPACIO_2027[id] === "mesa") return [DECOS_2027[id][0], DECOS_2027[id][1] + mesa - 117];
     if (id.startsWith("recuerdo_") && ["barichara","arbol"].includes(cuarto)) return [32,127];
     // The bowl has a real built-in worktop in Pottery Studio; elsewhere it
     // sits on the foreground floor, outside the TV and both resting pets.

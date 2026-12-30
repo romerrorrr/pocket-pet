@@ -1,7 +1,8 @@
 import { avanzar, pasillo, vidaInicial } from "./vidaMascotas.js";
 import { CUARTOS_2027 } from "./cuartos2027.js";
 import { luzCuarto, LUCES_DECORACION, LUCES_FIJAS, colorDeFoco, pulsoDeLuz, luzDePersonaje, tenirPersonaje } from "./iluminacion.js";
-import { COSITAS, haloAlien, alturaAlien, MASCOTAS, tira, cuadroDe, cuadroPiel } from "./mascotas.js";
+import { COSITAS, haloAlien, alturaAlien, MASCOTAS, tira, tiraGesto, cuadroGesto, cuadroDe, cuadroPiel } from "./mascotas.js";
+import { GESTOS, efectosGesto } from "./gestosMascota.js";
 
 import { crearFiestaPieza, PESEBRE, REGALOS } from "./fiesta_pieza.js";
 
@@ -119,7 +120,7 @@ export const CUARTOS = {
         objetos: {heladera:[33,57,62,119]},
         jardinera:[100,71],jardineraColor:[[231,175,89],[38,80,84],[24,56,62]],repisa:[210,14],npcOffset:[8,12],
         lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
-        decos:{poster:[37,35],anioviejo:[246,118],maletas:[35,119],locomotora:[82,101],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122],te:[83,107]}
+        decos:{fu:[246,86],poster:[37,35],anioviejo:[246,118],maletas:[35,119],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122]}
     },
     libreria: {
         luces: { farol: [ 246, 24, 92, [ 255, 206, 132 ] ] },
@@ -129,7 +130,7 @@ export const CUARTOS = {
         luces: {farol:[246,24,92,[255,214,150]],lampara:null},
         jardinera:[98,73],jardineraColor:[[255,223,142],[181,121,59],[122,74,44]],repisa:[210,14],npcOffset:[8,12],
         lados:{baozi:168,mantou:220},compPaso:6,cojin:true,
-        decos:{telescopio:[33,104],planetario:[84,95],anioviejo:[246,118],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122],te:[83,107]}
+        decos:{telescopio:[33,104],planetario:[84,95],anioviejo:[246,118],peluche:[115,131],chiva:[272,130],estufa:[296,129],saco:[274,126],tanuki:[34,122]}
     },
     ceramica: {
         luces: { farol: [249, 32, 92, [255, 196, 141]], lampara: null },
@@ -140,7 +141,7 @@ export const CUARTOS = {
         lados: {baozi: 168, mantou: 220},
         compPaso: 6,
         cojin: true,
-        decos: {"tanuki":[77,85],"kintsugi":[116,97],"furin":[63,36],"maceta":[94,64],"pecera":[194,42],"bola_nieve":[185,46],"yuanyang":[212,49],"ovni":[309,67],"bonsai":[80,64],"luces":[255,4],"banderin":[28,0],"te":[103,103],"chiva":[272,130],"estufa":[296,129],"peluche":[115,131],"saco":[274,126]}
+        decos: {"tanuki":[77,85],"kintsugi":[116,97],"furin":[63,36],"maceta":[94,64],"pecera":[194,42],"bola_nieve":[185,46],"yuanyang":[212,49],"ovni":[309,67],"bonsai":[80,64],"luces":[255,4],"banderin":[28,0],"chiva":[272,130],"estufa":[296,129],"peluche":[115,131],"saco":[274,126]}
     },
     te: {
         luces: {
@@ -169,7 +170,7 @@ export const CUARTOS = {
             saco: [ 203, 126 ],
             anioviejo: [ 276, 117 ]
         },
-        mascotas: [ 116, 52, 306 ]
+        mascotas: [ 306, 52, 195 ]
     },
     finca: {
         luces: {
@@ -606,8 +607,8 @@ const BAYER = [ [ 0, 8, 2, 10 ], [ 12, 4, 14, 6 ], [ 3, 11, 1, 9 ], [ 15, 7, 13,
 const DECORACIONES = {
     maceta: [ 108, 71 ],
     ovni: [ 311, 65 ],
-    cuadro: [ 85, 91 ],
-    te: [ 83, 107 ],
+    cuadro: [ 85, 93 ],
+    te: [ 83, 110 ],
     luces: [ 258, 12 ],
     farolitos: [ 86, 10 ],
     poster: [ 36, 72 ],
@@ -2058,7 +2059,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             });
         }
     }
-    const LUGARES_MASCOTA = CUARTOS[cuarto].mascotas || [ 152, 52, 306 ];
+    const LUGARES_MASCOTA = CUARTOS[cuarto].mascotas || [ 158, 306, 52 ];
     const PIE_MASCOTA = 147;
     const mas = vidaInicial(null, LUGARES_MASCOTA[0]);
     let entorno, claveEntorno;
@@ -2111,7 +2112,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             Object.assign(mas, vidaInicial(id, LUGARES_MASCOTA[0]));
             ultimoCuadro = null;
             entorno = null;
-            if (id) tira(id, e.mascotaPiel);
+            if (id) tira(id, e.mascotaPiel), tiraGesto(id, e.mascotaPiel);
         }
         if (!id) return;
         const previo = entorno, mundo = entornoMascota(e, visibles);
@@ -2187,11 +2188,12 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             b.chip.hidden = true;
             return;
         }
-        const sp = cuadroPiel(mas.id, e.mascotaPiel, cuadroMascota(mas.id, ahora)) || ultimoCuadro;
-        if (!sp) return;
-        ultimoCuadro = sp;
+        const normal = cuadroPiel(mas.id, e.mascotaPiel, cuadroMascota(mas.id, ahora)) || ultimoCuadro;
+        if (!normal) return;
+        ultimoCuadro = normal;
+        const g = mas.gesto, propio = g && g.n != null && cuadroGesto(mas.id, e.mascotaPiel, g.n), sp = propio || normal;
         const x = Math.round(mas.x);
-        const rs = sp.width > 24 ? 12 : 8;
+        const rs = normal.width > 24 ? 12 : 8;
         const piso = PIE_MASCOTA - Math.round(mas.fondo * (PIE_MASCOTA - cajas.mesita[3]+3));
         if (!mas.fondo) for (let xx = x - rs; xx <= x + rs; xx++) {
             for (let yy = PIE_MASCOTA - 1; yy <= PIE_MASCOTA + 1; yy++) {
@@ -2216,9 +2218,11 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             masX.drawImage(sp, 0, 0);
             masX.globalCompositeOperation = "source-over";
         }
-        const vuelo = Math.round(mas.altura) + (mas.id === "alien" && !mas.fondo ? Math.round(alturaAlien(ahora, mas.pose === "dormida")) : 0);
+        const vuelo = Math.round(mas.altura) + (mas.id === "alien" && !mas.fondo && !g ? Math.round(alturaAlien(ahora, mas.pose === "dormida")) : 0);
         if (mas.id === "alien" && vuelo && !mas.fondo) haloAlien(m, x, PIE_MASCOTA, 1, vuelo, ahora);
         const y0 = piso - vuelo - (sh - 1) + offsetGolpe("mascota", ahora);
+        const efectos = capa => g && efectosGesto(mas.id, m, { x, piso: PIE_MASCOTA + 1, k: 1, t: g.t, alt: vuelo, lado: g.lado, dir: mas.dir, capa });
+        efectos(0);
         // Cut out only opaque pixels of this room's table, retaining the room lighting.
         if (mas.fondo) {
             const mesa = img(rutaCuarto("mesita.png"));
@@ -2234,6 +2238,12 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         m.save();
         m.translate(x, 0);
         m.scale(mas.dir < 0 ? -1 : 1, 1);
+        if (propio && g.rot) {
+            const [ox, oy] = GESTOS[mas.id].eje;
+            m.translate(ox, piso + 1 - vuelo - oy);
+            m.rotate(g.rot * Math.PI / 2);
+            m.translate(-ox, vuelo + oy - piso - 1);
+        }
         if (mas.giro) {
             m.translate(0,piso-9);
             m.rotate(mas.giro*Math.PI/2);
@@ -2241,10 +2251,11 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
         }
         m.drawImage(masC, -Math.floor(sw / 2), y0);
         m.restore();
+        efectos(1);
         jugarMascota(x, ahora, luz);
         if (b) {
-            const mitad = Math.max(12, Math.ceil(sw / 2) + 1);
-            b.caja = [ x - mitad, y0, x + mitad, piso - vuelo + 2 ];
+            const mitad = Math.max(12, Math.ceil(normal.width / 2) + 1);
+            b.caja = [ x - mitad, y0 + sh - normal.height, x + mitad, piso - vuelo + 2 ];
             // Leave the controls usable even during a high jump.
             for (const id of ["mesita", "tele", "balde", "heladera"]) {
                 const [l, top, r, bottom] = cajas[id];
@@ -2272,7 +2283,7 @@ export function crearPieza(contenedor, {estado: estado, alTocar: alTocar, alRayo
             if (chip.hidden === !!ve) chip.hidden = !ve;
             if (ve) {
                 chip.style.left = `${Math.max(70, Math.min(vw - 70, T.ox + x * T.s))}px`;
-                chip.style.top = `${T.oy + (PIE_MASCOTA - vuelo - sh - 9) * T.s}px`;
+                chip.style.top = `${T.oy + (PIE_MASCOTA - vuelo - normal.height - 9) * T.s}px`;
             }
         }
         if (mas.corazon && ahora - mas.corazon < 1600) {

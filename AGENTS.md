@@ -94,6 +94,9 @@ Vale para cualquier pantalla, no solo para los cuartos.
   agrégala a `TRAS_EL_PIE` en `js/personaje.js`.
 - **La ropa con mangas las muestra también en Baozi de pie,** con puño y con las manos a la vista, como en Mantou:
   `herramientas/arte/mangas.py`.
+- **El gesto especial de cada mascota** tiene cuadros propios: `herramientas/arte/gestos_mascotas.py` los dibuja en sus seis
+  colores y `js/gestosMascota.js` tiene los tiempos y las partículas, iguales para el jardín y para el cuarto. Una mascota o un
+  color nuevo también necesita el suyo. Ejecutar `node tests/gestos-mascotas.mjs`.
 - **Las luces tienen que iluminar el entorno, no solamente el sprite.** Al añadir una lámpara, farol, fuego u objeto
   luminoso, registrar su posición y color reales en `js/iluminacion.js`; probar de día, al amanecer, al atardecer y
   de noche, también en Our Room si el objeto es movible, y mantener su animación sin halos de objetos retirados.

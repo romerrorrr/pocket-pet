@@ -487,12 +487,13 @@ export function iniciarBar(contenedor, opts) {
         const order=uno(drinks);
         const [id,guest]=uno([["chef","Sol"],["comerciante","Mei"],["fotografo","Ming"],["coleccionista","Lina"]]);
         area.dataset.modo="leccion";
-        pant(`<div class="mj-late"><section class="papel"><img src="${arte("npcs/npc_"+id+".png")}" alt="">
-          <small>AFTER HOURS · ${guest}</small><h3>${esc(order.t)}</h3>
+        pant(`<div class="mj-late"><section class="papel"><i class="mj-cinta" style="--cinta:2" aria-hidden="true"></i>
+          <figure><img src="${arte("npcs/npc_"+id+".png")}" alt="" draggable="false"><figcaption>${guest}</figcaption></figure>
+          <div class="mj-pedido"><small>AFTER HOURS</small><h3>${esc(order.t)}</h3>
           <p>Which drink am I thinking of?</p>
-          <div>${drinks.map(c=>`<button class="boton chico" data-serve="${c.id}">${esc(c.n)}</button>`).join("")}</div>
-          <button class="boton chico" data-zero>${zero?"Cocktails":"Alcohol-free"}</button>
-          <button class="boton chico boton-fantasma" data-return-bar>Back</button></section></div>`);
+          <div class="mj-tragos">${drinks.map(c=>`<button type="button" class="mj-trago" data-serve="${c.id}"><img src="${fotoCoctel(c)}" alt="" draggable="false">${esc(c.n)}</button>`).join("")}</div>
+          <div class="mj-pie"><button class="boton chico" data-return-bar><i class="glifo g-atras" aria-hidden="true"></i>Bar</button>
+          <button class="boton chico" data-zero>${zero?"Try cocktails":"Try alcohol-free"}</button></div></div></section></div>`);
         $("[data-zero]").onclick=()=>afterHours(!zero);
         $("[data-return-bar]").onclick=()=>camino();
         for(const btn of capa.querySelectorAll("[data-serve]"))btn.onclick=()=>{
