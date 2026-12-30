@@ -4,7 +4,7 @@ El acceso a Minigames está en el cuaderno de colecciones. El álbum vive aquí 
 
 ## Partidas y progreso
 
-- Lanterns conserva su multiplicador, su límite de 600 y los récords anteriores. Solo se pasan al cuaderno la mejor fila y las fiebres que la partida ya calculaba. Antes de modificar la jugabilidad, probar un sistema de combos con riesgo y recompensa.
+- Festival Fever · Last Light. Solo puntúa la fila al llegar a cero. Salir antes abandona la partida. Un corte suelta la cola y un choque frontal suelta toda la fila. Los dorados se triplican al recogerlos, también al rescatarlos. El combo hasta ×32 y los dobles de Fever y del poder verde afectan a las luces rojas nuevas. Las rojas recuperadas devuelven su valor anterior. Tras 36 luces se agrupan por color, todas siguen en riesgo. La corona indica el grupo dorado suelto más valioso si supera ocho puntos. El máximo de la ronda es informativo. Las monedas siguen calculándose por luces conservadas.
 - Steamer Stack mantiene las dificultades y la progresión entre pisos. Cada recorrido es uniforme. Probar los pisos 27, 31 y 63, pausa y vuelta. Los materiales se abren con 14, 49 y 92 pisos.
 - En Tejo la mecha dorada conserva su posición desde el lanzamiento y retoma el movimiento al apuntar. Tres victorias contra rivales distintos en la misma semana local desde el lunes dan una copa. Un empate no cuenta como derrota.
 - En un mismo teléfono juegan dos personas por turnos. Tejo tiene nueve lanzamientos por persona y Rana diez. Se excluyen estas partidas de la economía, misiones, copas y récords individuales. Las cinco mesas comparten la geometría de Rana y varían los objetivos dorados y los acabados.

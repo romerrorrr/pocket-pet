@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { CuadernoJuegos, semana, total } from "../js/minijuegos.js";
-import { leerRecordFaroles } from "../js/faroles.js";
+import { Festival, leerRecordFaroles } from "../js/faroles.js";
 import { RETOS } from "../js/retos.js";
 import { Tienda } from "../js/tienda.js";
 import { pezPorId, fishingEvent } from "../js/pesca.js";
@@ -9,7 +9,7 @@ import { RIVALES } from "../js/tejo.js";
 
 const old = {baozi_record_faroles_normal:"70000"};
 globalThis.localStorage={getItem:k=>old[k]};
-assert.equal(leerRecordFaroles(),70000);
+assert.equal(leerRecordFaroles(),0);
 assert.equal(old.baozi_record_faroles_normal,"70000");
 const check=(id,r)=>RETOS.find(x=>x.id===id).cumple(r);
 assert.ok(check("f_treinta",{faroles:5,mejorFila:31}));
@@ -48,3 +48,54 @@ for(const tab of ["games","cup","album"])assert.ok(!saved.html(tab,s=>s,pezPorId
 const events=new Set(Array.from({length:100},(_,i)=>fishingEvent(String(i),"rio","noche",false)));
 assert.equal(events.size,3);
 console.log("PASS: fair payouts, legacy lantern scores, goals, cup, catch album and save roundtrip");
+
+const festival=new Festival(), line=[], head={x:15,y:99};
+for(let i=1;i<=15;i++){
+    festival.catchLight({},100*i);
+    assert.equal(festival.combo,2**Math.floor(i/3));
+}
+festival.tick(4700);
+assert.equal(festival.combo,1);
+function collect(f,t){
+    const bundle=festival.catchLight(f,t);
+    festival.append(line,bundle,head);
+    return bundle.gain;
+}
+collect({oro:true},5000);
+assert.equal(festival.points,3);
+const cut=festival.cut(line,0);
+assert.equal(festival.points,0);
+for(const light of cut) collect({...light,vuelto:true},5000);
+assert.equal(festival.points,9);
+assert.equal(festival.fevers,1);
+assert.equal(festival.ends.fever,12000);
+const red=collect({power:"double"},5100);
+assert.equal(red,2*2*2);
+assert.equal(festival.ends.double,10100);
+const [loose]=festival.cut(line,9);
+assert.equal(collect(loose,5200),red);
+for(const power of ["magnet","ice"]){
+    collect({power},5500);
+    assert.equal(festival.ends[power],10500);
+}
+festival.cut(line,0);
+collect({oro:true},13000);
+for(let i=0;i<10;i++){
+    const dropped=festival.cut(line,0);
+    assert.equal(festival.points,0);
+    for(const f of dropped)collect({...f,vuelto:true},15000+i*2000);
+    assert.equal(festival.points,3**(i+2));
+    assert.equal(festival.lights,festival.points);
+    assert.ok(line.length<=36);
+}
+const peak=festival.points;
+const last=festival.cut(line,5);
+assert.equal(festival.points,peak-last.reduce((n,f)=>n+f.value,0));
+assert.equal(festival.peak,peak);
+assert.ok(festival.points<peak);
+assert.equal(festival.combo,32);
+const payLights=(faroles,puntos)=>new Tienda().ganarPorJuego("faroles",{faroles,puntos}).monedas;
+assert.equal(payLights(10,festival.points),5);
+assert.equal(payLights(1000,festival.points),15);
+assert.equal(payLights(0,festival.points),0);
+console.log("PASS: Festival combo, golden rescues, timed bonuses, bounded tail and separate payouts");
