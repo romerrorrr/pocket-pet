@@ -1,6 +1,19 @@
-const VERSION = "baozi-3dce6ca549";
+const VERSION = "baozi-53bfee1bf0";
 
 const HASHES = {
+    "./assets/mascotas/tortuguita_sentado.png": "4897e6874a32",
+    "./assets/mascotas/t_tortuguita_tinta.png": "af3a17fd4060",
+    "./assets/mascotas/t_tortuguita_sakura.png": "3303357490de",
+    "./assets/mascotas/t_tortuguita_mandarina.png": "ceddda824c64",
+    "./assets/mascotas/t_tortuguita_luna.png": "97b5302f858c",
+    "./assets/mascotas/t_tortuguita_laguna.png": "3ebe4e21980d",
+    "./assets/mascotas/t_tortuguita_jade.png": "220f494aaea2",
+    "./assets/mascotas/p_tortuguita_tinta.png": "7635e90fa68f",
+    "./assets/mascotas/p_tortuguita_sakura.png": "717eabd4d261",
+    "./assets/mascotas/p_tortuguita_mandarina.png": "b1ae1f76d576",
+    "./assets/mascotas/p_tortuguita_luna.png": "5b09839d729a",
+    "./assets/mascotas/p_tortuguita_laguna.png": "c33324173f5f",
+    "./assets/mascotas/p_tortuguita_jade.png": "c5cf9f9c7c7a",
     "./js/girar.js": "270f35b99fc3",
     "./css/girar.css": "48bcec68efe0",
     "./js/togetherLink.js": "b3a14e7996bd",
@@ -24,9 +37,9 @@ const HASHES = {
     "./js/minijuegos.js": "625dc6ed586e",
     "./assets/tienda/deco_nudo_destino.png": "01d84f0602fe",
     "./assets/tienda/anim_nudo_destino.png": "286ac2805940",
-    "./js/gestosMascota.js": "c4143e7195ff",
+    "./js/gestosMascota.js": "744b06e1021f",
     "./js/hallazgosMascota.js": "aa14ce2a2042",
-    "./js/vidaMascotas.js": "25d6f0c83670",
+    "./js/vidaMascotas.js": "aa7b3a5f3c52",
     "./assets/mascotas/armadillo_sentado.png": "ee5647ee9a8b",
     "./assets/mascotas/p_armadillo_tierra.png": "9c300327f7bf",
     "./assets/mascotas/p_armadillo_pizarra.png": "f96f041c3c58",
@@ -71,8 +84,8 @@ const HASHES = {
     "./assets/mascotas/prado_atardecer.png": "8b70f9d428ba",
     "./assets/mascotas/prado_dia.png": "d03ed0477efe",
     "./assets/mascotas/tina_frente.png": "c9386761c557",
-    "./js/mascotaVista.js": "1b45f2de6141",
-    "./js/mascotas.js": "df653156c43f",
+    "./js/mascotaVista.js": "22568b19d688",
+    "./js/mascotas.js": "77de2e9a51d6",
     "./assets/mascotas/p_panda_bambu.png": "1d26eba48a0b",
     "./assets/mascotas/p_perro_shiba.png": "ec33a50e9490",
     "./assets/mascotas/p_serpiente_dorada.png": "f457eeea0d30",
@@ -1818,7 +1831,7 @@ const HASHES = {
     "./js/tejo.js": "2995d304bd30",
     "./js/tele.js": "ae0d51aa5cd8",
     "./js/tele_canales.js": "4808183c56bd",
-    "./js/tienda.js": "104f60a7254c",
+    "./js/tienda.js": "824aaa7b9184",
     "./js/torre.js": "14cb4892f3e5",
     "./js/ventana.js": "543fdb4a2ba0",
     "./js/ventana_cuartos_datos.js": "596afc0e697b",
@@ -4695,6 +4708,7 @@ ARTE.push(...["./assets/tienda/deco_dibujo_juntos.png", "./assets/tienda/deco_di
 ARTE.push(...["./assets/ui/together/months.png"]);
 ARTE.push(...["./assets/ui/girar_telefono.png"]);
 
+ARTE.push(...["./assets/mascotas/p_tortuguita_jade.png", "./assets/mascotas/p_tortuguita_laguna.png", "./assets/mascotas/p_tortuguita_luna.png", "./assets/mascotas/p_tortuguita_mandarina.png", "./assets/mascotas/p_tortuguita_sakura.png", "./assets/mascotas/p_tortuguita_tinta.png", "./assets/mascotas/t_tortuguita_jade.png", "./assets/mascotas/t_tortuguita_laguna.png", "./assets/mascotas/t_tortuguita_luna.png", "./assets/mascotas/t_tortuguita_mandarina.png", "./assets/mascotas/t_tortuguita_sakura.png", "./assets/mascotas/t_tortuguita_tinta.png", "./assets/mascotas/tortuguita_sentado.png"]);
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 
 const MANIFIESTO = "./__hashes__.json";

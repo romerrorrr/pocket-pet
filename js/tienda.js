@@ -279,6 +279,15 @@ export const CATALOGO = [ {
     arte: "mascotas/buho_sentado.png",
     texto: "A round little owl with a curious face."
 }, {
+    id: "tortuguita",
+    tipo: "mascota",
+    nombre: "Turtle",
+    precio: 300,
+    fecha: "2026-12-31",
+    semana: 99,
+    arte: "mascotas/tortuguita_sentado.png",
+    texto: "A shy little turtle growing a garden on its back."
+}, {
     id: "armadillo",
     tipo: "mascota",
     nombre: "Armadillo",

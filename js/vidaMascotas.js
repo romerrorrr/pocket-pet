@@ -12,6 +12,7 @@ export const perfiles = {
     nutria: ["malabares", "pelota", 43, "balde", "lavar", 5.6],
     conejo: ["saltitos", "zanahoria", 46, "mesita", "asomarse", 5.6],
     buho: ["aleteo", "pluma", 32, "radio", "posarse", 8],
+    tortuguita: ["equilibrio", "ovillo", 22, "balde", "regar", 4.8],
     armadillo: ["rodar", "pelota", 34, "balde", "bolos", 3.4]
 };
 
@@ -112,6 +113,10 @@ function lugarPropio(tipo, p, mundo, cerca) {
         return null;
     }
     if (tipo==="senal") return {fin:cerca(de("tele")?.l ?? 296)};
+    if (tipo==="regar") {
+        const balde=de("balde");
+        return {fin:cerca(balde ? balde.l-18 : mundo.calor ?? p.x)};
+    }
     if (tipo==="lavar") {
         const balde=de("balde");
         if (!balde) return null;
@@ -246,6 +251,15 @@ function reaccion(p, sec, d, salto) {
         const v=suave(tramo(sec,.2,1.3))*suave(tramo(HALLAZGO_SEG-sec,.3,1.4));
         p.altura=24*v; o.h=22*v; o.x=17-17*v; p.propio=v>.03 ? volando(sec) : null; if (!p.propio) p.cuadro=0;
         if (v>.03) o.h=Math.max(0,p.altura-7);
+    } else if (p.id==="tortuguita") {
+        if(sec<.9)p.propio={n:sec<.25?0:1,rot:0};
+        else if(sec<1.4)p.propio={n:0,rot:0};
+        else {
+            const v=tramo(sec,1.4,2.4);
+            o.x=17-21*suave(v);
+            o.h=17*v+10*arco(v);
+            p.cuadro=v<1?6:3;
+        }
     } else {
         // Armadillo: curls up at the stranger, peeks, and nudges it away.
         if (sec<.25) p.cuadro=0;
@@ -333,6 +347,12 @@ function rutina(p, a, sec, mundo) {
             const t=sec-1.4, n=turno(t,.42,[null,null,3,4,5,null,null,"b","b",null]);
             p.dir=1; if (typeof n==="number") p.propio={n,rot:0}; else p.cuadro=n==="b" ? 3 : Math.floor(t/.21)%7===6 ? 2 : 0;
         } else p.cuadro=0;
+    } else if (k==="regar") {
+        // Water droplets gather on the shell, then the little garden opens.
+        p.dir=1;
+        if(sec<2)for(let i=0;i<4;i++)efecto(p,"gota",p.x-4,17,tramo(sec,i*.29,i*.29+.85),i%2?1:-1);
+        const g=GESTOS.tortuguita.en(Math.max(0,sec-.8));
+        if(g.n!=null)p.propio={n:g.n,rot:0};else p.cuadro=g.b;
     } else if (k==="bolos") {
         const d=a.fin>=a.origen?1:-1;
         p.sueltos=sec<1.5 && !(sec>1.1 && Math.floor(sec*16)%2) ? BOLOS.map(([id,x,h,v,w])=>{ const t=Math.min(sec,.75); return {id,x:a.fin+d*(17+x+v*t),h:Math.max(7,h+w*t-150*t*t)}; }) : null;
@@ -463,7 +483,10 @@ export function avanzar(p, dt, mundo, pausa, dormido, tocada) {
         p.dir=a.lado*(g.dir||1);
         p.altura=g.alt;
     } else if (k==="siesta") p.pose="dormida";
-    else if (k==="orbitar") {
+    else if (k==="equilibrio") {
+        p.cuadro=s<.8?0:3;
+        juguete(p.x+d*(-4+3*Math.sin(s*6.28)),28+3*arco(s));
+    } else if (k==="orbitar") {
         const r=s*Math.PI*4;
         juguete(p.x+Math.cos(r)*16,22+Math.sin(r)*12);
         p.propio={n:Math.sin(r)>0?1:0,rot:0};

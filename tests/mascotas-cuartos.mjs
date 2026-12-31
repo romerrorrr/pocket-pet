@@ -28,7 +28,7 @@ for (const [ id, h ] of Object.entries(HALLAZGOS)) {
 }
 
 const perfilesPropios = Object.values(perfiles).map(p => p[4]);
-assert.equal(new Set(perfilesPropios).size, 10, "ten different routines");
+assert.equal(new Set(perfilesPropios).size, Object.keys(MASCOTAS).length, "one distinct routine per pet");
 
 const rutinas = {};
 let sinSitio = 0, total = 0;
@@ -81,4 +81,4 @@ for (const cuarto of CUARTOS_DECO) for (const quien of [ "baozi", "mantou" ]) fo
 }
 console.log(`${total} rutinas en ${CUARTOS_DECO.length} cuartos; sin sitio ${sinSitio}:`, Object.fromEntries(Object.entries(rutinas).map(([ k, v ]) => [ k, v.size ])));
 for (const id of Object.keys(perfiles)) assert.ok(!rutinas[id], `${id} can't do its own routine in: ${[ ...rutinas[id] || [] ]}`);
-console.log("36 hallazgos propios y diez rutinas distintas: dibujo, recorrido y descanso OK");
+console.log("36 hallazgos propios y rutinas distintas: dibujo, recorrido y descanso OK");

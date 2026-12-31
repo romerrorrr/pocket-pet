@@ -47,4 +47,4 @@ for (const [ id, { w, pieles } ] of Object.entries(MASCOTAS)) {
     }
     assert.ok(vio && !p.gesto, id);
 }
-console.log("10 gestos en 60 colores: cuadros, recorrido, partículas y espacio reducido OK");
+console.log("Gestos de todas las mascotas: cuadros, recorrido, partículas y espacio reducido OK");

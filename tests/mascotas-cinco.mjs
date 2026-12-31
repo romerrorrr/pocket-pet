@@ -3,8 +3,8 @@ import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {MASCOTAS,ANCLAS,COSITAS,PRECIO_PIEL,cuadroDe} from "../js/mascotas.js";
 import {Tienda,CATALOGO} from "../js/tienda.js";
-const ids=["alien","nutria","conejo","buho","armadillo"];
-const date=new Date(2026,11,29,12).getTime(), t=new Tienda(date);
+const ids=["alien","nutria","conejo","buho","armadillo","tortuguita"];
+const date=new Date(2026,11,31,12).getTime(), t=new Tienda(date);
 t.monedas=10000;
 const sw=readFileSync(new URL("../sw.js",import.meta.url),"utf8");
 for(const id of ids){
@@ -32,4 +32,4 @@ for(const id of ids){
 }
 const restored=Tienda.desdeObjeto(JSON.parse(JSON.stringify(t.aObjeto())),date);
 for(const id of ids){assert.ok(restored.tiene(id));assert.equal(restored.mascotitas.piel(id),MASCOTAS[id].pieles[5].id);}
-console.log("PASS five pets: catalog, purchases, skins, gift, anchors, care, animation frames, saves and asset hashes");
+console.log("PASS pet lineup: catalog, purchases, skins, gift, anchors, care, animation frames, saves and asset hashes");

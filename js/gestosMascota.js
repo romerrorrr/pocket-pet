@@ -84,6 +84,18 @@ function buho(t) {
     return normal(turno(t, .16, [ 0, 2 ]));
 }
 
+// Retreat, bud, peek out, bloom and fold the petals.
+function tortuguita(t) {
+    if(t<.18)return normal(2);
+    if(t<.39)return pose(0);
+    if(t<1.12)return pose(1);
+    if(t<1.50)return pose(2);
+    if(t<1.78)return pose(3);
+    if(t<3.45)return pose(turno(t,.32,[4,5]));
+    if(t<3.7)return pose(3);
+    return normal(3);
+}
+
 function armadillo(t) {
     const gira = dx => Math.floor(dx / 7);
     if (t < .2) return normal(4);
@@ -107,6 +119,7 @@ export const GESTOS = {
     nutria: { dur: 3.9, alcance: 0, eje: [ 0, 0 ], en: nutria, sonidos: [ [ .2, "campana" ] ] },
     conejo: { dur: 2.9, alcance: 20, eje: [ 0, 0 ], en: conejo, sonidos: [ [ .2, "perfecto4" ], [ 1.4, "perfecto4" ] ] },
     buho: { dur: 4, alcance: 18, eje: [ 0, 0 ], en: buho, sonidos: [ [ .1, "poder" ] ] },
+    tortuguita: { dur: 4, alcance: 0, eje: [0,0], en: tortuguita, sonidos: [[1.78,"campana"]] },
     armadillo: { dur: 3.8, alcance: 42, eje: [ -.5, 10.5 ], en: armadillo, sonidos: [ [ .2, "perfecto4" ] ] }
 };
 
@@ -208,6 +221,11 @@ export function efectosGesto(id, ctx, { x, piso, k, t, alt, lado, dir, capa }) {
         for (let i = 0; i < 3; i++) if (t > 1.5) chispa([ -15, 14, 11 ][i], [ 19, 24, 10 ][i], (t * 1.3 + i / 3) % 1);
     } else if (id === "conejo") {
         for (const c of [ .18, 1.02, 1.38, 2.22 ]) polvo(c, 0);
+    } else if (id === "tortuguita" && t>1.78 && t<3.45) {
+        for(let i=0;i<3;i++) {
+            const u=(t-1.78-i*.22)/1.15;
+            if(u>0&&u<1)chispa(dir*(-4+10*(i-1)),24+8*u,u);
+        }
     } else if (id === "armadillo") {
         for (const c of [ .3, .5, .7, .95, 1.2, 1.95 ]) polvo(c, -lado * 6);
     } else if (id === "panda") {

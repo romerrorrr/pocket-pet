@@ -269,7 +269,7 @@ export function abrirMascota(o) {
         }
     }
     let vuelo = 0;
-    const perfilFijo = () => ["alien","nutria","conejo","buho","armadillo"].includes(id);
+    const perfilFijo = () => ["alien","nutria","conejo","buho","armadillo","tortuguita"].includes(id);
     function aspecto() {
         if (id === "alien" && (P.pose === "pie" || P.pose === "salto" || vuelo > K && ["camina", "corre"].includes(P.pose))) return { n: 6 };
         const pasos = id === "serpiente" ? 6 : 4, vaiven = ms => Math.floor(P.t * 1e3 / ms);

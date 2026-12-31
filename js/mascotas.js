@@ -112,6 +112,13 @@ export const MASCOTAS = {
         trucoNombre: "Fly & look around",
         pieles: [ T("bosque", "Woodland"), T("lechuz", "Barn owl"), T("nieve", "Snow"), T("rojizo", "Russet"), T("ocaso", "Twilight"), T("estelar", "Peacock") ]
     },
+    tortuguita: {
+        zancada: [14, 22], especie: "Turtle", w: 30, vel: 11,
+        comidas: ["zanahoria", "manzana", "pitaya"], bola: "ovillo", vara: "mariposa",
+        truco: "florecer", trucoNombre: "Shell bloom",
+        pieles: [ T("jade","Jade"), T("mandarina","Tangerine"), T("laguna","Lagoon"),
+            T("sakura","Cherry blossom"), T("tinta","Ink"), T("luna","Moon garden") ]
+    },
     armadillo: {
         zancada: [20, 32],
         especie: "Armadillo",
@@ -294,6 +301,8 @@ export const ANCLAS = {
     nutria: [[-1, 12, 0, 21], [-1, 12, 0, 21], [-1, 12, 0, 21], [-1, 12, 0, 21], [11, 5, 7, 13], [11, 5, 7, 13], [12, 11, 6, 18], [12, 11, 6, 18], [12, 11, 6, 18], [12, 11, 6, 18]],
     conejo: [[-1, 13, 0, 22], [-1, 13, 0, 22], [-1, 13, 0, 22], [-1, 13, 0, 22], [11, 5, 8, 13], [11, 5, 8, 13], [12, 12, 5, 19], [12, 12, 5, 19], [12, 12, 5, 19], [12, 12, 5, 19]],
     buho: [[0, 12, 0, 23], [0, 12, 0, 23], [0, 12, 0, 23], [0, 12, 0, 23], [0, 8, 0, 15], [0, 8, 0, 15], [11, 13, 3, 21], [11, 13, 3, 21], [11, 13, 3, 21], [11, 13, 3, 21]],
+    tortuguita: [[9,7,8,15],[9,6,8,14],[9,7,8,15],[9,7,8,15],[11,3,6,10],[11,3,6,10],
+        [13,7,8,14],[13,5,8,12],[13,6,8,13],[13,7,8,14]],
     armadillo: [[13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [13, 9, 8, 21], [8, 5, 5, 14], [8, 5, 5, 14], [12, 9, 6, 18], [12, 9, 6, 18], [12, 9, 6, 18], [12, 9, 6, 18]]
 };
 
