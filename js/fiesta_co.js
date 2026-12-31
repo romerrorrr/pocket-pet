@@ -96,7 +96,7 @@ export function estadoParaPieza(f = new Date) {
         regalosAbiertos: temporada && abiertos,
         regalosParaAbrir: temporada && Fiestas.regalosAbribles(f) && !abiertos,
         anioViejo: conViejo ? Fiestas.anioQueSeVa(f) : 0,
-        maleta: Fiestas.esHoraDeMaleta(f) && !est.maleta[Fiestas.anioQueSeVa(f)]
+        maleta: Fiestas.esHoraDeMaleta(f)
     };
 }
 

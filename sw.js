@@ -1,4 +1,4 @@
-const VERSION = "baozi-53bfee1bf0";
+const VERSION = "baozi-b13c3cdf0a";
 
 const HASHES = {
     "./assets/mascotas/tortuguita_sentado.png": "4897e6874a32",
@@ -845,7 +845,7 @@ const HASHES = {
     "./assets/tienda/cana_fibra.png": "fc8d0c06fe75",
     "./assets/tienda/cana_oro.png": "34a350a81858",
     "./assets/pieza/cabana/cojin.png": "1c96a961556d",
-    "./js/fiesta_co.js": "b9eda603428f",
+    "./js/fiesta_co.js": "fed8ce3251ad",
     "./js/fiesta_escena.js": "47273c3bb0c0",
     "./js/fiesta_pieza.js": "f10cbc602c8c",
     "./js/fiesta_datos.js": "244c52cc7e23",
@@ -1796,7 +1796,7 @@ const HASHES = {
     "./js/estiloDiario.js": "d4591d9ed918",
     "./js/faroles.js": "97da273df96b",
     "./js/fechas.js": "ce2c76de4421",
-    "./js/fiestas.js": "8ea72b7f8ae8",
+    "./js/fiestas.js": "6b3a0ba3059b",
     "./js/final.js": "3a1c9872d684",
     "./js/galeria.js": "18570f0f242d",
     "./js/gameController.js": "40e751d3707c",
