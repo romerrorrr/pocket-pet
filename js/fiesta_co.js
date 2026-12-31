@@ -30,6 +30,7 @@ function nuevoEstado() {
         regalos: {},
         uvas: {},
         maleta: {},
+        postales: {},
         abrazo: {},
         viejo: {},
         inocentes: {},
@@ -48,6 +49,9 @@ function precargar() {
     precargado = true;
     E.precargar(E.PRECARGA);
 }
+
+export const postales = () => est.postales;
+export const jugoUvas = year => !!est.uvas[year];
 
 export function aObjeto() {
     return JSON.parse(JSON.stringify(est));
@@ -123,8 +127,8 @@ export function tick(f = new Date) {
     const h = f.getHours();
     const md = (f.getMonth() + 1) * 100 + f.getDate();
     if (Fiestas.esCincoPaLasDoce(f) && unaVez("cinco", String(f.getFullYear()))) {
-        abrazoHasta = Date.now() + 4 * 6e4;
-        ctx.decirDos("Faltan cinco pa' las doce… five minutes left of this year.", "Thank you for every day of it. Can I have a hug? ♥", 6e3, 9e3);
+        abrazoHasta = new Date(f.getFullYear()+1,0,1).getTime();
+        ctx.decirDos(f.getMinutes() === 55 ? "Faltan cinco pa' las doce… five minutes left of this year." : "Just a few moments left of this year…", "Thank you for every day of it. Can I have a hug? ♥", 6e3, 9e3);
         ctx.companeroFesteja("Best year of my life. Because of you ♥", 8e3);
         return true;
     }
@@ -133,7 +137,8 @@ export function tick(f = new Date) {
         uvasAutoEn = Date.now() + 7e3;
         ctx.decir("Quick, quick! The 12 grapes!!", 4e3);
         setTimeout(() => {
-            if (ctx.vista() === "cara" && !est.uvas[(new Date).getFullYear()]) abrirUvas();
+            if (!document.hidden && ctx.puedeContar() && Fiestas.esDiaDeUvas() && !est.uvas[(new Date).getFullYear()]) abrirUvas();
+            else uvasAutoEn = 0;
         }, 7e3);
         return true;
     }
@@ -191,7 +196,7 @@ export function tick(f = new Date) {
 
 export function tocarBaozi(f = new Date) {
     if (!ctx) return false;
-    if (abrazoHasta && Date.now() < abrazoHasta) {
+    if (abrazoHasta && f.getTime() < abrazoHasta && Fiestas.esCincoPaLasDoce(f)) {
         abrazoHasta = 0;
         est.abrazo[f.getFullYear()] = Date.now();
         ctx.guardarTodo();
@@ -1454,9 +1459,10 @@ export function abrirUvas(f = new Date) {
             [comp]: "feliz"
         } : {}
     });
+    const practica = jugoUvas(anioNuevo);
     const raiz = pantalla("uvas", `\n      <div class="fco-num" id="fco-num"></div>\n      ${Array.from({
         length: 12
-    }, (_, i) => `<button class="fco-uva" data-i="${i}" aria-label="Grape"></button>`).join("")}\n      ${cajaHTML(undefined, `<button class="boton" id="fco-listo">Ready!</button>`)}`);
+    }, (_, i) => `<button class="fco-uva" data-i="${i}" aria-label="Grape"></button>`).join("")}\n      ${cajaHTML(undefined, `<button class="boton" id="fco-listo">${practica ? "Practice" : "Ready!"}</button>`)}`);
     const {g: g, W: W, H: H, k: k} = E.escena(raiz);
     const fuegos = [];
     const uvas = [ ...raiz.querySelectorAll(".fco-uva") ];
@@ -1564,19 +1570,18 @@ export function abrirUvas(f = new Date) {
         despues(() => {
             jugando = false;
             const todas = comidas >= 12;
-            est.uvas[anioNuevo] = {
-                comidas: comidas,
-                t: Date.now()
-            };
-            if (ctx.diario()) ctx.diario().anotarHito(`We ate our 12 grapes at New Year (${comidas}/12) ♥`);
-            if (todas) ctx.tienda().ganar("fiesta", 12);
-            ctx.guardarTodo();
+            if (!jugoUvas(anioNuevo)) {
+                est.uvas[anioNuevo] = { comidas, t: Date.now() };
+                if (ctx.diario()) ctx.diario().anotarHito(`We ate our 12 grapes at New Year (${comidas}/12) ♥`);
+                if (todas) ctx.tienda().ganar("fiesta", 12);
+                ctx.guardarTodo();
+            }
             Sonido.sonar("hito");
             ponerCara(raiz, todas ? "enamorado" : "sorprendido");
             if (comp) ponerCara(raiz, "enamorado", comp);
             Musica.tocar("porro");
             const sigue = ctx.tienda().tiene("anioviejo") && !(est.viejo[anioNuevo - 1] || {}).quemado;
-            guion(caja, [ todas ? "ALL TWELVE!! Twelve wishes, a whole year of luck ♥ (+12 coins)" : `${comidas} grape${comidas === 1 ? "" : "s"}! ${comidas ? "Each one is a wish ♥" : "Hehe, the bells were too fast!"}`, sigue ? "And now… the Año Viejo is waiting outside. Let's burn him! ♥" : "Happy New Year, my love ♥" ], () => {
+            guion(caja, [ practica ? `Practice ♥ ${comidas}/12 grapes! Your first score stays in the diary.` : todas ? "ALL TWELVE!! Twelve wishes, a whole year of luck ♥ (+12 coins)" : `${comidas} grape${comidas === 1 ? "" : "s"}! ${comidas ? "Each one is a wish ♥" : "Hehe, the bells were too fast!"}`, sigue ? "And now… the Año Viejo is waiting outside. Let's burn him! ♥" : "Happy New Year, my love ♥" ], () => {
                 acc.innerHTML = sigue ? `<button class="boton" id="fco-viejo">Burn the Año Viejo</button><button class="boton boton-fantasma" id="fco-casa">Home</button>` : `<button class="boton" id="fco-casa">Home ♥</button>`;
                 acc.querySelector("#fco-casa").addEventListener("click", volverACasa);
                 const v = acc.querySelector("#fco-viejo");

@@ -134,7 +134,7 @@ export const esDiaDeAmarillo = (f = new Date) => md(f) === 1231 || md(f) === 101
 
 export const esHoraDeMaleta = (f = new Date) => md(f) === 1231 && hora(f) >= 12 || md(f) === 101;
 
-export const esCincoPaLasDoce = (f = new Date) => md(f) === 1231 && hora(f) === 23 && f.getMinutes() >= 55 && f.getMinutes() <= 58;
+export const esCincoPaLasDoce = (f = new Date) => md(f) === 1231 && hora(f) === 23 && f.getMinutes() >= 55;
 
 export const esDiaDeUvas = (f = new Date) => md(f) === 101;
 

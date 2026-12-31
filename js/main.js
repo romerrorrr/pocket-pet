@@ -110,6 +110,7 @@ import * as Fechas from "./fechas.js";
 
 import * as Fiestas from "./fiestas.js";
 
+import { celebracion, fechaFiesta, recuerdos } from "./medianoche.js";
 import * as FiestaCo from "./fiesta_co.js";
 
 import { Jardin, PLANTAS as PLANTAS_JARDIN, SEMILLAS_DE_REGALO } from "./jardin.js";
@@ -843,6 +844,8 @@ function pasosDeLaTarjeta() {
 }
 
 function talVezPreguntarPasos() {
+    const now = new Date();
+    if (fechaFiesta(now).eve || (fechaFiesta(now).jan && now.getHours() === 0 && now.getMinutes() < 15)) return false;
     if (!mascota || !diario || controller.vista !== "cara" || visita || !puedeComentar()) return false;
     if ([ "armado", "pedido", "en_curso" ].includes(Final.fase())) return false;
     const dia = diaParaPreguntarPasos();
@@ -1068,7 +1071,7 @@ function arrancar() {
         decirYa: decirYa,
         companeroFesteja: companeroFesteja,
         guardarTodo: guardarTodo,
-        puedeContar: () => puedeContarFiesta() && !finalEnMarcha(),
+        puedeContar: () => puedeContarFiesta() && !finalEnMarcha() && !medianoche.active(),
         vista: () => controller.vista,
         nombreDeEl: () => FINAL.nombreDeEl || "",
         lanzarCorazones: n => {
@@ -1277,6 +1280,7 @@ function confirmarNombre() {
 }
 
 function prepararVista(nombre) {
+    if (medianoche.active() && controller.vista !== nombre) medianoche.stop();
     if (lenteAbierto && nombre !== "lente") cerrarLente();
     if (nombre !== "fiesta") FiestaCo.cerrar();
     controller.vista = nombre;
@@ -2460,6 +2464,7 @@ function fraseDeLaVentana() {
 }
 
 function talVezVisita() {
+    if (fechaFiesta(new Date()).eve || medianoche.active()) return;
     if (!mascota || mascota.dormida || visita || controller.vista !== "cara" || enCalma("visita")) return;
     if ([ "armado", "pedido", "en_curso" ].includes(Final.fase())) return;
     const conRegalo = amigos.regaloPendiente();
@@ -2746,23 +2751,35 @@ function talVezAniversarioDelSi() {
     return true;
 }
 
-let ultimaCuenta = null;
+function guardarPostal(year) {
+    const book = FiestaCo.postales();
+    const card = book[year] || (book[year] = {});
+    if (!card.stats && Camara.fotosCargadas()) {
+        const fish = Object.entries(pescaReg.libro).reduce((n,[id,count]) =>
+            n + (esBasura(pezPorId(id)) ? 0 : count),0);
+        card.stats = recuerdos(year, diario.entradas, preguntasReg.porDia, Camara.todasLasFotos(), fish);
+    }
+    diario.anotarHito(`Happy New Year ${year} ♥`, new Date(year,0,1));
+    guardarTodo();
+}
 
-setInterval(() => {
-    const s = Fiestas.segundosParaAnioNuevo();
-    if (s !== null && s <= 10) {
-        if (s !== ultimaCuenta && puedeContarFiesta()) {
-            ultimaCuenta = s;
-            decir(`${s}…`, 1100);
-            Sonido.sonar("tecla");
-        }
-        return;
-    }
-    if (ultimaCuenta !== null && s === null) {
-        ultimaCuenta = null;
-        talVezContarAnioNuevo();
-    }
-}, 1e3);
+const medianoche = celebracion({
+    book: FiestaCo.postales,
+    ready: () => !!mascota && !!diario && !restaurandoBackup && !finalEnMarcha() && !finalOcupado(),
+    home: () => controller.vista === "cara" && !lenteAbierto && !nuestroAbierto && !Final.fotoPedida(),
+    arrive: guardarPostal,
+    photosReady: Camara.fotosCargadas,
+    save: guardarTodo,
+    paired: () => !!together?.link?.linked,
+    send: (text, unlock) => together.post("capsule", {text}, unlock),
+    played: FiestaCo.jugoUvas,
+    grapes: () => FiestaCo.abrirUvas()
+});
+function relojDeFiesta() {
+    medianoche.clock(new Date());
+}
+setInterval(relojDeFiesta, 1000);
+document.addEventListener("visibilitychange", relojDeFiesta);
 
 function puedeComentar() {
     return !!mascota && !mascota.dormida && !Final.fotoPedida() && !finalOcupado();
@@ -5773,6 +5790,7 @@ function abrirVideoSi() {
 }
 
 function wireDiario() {
+    medianoche.diary(screenEl.querySelector(".cabeza-diario"));
     if (Final.dijoQueSi()) {
         Final.videosDelSi().then(vs => {
             const v = vs.find(x => x.principal) || vs[0];
@@ -7137,7 +7155,9 @@ function tick() {
     talVezLluviaRiega();
     Personaje.ponerAccesorioDeFiesta(FiestaCo.accesorioDelDia());
     Musica.ponerEstacionDeTemporada();
-    if (!estaHablando() && !talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezContarNavidad() && !talVezContarAnioNuevo() && !FiestaCo.tick() && !talVezAniversarioDelSi() && !talVezPreguntaDeLaNoche() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
+    const festive = fechaFiesta(new Date());
+    if (!document.hidden && !medianoche.active() && festive.eve && !estaHablando()) FiestaCo.tick();
+    if (!medianoche.active() && !festive.eve && !estaHablando() && !talVezMudanza() && !talVezPreguntarPasos() && !talVezContarVelitas() && !talVezContarNavidad() && !talVezContarAnioNuevo() && !FiestaCo.tick() && !talVezAniversarioDelSi() && !talVezPreguntaDeLaNoche() && !talVezAvisarTienda() && !talVezContarLluvia() && !celebrarDeseo() && !talVezEntregarMes() && !talVezCartaAtrasada() && !talVezAvisarBackup(ahora)) {
         talVezVisita();
         talVezPedirDiario();
     }
@@ -7319,7 +7339,7 @@ function abrirNuestro() {
     b.addEventListener("click", () => abrirNuestro());
     document.body.appendChild(b);
     setInterval(() => {
-        const ver = !!mascota && controller.vista === "cara" && !nuestroAbierto && tienda.tiene("nuestro_cuarto") && !lenteAbierto && !finalOcupado();
+        const ver = !medianoche.active() && !!mascota && controller.vista === "cara" && !nuestroAbierto && tienda.tiene("nuestro_cuarto") && !lenteAbierto && !finalOcupado();
         b.classList.toggle("oculto", !ver);
     }, 400);
 })();

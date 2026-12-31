@@ -7688,3 +7688,27 @@ button.mj-juego:active { transform:translateY(2px); box-shadow:0 0 0 2px var(--t
 .juego-dificultad:has(.mj-selector) {justify-content:safe center;overflow:auto;padding:10px}
 .pantalla-snack .juego-item[src*="snack_"] {width:min(15vh,72px);height:min(15vh,72px)}
 body:has(.mj-actions) .reto-listo {bottom:auto;top:max(12px,env(safe-area-inset-top))}
+
+/* A midnight postcard, kept in the diary. */
+.ny-stage {position:absolute; inset:0; z-index:95; display:grid; overflow:hidden; background:#19172f; color:var(--crema); font:18px var(--fuente-cuerpo); border-radius:inherit;}
+.ny-exit {position:absolute; top:9px; left:12px; z-index:3; min-width:40px; min-height:38px; font-size:23px;}
+.ny-movie {position:absolute; inset:0; display:grid; place-items:center;}
+.ny-movie canvas {width:100%; height:100%; position:absolute; object-fit:contain; image-rendering:pixelated;}
+.ny-count {position:absolute; top:11%; color:#ffefbb; font:clamp(36px,13vh,76px) var(--fuente-display); text-shadow:0 4px #80384c, 3px 0 #361d3f, -3px 0 #361d3f;}
+.ny-count.ny-happy {font-size:clamp(16px,6vh,34px);top:14%;}
+.ny-open {position:absolute; bottom:3%; }
+.ny-badge {position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:12; min-height:32px;}
+.ny-book {grid-column:1/-1; justify-self:center;}
+.ny-page {position:absolute; inset:0; overflow:auto; padding:14px 52px 24px; background:repeating-linear-gradient(135deg,#302742 0 12px,#352c49 12px 24px); display:flex; align-items:flex-start;}
+.ny-card {margin:auto; padding:12px 16px; width:min(100%,660px); color:var(--tinta); background:var(--papel); border:3px solid var(--tinta); box-shadow:4px 4px #120f25; text-align:center; overflow-wrap:anywhere;}
+.ny-card h2 {font:clamp(12px,3.8vh,19px)/1.5 var(--fuente-display);color:var(--rosa-oscuro);margin:4px 0 8px}
+.ny-grid,.ny-row {display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0;}
+.ny-grid div {flex:auto; display:grid; gap:3px; background:#e8cfaa; padding:6px; font-size:15px;}
+.ny-grid b {font-size:19px;}
+.ny-memory {border-top:2px dashed #bb9575; text-align:left; margin:5px 0; padding:6px 0; font-size:16px; white-space:pre-wrap;}
+.ny-card textarea {display:block; width:100%; min-height:76px; font:18px var(--fuente-cuerpo); background:#fff5da;color:var(--tinta); padding:8px;border:2px solid var(--tinta);user-select:text;-webkit-user-select:text;}
+.ny-card .boton {margin:3px;}
+.ny-sealed {margin:12px auto; width:146px; background:#eed5ab; border:2px solid var(--tinta); padding:18px; color:#893942;}
+#screen.ny-dusk::after {content:"";position:absolute;inset:0;pointer-events:none;background:#100e2b;animation:ny-dim 5s linear both;z-index:10}
+@keyframes ny-dim {from{opacity:0}to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){#screen.ny-dusk::after{display:none}}
