@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Primordial · Baozi</title>
+<style>
+@font-face{font-family:Title;src:url(../../assets/fonts/press-start-2p-latin-400-normal.woff2)}
+@font-face{font-family:Body;src:url(../../assets/fonts/pixelify-sans-latin-400-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#101327;color:#fff2cf;font:18px Body,monospace;--light:#a6eafa}
+body.river{--light:#87ebbc;background:#101f26}
+main{width:min(96vw,960px);padding-block:16px;text-align:center}
+header,footer{display:flex;align-items:center;gap:12px;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer;background:#222a42;border:2px solid #48516d;padding:8px 14px;min-height:44px;box-shadow:0 3px #080b1b}
+[aria-pressed=true]{background:var(--light);color:#13213a;border-color:#fff4d8}
+canvas{display:block;width:100%;image-rendering:pixelated;outline:2px solid #b19869;margin:20px auto 12px}
+h1{font:clamp(13px,3vw,22px)/1.5 Title,monospace;margin:8px 0 18px}
+p{font:10px Title,monospace;color:#edbe77;letter-spacing:2px;margin:8px 0 18px}
+input{accent-color:var(--light);width:55%;height:42px;cursor:pointer}
+footer button{min-width:90px}
+@media(orientation:landscape) and (max-height:540px){main{width:min(100vw,177.78svh);padding:0}canvas{margin:0;outline:0}main{display:flex;flex-direction:column}canvas{order:-1}header{margin-top:12px}p{display:none}}
+</style>
+<main>
+<p>✦ PRIMORDIAL ✦</p>
+<header><button aria-pressed="true">West Lake</button><button aria-pressed="false">Río Magdalena</button></header>
+<canvas width="320" height="180" aria-label="Animated creature study"></canvas>
+<h1>Kun · The Dreaming Ocean</h1>
+<footer><button>Pause</button><input type="range" aria-label="Frame" min="0" max="127" value="0"></footer>
+</main>
+<script type="module">
+import {W,H,paint} from './worlds.mjs';
+const ctx=document.querySelector('canvas').getContext('2d');
+const frame=ctx.createImageData(W,H);
+const [lake,river,toggle]=document.querySelectorAll('button');
+const scrub=document.querySelector('input');
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let colombia=false, start=performance.now();
+function render(i){
+  scrub.value=i;
+  paint(frame.data,colombia,i/16);
+  ctx.putImageData(frame,0,0);
+}
+function select(value){
+  colombia=value;
+  document.body.classList.toggle('river',value);
+  lake.setAttribute('aria-pressed',!value);
+  river.setAttribute('aria-pressed',value);
+  document.querySelector('h1').textContent=value?'The Wandering Andes':'Kun · The Dreaming Ocean';
+  render(+scrub.value);
+}
+function play(flag){
+  playing=flag;
+  toggle.textContent=flag?'Pause':'Play';
+  start=performance.now()-Number(scrub.value)*62.5;
+}
+lake.onclick=()=>select(false);
+river.onclick=()=>select(true);
+toggle.onclick=()=>play(!playing);
+scrub.oninput=()=>{play(false);render(+scrub.value)};
+function tick(now){
+  const i=Math.floor(Math.max(0,now-start)/62.5)%128;
+  if(playing && i!==+scrub.value)render(i);
+  requestAnimationFrame(tick);
+}
+render(0);
+play(playing);
+requestAnimationFrame(tick);
+</script>
+</html>
