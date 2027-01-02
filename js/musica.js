@@ -809,29 +809,30 @@ const TEMAS_FIESTA = {
     }
 };
 
-// Los peces eternos. 120 por minuto y dos pasos por tiempo: cada paso dura un cuarto de segundo, y la cinemática
-// (pescaEterna.js) cuenta con que la explosión sea el paso 18 y la revelación el 30, donde empieza la vuelta.
-const SUBE_TAMBOR = "D2/4 D2/4 D2/4 D2/3 D2/1.5 D2/1.5  D2/2 D2/2 D2/2 D2/1 D2/1 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5";
+// Los peces eternos. 120 por minuto y dos pasos por tiempo: cada paso dura un cuarto de segundo. La cinemática
+// (introEterna.js) cuenta con que la explosión sea el paso 24, después de un paso en silencio, y la revelación el 36,
+// donde empieza la vuelta.
+const SUBE_TAMBOR = "D2/4 D2/4 D2/4 D2/2 D2/2 D2/2  D2/1 D2/1 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 -/1  D2/2 D2/2 D2/2 D2/1 D2/1 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5";
 
 function temaEterno({ intro, acordes, melodia, canta, pulsa, patron, tambor, arrastre, duo }) {
     const colchones = [ 3, 4, 5 ].map(i => ({
         onda: "cuerdas",
         vol: .02,
-        notas: `-/18 ${CINE[acordes[0]][i]}/12 ${vozCine(acordes, `${i}/8`)}`
+        notas: `-/10 ${CINE[acordes[0]][i]}/13 -/1 ${CINE[acordes[0]][i]}/12 ${vozCine(acordes, `${i}/8`)}`
     }));
     return {
         bpm: 120,
         loop: true,
-        loopDesde: 30,
+        loopDesde: 36,
         sala: .5,
         voces: [ {
             onda: canta,
             vol: .07,
-            notas: `-/30 ${melodia}`
+            notas: `-/36 ${melodia}`
         }, {
             onda: "cuerdas",
             vol: .05,
-            notas: `${intro}/18 ${arrastre} ${vozCine(acordes, "0/8")}`
+            notas: `${intro}/23 -/1 ${arrastre} ${vozCine(acordes, "0/8")}`
         }, {
             onda: "tambor",
             vol: .34,
@@ -839,15 +840,15 @@ function temaEterno({ intro, acordes, melodia, canta, pulsa, patron, tambor, arr
         }, {
             onda: "gong",
             vol: .05,
-            notas: `-/18 D3/12 ${repetir("D3/32", acordes.length / 4)}`
+            notas: `D3/23 -/1 D3/12 ${repetir("D3/32", acordes.length / 4)}`
         }, {
             onda: pulsa,
             vol: .045,
-            notas: `-/30 ${vozCine(acordes, patron)}`
+            notas: `-/36 ${vozCine(acordes, patron)}`
         }, ...duo ? [ {
             onda: duo[0],
             vol: .06,
-            notas: `-/30 ${duo[1]}`
+            notas: `-/36 ${duo[1]}`
         } ] : [], ...colchones ]
     };
 }
@@ -862,16 +863,6 @@ const TEMAS_ETERNOS = {
         pulsa: "guzheng",
         patron: "0/1 1/1 2/1 3/1 4/1 5/1 4/1 3/1",
         tambor: "D2/3 D2/1 A2/2 D2/2  D2/3 D2/1 A2/1 A2/1 A2/1 A2/1"
-    }),
-    eterno_sua: temaEterno({
-        intro: "A2",
-        arrastre: "A2/3 B2/3 C3/3 E3/3",
-        acordes: [ "Am", "F", "C", "G", "Am", "F", "G", "A7" ],
-        melodia: "A5/2 A5/1 C6/1 E6/3 D6/1  C6/2 A5/2 F5/4  G5/2 G5/1 C6/1 E6/3 C6/1  D6/6 B5/2  E6/2 D6/1 C6/1 A5/2 C6/2  A5/1 C6/1 F6/2 E6/2 C6/2  D6/2 B5/2 G5/2 B5/2  C#6/2 E6/2 A5/4",
-        canta: "dizi",
-        pulsa: "campanita",
-        patron: "-/1 3/1 5/1 4/1 -/1 3/1 5/1 4/1",
-        tambor: "D2/2 A2/1 A2/1 D2/1 A2/1 D2/1 A2/1  D2/2 A2/1 A2/1 D2/1 A2/.5 A2/.5 D2/1 A2/1"
     }),
     // a paso de cumbia: la gaita arriba y la tambora empujando el contratiempo
     eterno_yuma: temaEterno({
@@ -1179,7 +1170,6 @@ const VOLUMEN = {
     radio_opera: .6,
     radio_jade: .72,
     eterno_kunpeng: .32,
-    eterno_sua: .3,
     eterno_yuma: .3,
     eterno_yinyang: .3,
     radio_paz: .55,

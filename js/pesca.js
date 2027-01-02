@@ -6,6 +6,7 @@ import { PECES_SEMANALES, PECES_HD_SEMANALES, NOTAS_PECES_SEMANALES } from "./se
 
 import { PECES_2027 } from "./calendario2027.js";
 
+import { CUADROS_ETERNOS } from "./cuadrosEternos.js";
 import { ETERNOS, cieloEterno, avisoEterno, saltoEterno, cinematicaEterna } from "./pescaEterna.js";
 
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
@@ -91,10 +92,18 @@ export const CANAS = {
         carrete: 1.4,
         suerte: 1.8,
         suerteEspecial: 1.15
+    },
+    cana_eterna: {
+        nombre: "Eternal rod",
+        linea: 1.8,
+        carrete: 1.4,
+        suerte: 1.8,
+        suerteEspecial: 1.15,
+        suerteEterna: 1.5
     }
 };
 
-export const ORDEN_CANAS = [ "bambu", "cana_fibra", "cana_carbono", "cana_oro", "cana_jade" ];
+export const ORDEN_CANAS = [ "bambu", "cana_fibra", "cana_carbono", "cana_oro", "cana_jade", "cana_eterna" ];
 
 export const PECES = [ {
     id: "carpa",
@@ -1306,9 +1315,9 @@ export const PECES = [ {
         hora: [ "noche" ]
     }
 }, {
-    id: "sua",
-    nombre: "Sua, Bearer of the First Sun",
-    lugar: "rio",
+    id: "yinyang",
+    nombre: "Yin & Yang, the Endless Chase",
+    lugar: "lago",
     puntos: 250,
     peso: 0,
     rareza: 5,
@@ -1321,6 +1330,23 @@ export const PECES = [ {
     estilo: "tirones",
     cuando: {
         hora: [ "amanecer", "atardecer" ]
+    }
+}, {
+    id: "yuma",
+    nombre: "Yuma, the River That Woke Up",
+    lugar: "rio",
+    puntos: 250,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    eterno: true,
+    monedas: 6e3,
+    cm: null,
+    fuerza: 1.35,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "amanecer", "noche" ]
     }
 } ];
 
@@ -1392,6 +1418,7 @@ export const PROB_MITICO = 1 / 300;
 export const PROB_CELESTIAL = 1 / 400;
 
 // Los eternos van por encima de los celestiales. Comparten con ellos lo demás: una sola vez en la vida.
+// En cada lugar y a cada hora hay uno solo: no se reparten la suerte entre ellos.
 export const PROB_ETERNO = 1 / 900;
 
 export const esCelestial = p => !!(p && p.celestial);
@@ -2116,7 +2143,7 @@ export function elegirPez(ctx, azar = Math.random) {
         // Un solo sorteo para los dos: el celestial gana por abajo y el eterno por arriba, sin quitarse probabilidad.
         const r = azar(), suerte = (ctx.lluvia ? 2 : 1) * suerteEspecial(cana);
         if (cel && r < (cel.prob || PROB_CELESTIAL) * suerte) return cel;
-        if (eterno && r >= 1 - PROB_ETERNO * suerte) return eterno;
+        if (eterno && r >= 1 - PROB_ETERNO * suerte * (cana.suerteEterna ?? 1)) return eterno;
     }
     if (!ctx.sinMitico && azar() < probMitico(cana)) {
         const ms = PECES.filter(p => p.mitico && !p.celestial && p.lugar === ctx.lugar);
@@ -3689,12 +3716,19 @@ export function iniciarPesca(contenedor, opts) {
             cana_fibra: [ "rgb(226,230,236)", "rgb(60,120,200)" ],
             cana_carbono: [ "rgb(70,70,80)", "rgb(40,40,48)" ],
             cana_oro: [ "rgb(255,220,110)", "rgb(200,140,40)" ],
-            cana_jade: [ "rgb(107,190,150)", "rgb(40,108,91)" ]
+            cana_jade: [ "rgb(107,190,150)", "rgb(40,108,91)" ],
+            cana_eterna: [ "rgb(84,112,208)", "rgb(255,221,116)" ]
         }[idCana] || [ "rgb(110,78,52)", "rgb(88,60,40)" ];
         const medio = [ (MANO[0] + punta[0]) / 2 + ten * 2, (MANO[1] + punta[1]) / 2 + ten * 3 ];
         linea(MANO, medio, colCana[0]);
         linea(medio, punta, colCana[0]);
         linea([ MANO[0] + 1, MANO[1] ], [ medio[0] + 1, medio[1] ], colCana[1]);
+        if (idCana === "cana_eterna") for (let i = 0; i < 4; i++) {
+            // estrellas que suben por la vara hasta la punta
+            const q = (ahora / 1600 + i / 4) % 1, [ a, b, u ] = q < .5 ? [ MANO, medio, q * 2 ] : [ medio, punta, q * 2 - 1 ];
+            m.fillStyle = i % 2 ? "rgb(255,246,200)" : "rgb(255,255,255)";
+            m.fillRect(Math.round(a[0] + (b[0] - a[0]) * u), Math.round(a[1] + (b[1] - a[1]) * u), 1, 1);
+        }
         let c = posCorcho();
         if (st.estado === "tirando_linea") {
             const t = Math.min(1, (ahora - st.t) / 450);
@@ -4026,6 +4060,7 @@ export function iniciarPesca(contenedor, opts) {
                 }
                 cambiar("pica", ahora);
                 if (st.pez && st.pez.eterno) {
+                    for (let i = 0; i < CUADROS_ETERNOS[st.pez.id].hojas; i++) E.img(`pesca/epico_${st.pez.id}_${i}.png`);
                     vibrar([ 80, 40, 120, 40, 200 ]);
                     sonar("grieta");
                     setTimeout(() => sonar("descubrimiento"), 260);

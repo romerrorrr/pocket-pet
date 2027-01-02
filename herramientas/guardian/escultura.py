@@ -3,8 +3,23 @@
 Nada se achica: cada píxel del dibujo final se calcula una sola vez y se reparte en pocos tonos con trama.
 """
 import numpy as np
-from eternos import BAYER, R, ruido  # noqa: F401
 from PIL import Image
+
+BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16 - 0.5
+
+
+def R(s):
+    return np.array([[int(h[i : i + 2], 16) for i in (0, 2, 4)] for h in s.split()], np.uint8)
+
+
+def ruido(x, y, sem):
+    def h(i, j):
+        z = np.sin(i * 127.1 + j * 311.7 + sem * 74.7) * 43758.5453
+        return z - np.floor(z)
+    i, j = np.floor(x), np.floor(y)
+    a, b = x - i, y - j
+    a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
+    return (h(i, j) * (1 - a) + h(i + 1, j) * a) * (1 - b) + (h(i, j + 1) * (1 - a) + h(i + 1, j + 1) * a) * b
 
 
 def uni(v):

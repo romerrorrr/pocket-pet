@@ -260,7 +260,7 @@ def escena(s, det=1.0, **k):
     return dict(s=s, det=det, **k)
 
 
-def dibujo(s, det=1.0, w=520, h=290, foco=262, cx=260, cy=145):
+def dibujo(s, det=1.0, w=520, h=290, foco=262, cx=260, cy=145, rayas=True):
     sv = lambda a, b: (lambda q: q * q * (3 - 2 * q))(min(1, max(0, (s - a) / (b - a))))
     e = Escena(w, h, foco, 13.0, cx, cy)
     agua = None
@@ -297,7 +297,7 @@ def dibujo(s, det=1.0, w=520, h=290, foco=262, cx=260, cy=145):
             pez(e, Sitio(ver(P), np.array([0, cos(th), sin(th)])), g < 0, s - DURA, g, det, 1.0, 1 - .42 * sv(6.0, 7.6))
         simbolo(e, ver, -gira + GIRA, sv(5.6, 7.5), s - DURA, foco / (13 - mu[2]) * 1.5 * det)
     c, m = pinta(e, PAL, FINAS)
-    if s > BAJA:
+    if s > BAJA and rayas:
         trigramas(e, c, m, ver, 9 if s > 8.0 else (s - 6.7) * 7.5)
     if agua:
         y0, th = agua

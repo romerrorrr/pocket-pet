@@ -886,6 +886,15 @@ export const CATALOGO = [ {
     arte: "tienda/cana_jade.png",
     texto: "As strong as gold, with a 15% better chance of a mythic or celestial bite."
 }, {
+    id: "cana_eterna",
+    tipo: "cana",
+    nombre: "Eternal rod",
+    precio: 3e3,
+    fecha: "2027-01-02",
+    semana: 99,
+    arte: "tienda/cana_eterna.png",
+    texto: "Strung with starlight. Everything the Jade rod does, and eternal fish bite 50% more often."
+}, {
     id: "cartagena",
     tipo: "cuarto",
     nombre: "Cartagena house",

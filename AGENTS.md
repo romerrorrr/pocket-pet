@@ -90,8 +90,11 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - Lo demás se registra en `js/semanal.js`.
 - **Peces chinos en West Lake (`lago`), colombianos en el Magdalena (`rio`).** Los colombianos sueltos, sin set, se dibujan en
   `herramientas/arte/peces_magdalena.py` y su fecha va en `EXTRAS`, en `calendario_2027.py`.
-- **Peces eternos** (Kun Peng y Sua): van por encima de los celestiales. El dibujo sale de `herramientas/guardian/eternos.py`, y
-  la picada, el cielo y la cinemática están en `js/pescaEterna.js`. Ejecutar `node tests/eternos.mjs`.
+- **Peces eternos** (Kun Peng, Yin y Yang, y Yuma): van por encima de los celestiales. Se esculpen en 3D a tamaño real con
+  `herramientas/guardian/escultura.py`, un módulo por pez (`kunpeng3.py`, `dual3.py`, `yuma3.py`). `hornear.py <modulo> <id>` hace
+  la secuencia y `fichas.py` las imágenes del libro. En `js/`: `introEterna.js` es lo que pasa antes de que salga del agua (cada
+  uno tiene la suya), `pescaEterna.js` la picada, el cielo y la cinemática, y `trazosEternos.js` lo que comparten. Los tiempos
+  siguen la música. Dos eternos nunca comparten lugar y hora. La caña eterna los atrae 50% más. Ejecutar `node tests/eternos.mjs`.
 - **Canciones:** todas las voces de una canción duran los mismos pasos. Ejecutar `node tests/estaciones.mjs`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
   va ahí. Los sitios libres están en `ESPACIOS`, en `herramientas/arte/mueble.py`.
