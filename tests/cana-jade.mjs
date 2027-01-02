@@ -34,7 +34,8 @@ for (const [lugar, id] of [["lago", "bai_suzhen"], ["rio", "hilo_rojo"]]) {
         assert.notEqual(draw(c, "cana_oro", inBonus, .5).id, id);
         assert.equal(draw(c, "cana_jade", inBonus, .5).id, id);
         assert.ok(!draw(c, "cana_jade", goldRoll * 1.16, .5).mitico);
-        assert.notEqual(draw({ ...c, yaCelestial: p => p === id }, "cana_jade", 0).id, id);
+        assert.equal(draw({ ...c, yaCelestial: p => p === id }, "cana_jade", 0).id, id);
+        assert.notEqual(draw({ ...c, yaCelestial: p => p === id }, "cana_jade", goldRoll * .5, .5).id, id);
         assert.ok(!draw({ ...c, miticoEnPartida: true, sinMitico: true }, "cana_jade", 0).mitico);
     }
     for (const momento of ["amanecer", "dia", "atardecer", "noche"]) {

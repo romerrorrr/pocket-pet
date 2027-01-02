@@ -34,8 +34,9 @@ for (const p of eternos) {
         const ctx = { lugar: p.lugar, momento, cana: "bambu" };
         assert.equal(elegirPez(ctx, () => .9999).id, p.id);
         assert.notEqual(elegirPez(ctx, () => .99).id, p.id);
-        // una sola vez en la vida, a su hora, y nunca dos grandes en la misma salida
-        assert.notEqual(elegirPez({ ...ctx, yaCelestial: id => id === p.id }, () => .9999).id, p.id);
+        // se puede volver a pescar, a su hora, nunca dos grandes en la misma salida
+        assert.equal(elegirPez({ ...ctx, yaCelestial: id => id === p.id }, () => .9999).id, p.id);
+        assert.notEqual(elegirPez({ ...ctx, yaCelestial: id => id === p.id }, () => .999).id, p.id);
         assert.notEqual(elegirPez({ ...ctx, momento: "dia" }, () => .9999).id, p.id);
         assert.notEqual(elegirPez({ ...ctx, miticoEnPartida: true }, () => .9999).id, p.id);
         // la caña eterna: la mitad más que la de jade, ni más ni menos, y sin tocar lo demás

@@ -21,4 +21,4 @@ assert.equal(ventanaPicada(k,DIFICULTADES_PESCA.normal),4500);
 assert.equal(ventanaPicada(pezPorId("carpa"),DIFICULTADES_PESCA.normal),900);
 const jump=pez=>tocarSalto({salto:{t0:0,dur:1},t:1.39,dist:1,tension:0},pez).bien;
 assert(jump(k));assert(!jump(pezPorId("carpa")));
-console.log("PASS: eligible pity counters, tied rolls, retry, timing, lifetime lock");
+console.log("PASS: eligible pity counters, tied rolls, retry, timing, first-discovery protection; recaptures have no pity");

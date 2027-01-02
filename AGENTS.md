@@ -102,6 +102,10 @@ Vale para cualquier pantalla, no solo para los cuartos.
   la secuencia, `fichas.py` las imágenes del libro y `rollos.py` el rollo vivo de Our Room. En `js/`: `introEterna.js` es lo que pasa antes de que salga del agua (cada
   uno tiene la suya), `pescaEterna.js` la picada, el cielo y la cinemática, `eternosMatcha.js` los lugares de Fuzhu y Zhulong, y `trazosEternos.js` lo que comparten. Los tiempos
   siguen la música. Dos eternos nunca comparten lugar y hora. La caña eterna los atrae 50% más. Ejecutar `node tests/eternos.mjs`.
+- **Economía de pesca:** los míticos, celestiales y eternos dan 500, 1.000 y 2.000 monedas la primera vez por especie;
+  las recapturas dan 100, 250 y 500. Celestiales y eternos ya en el libro pueden volver a picar con un tercio y un cuarto
+  de su probabilidad respectivamente, sin garantía de espera. La primera captura mantiene su garantía, clima, caña y horarios.
+  El premio se calcula antes de actualizar el libro y las cinemáticas muestran el importe real. Ejecutar `node tests/pesca-recapturas.mjs`.
 - **Canciones:** todas las voces de una canción duran los mismos pasos. Ejecutar `node tests/estaciones.mjs`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
   va ahí. Los sitios libres están en `ESPACIOS`, en `herramientas/arte/mueble.py`.

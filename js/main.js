@@ -71,7 +71,7 @@ import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
-import { iniciarPesca, soltarPeces, leerRecordPesca, PECES, pecesConHistorial, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, ORDEN_LUGARES, disponible as pezDisponible } from "./pesca.js";
+import { iniciarPesca, soltarPeces, leerRecordPesca, PECES, pecesConHistorial, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, premiosEspeciales, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, ORDEN_LUGARES, disponible as pezDisponible } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -6714,6 +6714,7 @@ function terminarPesca(r = {}) {
     pesca = null;
     const buenos = peces.filter(id => !esBasura(pezPorId(id)));
     const nuevos = [ ...new Set(peces) ].filter(id => !pescaReg.libro[id]);
+    const premios = premiosEspeciales(peces, pescaReg.libro);
     for (const id of peces) pescaReg.libro[id] = (pescaReg.libro[id] || 0) + 1;
     if (peces.includes("hilo_rojo")) tienda.recuerdoDelHilo(pescaReg.libro, amigos.decoraciones());
     for (const c of capturas) if (c.cm && c.cm > (pescaReg.grande[c.id] || 0)) pescaReg.grande[c.id] = c.cm;
@@ -6726,7 +6727,7 @@ function terminarPesca(r = {}) {
     if(miticos.some(p => !p.celestial)) pescaReg.miticos = {...pescaReg.miticos,[r.lugar]: Date.now()};
     r.pecesLimpios = buenos.length;
     for (const p of miticos) if(nuevos.includes(p.id)) diario.anotarHito("Caught " + p.nombre);
-    const monedasMitico = miticos.reduce((n, p) => n + tienda.ganar("mitico", p.monedas || 0), 0);
+    const monedasMitico = premios.reduce((n, premio) => n + tienda.ganar("mitico", premio), 0);
     let monedasDia = 0;
     const hechos = [];
     if (ORDEN_LUGARES.includes(r.lugar)) {

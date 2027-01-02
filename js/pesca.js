@@ -1214,7 +1214,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 1e3,
+    monedas: 500,
     cm: [ 600, 1200 ],
     fuerza: 1.15,
     estilo: "tirones"
@@ -1226,7 +1226,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 1e3,
+    monedas: 500,
     cm: null,
     fuerza: 1.1,
     estilo: "pesado"
@@ -1238,7 +1238,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 1e3,
+    monedas: 500,
     cm: null,
     fuerza: 1.12,
     estilo: "saltarin"
@@ -1250,7 +1250,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 1e3,
+    monedas: 500,
     cm: null,
     fuerza: 1.15,
     estilo: "tirones"
@@ -1262,7 +1262,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 1e3,
+    monedas: 500,
     cm: null,
     fuerza: 1.16,
     estilo: "pesado"
@@ -1274,7 +1274,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 1e3,
+    monedas: 500,
     cm: null,
     fuerza: 1.11,
     estilo: "nervioso"
@@ -1286,7 +1286,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 1e3,
+    monedas: 500,
     cm: null,
     fuerza: 1.1,
     estilo: "saltarin"
@@ -1298,7 +1298,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 1e3,
+    monedas: 500,
     cm: null,
     fuerza: 1.16,
     estilo: "pesado"
@@ -1311,7 +1311,7 @@ export const PECES = [ {
     rareza: 5,
     mitico: true,
     celestial: true,
-    monedas: 2500,
+    monedas: 1000,
     cm: null,
     fuerza: 1.25,
     estilo: "saltarin",
@@ -1327,7 +1327,7 @@ export const PECES = [ {
     rareza: 5,
     mitico: true,
     celestial: true,
-    monedas: 2500,
+    monedas: 1000,
     cm: null,
     fuerza: 1.25,
     estilo: "pesado",
@@ -1344,7 +1344,7 @@ export const PECES = [ {
     rareza: 5,
     mitico: true,
     celestial: true,
-    monedas: 2500,
+    monedas: 1000,
     cm: null,
     fuerza: 1.25,
     estilo: "nervioso",
@@ -1362,7 +1362,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 6e3,
+    monedas: 2000,
     cm: null,
     fuerza: 1.35,
     estilo: "saltarin",
@@ -1379,7 +1379,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 6e3,
+    monedas: 2000,
     cm: null,
     fuerza: 1.35,
     estilo: "tirones",
@@ -1396,7 +1396,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 6e3,
+    monedas: 2000,
     cm: null,
     fuerza: 1.35,
     estilo: "saltarin",
@@ -1413,7 +1413,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 6e3,
+    monedas: 2000,
     cm: null,
     fuerza: 1.35,
     estilo: "pesado",
@@ -1430,7 +1430,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 6e3,
+    monedas: 2000,
     cm: null,
     fuerza: 1.35,
     estilo: "pesado",
@@ -1506,9 +1506,25 @@ export const PROB_MITICO = 1 / 120;
 
 export const PROB_CELESTIAL = 1 / 170;
 
-// Los eternos van por encima de los celestiales. Comparten con ellos lo demás: una sola vez en la vida.
+// Los eternos van por encima de los celestiales. La primera captura mantiene sus probabilidades y protección.
 // En cada lugar y a cada hora hay uno solo: no se reparten la suerte entre ellos.
 export const PROB_ETERNO = 1 / 360;
+
+// Volver a encontrarlos es posible, pero no se puede cultivar su premio inicial.
+export const FACTOR_RECAPTURA_CELESTIAL = 1 / 3;
+export const FACTOR_RECAPTURA_ETERNO = 1 / 4;
+export const premioCapturaEspecial = (p, recaptura = false) => !p?.mitico ? 0 :
+    recaptura ? (p.eterno ? 500 : p.celestial ? 250 : 100) : (p.monedas || 0);
+
+// Usar el libro ANTES de registrar la partida, incluso si trae dos capturas de la misma especie.
+export function premiosEspeciales(peces, libro = {}) {
+    const vistos = new Set(Object.keys(libro).filter(id => libro[id] > 0));
+    return peces.map(id => {
+        const p = pezPorId(id), premio = premioCapturaEspecial(p, vistos.has(id));
+        vistos.add(id);
+        return premio;
+    }).filter(n => n > 0);
+}
 
 export const esCelestial = p => !!(p && p.celestial);
 
@@ -2211,7 +2227,7 @@ export function notaDe(id) {
 
 export function pistaDe(p) {
     const partes = [ LUGARES_PESCA[p.lugar].nombre ];
-    if (p.eterno) partes.push("older than the legends… they say"); else if (p.celestial) partes.push("only once in a lifetime… they say"); else if (p.mitico) partes.push("a mythic in 300 bites… they say");
+    if (p.eterno) partes.push("older than the legends… they say"); else if (p.celestial) partes.push("a rare visitor; returning is rarer…"); else if (p.mitico) partes.push("a rare mythic visitor…");
     const c = p.cuando || {};
     if (c.hora) partes.push(c.hora.map(h => PISTAS_HORA[h]).join(" or "));
     if (c.lluvia) partes.push("when it rains");
@@ -2266,24 +2282,26 @@ export const ventanaPicada = (pez,dif) => dif.ventana * (pez?.eterno ? 5 : pez?.
 
 export function elegirPez(ctx, azar = Math.random) {
     const cana = CANAS[ctx.cana] || CANAS.bambu;
-    const unaVez = PECES.filter(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx) && !(ctx.yaCelestial && ctx.yaCelestial(p.id)));
-    const cel = unaVez.find(p => !p.eterno), eterno = unaVez.find(p => p.eterno);
+    const especiales = PECES.filter(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx));
+    const recaptura = p => !!ctx.yaCelestial?.(p.id);
+    const cel = especiales.find(p => !p.eterno), eterno = especiales.find(p => p.eterno);
     if ((cel || eterno) && !(ctx.miticoEnPartida ?? ctx.sinMitico)) {
         // Un solo sorteo para los dos: el celestial gana por abajo y el eterno por arriba, sin quitarse probabilidad.
         const r = azar(), suerte = (ctx.lluvia ? 2 : 1) * suerteEspecial(cana);
         const espera = ctx.espera;
         let elegido;
         if (espera) {
-            for (const p of unaVez) {
+            for (const p of especiales) {
+                if (recaptura(p)) continue; // garantía solo para descubrir una especie
                 espera[p.id] = (espera[p.id] || 0) + 1;
                 if (!elegido && espera[p.id] >= limiteDeEspera(p)) elegido = p;
             }
         }
-        if (!elegido && cel && r < (cel.prob || PROB_CELESTIAL) * suerte) elegido = cel;
-        if (!elegido && eterno && r >= 1 - PROB_ETERNO * suerte * (cana.suerteEterna ?? 1)) elegido = eterno;
+        if (!elegido && cel && r < (cel.prob || PROB_CELESTIAL) * suerte * (recaptura(cel) ? FACTOR_RECAPTURA_CELESTIAL : 1)) elegido = cel;
+        if (!elegido && eterno && r >= 1 - PROB_ETERNO * suerte * (cana.suerteEterna ?? 1) * (recaptura(eterno) ? FACTOR_RECAPTURA_ETERNO : 1)) elegido = eterno;
         if (elegido) {
-            // A catch retires the species. Otherwise give another chance within ten draws.
-            if (espera) espera[elegido.id] = limiteDeEspera(elegido) - 10;
+            // Si se escapa antes de descubrirlo, otra oportunidad en hasta diez picadas.
+            if (espera && !recaptura(elegido)) espera[elegido.id] = limiteDeEspera(elegido) - 10;
             return elegido;
         }
     }
@@ -2938,7 +2956,7 @@ export function iniciarPesca(contenedor, opts) {
         const src = arte(`pesca/celestial_${pez.id}.png`);
         const div = document.createElement("div");
         div.className = `pesca-cine cine-${pez.id}${PROLOGO ? " en-prologo" : ""}`;
-        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>${mariposas ? `<canvas class="cine-amantes" aria-label="${pez.nombre}"></canvas>` : ""}\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · ${esHilo ? "Red Thread Charm for your room" : "a souvenir for Our Room"}</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
+        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>${mariposas ? `<canvas class="cine-amantes" aria-label="${pez.nombre}"></canvas>` : ""}\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · ${pez.recaptura ? "Welcome back" : esHilo ? "Red Thread Charm for your room" : "a souvenir for Our Room"}</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
         area.appendChild(div);
         let pintarSerpiente = null;
         if (serpiente) {
@@ -3565,6 +3583,9 @@ export function iniciarPesca(contenedor, opts) {
         });
     }
     function revelar(pez, cm) {
+        const recaptura = (pez.celestial ? yaCelestial(pez.id) : !!opts.yaEnLibro?.(pez.id)) ||
+            st.capturas.slice(0, -1).some(c => c.id === pez.id);
+        pez = { ...pez, recaptura, monedas: premioCapturaEspecial(pez, recaptura) };
         if (pez.eterno) return eterna(pez);
         if (pez.celestial) return cinematica(pez);
         const t0 = reloj();
@@ -3575,7 +3596,7 @@ export function iniciarPesca(contenedor, opts) {
         div.className = `pesca-revela pr-${pez.id}`;
         div.innerHTML = `<i class="pr-rayos" aria-hidden="true"></i>\n          <div class="pr-titulo">✦ MYTHIC CATCH ✦</div>\n          <div class="pr-escena">\n            <i class="pr-onda" aria-hidden="true"></i><i class="pr-onda pr-onda2" aria-hidden="true"></i>\n            <img class="pr-criatura" src="${arte(`pesca/mitico_${pez.id}.webp`)}" alt="${pez.nombre}" draggable="false" />\n            ${Array.from({
             length: 10
-        }, (_, j) => `<i class="pr-gota" style="--x:${j * 37 % 100}%;--d:${(j * .13).toFixed(2)}s;--h:${40 + j * 23 % 50}px"></i>`).join("")}\n          </div>\n          <div class="pr-pie"><b>${pez.nombre}</b><span>${LEYENDA_MITICO[pez.id] || ""}</span><em>+${pez.monedas} coins${cm ? ` · ${(cm / 100).toFixed(1)} m` : ""}</em><small>tap to continue</small></div>`;
+        }, (_, j) => `<i class="pr-gota" style="--x:${j * 37 % 100}%;--d:${(j * .13).toFixed(2)}s;--h:${40 + j * 23 % 50}px"></i>`).join("")}\n          </div>\n          <div class="pr-pie"><b>${pez.nombre}</b><span>${LEYENDA_MITICO[pez.id] || ""}</span><em>+${pez.monedas} coins${pez.recaptura ? " · Welcome back" : cm ? ` · ${(cm / 100).toFixed(1)} m` : ""}</em><small>tap to continue</small></div>`;
         area.appendChild(div);
         const cerrar = e => {
             if (e) {
