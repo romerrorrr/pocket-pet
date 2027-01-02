@@ -11,6 +11,7 @@ from PIL import Image
 RAIZ = Path(__file__).resolve().parents[2] / "assets/pesca"
 # módulo, lente de la página, cuadros, lente de la casilla, segundo de la casilla
 FICHAS = {
+    "jaguar_del_sol": ("dorado3", 34, 18, 18, 0.0, {}),
     "kunpeng": ("kunpeng3", 136, 12, 88, 0.0, {}),
     "yuma": ("yuma3", 200, 12, 92, 0.6, {}),
     "yinyang": ("dual3", 228, 24, 104, 0.9, {"rayas": False}),
@@ -41,3 +42,4 @@ if __name__ == "__main__":
         ch = ch.crop(ch.getbbox())
         ch.save(RAIZ / f"pez_{id}.png", optimize=True)
         print(id, ims[0].size, (RAIZ / f"celestial_{id}.png").stat().st_size // 1024, "KB", ch.size)
+

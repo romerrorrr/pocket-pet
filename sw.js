@@ -1,6 +1,13 @@
-const VERSION = "baozi-612840617c";
+const VERSION = "baozi-1a5407aa49";
 
 const HASHES = {
+    "./assets/pesca/celestial_jaguar_del_sol.png": "f99b3ec447f9",
+    "./assets/pesca/epico_jaguar_del_sol_0.png": "085010d03cac",
+    "./assets/pesca/epico_jaguar_del_sol_1.png": "c72fb743c059",
+    "./assets/pesca/paso_jaguar_del_sol.png": "6a8ab6a523e7",
+    "./assets/pesca/pez_jaguar_del_sol.png": "1d06f3577d8e",
+    "./assets/pesca/rollo_jaguar_del_sol.png": "d5e66ab1122a",
+    "./assets/pesca/rollo_jaguar_del_sol_anim.png": "86aa33af65e7",
     "./js/medianoche.js": "c0b48ded419a",
     "./assets/mascotas/tortuguita_sentado.png": "4897e6874a32",
     "./assets/mascotas/t_tortuguita_tinta.png": "af3a17fd4060",
@@ -650,7 +657,7 @@ const HASHES = {
     "./assets/pesca/celestial_sellado.png": "f98aa06f80a1",
     "./assets/pesca/pez_bai_suzhen.png": "8a87284f7ecd",
     "./assets/pesca/mitico_sellado.png": "0ef592bd99b6",
-    "./js/nuestroCuarto.js": "2945ad0adb88",
+    "./js/nuestroCuarto.js": "3d1f1ae4c461",
     "./assets/pesca/pez_picuda.png": "ac5deea764b4",
     "./assets/pesca/pez_caracol.png": "21feb10ad928",
     "./assets/pesca/pez_huagu.png": "681c19700ad7",
@@ -1811,17 +1818,17 @@ const HASHES = {
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
-    "./js/musica.js": "14ec9ee1785b",
+    "./js/musica.js": "b7311e179152",
     "./js/nuestroMes.js": "e50df1f89db6",
     "./js/oculto.js": "60ca0f0316de",
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "dbed93238fa7",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/cuadrosEternos.js": "0e42d828001a",
+    "./js/cuadrosEternos.js": "a3ab539acdea",
     "./js/trazosEternos.js": "05417979ef82",
-    "./js/introEterna.js": "01da92a95e1b",
-    "./js/pescaEterna.js": "2ee726fba03b",
-    "./js/pesca.js": "6cd067936c59",
+    "./js/introEterna.js": "ed24e637ba15",
+    "./js/pescaEterna.js": "e6eccc715e0a",
+    "./js/pesca.js": "511e3a579f28",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d96eba4a3fe6",
     "./js/pieza_datos.js": "bb4ebcf16e65",
@@ -4761,6 +4768,8 @@ ARTE.push(...["./assets/pesca/epico_kunpeng_0.png", "./assets/pesca/epico_kunpen
 ARTE.push(...["./assets/pesca/epico_yinyang_0.png", "./assets/pesca/epico_yinyang_1.png", "./assets/pesca/epico_yinyang_2.png"]);
 ARTE.push(...["./assets/pesca/celestial_yinyang.png", "./assets/pesca/celestial_yuma.png", "./assets/pesca/pez_yinyang.png", "./assets/pesca/pez_yuma.png", "./assets/tienda/cana_eterna.png"]);
 ARTE.push(...["./assets/pesca/rollo_kunpeng.png", "./assets/pesca/rollo_kunpeng_anim.png", "./assets/pesca/rollo_yinyang.png", "./assets/pesca/rollo_yinyang_anim.png", "./assets/pesca/rollo_yuma.png", "./assets/pesca/rollo_yuma_anim.png"]);
+
+ARTE.push("./assets/pesca/celestial_jaguar_del_sol.png", "./assets/pesca/epico_jaguar_del_sol_0.png", "./assets/pesca/epico_jaguar_del_sol_1.png", "./assets/pesca/paso_jaguar_del_sol.png", "./assets/pesca/pez_jaguar_del_sol.png", "./assets/pesca/rollo_jaguar_del_sol.png", "./assets/pesca/rollo_jaguar_del_sol_anim.png");
 
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 

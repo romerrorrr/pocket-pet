@@ -17,6 +17,7 @@ SX0, SY0, SX1, SY1 = 5, 9, 87, 74        # la seda
 B = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + .5) / 16
 # módulo, lente, cuadros, seda (fondo, dibujo), madera, borla, corrimiento del pez
 ROLLOS = {
+    "jaguar_del_sol": ("dorado3", 12, 18, ("331530", "853726"), ("351222", "813522", "d5842a"), ("09866e", "4bf8bf"), (0, 0), {}),
     "kunpeng": ("kunpeng3", 52, 12, ("1a1c4a", "3a3c86"), ("3a1e14", "6e3c20", "a86834"), ("c03030", "f0705c"), (5, 0), {}),
     "yuma": ("yuma3", 69, 12, ("0c3a30", "1e6450"), ("2c1a10", "5c3820", "946038"), ("d09020", "f8d468"), (0, 2), {}),
     "yinyang": ("dual3", 71, 36, ("181830", "343458"), ("30160e", "642c18", "9c5028"), ("b02838", "ec6468"), (0, 0), {"rayas": False}),
@@ -107,6 +108,13 @@ def fondo(id, u):
                 if x * x + y * y < 46:
                     o.pinta(20 + x, 24 + y, "fff8dc" if (x + 2) ** 2 + (y + 2) ** 2 < 30 else "f0d890")
         olas(o, 58, ("c8e4fc", "4c7cd0", "1c2c78"), u)
+    elif id == "jaguar_del_sol":
+        o.bajada(["291638", "992f37", "ed782c", "ffcc50"], lambda x,y:y*1.4)
+        for x in range(X0,X1):
+            for y in range(16,51):
+                if (x-49)**2+(y-35)**2 < 240:o.pinta(x,y,"ffec94")
+                if y > 46-(x//7%4)*3:o.pinta(x,y,"973429" if x%7 else "ffbf45")
+        olas(o, 51, ("ffda58", "cd552d", "521934"), u)
     elif id == "yuma":
         o.bajada(["1c6c74", "3c9c8c", "8cc89c", "e0dc9c", "fcd078"], lambda x, y: y * 1.5)
         for y in range(-10, 11):
@@ -161,3 +169,4 @@ if __name__ == "__main__":
         tira.crop((k * W, 0, k * W + W, H)).save(RAIZ / f"rollo_{id}.png", optimize=True)
         tira.save(RAIZ / f"rollo_{id}_anim.png", optimize=True)
         print(id, "pez", max(b[2] for b in bb) - min(b[0] for b in bb), max(b[3] for b in bb) - min(b[1] for b in bb), (RAIZ / f"rollo_{id}_anim.png").stat().st_size // 1024, "KB")
+

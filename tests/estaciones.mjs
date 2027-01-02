@@ -12,8 +12,9 @@ for (const { id, nombre } of lista) {
     const m = melodiaDe(id);
     assert.ok(notasDelJuego(m.melodia, m.paso, .4).length > 25, `${nombre} en Radio Beats`);
 }
-for (const id of [ "eterno_kunpeng", "eterno_yuma", "eterno_yinyang" ]) {
+for (const id of [ "eterno_kunpeng", "eterno_yuma", "eterno_yinyang", "eterno_jaguar_del_sol" ]) {
     assert.deepEqual(voces[id].notasInvalidas, []);
     assert.equal(new Set(voces[id]).size, 1, `${id}: ${[ ...voces[id] ]}`);
 }
 console.log("PASS: 15 estaciones con voces parejas, también en Radio Beats");
+

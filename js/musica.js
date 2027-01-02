@@ -865,6 +865,16 @@ const TEMAS_ETERNOS = {
         tambor: "D2/3 D2/1 A2/2 D2/2  D2/3 D2/1 A2/1 A2/1 A2/1 A2/1"
     }),
     // a paso de cumbia: la gaita arriba y la tambora empujando el contratiempo
+    eterno_jaguar_del_sol: temaEterno({
+        intro: "D2",
+        arrastre: "D2/4 A2/2 F2/2 C3/4",
+        acordes: [ "Dm", "C", "Bbmaj7", "Am", "F", "C", "Bbmaj7", "D" ],
+        melodia: "A5/3 -/1 F5/1 G5/1 D5/2  E5/2 G5/1 C6/3 G5/2  F5/3 D5/1 F5/2 A5/2  E5/5 -/3  C6/2 A5/1 C6/1 F6/4  E6/3 D6/1 G5/2 C6/2  A5/1 F5/1 D5/2 F5/3 G5/1  A5/6 -/2",
+        canta: "flauta",
+        pulsa: "madera",
+        patron: "0/2 4/1 3/1 -/1 5/1 2/2",
+        tambor: "D2/2 A2/1 D2/1 -/1 A2/1 D2/2  D2/1 D2/1 A2/2 -/1 A2/1 D2/1 A2/1"
+    }),
     eterno_yuma: temaEterno({
         intro: "D2",
         arrastre: "D2/3 F2/3 G2/3 A2/3",
@@ -1170,6 +1180,7 @@ const VOLUMEN = {
     radio_opera: .6,
     radio_jade: .72,
     eterno_kunpeng: .32,
+    eterno_jaguar_del_sol: .3,
     eterno_yuma: .3,
     eterno_yinyang: .3,
     radio_paz: .55,
