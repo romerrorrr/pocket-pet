@@ -1,4 +1,4 @@
-const VERSION = "baozi-e16c49f3e6";
+const VERSION = "baozi-25d1d5fd17";
 
 const HASHES = {
     "./js/medianoche.js": "c0b48ded419a",
@@ -203,7 +203,7 @@ const HASHES = {
     "./js/climaAfuera.js": "7acd1f30d101",
     "./js/lecciones.js": "bfe0b6c87cb9",
     "./js/guiones.js": "22915089d0ea",
-    "./css/lugares.css": "ea3eb8c0e965",
+    "./css/lugares.css": "6f9b9f293969",
     "./assets/encuentro/depto_vidrio.png": "8d6087eaa6b9",
     "./assets/encuentro/bote_vidrio.png": "f12438d2cd06",
     "./assets/encuentro/cabana_vidrio.png": "24c0a828c0e0",
@@ -504,7 +504,7 @@ const HASHES = {
     "./assets/encuentro/te_noche.png": "f8398e3e5c5f",
     "./js/cuartos2027.js": "82e5106d84d7",
     "./js/ventanas2027.js": "93596e65b208",
-    "./js/calendario2027.js": "f53096a49d13",
+    "./js/calendario2027.js": "72060b4f61c6",
     "./js/semanal.js": "774346a1d02a",
     "./assets/pesca/pez_makou.png": "d7ccdaf2fd57",
     "./assets/pesca/pez_capitan.png": "3d64569fb569",
@@ -888,7 +888,7 @@ const HASHES = {
     "./assets/fiesta/casa_e.png": "b91f676803c8",
     "./assets/tienda/acc_amarillo.png": "ba3a9660d34c",
     "./assets/tienda/deco_anioviejo.png": "ddbd5ccf6064",
-    "./": "c683a2144e44",
+    "./": "8a0e3a070c0a",
     "./assets/amigos/acc_antenas.png": "3351eb86b705",
     "./assets/amigos/acc_boina.png": "e31101ba9242",
     "./assets/amigos/acc_corona.png": "6cf6861e8251",
@@ -1811,7 +1811,7 @@ const HASHES = {
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
-    "./js/musica.js": "03e38f47ca26",
+    "./js/musica.js": "78193fa48f5a",
     "./js/nuestroMes.js": "e50df1f89db6",
     "./js/oculto.js": "60ca0f0316de",
     "./js/palabras.js": "e77905a22bc8",

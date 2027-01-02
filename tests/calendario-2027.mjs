@@ -55,6 +55,13 @@ assert.ok(compartenEspacio("te", "carrito_flores", "muneco_nieve"));
 assert.ok(!compartenEspacio("te", "muneco_nieve", "trineo"));
 for (const [id, [x, y]] of Object.entries(DECOS_2027)) assert.ok(x >= 30 && y >= 0 && x < 330, id);
 
+// Los sets chinos pican en West Lake, nunca en el Magdalena.
+const CHINOS = [ "Lunar New Year", "Paper lanterns", "Longjing harvest", "Wuzhen canals", "Dragon boats", "Qixi", "Qipao atelier", "Suzhou gardens", "Mid-Autumn moon", "Xi'an and the clay army", "A night in Tang Chang'an", "Luoyang peonies", "Liuyang fireworks", "Urumqi bazaar", "Snow on the Tianshan", "Chaoshan kungfu tea", "Zhuhai seaside", "Shanghai jazz", "Chengdu teahouse", "Harbin ice festival" ];
+SEMANAS_2027.forEach(({ tema }, i) => {
+    if (CHINOS.includes(tema)) for (const p of PECES_2027.slice(i * 3, i * 3 + 3)) assert.equal(p.lugar, "lago", `${p.nombre} (${tema})`);
+});
+assert.ok(CHINOS.every(t => SEMANAS_2027.some(s => s.tema === t)));
+
 // Los peces entran en su semana y cada rareza conserva su probabilidad.
 const suma = () => PECES.filter(p => !p.mitico).reduce((s, p) => (s[p.lugar + p.rareza] = (s[p.lugar + p.rareza] || 0) + p.peso, s), {});
 assert.equal(PECES_2027.filter(p => p.fecha === YA && PECES.includes(p)).length, 21);

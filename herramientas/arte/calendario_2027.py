@@ -12,6 +12,7 @@ los de peces_china.py, accesorios_china.py y decoraciones_china.py, en su orden,
 peces_ciudades.py, accesorios_ciudades.py y decoraciones_ciudades.py. De la 49 a la 52, los de los *_otono.py.
 
 Cada pez: id | nombre | rareza | lugar (l lago, r río) | cm | fuerza | estilo | cuándo | nota
+Los peces de los sets chinos van siempre en el lago (West Lake); el río es el Magdalena.
 Cada accesorio y decoración: id | nombre | texto
 """
 
@@ -429,7 +430,7 @@ maniqui | Dress form | The skirt is almost done.
 hilos_colores | Thread spools | Pink runs out first.
 # Qipao atelier
 betta_qipao | Qipao betta | 4 | l | 6 12 | .55 | tirones | noche | Red silk, gold flowers and a side slit.
-boton_nudo | Knot-button cory | 2 | r | 4 8 | .22 | tranquilo | | Three little knots keep it closed.
+boton_nudo | Knot-button cory | 2 | l | 4 8 | .22 | tranquilo | | Three little knots keep it closed.
 guppy_seda | Silk-swatch guppy | 1 | l | 3 6 | .14 | nervioso | | Smooth as a brand-new qipao.
 qipao_rojo | Red silk qipao | Made to measure, with gold trim.
 diadema_perlas | Pearl hairband | Shanghai, 1930. The band is about to play.
@@ -450,7 +451,7 @@ bordado_gato | Silk embroidered cat | Double-sided. It has a cat on the back too
 # Mid-Autumn moon
 dorado_change | Moon lady goldfish | 5 | l | 14 28 | .8 | tranquilo | noche | It floated down from the moon with its ribbons.
 conejo_jade | Jade rabbit fish | 3 | l | 9 18 | .4 | saltarin | noche | It hears you before you cast.
-pomelo | Pomelo puffer | 1 | r | 6 13 | .2 | tranquilo | | Round, green and sweet inside.
+pomelo | Pomelo puffer | 1 | l | 6 13 | .2 | tranquilo | | Round, green and sweet inside.
 orejas_conejo | Jade rabbit ears | Soft, white and straight from the moon.
 tiara_luna | Moon tiara | A full moon for your forehead.
 traje_change | Moon lady robe | Light enough to float away.
@@ -458,8 +459,8 @@ caja_mooncakes | Mooncake box | Lotus, red bean and one with egg yolk.
 conejo_mortero | Moon rabbit | It has been pounding since last autumn.
 lampara_luna | Full moon lamp | With a branch of sweet osmanthus.
 # Xi'an and the clay army
-guerrero | Terracotta fish | 4 | r | 25 50 | .62 | pesado | | Two thousand years on guard.
-biangbiang | Biangbiang noodle eel | 2 | r | 40 90 | .38 | saltarin | | One noodle, as wide as a belt.
+guerrero | Terracotta fish | 4 | l | 25 50 | .62 | pesado | | Two thousand years on guard.
+biangbiang | Biangbiang noodle eel | 2 | l | 40 90 | .38 | saltarin | | One noodle, as wide as a belt.
 granada | Pomegranate fish | 1 | l | 5 11 | .17 | tranquilo | | Red seeds, a little crown.
 mono_guerrero | Warrior topknot | Tied to the side, as in the army.
 armadura_qin | Clay army armor | Every plate is sewn on by hand.
@@ -468,8 +469,8 @@ guerrero_terracota | Terracotta warrior | He blinks when nobody is looking.
 pagoda_ganso | Big Wild Goose Pagoda | Little, but with all of its floors.
 biangbiang_mian | Biangbiang noodles | Hot chili oil on top. Listen to it sizzle.
 # A night in Tang Chang'an
-koi_sancai | Sancai-glaze koi | 5 | r | 35 75 | .85 | pesado | | Amber, green and cream, still dripping.
-pipa | Pipa fish | 3 | r | 20 42 | .45 | tirones | noche | Four strings and one sad song.
+koi_sancai | Sancai-glaze koi | 5 | l | 35 75 | .85 | pesado | | Amber, green and cream, still dripping.
+pipa | Pipa fish | 3 | l | 20 42 | .45 | tirones | noche | Four strings and one sad song.
 dama_tang | Court lady goldfish | 2 | l | 8 16 | .28 | tranquilo | | Rosy cheeks and a very tall bun.
 vestido_tang | Tang court dress | High waist, long ribbons.
 peinado_tang | Tang updo | It took three friends and forty pins.
@@ -478,9 +479,9 @@ caballo_sancai | Sancai horse | Glazed in three colors, ready to trot.
 pipa_laud | Pipa | Big pearls, small pearls, falling on jade.
 farol_palacio | Palace lantern | Silk panels and long red tassels.
 # Luoyang peonies
-diosa_luo | Luo River spirit fish | 5 | r | 30 65 | .82 | tirones | | A poet saw it once and never forgot.
+diosa_luo | Luo River spirit fish | 5 | l | 30 65 | .82 | tirones | | A poet saw it once and never forgot.
 oranda_tinta | Ink peony oranda | 3 | l | 10 20 | .4 | tranquilo | | The dark peony is the rarest one.
-camaron_banquete | Water banquet shrimp | 1 | r | 4 9 | .16 | nervioso | | Course number nine of twenty-four.
+camaron_banquete | Water banquet shrimp | 1 | l | 4 9 | .16 | nervioso | | Course number nine of twenty-four.
 corona_peonias | Peony crown | In April the whole city is in bloom.
 bata_peonia | Peony robe | One peony on every fold.
 collar_peonias | Peony garland | Fresh from the garden.
@@ -490,7 +491,7 @@ pasteles_peonia | Peony pastries | Flaky petals. Almost too pretty to eat.
 # Liuyang fireworks
 guppy_fuego | Night-sky guppy | 4 | l | 4 8 | .5 | tirones | noche | Its tail goes off in every color.
 tetra_chispa | Sparkler tetra | 1 | l | 2 5 | .15 | nervioso | noche | Hold it by the other end.
-cohete | Rocket loach | 2 | r | 10 22 | .35 | saltarin | | Light the fuse and step back.
+cohete | Rocket loach | 2 | l | 10 22 | .35 | saltarin | | Light the fuse and step back.
 diadema_fuegos | Fireworks headband | Two bursts that never fade.
 gafas_chispas | Sparkle glasses | Everything looks like New Year.
 collar_petardos | Firecracker necklace | Do not wear it near candles.
@@ -498,9 +499,9 @@ fuente_fuegos | Fireworks fountain | Safe indoors. We checked twice.
 sarta_petardos | Firecracker string | Loud, red and good luck.
 caja_fuegos | Box of fireworks | Straight from Liuyang, where they are made.
 # Urumqi bazaar
-pez_atlas | Atlas silk fish | 4 | r | 18 36 | .58 | tirones | | Every scale is a different dye.
+pez_atlas | Atlas silk fish | 4 | l | 18 36 | .58 | tirones | | Every scale is a different dye.
 raya_nan | Naan ray | 2 | l | 20 40 | .36 | pesado | | Golden, crispy and stamped by hand.
-pasa | Raisin minnow | 1 | r | 3 7 | .14 | nervioso | | Dried in the Turpan sun.
+pasa | Raisin minnow | 1 | l | 3 7 | .14 | nervioso | | Dried in the Turpan sun.
 doppa | Doppa cap | Four corners, all of them embroidered.
 vestido_atlas | Atlas silk dress | Made for spinning.
 clip_uvas | Grape clip | Picked from the vine over the patio.
@@ -509,7 +510,7 @@ puesto_frutos | Dried fruit stall | Raisins, apricots, walnuts. Try one.
 dutar | Dutar | Two strings are plenty.
 # Snow on the Tianshan
 betta_loto_nieve | Snow lotus betta | 5 | l | 7 13 | .78 | tirones | | It only opens above the clouds.
-pez_camello | Camel fish | 3 | r | 22 44 | .46 | pesado | | Two humps. It never gets thirsty.
+pez_camello | Camel fish | 3 | l | 22 44 | .46 | pesado | | Two humps. It never gets thirsty.
 trucha_tianchi | Heavenly Lake trout | 2 | l | 20 45 | .38 | saltarin | | Cold, clean and very fast.
 loto_nieve | Snow lotus | It grows where nobody else dares.
 gorro_piel | Mountain fur hat | Warm at forty below.
@@ -518,8 +519,8 @@ camellito | Little camel | Resting. It is a long road.
 melones_hami | Hami melons | So sweet they need no dessert.
 te_leche | Milk tea kettle | Salty, hot and good after the snow.
 # Chaoshan kungfu tea
-mosaico | Porcelain mosaic fish | 4 | r | 20 42 | .6 | tranquilo | | Made from a hundred broken bowls.
-bailarin_yingge | Yingge dancer fish | 3 | r | 16 34 | .48 | saltarin | | Two sticks, one drum and no fear.
+mosaico | Porcelain mosaic fish | 4 | l | 20 42 | .6 | tranquilo | | Made from a hundred broken bowls.
+bailarin_yingge | Yingge dancer fish | 3 | l | 16 34 | .48 | saltarin | | Two sticks, one drum and no fear.
 bola_res | Beef ball puffer | 1 | l | 5 11 | .22 | saltarin | | It really bounces.
 sombrero_yingge | Yingge hat | A hero of the marsh, on parade day.
 traje_yingge | Yingge costume | Stamp, turn and hit the sticks.
@@ -529,7 +530,7 @@ gallo_mosaico | Porcelain rooster | Cut from bowls, piece by piece.
 hotpot_res | Beef hotpot | Eight seconds for the beef. No more.
 # Zhuhai seaside
 doncella_perla | Pearl maiden fish | 5 | l | 44 72 | .76 | tranquilo | | Carries one pearl and will not say who it is for.
-pez_puente | Long bridge fish | 3 | r | 50 88 | .68 | pesado | | Goes from one side to the other. That is the whole plan.
+pez_puente | Long bridge fish | 3 | l | 50 88 | .68 | pesado | | Goes from one side to the other. That is the whole plan.
 ostra_globo | Garlic oyster puffer | 1 | l | 9 17 | .24 | tranquilo | | Straight off the grill, with extra garlic.
 corona_perla | Seashell crown | Five shells and the best pearl of the bay.
 vestido_olas | Wave dress | The tide comes in around your knees.
@@ -538,9 +539,9 @@ estatua_perla | Fisher maiden statue | She lifts her pearl over the water, rain 
 concha_lampara | Clam pearl lamp | The pearl glows slowly, like it is breathing.
 cesta_playa | Beach tote | Towel, sandals, and still a little sand inside.
 # Shanghai jazz
-torre_perla | Pearl tower fish | 4 | r | 48 80 | .74 | nervioso | noche | Lights up at seven, exactly.
-trompeta_jazz | Trumpet fish | 3 | r | 30 52 | .58 | saltarin | | Hums an old Shanghai tune, a little off key.
-xiaolongbao | Soup dumpling puffer | 2 | r | 10 18 | .34 | tranquilo | | Careful. The soup is inside.
+torre_perla | Pearl tower fish | 4 | l | 48 80 | .74 | nervioso | noche | Lights up at seven, exactly.
+trompeta_jazz | Trumpet fish | 3 | l | 30 52 | .58 | saltarin | | Hums an old Shanghai tune, a little off key.
+xiaolongbao | Soup dumpling puffer | 2 | l | 10 18 | .34 | tranquilo | | Careful. The soup is inside.
 sombrero_fedora | Feathered fedora | For walking slowly along the Bund.
 boa_plumas | Feather boa | One turn around the neck and the band starts.
 vestido_deco | Deco dress | Gold fans, and a fringe that dances by itself.
@@ -548,7 +549,7 @@ torre_oriental | Pearl tower lamp | The lights go up, one ball at a time.
 vaporera | Dumpling steamer | Two for you, one for later.
 microfono_jazz | Jazz microphone | Tap it twice before you sing.
 # Chengdu teahouse
-pez_panda | Panda fish | 5 | r | 38 64 | .8 | pesado | | Eats bamboo for twelve hours, then takes a nap.
+pez_panda | Panda fish | 5 | l | 38 64 | .8 | pesado | | Eats bamboo for twelve hours, then takes a nap.
 cambia_caras | Face-changing fish | 4 | l | 32 54 | .72 | nervioso | | Blink and it has another face.
 mapo | Mapo tofu fish | 2 | l | 9 16 | .32 | saltarin | | Soft, square and a little spicy.
 gorro_panda | Panda hat | Two ears and a sprout of bamboo on top.
@@ -558,9 +559,9 @@ panda_bambu | Bamboo-munching panda | Lunch started this morning and it is not o
 gaiwan | Lidded tea bowl | Tilt the lid and the leaves stay in.
 silla_bambu | Bamboo armchair | It creaks a bit. That is how you know it is good.
 # Harbin ice festival
-pez_hielo_luz | Ice palace fish | 5 | r | 52 86 | .8 | tirones | noche | Built in December and gone by March.
+pez_hielo_luz | Ice palace fish | 5 | l | 52 86 | .8 | tirones | noche | Built in December and gone by March.
 tanghulu | Tanghulu fish | 2 | l | 24 40 | .38 | saltarin | | Five hawthorns in sugar, still crunchy.
-salchicha | Smoked sausage loach | 1 | r | 18 32 | .26 | tranquilo | | Smells of fruitwood smoke from far away.
+salchicha | Smoked sausage loach | 1 | l | 18 32 | .26 | tranquilo | | Smells of fruitwood smoke from far away.
 orejeras_tanghulu | Tanghulu earmuffs | Sweet on top, fluffy on the sides.
 abrigo_dongbei | Flowered padded coat | Grandma's cotton, and the biggest flowers she had.
 cuello_pompones | Snowball collar | White fluff, a red bow and two pompoms.

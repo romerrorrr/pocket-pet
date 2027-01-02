@@ -200,6 +200,168 @@ const ESTACIONES_TEMAS = {
     }
 };
 
+// Canciones originales con aire de película animada japonesa: piano, flauta, cuerdas y caja de música.
+// Cada acorde es [bajo, quinta, cuatro notas del arpegio]; las tres últimas también son el colchón de cuerdas.
+const CINE = {
+    "Am": [ "A2", "E3", "A3", "C4", "E4", "A4" ],
+    "Am/G": [ "G2", "E3", "A3", "C4", "E4", "A4" ],
+    "Am7": [ "A2", "E3", "G3", "C4", "E4", "G4" ],
+    "A7": [ "A2", "E3", "G3", "C#4", "E4", "A4" ],
+    "Bbmaj7": [ "Bb2", "F3", "A3", "D4", "F4", "A4" ],
+    "Bm7": [ "B2", "F#3", "A3", "D4", "F#4", "A4" ],
+    "Bm7b5": [ "B2", "F3", "A3", "D4", "F4", "A4" ],
+    "C": [ "C3", "G3", "C4", "E4", "G4", "C5" ],
+    "C/E": [ "E2", "C3", "G3", "C4", "E4", "G4" ],
+    "C/G": [ "G2", "E3", "G3", "C4", "E4", "G4" ],
+    "C7": [ "C3", "G3", "Bb3", "E4", "G4", "Bb4" ],
+    "Cadd9": [ "C3", "G3", "C4", "D4", "E4", "G4" ],
+    "Cmaj7": [ "C3", "G3", "B3", "E4", "G4", "B4" ],
+    "D7": [ "D2", "A2", "F#3", "C4", "D4", "A4" ],
+    "D7/F#": [ "F#2", "D3", "A3", "C4", "D4", "A4" ],
+    "D/F#": [ "F#2", "D3", "A3", "D4", "F#4", "A4" ],
+    "D": [ "D3", "A3", "A3", "D4", "F#4", "A4" ],
+    "Dm": [ "D3", "A3", "A3", "D4", "F4", "A4" ],
+    "Dm7": [ "D3", "A3", "C4", "D4", "F4", "A4" ],
+    "E7": [ "E2", "B2", "G#3", "B3", "D4", "E4" ],
+    "E7/G#": [ "G#2", "E3", "B3", "D4", "E4", "G#4" ],
+    "Em7": [ "E2", "B2", "G3", "B3", "D4", "G4" ],
+    "F": [ "F2", "C3", "A3", "C4", "F4", "A4" ],
+    "Fmaj7": [ "F2", "C3", "A3", "C4", "E4", "A4" ],
+    "Fm": [ "F2", "C3", "Ab3", "C4", "F4", "Ab4" ],
+    "G": [ "G2", "D3", "G3", "B3", "D4", "G4" ],
+    "G/B": [ "B2", "G3", "B3", "D4", "G4", "B4" ],
+    "G7": [ "G2", "D3", "F3", "B3", "D4", "G4" ],
+    "Gm": [ "G2", "D3", "G3", "Bb3", "D4", "G4" ],
+    "Gm7": [ "G2", "D3", "F3", "Bb3", "D4", "F4" ]
+};
+
+// Una voz por acorde: la plantilla dice qué nota del acorde suena (o "-") y cuántos pasos.
+function vozCine(acordes, plantilla) {
+    const pasos = plantilla.split(" ").map(t => t.split("/"));
+    return acordes.map(a => pasos.map(([i, p]) => `${i === "-" ? "-" : CINE[a][i]}/${p}`).join(" ")).join(" ");
+}
+
+function colchon(acordes, pasos, vol) {
+    return [ 3, 4, 5 ].map(i => ({
+        onda: "cuerdas",
+        vol: vol,
+        notas: vozCine(acordes, `${i}/${pasos}`)
+    }));
+}
+
+const VALS_ACORDES = [ "Am", "Am", "Dm7", "G7", "Cmaj7", "Fmaj7", "Bm7b5", "E7", "Am", "Am/G", "F", "D7/F#", "C/G", "E7/G#", "Am", "Am", "F", "G", "Em7", "Am7", "Dm7", "G7", "C", "C7", "F", "G", "E7/G#", "Am", "Bm7b5", "E7", "Am", "Am" ];
+
+const TREN_ACORDES = [ "Bbmaj7", "C", "Am7", "Dm7", "Bbmaj7", "C", "F", "F", "Gm7", "Am7", "Bbmaj7", "C", "Dm7", "Bbmaj7", "C7", "F" ];
+
+const BOSQUE_ACORDES = [ "Dm", "Dm7", "F", "G", "Bbmaj7", "C", "Am7", "Dm", "F", "C", "Gm", "Bbmaj7", "Gm7", "C7", "A7", "Dm" ];
+
+const BICI_ACORDES = [ "G", "D/F#", "Em7", "Bm7", "C", "G/B", "Am7", "D7", "C", "D", "Bm7", "Em7", "C", "D7", "G", "G" ];
+
+const NANA_ACORDES = [ "Cadd9", "G/B", "Am7", "Em7", "F", "C/E", "Dm7", "G7", "Fmaj7", "Fm", "Em7", "Am7", "Dm7", "G7", "Cadd9", "Cadd9" ];
+
+const TEMAS_CINE = {
+    radio_vals: {
+        bpm: 152,
+        loop: true,
+        sala: .3,
+        voces: [ {
+            onda: "piano",
+            vol: .1,
+            notas: `E5/3 F5/1 E5/2  C5/4 A4/2  D5/3 E5/1 F5/2  B4/6  E5/2 G5/2 B5/2  A5/4 C5/2  D5/3 F5/1 A5/2  G#5/6\n                A5/3 B5/1 C6/2  B5/2 A5/2 E5/2  F5/3 A5/1 C6/2  B5/2 A5/2 F#5/2  G5/3 E5/1 C5/2  B4/2 D5/2 G#5/2  A5/6  -/2 A5/2 B5/2\n                C6/4 A5/2  D6/4 B5/2  B5/2 G5/2 E5/2  C6/6  A5/2 F5/2 D5/2  F5/3 E5/1 D5/2  E5/2 G5/2 C6/2  Bb5/6\n                A5/2 C6/2 F6/2  E6/2 D6/2 B5/2  D6/3 C6/1 B5/2  C6/4 A5/2  F5/2 A5/2 D6/2  B5/2 G#5/2 E5/2  A5/6  -/6`
+        }, {
+            onda: "piano",
+            vol: .075,
+            notas: vozCine(VALS_ACORDES, "0/6")
+        }, {
+            onda: "piano",
+            vol: .03,
+            notas: vozCine(VALS_ACORDES, "-/2 3/2 3/2")
+        }, {
+            onda: "piano",
+            vol: .03,
+            notas: vozCine(VALS_ACORDES, "-/2 4/2 4/2")
+        }, ...colchon(VALS_ACORDES, 6, .01) ]
+    },
+    radio_tren: {
+        bpm: 72,
+        loop: true,
+        sala: .4,
+        voces: [ {
+            onda: "piano",
+            vol: .1,
+            notas: `-/2 F5/1 G5/1 A5/3 D5/1  G5/3 F5/1 E5/4  -/2 E5/1 G5/1 C6/3 G5/1  A5/6 -/2\n                -/2 D5/1 F5/1 A5/2 C6/2  Bb5/2 A5/1 G5/1 E5/4  F5/3 G5/1 A5/2 C5/2  F5/6 -/2\n                Bb5/3 A5/1 G5/2 D5/2  C6/3 A5/1 G5/2 E5/2  D6/3 C6/1 A5/2 F5/2  G5/2 A5/2 C6/4\n                D6/2 C6/1 A5/1 F5/4  G5/2 F5/1 D5/1 F5/4  E5/2 G5/2 C5/2 E5/2  F5/8`
+        }, {
+            onda: "piano",
+            vol: .07,
+            notas: vozCine(TREN_ACORDES, "0/8")
+        }, {
+            onda: "piano",
+            vol: .032,
+            notas: vozCine(TREN_ACORDES, "-/1 1/1 2/1 3/1 4/1 3/1 2/1 3/1")
+        }, ...colchon(TREN_ACORDES, 8, .011) ]
+    },
+    radio_bosque: {
+        bpm: 104,
+        loop: true,
+        sala: .35,
+        voces: [ {
+            onda: "flauta",
+            vol: .07,
+            notas: `A5/3 G5/1 F5/1 G5/1 A5/2  D5/6 -/2  F5/1 G5/1 A5/2 C6/2 A5/2  G5/2 B5/2 D5/4\n                D6/3 C6/1 Bb5/2 F5/2  G5/2 E5/2 C5/4  E5/1 G5/1 A5/2 G5/2 E5/2  D5/6 -/2\n                F5/2 A5/2 C6/3 D6/1  C6/2 G5/2 E5/4  Bb5/2 A5/1 G5/1 D5/2 G5/2  F5/4 D5/4\n                G5/2 A5/2 Bb5/2 D6/2  C6/3 Bb5/1 G5/2 E5/2  A5/2 G5/1 E5/1 C#5/2 E5/2  D5/6 -/2`
+        }, {
+            onda: "piano",
+            vol: .07,
+            notas: vozCine(BOSQUE_ACORDES, "0/3 1/1 0/2 1/2")
+        }, {
+            onda: "campanita",
+            vol: .028,
+            notas: vozCine(BOSQUE_ACORDES, "5/1 -/1 4/1 3/1 -/1 4/1 5/1 -/1")
+        }, ...colchon(BOSQUE_ACORDES, 8, .008) ]
+    },
+    radio_bici: {
+        bpm: 126,
+        loop: true,
+        sala: .25,
+        voces: [ {
+            onda: "piano",
+            vol: .095,
+            notas: `D5/1 G5/2 A5/1 B5/2 D6/2  A5/3 F#5/1 D5/4  G5/1 A5/1 B5/2 G5/2 E5/2  F#5/6 D5/2\n                E5/2 G5/2 C6/2 B5/1 A5/1  B5/3 G5/1 D5/4  C5/1 E5/1 A5/2 G5/1 A5/1 C6/2  A5/6 -/2\n                E6/3 D6/1 C6/2 G5/2  D6/3 C6/1 A5/2 F#5/2  B5/2 D6/1 B5/1 F#5/4  G5/1 A5/1 B5/2 E6/4\n                E6/2 D6/1 C6/1 G5/2 C6/2  B5/1 C6/1 A5/2 F#5/2 A5/2  G5/8  -/4 B4/2 C5/2`
+        }, {
+            onda: "piano",
+            vol: .075,
+            notas: vozCine(BICI_ACORDES, "0/3 0/1 1/2 0/2")
+        }, {
+            onda: "piano",
+            vol: .032,
+            notas: vozCine(BICI_ACORDES, "-/1 3/1 4/1 5/1 -/1 4/1 3/1 4/1")
+        }, {
+            onda: "flauta",
+            vol: .018,
+            notas: vozCine(BICI_ACORDES, "5/4 4/4")
+        }, ...colchon(BICI_ACORDES, 8, .009) ]
+    },
+    radio_nana: {
+        bpm: 84,
+        loop: true,
+        sala: .45,
+        voces: [ {
+            onda: "campanita",
+            vol: .085,
+            notas: `G5/3 E5/1 G5/2  D6/4 B5/2  C6/3 B5/1 A5/2  G5/6  A5/3 F5/1 A5/2  G5/2 E5/2 C5/2  D5/3 E5/1 F5/2  D5/6\n                A5/2 C6/2 E6/2  D6/3 C6/1 Ab5/2  B5/2 G5/2 E5/2  C6/3 A5/1 E5/2  F5/2 A5/2 D6/2  C6/2 B5/2 G5/2  C6/6  -/6`
+        }, {
+            onda: "piano",
+            vol: .055,
+            notas: vozCine(NANA_ACORDES, "0/6")
+        }, {
+            onda: "campanita",
+            vol: .022,
+            notas: vozCine(NANA_ACORDES, "-/1 2/1 3/1 4/1 5/1 4/1")
+        }, ...colchon(NANA_ACORDES, 6, .01) ]
+    }
+};
+
+Object.assign(ESTACIONES_TEMAS, TEMAS_CINE);
+
 const PROPUESTA_ACORDES = [ "G", "D", "Em", "C", "G", "D", "C", "D", "Em", "C", "G", "D", "Em", "C", "D", "G" ];
 
 const TEMAS = {
@@ -490,9 +652,112 @@ function ondaPulso(c, ciclo) {
     return ondasPulso[clave];
 }
 
+// Instrumentos suaves: armónicos propios, ataque y cola. `suena` es lo mínimo que resuena al soltar la nota.
+const INSTRUMENTOS = {
+    piano: {
+        armonicos: [ 1, .42, .2, .1, .05, .03 ],
+        ataque: .006,
+        suena: 1.5
+    },
+    campanita: {
+        armonicos: [ 1, .04, .05, .22, .02, .03 ],
+        ataque: .003,
+        suena: 1.3
+    },
+    flauta: {
+        armonicos: [ 1, .16, .06, .02 ],
+        ataque: .07,
+        vibrato: 7
+    },
+    cuerdas: {
+        armonicos: [ 1, .5, .3, .18, .11, .07, .04 ],
+        ataque: .3,
+        cola: .45,
+        coro: 6
+    }
+};
+
+function ondaInstrumento(c, nombre) {
+    if (ondasPulso[nombre]) return ondasPulso[nombre];
+    const imag = new Float32Array([ 0, ...INSTRUMENTOS[nombre].armonicos ]);
+    ondasPulso[nombre] = c.createPeriodicWave(new Float32Array(imag.length), imag);
+    return ondasPulso[nombre];
+}
+
+function tocarInstrumento(c, destino, voz, frec, inicio, dur) {
+    const ins = INSTRUMENTOS[voz.onda];
+    const g = c.createGain();
+    g.gain.setValueAtTime(1e-4, inicio);
+    let fin;
+    if (ins.suena) {
+        // Cuerda golpeada: cae desde el primer instante, y las graves duran más.
+        fin = inicio + Math.max(dur, ins.suena) * (frec < 200 ? 1.4 : 1);
+        g.gain.exponentialRampToValueAtTime(voz.vol, inicio + ins.ataque);
+        g.gain.exponentialRampToValueAtTime(1e-4, fin);
+    } else {
+        const ataque = Math.min(ins.ataque, dur * .4);
+        const cola = ins.cola || .12;
+        fin = inicio + dur + cola;
+        g.gain.linearRampToValueAtTime(voz.vol, inicio + ataque);
+        g.gain.setValueAtTime(voz.vol, inicio + dur * .85);
+        g.gain.linearRampToValueAtTime(1e-4, fin);
+    }
+    g.connect(destino);
+    for (const d of ins.coro ? [ -ins.coro, ins.coro ] : [ 0 ]) {
+        const osc = c.createOscillator();
+        osc.setPeriodicWave(ondaInstrumento(c, voz.onda));
+        osc.frequency.setValueAtTime(frec, inicio);
+        osc.detune.setValueAtTime(d, inicio);
+        if (ins.vibrato && dur > .35) {
+            const lfo = c.createOscillator();
+            const hondo = c.createGain();
+            lfo.frequency.setValueAtTime(5.2, inicio);
+            hondo.gain.setValueAtTime(0, inicio + .18);
+            hondo.gain.linearRampToValueAtTime(ins.vibrato, inicio + .5);
+            lfo.connect(hondo);
+            hondo.connect(osc.detune);
+            lfo.start(inicio);
+            lfo.stop(fin + .02);
+        }
+        osc.connect(g);
+        osc.start(inicio);
+        osc.stop(fin + .02);
+    }
+}
+
+let ecoSala = null;
+
+// La salida de un tema. Los que tienen `sala` suenan además con la reverberación de un cuarto de madera.
+export function conectarSalida(c, maestro, escena) {
+    maestro.connect(c.destination);
+    const tema = TEMAS[escena];
+    if (!tema || !tema.sala) return;
+    if (!ecoSala || ecoSala.sampleRate !== c.sampleRate) {
+        const n = Math.floor(c.sampleRate * 1.8);
+        ecoSala = c.createBuffer(2, n, c.sampleRate);
+        for (let canal = 0; canal < 2; canal++) {
+            const datos = ecoSala.getChannelData(canal);
+            let suave = 0;
+            for (let i = 0; i < n; i++) {
+                suave += (Math.random() * 2 - 1 - suave) * .35;
+                datos[i] = suave * Math.pow(1 - i / n, 3);
+            }
+        }
+    }
+    const sala = c.createConvolver();
+    const nivel = c.createGain();
+    sala.buffer = ecoSala;
+    nivel.gain.value = tema.sala;
+    maestro.connect(sala).connect(nivel).connect(c.destination);
+}
+
 let actual = null;
 
 function tocarNota(c, destino, voz, frec, inicio, dur) {
+    if (INSTRUMENTOS[voz.onda]) {
+        tocarInstrumento(c, destino, voz, frec, inicio, dur);
+        return;
+    }
     const osc = c.createOscillator();
     const g = c.createGain();
     if (voz.onda === "pulso25") osc.setPeriodicWave(ondaPulso(c, .25)); else if (voz.onda === "pulso12") osc.setPeriodicWave(ondaPulso(c, .125)); else osc.type = voz.onda;
@@ -597,6 +862,11 @@ const VOLUMEN = {
     radio_lluvia: .6,
     radio_noche: .5,
     radio_cumbia: .5,
+    radio_vals: .65,
+    radio_tren: .75,
+    radio_bosque: .55,
+    radio_bici: .5,
+    radio_nana: .85,
     radio_paz: .55,
     radio_aguinaldo: .5,
     radio_porro: .5,
@@ -626,6 +896,21 @@ const NOMBRES_ESTACIONES = [ {
 }, {
     id: "radio_cumbia",
     nombre: "Radio Cumbia"
+}, {
+    id: "radio_vals",
+    nombre: "Wind-Up Waltz"
+}, {
+    id: "radio_tren",
+    nombre: "The Quiet Train"
+}, {
+    id: "radio_bosque",
+    nombre: "Whispering Woods"
+}, {
+    id: "radio_bici",
+    nombre: "Seaside Bicycle"
+}, {
+    id: "radio_nana",
+    nombre: "Lantern Lullaby"
 } ];
 
 export function estacionesDeTemporada(f = new Date) {
@@ -710,7 +995,7 @@ export async function tocar(escena, opts = {}) {
     const vol = esPropia(escena) ? VOLUMEN_PROPIA : (TEMAS[escena] && !MUSICA_CLIPS.includes(escena) ? 1.8 : 1) * (VOLUMEN[escena] || 1);
     const maestro = c.createGain();
     maestro.gain.value = opts.fadeIn ? 1e-4 : vol;
-    maestro.connect(c.destination);
+    conectarSalida(c, maestro, escena);
     const registro = {
         escena: escena,
         maestro: maestro,
@@ -856,7 +1141,7 @@ export function tocarParaJuego(escena, {adelanto: adelanto = 2} = {}) {
     const sonar = desde => {
         const maestro = c.createGain();
         maestro.gain.value = 1.8 * (VOLUMEN[escena] || 1);
-        maestro.connect(c.destination);
+        conectarSalida(c, maestro, escena);
         const parar = tocarTema(c, tema, maestro, null, t0 + corrido, Math.max(0, (desde - t0) / m.paso));
         registro = {
             escena: `juego_${escena}`,
