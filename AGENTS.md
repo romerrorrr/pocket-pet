@@ -90,8 +90,6 @@ Vale para cualquier pantalla, no solo para los cuartos.
 - Lo demás se registra en `js/semanal.js`.
 - **Peces chinos en West Lake (`lago`), colombianos en el Magdalena (`rio`).** Los colombianos sueltos, sin set, se dibujan en
   `herramientas/arte/peces_magdalena.py` y su fecha va en `EXTRAS`, en `calendario_2027.py`.
-- **Peces eternos** (Kun Peng y Sua): van por encima de los celestiales. El dibujo sale de `herramientas/guardian/eternos.py`, y
-  la picada, el cielo y la cinemática están en `js/pescaEterna.js`. Ejecutar `node tests/eternos.mjs`.
 - **Canciones:** todas las voces de una canción duran los mismos pasos. Ejecutar `node tests/estaciones.mjs`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
   va ahí. Los sitios libres están en `ESPACIOS`, en `herramientas/arte/mueble.py`.

@@ -4584,7 +4584,6 @@ function abrirLibroPeces() {
         hd: PECES_HD.has(p.id),
         mitico: !!p.mitico,
         celestial: !!p.celestial,
-        eterno: !!p.eterno,
         nombre: p.nombre,
         lugar: p.lugar,
         rareza: p.rareza,
@@ -4699,7 +4698,7 @@ function abrirLibroPeces() {
             if (!p) return;
             Sonido.sonar("tocar");
             detalle.innerHTML = R.htmlDetallePez(p);
-            detalle.className = `libro-detalle t-${p.eterno ? `celestial t-eterno e-${p.id}` : p.celestial ? "celestial" : p.mitico ? "mitico" : `r${p.rareza}`}${p.n ? "" : " sin-pescar"}`;
+            detalle.className = `libro-detalle t-${p.celestial ? "celestial" : p.mitico ? "mitico" : `r${p.rareza}`}${p.n ? "" : " sin-pescar"}`;
             encuadrarPez(detalle.querySelector(".libro-detalle-arte"));
             if (p.nuevo) {
                 p.nuevo = false;

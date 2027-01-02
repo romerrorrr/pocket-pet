@@ -809,69 +809,7 @@ const TEMAS_FIESTA = {
     }
 };
 
-// Los peces eternos. 120 por minuto y dos pasos por tiempo: cada paso dura un cuarto de segundo, y la cinemática
-// (pescaEterna.js) cuenta con que la explosión sea el paso 18 y la revelación el 30, donde empieza la vuelta.
-const SUBE_TAMBOR = "D2/4 D2/4 D2/4 D2/3 D2/1.5 D2/1.5  D2/2 D2/2 D2/2 D2/1 D2/1 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5";
-
-function temaEterno({ intro, acordes, melodia, canta, pulsa, patron, tambor, arrastre }) {
-    const colchones = [ 3, 4, 5 ].map(i => ({
-        onda: "cuerdas",
-        vol: .02,
-        notas: `-/18 ${CINE[acordes[0]][i]}/12 ${vozCine(acordes, `${i}/8`)}`
-    }));
-    return {
-        bpm: 120,
-        loop: true,
-        loopDesde: 30,
-        sala: .5,
-        voces: [ {
-            onda: canta,
-            vol: .07,
-            notas: `-/30 ${melodia}`
-        }, {
-            onda: "cuerdas",
-            vol: .05,
-            notas: `${intro}/18 ${arrastre} ${vozCine(acordes, "0/8")}`
-        }, {
-            onda: "tambor",
-            vol: .34,
-            notas: `${SUBE_TAMBOR} ${repetir(tambor, acordes.length / 2)}`
-        }, {
-            onda: "gong",
-            vol: .05,
-            notas: `-/18 D3/12 ${repetir("D3/32", acordes.length / 4)}`
-        }, {
-            onda: pulsa,
-            vol: .045,
-            notas: `-/30 ${vozCine(acordes, patron)}`
-        }, ...colchones ]
-    };
-}
-
-const TEMAS_ETERNOS = {
-    eterno_kunpeng: temaEterno({
-        intro: "D2",
-        arrastre: "D2/3 E2/3 F2/3 A2/3",
-        acordes: [ "Bbmaj7", "C", "Dm", "F", "Bbmaj7", "C", "D", "D" ],
-        melodia: "F5/3 A5/1 D6/4  C6/2 G5/2 E5/4  F5/2 A5/2 D6/3 E6/1  C6/6 A5/2  D6/3 C6/1 A5/2 F5/2  G5/2 C6/2 E6/4  F#5/2 A5/2 D6/4  D6/6 -/2",
-        canta: "erhu",
-        pulsa: "guzheng",
-        patron: "0/1 1/1 2/1 3/1 4/1 5/1 4/1 3/1",
-        tambor: "D2/3 D2/1 A2/2 D2/2  D2/3 D2/1 A2/1 A2/1 A2/1 A2/1"
-    }),
-    eterno_sua: temaEterno({
-        intro: "A2",
-        arrastre: "A2/3 B2/3 C3/3 E3/3",
-        acordes: [ "Am", "F", "C", "G", "Am", "F", "G", "A7" ],
-        melodia: "A5/2 A5/1 C6/1 E6/3 D6/1  C6/2 A5/2 F5/4  G5/2 G5/1 C6/1 E6/3 C6/1  D6/6 B5/2  E6/2 D6/1 C6/1 A5/2 C6/2  A5/1 C6/1 F6/2 E6/2 C6/2  D6/2 B5/2 G5/2 B5/2  C#6/2 E6/2 A5/4",
-        canta: "dizi",
-        pulsa: "campanita",
-        patron: "-/1 3/1 5/1 4/1 -/1 3/1 5/1 4/1",
-        tambor: "D2/2 A2/1 A2/1 D2/1 A2/1 D2/1 A2/1  D2/2 A2/1 A2/1 D2/1 A2/.5 A2/.5 D2/1 A2/1"
-    })
-};
-
-Object.assign(TEMAS, TEMAS_DICIEMBRE, TEMAS_FIESTA, TEMAS_ETERNOS);
+Object.assign(TEMAS, TEMAS_DICIEMBRE, TEMAS_FIESTA);
 
 const ondasPulso = {};
 
@@ -1151,8 +1089,6 @@ const VOLUMEN = {
     radio_ciruelo: 1,
     radio_opera: .6,
     radio_jade: .72,
-    eterno_kunpeng: .32,
-    eterno_sua: .3,
     radio_paz: .55,
     radio_aguinaldo: .5,
     radio_porro: .5,

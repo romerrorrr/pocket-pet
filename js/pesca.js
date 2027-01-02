@@ -6,8 +6,6 @@ import { PECES_SEMANALES, PECES_HD_SEMANALES, NOTAS_PECES_SEMANALES } from "./se
 
 import { PECES_2027 } from "./calendario2027.js";
 
-import { ETERNOS, cieloEterno, avisoEterno, saltoEterno, cinematicaEterna } from "./pescaEterna.js";
-
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
 
 const DURACION_MS = 8e4;
@@ -1288,40 +1286,6 @@ export const PECES = [ {
     cuando: {
         hora: [ "atardecer", "noche" ]
     }
-}, {
-    id: "kunpeng",
-    nombre: "Kun Peng, the Fish That Became the Sky",
-    lugar: "lago",
-    puntos: 250,
-    peso: 0,
-    rareza: 5,
-    mitico: true,
-    celestial: true,
-    eterno: true,
-    monedas: 6e3,
-    cm: null,
-    fuerza: 1.35,
-    estilo: "saltarin",
-    cuando: {
-        hora: [ "noche" ]
-    }
-}, {
-    id: "sua",
-    nombre: "Sua, Bearer of the First Sun",
-    lugar: "rio",
-    puntos: 250,
-    peso: 0,
-    rareza: 5,
-    mitico: true,
-    celestial: true,
-    eterno: true,
-    monedas: 6e3,
-    cm: null,
-    fuerza: 1.35,
-    estilo: "tirones",
-    cuando: {
-        hora: [ "amanecer", "atardecer" ]
-    }
 } ];
 
 (function sumarV130() {
@@ -1390,9 +1354,6 @@ for (const id of [ ...PECES_HD_SEMANALES, ...PECES_2027.map(p => p.id) ]) PECES_
 export const PROB_MITICO = 1 / 300;
 
 export const PROB_CELESTIAL = 1 / 400;
-
-// Los eternos van por encima de los celestiales. Comparten con ellos lo demás: una sola vez en la vida.
-export const PROB_ETERNO = 1 / 900;
 
 export const esCelestial = p => !!(p && p.celestial);
 
@@ -1474,8 +1435,6 @@ const CIELO_MITICO = {
         aurora: [ [ 255, 70, 100 ], [ 255, 160, 190 ], [ 255, 210, 140 ] ]
     }
 };
-
-const acentoDe = id => ETERNOS[id]?.oro || (CIELO_MITICO[id] || CIELO_MITICO.dragon_jade).acento;
 
 const LEYENDA_CELESTIAL = {
     bai_suzhen: "Under the rain on the Broken Bridge, she came back for love…",
@@ -2057,12 +2016,12 @@ const PISTAS_HORA = {
 };
 
 export function notaDe(id) {
-    return id === "almeja" ? "There's a pearl inside! ♥" : id === "esmeralda" ? "Green as the Andes ♥" : NOTAS_ESPECIALES[id] || ETERNOS[id]?.leyenda || LEYENDA_CELESTIAL[id] || LEYENDA_MITICO[id] || "";
+    return id === "almeja" ? "There's a pearl inside! ♥" : id === "esmeralda" ? "Green as the Andes ♥" : NOTAS_ESPECIALES[id] || LEYENDA_CELESTIAL[id] || LEYENDA_MITICO[id] || "";
 }
 
 export function pistaDe(p) {
     const partes = [ LUGARES_PESCA[p.lugar].nombre ];
-    if (p.eterno) partes.push("older than the legends… they say"); else if (p.celestial) partes.push("only once in a lifetime… they say"); else if (p.mitico) partes.push("a mythic in 300 bites… they say");
+    if (p.celestial) partes.push("only once in a lifetime… they say"); else if (p.mitico) partes.push("a mythic in 300 bites… they say");
     const c = p.cuando || {};
     if (c.hora) partes.push(c.hora.map(h => PISTAS_HORA[h]).join(" or "));
     if (c.lluvia) partes.push("when it rains");
@@ -2110,14 +2069,8 @@ export function fishingEvent(date,place,time,rain) {
 
 export function elegirPez(ctx, azar = Math.random) {
     const cana = CANAS[ctx.cana] || CANAS.bambu;
-    const unaVez = PECES.filter(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx) && !(ctx.yaCelestial && ctx.yaCelestial(p.id)));
-    const cel = unaVez.find(p => !p.eterno), eterno = unaVez.find(p => p.eterno);
-    if ((cel || eterno) && !(ctx.miticoEnPartida ?? ctx.sinMitico)) {
-        // Un solo sorteo para los dos: el celestial gana por abajo y el eterno por arriba, sin quitarse probabilidad.
-        const r = azar(), suerte = (ctx.lluvia ? 2 : 1) * suerteEspecial(cana);
-        if (cel && r < (cel.prob || PROB_CELESTIAL) * suerte) return cel;
-        if (eterno && r >= 1 - PROB_ETERNO * suerte) return eterno;
-    }
+    const cel = PECES.find(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx) && !(ctx.yaCelestial && ctx.yaCelestial(p.id)));
+    if (cel && !(ctx.miticoEnPartida ?? ctx.sinMitico) && azar() < (cel.prob || PROB_CELESTIAL) * (ctx.lluvia ? 2 : 1) * suerteEspecial(cana)) return cel;
     if (!ctx.sinMitico && azar() < probMitico(cana)) {
         const ms = PECES.filter(p => p.mitico && !p.celestial && p.lugar === ctx.lugar);
         // The special roll itself is unchanged. An unseen species gets one extra ticket in four.
@@ -2262,7 +2215,7 @@ export function pasoPelea(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_PESCA
     }
     s.ancho = ancho;
     s.dentro = Math.abs(s.pez - s.red) <= medio;
-    const fuerte = pez.rareza >= 5, lento = !fuerte ? .85 : pez.eterno ? .66 : pez.celestial ? .72 : pez.mitico ? .78 : .72;
+    const fuerte = pez.rareza >= 5, lento = !fuerte ? .85 : pez.celestial ? .72 : pez.mitico ? .78 : .72;
     if (s.dentro) s.captura += .3 * lento * (1 - .35 * Math.min(1, F)) * dif.recoge * dt; else s.captura -= (.13 + .12 * F) * dif.tension * 1.1 * dt;
     s.captura = Math.min(1, s.captura);
     if (pez.mitico) s.captura = Math.max(.03, s.captura);
@@ -2352,7 +2305,7 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
         }
     }
     const tiron = s.fase === "tiron";
-    const fuerte = pez.rareza >= 5, lento = !fuerte ? .85 : pez.eterno ? .66 : pez.celestial ? .72 : pez.mitico ? .78 : .72;
+    const fuerte = pez.rareza >= 5, lento = !fuerte ? .85 : pez.celestial ? .72 : pez.mitico ? .78 : .72;
     if (recogiendo) {
         s.dist -= .32 * cana.carrete * dif.recoge * lento * (tiron ? .2 : 1) * (1 - .3 * F) * dt;
         const aviso = tiron && s.t - s.desdeTiron < .18;
@@ -2578,7 +2531,7 @@ export function iniciarPesca(contenedor, opts) {
             st.pelea.vistoSalto = !!st.yaSalto;
             ptPanel.classList.remove("oculto");
             ptPanel.classList.toggle("mitico", !!st.pez.mitico);
-            ptTag.textContent = st.pez.celestial ? st.pez.eterno ? "✺ ??? ETERNAL ✺" : "✧ ??? CELESTIAL ✧" : st.pez.mitico ? "??? MYTHIC" : `??? · ${ESTILOS_PELEA[estiloPelea(st.pez)] || ""}`;
+            ptTag.textContent = st.pez.celestial ? "✧ ??? CELESTIAL ✧" : st.pez.mitico ? "??? MYTHIC" : `??? · ${ESTILOS_PELEA[estiloPelea(st.pez)] || ""}`;
             cambiar("pelea", ahora);
             st.ultimo = ahora;
             pista("");
@@ -2590,7 +2543,7 @@ export function iniciarPesca(contenedor, opts) {
         tension.classList.remove("oculto");
         tension.classList.toggle("mitico", !!st.pez.mitico);
         ppPez.src = arte(`pesca/pez_${st.pez.id}.png`);
-        ppTag.textContent = st.pez.celestial ? st.pez.eterno ? "✺ ??? ETERNAL ✺" : "✧ ??? CELESTIAL ✧" : st.pez.mitico ? "??? MYTHIC" : ESTILOS_PELEA[estiloPelea(st.pez)] || "";
+        ppTag.textContent = st.pez.celestial ? "✧ ??? CELESTIAL ✧" : st.pez.mitico ? "??? MYTHIC" : ESTILOS_PELEA[estiloPelea(st.pez)] || "";
         cambiar("pelea", ahora);
         st.ultimo = ahora;
         pista("Hold to push the net → · let go and it slides back · keep the fish inside!");
@@ -2745,7 +2698,7 @@ export function iniciarPesca(contenedor, opts) {
         if (nuevo || record) setTimeout(() => sonar("hallazgo"), 350);
     }
     function escapar(ahora, texto) {
-        if (st.pez && st.pez.mitico) texto = ETERNOS[st.pez.id]?.escapo || SE_ESCAPO_MITICO[st.pez.id] || texto;
+        if (st.pez && st.pez.mitico) texto = SE_ESCAPO_MITICO[st.pez.id] || texto;
         tension.classList.add("oculto");
         ptPanel.classList.add("oculto");
         st.corcho = null;
@@ -3365,31 +3318,7 @@ export function iniciarPesca(contenedor, opts) {
         };
         div.addEventListener("pointerdown", cerrar);
     }
-    function eterna(pez) {
-        const ini = reloj();
-        st.revelando = {
-            t0: ini
-        };
-        cinematicaEterna(area, pez, {
-            arte: arte,
-            sonar: sonar,
-            vibrar: vibrar,
-            reloj: reloj,
-            alCerrar: () => {
-                st.empezo += reloj() - ini;
-                st.revelando = null;
-                cambiar("listo");
-                pista("Tap to cast");
-                if (st.trasRevelar) {
-                    const f = st.trasRevelar;
-                    st.trasRevelar = null;
-                    setTimeout(f, 800);
-                }
-            }
-        });
-    }
     function revelar(pez, cm) {
-        if (pez.eterno) return eterna(pez);
         if (pez.celestial) return cinematica(pez);
         const t0 = reloj();
         st.revelando = {
@@ -3500,19 +3429,7 @@ export function iniciarPesca(contenedor, opts) {
             m.fillStyle = "rgba(40,50,70,0.22)";
             m.fillRect(0, 0, MW, MH);
         }
-        const eterno = st.pez && st.pez.eterno && (st.estado === "pica" || st.estado === "pelea") ? st.pez.id : null;
-        if (!eterno) st.eternoT = null;
-        if (eterno) {
-            if (!st.eternoT) st.eternoT = ahora;
-            const c = posCorcho() || { x: 240, y: 110 };
-            cieloEterno(m, eterno, {
-                t: (ahora - st.eternoT) / 1e3,
-                pelea: st.estado === "pelea",
-                captura: st.pelea ? st.pelea.captura || 0 : 0,
-                x: c.x,
-                y: c.y
-            });
-        } else if (st.pez && st.pez.mitico && (st.estado === "pica" || st.estado === "pelea")) {
+        if (st.pez && st.pez.mitico && (st.estado === "pica" || st.estado === "pelea")) {
             const P = CIELO_MITICO[st.pez.id] || CIELO_MITICO.dragon_jade, HOR = 70, tt = ahora / 1e3;
             if (!st.tormenta) {
                 st.tormenta = ahora;
@@ -3667,8 +3584,6 @@ export function iniciarPesca(contenedor, opts) {
             }
         } else if (st.tormenta) st.tormenta = null;
         for (const s of st.sombras) {
-            // los demás peces se esconden cuando llega un eterno
-            if (eterno) break;
             s.x += s.dir * s.v / 60;
             if (s.x > 350 || s.x < 150) s.dir *= -1;
             siluetaPez(m, s.x, s.y + Math.sin(ahora / 900 + s.v) * 2, s.dir, 10 + s.v * .5, ahora / 1e3 + s.v, noche ? .75 : .85, noche ? "6,10,30" : "16,46,66");
@@ -3729,7 +3644,7 @@ export function iniciarPesca(contenedor, opts) {
                 const raro = st.pez ? st.pez.rareza : 0;
                 const dx = Math.sin(ahora / 160) * 3;
                 if (raro >= 4) {
-                    const acB = st.pez.mitico ? acentoDe(st.pez.id) : raro >= 5 ? [ 255, 210, 110 ] : [ 150, 220, 255 ];
+                    const acB = st.pez.mitico ? (CIELO_MITICO[st.pez.id] || CIELO_MITICO.dragon_jade).acento : raro >= 5 ? [ 255, 210, 110 ] : [ 150, 220, 255 ];
                     const lat = .5 + .5 * Math.sin(ahora / 260), R = 14 + tam + lat * 3;
                     m.globalCompositeOperation = "lighter";
                     m.save();
@@ -3791,17 +3706,13 @@ export function iniciarPesca(contenedor, opts) {
                     const i = st.pez && !st.pez.mitico ? E.img(`pesca/pez_${st.pez.id}.png`) : null;
                     const fx = x, fy = Math.round(y - 6 - alto);
                     let rad = 10;
-                    const acS = st.pez && st.pez.mitico ? acentoDe(st.pez.id) : st.pez && st.pez.rareza >= 5 ? [ 255, 214, 110 ] : [ 255, 255, 255 ];
+                    const acS = st.pez && st.pez.mitico ? (CIELO_MITICO[st.pez.id] || CIELO_MITICO.dragon_jade).acento : st.pez && st.pez.rareza >= 5 ? [ 255, 214, 110 ] : [ 255, 255, 255 ];
                     for (let j = 0; j < 14; j++) {
                         const a = -Math.PI / 2 + (j / 13 - .5) * 2, vida = (k * 1.3 + j * .07) % 1, v = 10 + j % 4 * 4;
                         m.fillStyle = `rgba(235,248,255,${.85 * (1 - vida)})`;
                         m.fillRect(Math.round(x + Math.cos(a) * v * vida), Math.round(y + 1 + Math.sin(a) * v * vida + 14 * vida * vida), 1 + j % 2, 1);
                     }
-                    const grande = eterno && E.img(`pesca/pez_${eterno}.png`);
-                    if (grande && E.listo(grande)) {
-                        saltoEterno(m, eterno, grande, fx, fy - 18, ahora / 1e3);
-                        rad = 24;
-                    } else if (i && E.listo(i)) {
+                    if (i && E.listo(i)) {
                         m.drawImage(i, Math.round(fx - i.naturalWidth / 2), Math.round(fy - i.naturalHeight / 2));
                         rad = Math.max(i.naturalWidth, i.naturalHeight) / 2 + 3;
                     } else {
@@ -3870,8 +3781,8 @@ export function iniciarPesca(contenedor, opts) {
             m.fillRect(x - 4, y + 1, 9, 1);
             if (st.estado === "pica") {
                 const raro = st.pez ? st.pez.rareza : 0;
-                const n = eterno ? 1 : st.pez && st.pez.mitico ? 3 : raro >= 4 ? 2 : 1;
-                const ac = st.pez && st.pez.mitico ? acentoDe(st.pez.id) : raro >= 5 ? [ 255, 214, 90 ] : [ 255, 255, 255 ];
+                const n = st.pez && st.pez.mitico ? 3 : raro >= 4 ? 2 : 1;
+                const ac = st.pez && st.pez.mitico ? (CIELO_MITICO[st.pez.id] || CIELO_MITICO.dragon_jade).acento : raro >= 5 ? [ 255, 214, 90 ] : [ 255, 255, 255 ];
                 m.lineWidth = 1;
                 for (let i = 0; i < 3; i++) {
                     const k = (tp * .9 + i / 3) % 1;
@@ -3978,7 +3889,6 @@ export function iniciarPesca(contenedor, opts) {
                 m.fillRect(Math.round(g.x), Math.round(g.y), 1, 3);
             }
         }
-        if (eterno) avisoEterno(m, eterno, (ahora - st.eternoT) / 1e3, MW);
     }
     function linea(a, b, color) {
         m.fillStyle = color;
@@ -4025,14 +3935,9 @@ export function iniciarPesca(contenedor, opts) {
                     alPicarMitico(lugar);
                 }
                 cambiar("pica", ahora);
-                if (st.pez && st.pez.eterno) {
-                    vibrar([ 80, 40, 120, 40, 200 ]);
-                    sonar("grieta");
-                    setTimeout(() => sonar("descubrimiento"), 260);
-                    pista(`${ETERNOS[st.pez.id].aviso} · TAP NOW!`);
-                } else vibrar(40);
+                vibrar(40);
                 sonar("encuentro");
-            } else if (st.estado === "pica" && ahora - st.t > D.ventana * (st.pez && st.pez.eterno ? 4 : st.pez && st.pez.rareza >= 5 ? 1.8 : 1)) {
+            } else if (st.estado === "pica" && ahora - st.t > D.ventana * (st.pez && st.pez.rareza >= 5 ? 1.8 : 1)) {
                 escapar(ahora, "Too slow! It got away…");
             } else if (st.estado === "pelea" && modo !== "red") {
                 const dt = Math.min(.05, Math.max(0, (ahora - st.ultimo) / 1e3));
