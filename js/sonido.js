@@ -575,6 +575,17 @@ const VOCES = {
             vol: .09
         });
     },
+    aletazo: t => {
+        ruido(t, .55, {
+            vol: .34,
+            corte: 700
+        });
+        nota(92, t, .4, {
+            forma: "sine",
+            vol: .26,
+            desliz: 38
+        });
+    },
     no: t => {
         nota(220, t, .1, {
             forma: "sawtooth",

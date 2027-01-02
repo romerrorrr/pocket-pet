@@ -1,6 +1,7 @@
 // Los peces eternos, por encima de los celestiales: su cielo al picar y su cinemática.
 // Todo se pinta en un lienzo chico que se agranda parejo, con la misma trama que el resto del juego.
 import * as Musica from "./musica.js";
+import { CUADROS_ETERNOS } from "./cuadrosEternos.js";
 
 const BAYER = [ 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 ];
 const TAU = Math.PI * 2;
@@ -32,7 +33,28 @@ export const ETERNOS = {
         cielo: [ "#12040e", "#22081a", "#3c0a1e", "#5e1220", "#8a2420", "#b3480f", "#e27a17" ],
         agua: [ "#8a3a12", "#5e1220", "#3c0a1e", "#22081a", "#12040e" ],
         sombra: "#160509"
+    },
+    yuma: {
+        signo: "YUMA",
+        aviso: "THE RIVER IS WAKING UP",
+        lugar: "RÍO MAGDALENA",
+        leyenda: "Snow at its crown, the sea at its tail. Every town on the river has been riding on its back.",
+        verso: [ "They thought it was a river…", "…it was only asleep." ],
+        escapo: "The river lay back down, and the towns never noticed…",
+        musica: "eterno_yuma",
+        luz: [ 140, 240, 216 ], luz2: [ 120, 200, 255 ], oro: [ 255, 226, 120 ],
+        cielo: [ "#040a18", "#07142a", "#0b2340", "#123a58", "#1c5870", "#2f7c84" ],
+        agua: [ "#1c5870", "#123a58", "#0b2340", "#07142a", "#040a18" ],
+        sombra: "#030a14",
+        iris: [ "#4c1c08", "#8f4c16", "#d88420", "#f8bc40", "#ffe488", "#fffbe0" ]
     }
+};
+
+// Las secuencias en 3D (herramientas/guardian): segundos desde que se rompe el agua.
+// golpes: cuando las alas empujan el aire; cortes: cambio de toma; titulo: cuando ya está quieto para leer.
+const SECUENCIA = {
+    kunpeng: { golpes: [ 3.25, 4.25, 5.35, 6.9 ], cada: 2, desde: 8.4, cortes: [], titulo: 6.7 },
+    yuma: { golpes: [ .45, 1.5, 2.85, 6.95 ], cada: 0, cortes: [ 3, 6.2 ], titulo: 7.5 }
 };
 
 const AMANECER = [ "#2a1250", "#44186a", "#6a2474", "#9c2f6c", "#cc4a5c", "#ee7a50", "#ffb85c" ];
@@ -45,6 +67,12 @@ const lienzo = (w, h) => {
 };
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0, Math.min(1, a))})`;
 const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const empuje = (Q, s) => {
+    let u = 9;
+    for (const g of Q.golpes) if (s >= g) u = Math.min(u, s - g);
+    if (Q.cada && s > Q.desde) u = Math.min(u, (s - Q.desde) % Q.cada);
+    return u;
+};
 const suave = v => (v = lim(v)) * v * (3 - 2 * v);
 const azar = s => {
     const z = Math.sin(s * 127.1 + 31.7) * 43758.5453;
@@ -165,6 +193,45 @@ function meteoros(m, w, h, t, n, color, a = 1, vel = 1) {
             m.fillRect(Math.round(x0 - k * w * .55 + j * 1.6), Math.round(y0 + k * h * .6 - j * .9), j < 3 ? 2 : 1, 1);
         }
     }
+}
+
+// Nubes de tormenta o de amanecer: montones de círculos con la panza plana, en tres tonos.
+function nube(m, x, y, r, tonos, sem) {
+    for (let k = 0; k < tonos.length; k++) {
+        m.fillStyle = tonos[k];
+        for (let i = 0; i < 7; i++) {
+            const a = azar(sem + i * 3), rr = r * (.34 + .4 * a) * (1 - k * .2), px = x + (i - 3) * r * .5, py = y - r * (.1 + .42 * azar(sem + i)) * (1 - Math.abs(i - 3) / 4.4) - k * r * .1;
+            for (let j = -Math.ceil(rr); j <= rr; j++) {
+                if (py + j > y - k * r * .22) break;
+                const w = Math.round(Math.sqrt(Math.max(0, rr * rr - j * j)));
+                m.fillRect(Math.round(px - w - k * r * .08), Math.round(py + j), w * 2, 1);
+            }
+        }
+    }
+}
+
+// Un rayo del Catatumbo: baja quebrándose y se abre en ramas.
+function rayo(m, x, y0, y1, sem, a) {
+    const pinta = (x, y, fin, s, g) => {
+        let n = 0;
+        while (y < fin && n < 200) {
+            const dx = Math.round((azar(s + n * 1.7) - .5) * 9), dy = 2 + Math.floor(azar(s + n * 2.3) * 6);
+            for (let j = 0; j < dy; j++) {
+                const px = Math.round(x + dx * j / dy);
+                if (g > 1) {
+                    m.fillStyle = rgba([ 140, 220, 255 ], a * .5);
+                    m.fillRect(px - 2, Math.round(y + j), g + 4, 1);
+                }
+                m.fillStyle = rgba(g > 1 ? [ 255, 255, 255 ] : [ 190, 236, 255 ], a);
+                m.fillRect(px, Math.round(y + j), g, 1);
+            }
+            x += dx;
+            y += dy;
+            if (g > 1 && azar(s + n * 5.1) > .72) pinta(x, y, y + (fin - y) * .55, s + n * 31, 1);
+            n++;
+        }
+    };
+    pinta(x, y0, y1, sem, 2);
 }
 
 // El sol negro: disco, corona que respira y el anillo de diamante cuando la luna empieza a irse.
@@ -421,13 +488,24 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
       <div class="pe-titulo"><small>ETERNAL CATCH</small><b>${pez.nombre}</b><span>${E.leyenda}</span><em>+${pez.monedas} coins · a scroll for Our Room</em><i>tap to continue</i></div>`;
     area.appendChild(div);
     const cv = div.querySelector("canvas"), m = cv.getContext("2d"), verso = div.querySelector(".pe-verso");
-    const hoja = new Image;
-    hoja.src = arte(`pesca/eterno_${pez.id}.png`);
+    const sec = CUADROS_ETERNOS[pez.id], Q = SECUENCIA[pez.id], yuma = pez.id === "yuma";
+    const hoja = new Image, hojas = sec ? Array.from({
+        length: sec.hojas
+    }, (_, i) => {
+        const h = new Image;
+        h.src = arte(`pesca/epico_${pez.id}_${i}.png`);
+        return h;
+    }) : [];
+    if (!sec) hoja.src = arte(`pesca/eterno_${pez.id}.png`);
+    const SALE = sec ? ROMPE + Q.titulo : TITULO, CIERRA = sec ? SALE + 1.6 : LISTO;
+    const calco = lienzo(1, 1), cm = calco.getContext("2d");
     let W = 0, H = 0, t0 = reloj(), vivo = true, puesto = "", tocado = false;
-    const sonidos = [ [ .1, "grieta" ], [ OJO, "encuentro" ], [ ROMPE, "no" ], [ ROMPE + .15, "hallazgo" ], [ REVELA, "descubrimiento" ], [ REVELA + 1, "hito" ], [ TITULO + .8, "moneda" ] ].map(([ s, n ]) => ({ s, n }));
+    const sonidos = [ [ .1, "grieta" ], [ OJO, "encuentro" ], [ ROMPE, "no" ], [ ROMPE + .15, "hallazgo" ], [ REVELA, "descubrimiento" ], [ REVELA + 1, "hito" ], [ SALE + .8, "moneda" ], ...sec ? Q.golpes.map(g => [ ROMPE + g, "aletazo" ]) : [] ].map(([ s, n ]) => ({ s, n }));
     Musica.tocar(E.musica);
     const medir = () => {
-        const dpr = window.devicePixelRatio || 1, w = div.clientWidth, h = div.clientHeight, k = Math.max(1, Math.floor(h * dpr / 206));
+        const dpr = window.devicePixelRatio || 1, w = div.clientWidth, h = div.clientHeight, base = Math.max(1, Math.floor(h * dpr / 206));
+        // una secuencia mide 290 de alto: la pantalla nunca puede ser más alta que su cuadro
+        const k = sec && h * dpr / base > sec.h ? base + 1 : base;
         const nw = Math.ceil(w * dpr / k), nh = Math.ceil(h * dpr / k);
         if (nw === W && nh === H) return;
         W = cv.width = nw;
@@ -440,10 +518,155 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
         const w = hoja.naturalWidth / COLS, h = hoja.naturalHeight / FILAS;
         m.drawImage(img, i % COLS * w, Math.floor(i / COLS) * h, w, h, Math.round(x), Math.round(y), w, h);
     };
+    const enHoja = (g, i, x, y) => {
+        const [ h, sx, sy, w, al, ox, oy ] = sec.r[i];
+        if (w > 1) g.drawImage(hojas[h], sx, sy, w, al, Math.round(x) + ox, Math.round(y) + oy, w, al);
+    };
+    // la forma de un cuadro en un solo color
+    const forma = (i, x, y, color) => {
+        if (calco.width !== W || calco.height !== H) {
+            calco.width = W;
+            calco.height = H;
+        }
+        cm.globalCompositeOperation = "source-over";
+        cm.clearRect(0, 0, W, H);
+        enHoja(cm, i, x, y);
+        cm.globalCompositeOperation = "source-in";
+        cm.fillStyle = color;
+        cm.fillRect(0, 0, W, H);
+        return calco;
+    };
+    const RELAMPAGOS = [ .35, 1.15, 1.9, ROMPE + .1, ROMPE + .75, ROMPE + 1.3, ROMPE + 2, ROMPE + 2.62 ];
+    // de 1 a 0 mientras dura la luz de un rayo, con su parpadeo
+    const destello = e => {
+        for (const r of RELAMPAGOS) if (e >= r && e < r + .34) {
+            const u = (e - r) / .34;
+            return u > .25 && u < .42 ? .15 : 1 - u;
+        }
+        return 0;
+    };
+    const fondoYuma = e => {
+        const s = e - ROMPE, hor = Math.round(H * .66);
+        if (e < REVELA) {
+            // tormenta del Catatumbo, sin lluvia: nubes que se encienden por dentro
+            const d = calma ? 0 : destello(e), claro = d > .45;
+            m.drawImage(degradado(W, hor, claro ? [ "#1c2c5c", "#30508c", "#4c80b8", "#78b4d8", "#a8dcec", "#d8f8f4" ] : E.cielo), 0, 0);
+            for (let i = 0; i < 9; i++) {
+                const x = (azar(i + 3) * (W + 160) + e * (6 + i % 3 * 5)) % (W + 160) - 80, y = H * (.1 + .3 * azar(i + 20));
+                nube(m, x, y + 12, 30 + 34 * azar(i + 8), claro ? [ "#3c5c98", "#6c9ccc", "#c0e8f4" ] : [ "#06101f", "#0a1b33", "#102a48" ], i * 9);
+            }
+            RELAMPAGOS.forEach((r, i) => {
+                if (!calma && e >= r && e < r + .34) rayo(m, W * (.1 + .8 * azar(i * 7 + 1)), 0, hor, i * 50 + Math.floor((e - r) * 9), destello(e));
+            });
+            // los cerros de la orilla
+            for (let x = 0; x < W; x++) {
+                const h = 9 + 7 * Math.sin(x * .021 + 1) + 4 * Math.sin(x * .057) + 2 * Math.sin(x * .19);
+                m.fillStyle = claro ? "#183458" : "#050f1c";
+                m.fillRect(x, hor - Math.round(h), 1, Math.round(h));
+            }
+            m.drawImage(degradado(W, H - hor, claro ? [ "#a8dcec", "#4c80b8", "#30508c", "#1c2c5c" ] : E.agua), 0, hor);
+        } else if (s < 6.2) {
+            // volando sobre la selva: el suelo pasa por debajo, cada vez más rápido hacia el frente
+            m.drawImage(degradado(W, H, [ "#ffe9a8", "#f8d080", "#b8d890", "#6cbc8c", "#34947c", "#1c6c6c", "#104c5c", "#0a3448" ]), 0, 0);
+            for (let i = 0; i < 90; i++) {
+                const q = (azar(i) + s * (.24 + .1 * azar(i + 5))) % 1, p = q * q, y = p * H * 1.1, x = W / 2 + (azar(i + 40) - .36 - q * .16) * W * (.7 + p * 2);
+                m.fillStyle = i % 3 ? "rgba(6,48,56,.5)" : "rgba(210,250,214,.55)";
+                m.fillRect(Math.round(x), Math.round(y), Math.round(3 + p * 26), Math.max(1, Math.round(p * 3)));
+            }
+            for (let i = 0; i < 7; i++) {
+                const q = (azar(i + 60) + s * .3) % 1, p = q * q;
+                nube(m, W / 2 + (azar(i + 70) - .4 - q * .3) * W * (.9 + p * 1.5), H * (.04 + p * 1.15), 8 + p * 46, [ "#8cd0c4", "#c8f0dc", "#fffbe8" ], i * 13);
+            }
+        } else {
+            m.drawImage(degradado(W, hor + 20, [ "#0c3a5c", "#14607a", "#248c8c", "#58b494", "#a8d488", "#ffe08c", "#ffc070" ]), 0, 0);
+            for (let i = 0; i < 14; i++) {
+                const a = Math.PI + (i + .5) / 14 * Math.PI + Math.sin(e * .1) * .05;
+                m.fillStyle = `rgba(255,240,170,${i % 2 ? .13 : .06})`;
+                m.beginPath();
+                m.moveTo(W * .62, hor);
+                m.lineTo(W * .62 + Math.cos(a) * W, hor + Math.sin(a) * W);
+                m.lineTo(W * .62 + Math.cos(a + .13) * W, hor + Math.sin(a + .13) * W);
+                m.fill();
+            }
+            for (let i = 0; i < 6; i++) nube(m, (azar(i + 3) * (W + 160) + e * (3 + i % 3 * 2)) % (W + 160) - 80, H * (.12 + .3 * azar(i + 31)), 14 + 20 * azar(i + 8), [ "#5cb0a0", "#a8dcb4", "#fff4c8" ], i * 9);
+            for (let x = 0; x < W; x++) {
+                const h = 15 + 9 * Math.sin(x * .017 + 2) + 5 * Math.sin(x * .05), h2 = 7 + 5 * Math.sin(x * .031) + 2 * Math.sin(x * .2);
+                m.fillStyle = "#3c8c7c";
+                m.fillRect(x, hor - Math.round(h), 1, Math.round(h));
+                m.fillStyle = "#14584c";
+                m.fillRect(x, hor - Math.round(h2), 1, Math.round(h2));
+            }
+            m.drawImage(degradado(W, H - hor, [ "#ffe08c", "#a8d488", "#3ca08c", "#187078", "#0c4460" ]), 0, hor);
+            // garzas que la acompañan
+            for (let i = 0; i < 11; i++) {
+                const x = (azar(i + 80) * W * 1.3 - e * (14 + azar(i) * 12)) % (W * 1.3), px = Math.round(x < 0 ? x + W * 1.3 : x) - 10, y = Math.round(H * (.08 + .36 * azar(i + 90)) + Math.sin(e * 1.4 + i) * 3), al = Math.sin(e * 9 + i * 2);
+                m.fillStyle = "#ffffff";
+                for (let j = 1; j < 5; j++) {
+                    m.fillRect(px - j, y - Math.round(j * al * .8), 1, 1);
+                    m.fillRect(px + j, y - Math.round(j * al * .8), 1, 1);
+                }
+                m.fillRect(px - 1, y, 4, 1);
+            }
+        }
+        if (e < REVELA || s >= 6.2) {
+            for (let i = 0; i < 46; i++) {
+                const y = hor + 2 + azar(i) * (H - hor - 3), L = 10 + azar(i + 3) * 44, x = (azar(i + 7) * (W + 140) + e * (20 + azar(i) * 50)) % (W + 140) - 70;
+                m.fillStyle = e < REVELA ? rgba(E.luz, .4) : "rgba(255,252,224,.75)";
+                m.fillRect(Math.round(x), Math.round(y), Math.round(L), 1);
+            }
+            m.fillStyle = rgba(e < REVELA ? E.luz : [ 255, 250, 210 ], .8);
+            m.fillRect(0, hor, W, 1);
+        }
+        return hor;
+    };
+    // El animal entero, cuadro por cuadro: primero su sombra, después él, con el aire que empuja.
+    const actuar = (e, hor) => {
+        const s = e - ROMPE, r = e - REVELA, n = Math.floor(s * sec.fps), x = (W - sec.w) / 2, y = (H - sec.h) / 2;
+        const i = calma && r > 0 ? sec.salto + Math.floor(s * 4) % sec.ciclo : n < sec.salto ? n : sec.salto + (n - sec.salto) % sec.ciclo;
+        m.save();
+        // mientras sale, el agua le tapa lo que falta
+        const filo = yuma ? H : s < 1.3 ? hor + 12 : hor + 12 + (H - hor) * suave((s - 1.3) / .8);
+        if (filo < H) {
+            m.beginPath();
+            m.rect(-20, -20, W + 40, filo + 20);
+            m.clip();
+        }
+        const vela = yuma && !calma && destello(e) > .3;
+        if (r < 0 && !vela) {
+            const borde = Math.floor(e * 12) % 2 ? E.oro : E.luz, f = forma(i, x, y, rgba(borde, 1));
+            for (const [ a, b ] of [ [ -2, 0 ], [ 2, 0 ], [ 0, -2 ], [ 0, 2 ], [ -1, -1 ], [ 1, 1 ], [ 1, -1 ], [ -1, 1 ] ]) m.drawImage(f, a, b);
+            m.drawImage(forma(i, x, y, E.sombra), 0, 0);
+        } else {
+            if (r >= 0 && r < .45) {
+                const f = forma(i, x, y, "#ffffff");
+                for (const [ a, b ] of [ [ -2, 0 ], [ 2, 0 ], [ 0, -2 ], [ 0, 2 ] ]) m.drawImage(f, a, b);
+            }
+            enHoja(m, i, x, y);
+        }
+        m.restore();
+        if (filo < H) for (let j = 0; j < 70; j++) {
+            const q = (azar(j) + s * 1.8) % 1, px = W / 2 + (azar(j + 50) - .5) * 120 * (.5 + q), py = filo + 3 - Math.sin(q * Math.PI) * 34 * azar(j + 9);
+            m.fillStyle = j % 3 ? "#ffffff" : rgba(E.luz, 1);
+            m.fillRect(Math.round(px), Math.round(py), 1 + j % 3, 1 + j % 2);
+        }
+        const u = empuje(Q, s);
+        if (u < .8 && r > 0 && !calma) viento(u / .8, hor);
+    };
+    // Cada aletazo: un anillo de aire, rachas que salen del centro y plumas sueltas
+    const viento = (u, hor) => {
+        const cx = W / 2, cy = H * .5, a = 1 - u;
+        for (let i = 0; i < 44; i++) {
+            const g = azar(i) * TAU, d = (.2 + u * .9) * W * (.35 + .4 * azar(i + 7)), L = (6 + 22 * azar(i + 3)) * a;
+            m.fillStyle = rgba(i % 4 ? [ 255, 255, 255 ] : E.oro, a * .85);
+            for (let j = 0; j < L; j += 2) m.fillRect(Math.round(cx + Math.cos(g) * (d + j)), Math.round(cy + Math.sin(g) * (d + j) * .6), 2, 1);
+        }
+        m.fillStyle = rgba([ 255, 255, 255 ], a);
+        for (let z = 0; z < 2; z++) anillo(m, cx, hor + 20, 30 + u * W * .6 + z * 3, (30 + u * W * .6) * .16);
+    };
     const ojoGigante = (e, k) => {
         // Una pupila más alta que la pantalla se abre en la oscuridad.
         const cx = W / 2 + Math.sin(e * 1.3) * 5, cy = H / 2, R = H * .36, ab = suave(k / .35) * (1 - suave((k - .86) / .14)), par = k > .55 && k < .62 ? .15 : 1;
-        const tonos = kun ? [ "#5a2a12", "#8f4c16", "#c8801f", "#f0b53a", "#ffdd74", "#fff6c8" ] : [ "#063c34", "#0b6a50", "#14a070", "#3fd596", "#a4ffd0", "#f0fff4" ];
+        const tonos = E.iris ? E.iris : kun ? [ "#5a2a12", "#8f4c16", "#c8801f", "#f0b53a", "#ffdd74", "#fff6c8" ] : [ "#063c34", "#0b6a50", "#14a070", "#3fd596", "#a4ffd0", "#f0fff4" ];
         m.fillStyle = E.sombra;
         m.fillRect(0, 0, W, H);
         // piel alrededor: escamas que apenas se adivinan
@@ -480,6 +703,7 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
         }
     };
     const fondo = e => {
+        if (yuma) return fondoYuma(e);
         const hor = Math.round(H * .66), sol = e >= REVELA;
         if (!kun && sol) {
             // el primer amanecer se abre desde el centro
@@ -504,7 +728,8 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
         m.drawImage(degradado(W, H - hor, kun || !sol ? E.agua : [ "#ffb85c", "#e0684e", "#a83864", "#6a2474", "#3c1660", "#220e44" ]), 0, hor);
         if (kun) {
             const a = .35 + .65 * suave(e / 2);
-            galaxia(m, W / 2, H * .36, W * (e < ROMPE ? .42 : .56), e * 1.5, a, hor);
+            const s = e - ROMPE, cerca = sec ? Math.exp(-((s - 4.7) ** 2) / .5) : 0;
+            galaxia(m, W / 2, H * .36, W * (e < ROMPE ? .42 : .56 + .3 * cerca), e * 1.5 + (sec && e > REVELA ? 5 * suave((e - REVELA) / 4) : 0), a, hor);
             meteoros(m, W, hor, e, e < ROMPE ? 4 : 10, E.luz, a);
             for (let i = 0; i < 150; i++) {
                 const s = ESTRELLAS[i * 4], an = s.a + e * .15;
@@ -548,13 +773,14 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
         m.globalAlpha = 1;
         m.fillStyle = "#000";
         m.fillRect(0, 0, W, H);
-        const golpe = !calma && (e > ROMPE && e < ROMPE + 1.1 ? 1 - (e - ROMPE) / 1.1 : e > REVELA && e < REVELA + .7 ? 1 - (e - REVELA) / .7 : 0);
+        const aire = sec && e > REVELA ? empuje(Q, e - ROMPE) : 9;
+        const golpe = !calma && (aire < .35 ? (.35 - aire) * 1.4 : e > ROMPE && e < ROMPE + 1.1 ? 1 - (e - ROMPE) / 1.1 : e > REVELA && e < REVELA + .7 ? 1 - (e - REVELA) / .7 : 0);
         if (golpe) m.translate(Math.round(Math.sin(e * 80) * 6 * golpe), Math.round(Math.cos(e * 67) * 5 * golpe));
         if (e >= OJO && e < ROMPE) {
             ojoGigante(e, (e - OJO) / (ROMPE - OJO));
             return;
         }
-        const hor = fondo(e), lista = hoja.complete && hoja.naturalWidth > 0;
+        const hor = fondo(e), lista = sec ? hojas.every(h => h.complete && h.naturalWidth > 0) : hoja.complete && hoja.naturalWidth > 0;
         if (e < OJO) {
             // todo quieto, y algo enorme pasa por debajo
             const x = W * (-.5 + 1.9 * (e / OJO)), y = hor + (H - hor) * .5;
@@ -575,9 +801,9 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
             }
             return;
         }
-        const s = e - ROMPE, r = e - REVELA, w = hoja.naturalWidth / COLS, h = hoja.naturalHeight / FILAS;
+        const s = e - ROMPE, r = e - REVELA, w = sec ? 240 : hoja.naturalWidth / COLS, h = sec ? 210 : hoja.naturalHeight / FILAS;
         // deja lugar al título cuando aparece
-        const corre = suave((e - TITULO + .5) / 1) * Math.min(W * .2, Math.max(0, W - w) / 2 + 10);
+        const corre = suave((e - SALE + .5) / 1) * Math.min(W * .2, Math.max(0, W - w) / 2 + 10);
         const cx = W / 2 + corre, cy = H * .5;
         gotasArriba(m, W, H, e, 120, E.luz, 1);
         if (s < 2.4) {
@@ -597,8 +823,8 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
             const R = 10 + q * W * .75;
             for (let z = 0; z < 2; z++) ini ? anillo(m, cx, cy, R + z, R + z) : anillo(m, W / 2, hor + 4, R + z, (R + z) * .18);
         }
-        if (r > 0 && kun) lunas(cx, cy, Math.min(H * .47, 118), e, suave(r / .8));
-        if (lista) {
+        if (r > 0 && kun) lunas(sec ? W / 2 + 30 : cx, cy, Math.min(H * .47, 118), e, suave(sec ? (s - 6.2) / .9 : r / .8));
+        if (lista && sec) actuar(e, hor); else if (lista) {
             const sube = suave(s / 2.6), flota = r > 0 ? Math.sin((e - REVELA) * 1.5) * 3 : 0;
             const x = cx - w / 2, y = cy - h / 2 + (1 - sube) * H * .95 + flota, i = Math.floor(e * 11) % CUADROS;
             if (r < 0) {
@@ -619,7 +845,7 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
                 const q = (azar(i) + r * (.05 + azar(i + 2) * .05)) % 1, x = Math.round((azar(i + 30) + Math.sin(r + i) * .04) * W), y = Math.round(q * H), g = Math.round(Math.sin(r * 2 + i) * 2);
                 m.fillStyle = rgba(i % 3 ? E.luz : E.oro, suave(r) * (1 - q * .5));
                 for (let j = -3; j <= 3; j++) m.fillRect(x + j, y + Math.round(j * g / 3), 1, Math.abs(j) < 2 ? 2 : 1);
-            } else mariposas(m, W, H, e, 46, suave(r));
+            } else if (!yuma) mariposas(m, W, H, e, 46, suave(r));
             for (let i = 0; i < 16; i++) {
                 const z = (r * .8 + azar(i)) % 1;
                 if (z < .35) estrella(m, cx + (azar(i + 11) - .5) * w * 1.15, cy + (azar(i + 21) - .5) * h * 1.05, z < .17 ? 3 : 1, rgba(E.oro, 1));
@@ -651,8 +877,8 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
             verso.textContent = texto;
             verso.classList.toggle("visible", !!texto);
         }
-        div.classList.toggle("con-titulo", e >= TITULO);
-        div.classList.toggle("lista", e >= LISTO);
+        div.classList.toggle("con-titulo", e >= SALE);
+        div.classList.toggle("lista", e >= CIERRA);
         pintar(e);
         requestAnimationFrame(anima);
     };
@@ -669,7 +895,7 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
             for (const q of sonidos) if (q.s < REVELA) q.ya = true;
             return;
         }
-        if (e < LISTO) return;
+        if (e < CIERRA) return;
         div.removeEventListener("pointerdown", tocar);
         div.classList.add("saliendo");
         Musica.detener(.7);

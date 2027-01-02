@@ -1423,12 +1423,20 @@ button.look.vacio:disabled { opacity: .45; }
 /* Peces eternos: la cinemática y su lugar en el libro, por encima de los celestiales. */
 .pesca-eterna { position: absolute; inset: 0; z-index: 12; overflow: hidden; background: #000; cursor: pointer; --pe-luz: rgb(255, 221, 116); --pe-sombra: rgb(12, 13, 43); }
 .pesca-eterna.pe-sua { --pe-luz: rgb(255, 240, 160); --pe-sombra: rgb(60, 10, 30); }
+.pesca-eterna.pe-yuma { --pe-luz: rgb(255, 232, 150); --pe-sombra: rgb(6, 32, 52); }
 .pesca-eterna.saliendo { opacity: 0; transition: opacity .7s steps(7); }
 .pe-lienzo { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 .pe-verso { position: absolute; left: 0; right: 0; top: max(22px, env(safe-area-inset-top)); margin: 0; padding: 0 24px; text-align: center; font-family: var(--fuente-display); font-size: 12px; line-height: 1.8; color: #fff; text-shadow: 0 2px 0 var(--pe-sombra), 2px 0 0 var(--pe-sombra), -2px 0 0 var(--pe-sombra), 0 -2px 0 var(--pe-sombra); opacity: 0; transition: opacity .4s steps(4); pointer-events: none; }
 .pe-verso.visible { opacity: 1; }
 .pe-titulo { position: absolute; left: max(22px, env(safe-area-inset-left)); top: 50%; width: 36%; display: grid; gap: 10px; justify-items: start; transform: translate(-16px, -50%); opacity: 0; pointer-events: none; text-align: left; color: #fff; }
 .con-titulo .pe-titulo { opacity: 1; transform: translate(0, -50%); transition: opacity .5s steps(5), transform .5s steps(5); }
+/* Yuma llena la pantalla de lado a lado: el nombre y la leyenda van arriba, sin taparle la cara. */
+.pe-yuma .pe-titulo { inset: 0; width: auto; padding: 12px 16px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: center; justify-content: center; gap: 7px 14px; text-align: center; transform: none; }
+.pe-yuma.con-titulo .pe-titulo { transform: none; }
+.pe-yuma .pe-titulo b { font-size: 13px; }
+.pe-yuma .pe-titulo span { text-wrap: balance; flex: 0 1 auto; margin: 0 8%; padding: 4px 10px; font-size: 13px; }
+.pe-yuma .pe-titulo em { position: absolute; right: 16px; bottom: 34px; }
+.pe-yuma .pe-titulo i { position: absolute; right: 16px; bottom: 10px; }
 .pe-titulo small { font-family: var(--fuente-display); font-size: 9px; line-height: 1; padding: 7px 9px; color: var(--pe-sombra); background: var(--pe-luz); box-shadow: 0 0 0 2px var(--pe-sombra), 0 4px 0 var(--pe-sombra); }
 .pe-titulo b { font-family: var(--fuente-display); font-weight: 400; font-size: 17px; line-height: 1.55; color: var(--pe-luz); text-wrap: balance; text-shadow: 0 2px 0 var(--pe-sombra), 2px 0 0 var(--pe-sombra), -2px 0 0 var(--pe-sombra), 0 -2px 0 var(--pe-sombra), 0 4px 0 var(--pe-sombra); }
 .pe-titulo span { font-family: var(--fuente-cuerpo); font-size: 15px; line-height: 1.3; padding: 8px 10px; background: var(--pe-sombra); }

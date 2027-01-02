@@ -46,7 +46,7 @@ class Escena:
         e = self.f / (self.d - P[..., 2])
         return self.cx + P[..., 0] * e, self.cy - P[..., 1] * e
 
-    def malla(self, P, mat, tono=0.0, extra=0.0, N=None, doble=False, sombra=True):
+    def malla(self, P, mat, tono=0.0, extra=0.0, N=None, doble=False, sombra=True, id=None):
         """P: malla (a, b, 3) ya en su sitio. tono suma luz propia del material; extra viaja hasta el pintor."""
         self.n += 1
         if N is None:
@@ -72,8 +72,21 @@ class Escena:
         self.tono[k] = np.broadcast_to(tono, s).ravel()[ok]
         self.extra[k] = np.broadcast_to(extra, s).ravel()[ok]
         self.mat[k] = np.broadcast_to(mat, s).ravel()[ok]
-        self.id[k] = self.n
+        self.id[k] = self.n if id is None else id
         return self.n
+
+    def tapa(self, salto=0.35, veces=2):
+        """Cierra los poros: un píxel hundido entre dos vecinos de adelante toma lo que ellos tienen."""
+        for _ in range(veces):
+            Z = self.z.reshape(self.h, self.w)
+            for eje in (1, 0):
+                a, b = np.roll(Z, 1, eje), np.roll(Z, -1, eje)
+                hueco = np.flatnonzero((np.minimum(a, b) > Z + salto) & (np.minimum(a, b) > -1e8))
+                de = hueco + (1 if eje else self.w)
+                ok = de < self.w * self.h
+                hueco, de = hueco[ok], de[ok]
+                for A in (self.z, self.N, self.P, self.mat, self.id, self.tono, self.extra):
+                    A[hueco] = A[de]
 
     def sombras(self, luz, paso=0.05, margen=0.16):
         """1 donde llega la luz, 0 donde otra parte la tapa."""

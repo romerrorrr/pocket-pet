@@ -12,7 +12,7 @@ for (const { id, nombre } of lista) {
     const m = melodiaDe(id);
     assert.ok(notasDelJuego(m.melodia, m.paso, .4).length > 25, `${nombre} en Radio Beats`);
 }
-for (const id of [ "eterno_kunpeng", "eterno_sua" ]) {
+for (const id of [ "eterno_kunpeng", "eterno_sua", "eterno_yuma" ]) {
     assert.deepEqual(voces[id].notasInvalidas, []);
     assert.equal(new Set(voces[id]).size, 1, `${id}: ${[ ...voces[id] ]}`);
 }
