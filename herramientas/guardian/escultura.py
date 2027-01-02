@@ -46,7 +46,7 @@ class Escena:
         e = self.f / (self.d - P[..., 2])
         return self.cx + P[..., 0] * e, self.cy - P[..., 1] * e
 
-    def malla(self, P, mat, tono=0.0, extra=0.0, N=None, doble=False, sombra=True, id=None):
+    def malla(self, P, mat, tono=0.0, extra=0.0, N=None, doble=False, sombra=True, id=None, alfa=None):
         """P: malla (a, b, 3) ya en su sitio. tono suma luz propia del material; extra viaja hasta el pintor."""
         self.n += 1
         if N is None:
@@ -62,6 +62,9 @@ class Escena:
         if sombra:
             self.nube.append(P.reshape(-1, 3)[:: max(1, P.shape[0] * P.shape[1] // 60000)])
         ok = np.flatnonzero((x >= 0) & (x < self.w) & (y >= 0) & (y < self.h) & (self.d - P[..., 2].ravel() > 0.3))
+        if alfa is not None:
+            # velo: la trama deja ver lo que hay detrás
+            ok = ok[alfa.ravel()[ok] > BAYER[y[ok] % 4, x[ok] % 4]]
         k = y[ok] * self.w + x[ok]
         o = np.argsort(z[ok], kind="stable")
         ok, k = ok[o], k[o]

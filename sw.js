@@ -1,4 +1,4 @@
-const VERSION = "baozi-2d6ec093ba";
+const VERSION = "baozi-c7aa273245";
 
 const HASHES = {
     "./js/medianoche.js": "c0b48ded419a",
@@ -203,7 +203,7 @@ const HASHES = {
     "./js/climaAfuera.js": "7acd1f30d101",
     "./js/lecciones.js": "bfe0b6c87cb9",
     "./js/guiones.js": "22915089d0ea",
-    "./css/lugares.css": "3c9fd89aabb4",
+    "./css/lugares.css": "99264b13d7d3",
     "./assets/encuentro/depto_vidrio.png": "8d6087eaa6b9",
     "./assets/encuentro/bote_vidrio.png": "f12438d2cd06",
     "./assets/encuentro/cabana_vidrio.png": "24c0a828c0e0",
@@ -1811,14 +1811,14 @@ const HASHES = {
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
-    "./js/musica.js": "ccc4b5353cc8",
+    "./js/musica.js": "fb14e9b161d2",
     "./js/nuestroMes.js": "e50df1f89db6",
     "./js/oculto.js": "60ca0f0316de",
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "dbed93238fa7",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/cuadrosEternos.js": "04bee8d8659f",
-    "./js/pescaEterna.js": "a01d70b86bf8",
+    "./js/cuadrosEternos.js": "0e42d828001a",
+    "./js/pescaEterna.js": "4893163ba199",
     "./js/pesca.js": "9d49a718ac42",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d96eba4a3fe6",
@@ -4655,7 +4655,10 @@ const HASHES = {
     "./assets/pesca/epico_kunpeng_0.png": "27df4b59c4d4",
     "./assets/pesca/epico_kunpeng_1.png": "4b81181a636f",
     "./assets/pesca/epico_yuma_0.png": "70bc455a86f4",
-    "./assets/pesca/epico_yuma_1.png": "f4c7907544c8"
+    "./assets/pesca/epico_yuma_1.png": "f4c7907544c8",
+    "./assets/pesca/epico_yinyang_0.png": "6619885a3fdf",
+    "./assets/pesca/epico_yinyang_1.png": "ba01effcb647",
+    "./assets/pesca/epico_yinyang_2.png": "581fc3a049ff"
 };
 
 const SHELL = [ "./js/cuadrosEternos.js", "./js/pescaEterna.js", "./js/medianoche.js", "./js/girar.js", "./css/girar.css", "./js/togetherLink.js", "./js/togetherLogic.js", "./js/togetherUi.js", "./js/togetherHow.js", "./js/togetherPages.js", "./js/together.js", "./js/minijuegos.js", "./js/gestosMascota.js", "./js/hallazgosMascota.js", "./js/vidaMascotas.js", "./js/preguntasExtra.js", "./js/avisos.js", "./js/iluminacion.js", "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/glifos.css", "./css/fondos.css", "./js/main.js", "./js/arte.js", "./js/config.js", "./js/oculto.js", "./js/tele.js", "./js/tele_canales.js", "./js/pregunta.js", "./js/dondeEstuvimos.js", "./js/mapaDia.js", "./js/corchoReal.js", "./js/visorMapa.js", "./js/fechas.js", "./js/fiestas.js", "./js/clips.js", "./js/preguntas.js", "./js/juegoComun.js", "./js/torre.js", "./js/tejo.js", "./js/petState.js", "./js/mundo.js", "./js/storage.js", "./js/gameController.js", "./js/render.js", "./js/sensores.js", "./js/actuadores.js", "./js/sonido.js", "./js/musica.js", "./js/diario.js", "./js/cartas.js", "./js/camara.js", "./js/lente.js", "./js/dialogo.js", "./js/final.js", "./js/escena.js", "./js/escena_datos.js", "./js/escena_cuarto_datos.js", "./js/costa.js", "./js/ventana.js", "./js/ventana_datos.js", "./js/ventana_cuartos_datos.js", "./js/pieza.js", "./js/pieza_datos.js", "./js/clima.js", "./js/director.js", "./js/despierto.js", "./js/personaje.js", "./js/personajes_datos.js", "./js/juego.js", "./js/mapa_final.js", "./js/amigos.js", "./js/grabacion.js", "./js/galeria.js", "./js/exportarFotos.js", "./js/zipFotos.js", "./js/tienda.js", "./js/decoEspacios.js", "./js/choquesDeco.js", "./js/recordatorios.js", "./js/deseos.js", "./js/pesca.js", "./js/jardin.js", "./js/estiloDiario.js", "./js/decorar.js", "./js/palabras.js", "./js/album.js", "./js/nuestroMes.js", "./js/restaurante.js", "./js/cocina.js", "./js/coccion.js", "./js/pixelar.js", "./js/gestos.js", "./js/faroles.js", "./icons/mochi-192.png", "./icons/mochi-512.png", "./js/fiesta_datos.js", "./js/fiesta_pieza.js", "./js/fiesta_escena.js", "./js/fiesta_co.js", "./js/rana.js", "./js/libro.js", "./js/fotoDia.js", "./js/gestos_v114.js", "./js/gestos_v115c.js", "./js/gestos_v115a.js", "./js/gestos_v115b.js", "./js/nuestroCuarto.js", "./js/ambiente.js", "./js/nuestroCatalogo.js", "./js/semanal.js", "./js/calendario2027.js", "./js/cuartos2027.js", "./js/ventanas2027.js", "./js/libroColeccion.js", "./js/pecesNuevos.js", "./js/guiones.js", "./js/lecciones.js", "./js/climaAfuera.js", "./js/ensenar.js", "./css/lugares.css", "./js/previa.js", "./js/bar.js", "./js/barArte.js", "./js/cocteles.js", "./js/retos.js", "./js/torreCielo.js", "./js/mascotas.js", "./js/mascotaVista.js" ];
@@ -4746,6 +4749,7 @@ ARTE.push(...["./assets/ui/girar_telefono.png"]);
 ARTE.push(...["./assets/mascotas/p_tortuguita_jade.png", "./assets/mascotas/p_tortuguita_laguna.png", "./assets/mascotas/p_tortuguita_luna.png", "./assets/mascotas/p_tortuguita_mandarina.png", "./assets/mascotas/p_tortuguita_sakura.png", "./assets/mascotas/p_tortuguita_tinta.png", "./assets/mascotas/t_tortuguita_jade.png", "./assets/mascotas/t_tortuguita_laguna.png", "./assets/mascotas/t_tortuguita_luna.png", "./assets/mascotas/t_tortuguita_mandarina.png", "./assets/mascotas/t_tortuguita_sakura.png", "./assets/mascotas/t_tortuguita_tinta.png", "./assets/mascotas/tortuguita_sentado.png"]);
 ARTE.push(...["./assets/pesca/celestial_kunpeng.png", "./assets/pesca/celestial_sua.png", "./assets/pesca/eterno_kunpeng.png", "./assets/pesca/eterno_sellado.png", "./assets/pesca/eterno_sua.png", "./assets/pesca/pez_kunpeng.png", "./assets/pesca/pez_sua.png"]);
 ARTE.push(...["./assets/pesca/epico_kunpeng_0.png", "./assets/pesca/epico_kunpeng_1.png", "./assets/pesca/epico_yuma_0.png", "./assets/pesca/epico_yuma_1.png"]);
+ARTE.push(...["./assets/pesca/epico_yinyang_0.png", "./assets/pesca/epico_yinyang_1.png", "./assets/pesca/epico_yinyang_2.png"]);
 
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 

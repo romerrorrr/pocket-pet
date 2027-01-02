@@ -380,7 +380,9 @@ class Sitio:
         for _ in range(3):
             C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4
         T = uni(np.gradient(C, axis=0))
-        U = uni(arriba - T * (T @ arriba)[:, None])
+        if callable(arriba):
+            arriba = arriba(C)
+        U = uni(arriba - T * (T * arriba).sum(-1, keepdims=True))
         for _ in range(40):
             U[1:-1] = (U[:-2] + U[1:-1] + U[2:]) / 3
         U = uni(U - T * (T * U).sum(1)[:, None])
@@ -444,7 +446,7 @@ def yuma(pts, arriba, t, boca=0.1, w=520, h=290, foco=262, dist=13.0, cx=260, cy
     return e
 
 
-def pinta(e, corte=None):
+def pinta(e, PAL=PAL, FINAS=FINAS):
     e.tapa()
     N, P, m = e.N, e.P, e.mat
     ojo = uni(np.array([0, 0, e.d]) - P)
