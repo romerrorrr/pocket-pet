@@ -1,4 +1,4 @@
-const VERSION = "baozi-3d64af7f3a";
+const VERSION = "baozi-17a49a7a9d";
 
 const HASHES = {
     "./js/pecesMatcha.js": "100795c4ac48",
@@ -1839,7 +1839,7 @@ const HASHES = {
     "./js/tejo.js": "2995d304bd30",
     "./js/tele.js": "ae0d51aa5cd8",
     "./js/tele_canales.js": "4808183c56bd",
-    "./js/tienda.js": "c8224d4fe287",
+    "./js/tienda.js": "c5e228b1349d",
     "./js/torre.js": "14cb4892f3e5",
     "./js/ventana.js": "543fdb4a2ba0",
     "./js/ventana_cuartos_datos.js": "596afc0e697b",

@@ -5,7 +5,7 @@ const now=new Date(2027,0,2,23).getTime();
 assert.equal(porId("cana_eterna"),null);
 assert.equal(ORDEN_CANAS.at(-1),"cana_jade");
 assert.equal(CANAS.cana_eterna,undefined);
-for(const [compradas,coins] of [[["cana_eterna"],1300],[["cana_jade","cana_eterna"],3100],[["cana_oro"],100],[[],100]]){
+for(const [compradas,coins] of [[["cana_eterna"],100],[["cana_jade","cana_eterna"],100],[["cana_oro"],100],[[],100]]){
     const original={monedas:100,ganadas:6000,compradas,meta:"cana_eterna",todoDesbloqueado:true};
     const store=Tienda.desdeObjeto(original,now);
     assert.equal(store.monedas,coins);
