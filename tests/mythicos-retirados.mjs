@@ -19,7 +19,7 @@ for (const id of retired) {
     }
 }
 assert.equal(esPezRegistrable("unknown-fish"), false);
-assert.deepEqual(PECES.filter(p => p.mitico && !p.celestial).map(p => p.id), ["dragon_jade", "mohan", "qilin_lunar", "fenix_tinta", "madre_rio", "colibri_tormenta", "conejo_jade", "tejedora", "bixi"]);
+assert.deepEqual(PECES.filter(p => p.mitico && !p.celestial).map(p => p.id), ["dragon_jade", "mohan", "qilin_lunar", "fenix_tinta", "madre_rio", "colibri_tormenta", "conejo_luna", "tejedora", "bixi"]);
 for (const [lugar, ids] of Object.entries({lago: ["qilin_lunar","fenix_tinta"], rio: ["madre_rio","colibri_tormenta"], matcha: ["tejedora","bixi"]})) {
     for (const [i,id] of ids.entries()) {
         const rolls = [0, (i+1.5)/3];
@@ -39,7 +39,7 @@ for (const [lugar, ids] of Object.entries({lago: ["qilin_lunar","fenix_tinta"], 
 }
 assert.deepEqual(PECES.filter(p => p.celestial && !p.eterno).map(p => p.id), ["bai_suzhen", "hilo_rojo", "mariposas"]);
 assert.equal(PROB_MITICO, 1/120);
-for (const [lugar, mythical, celestial, hora] of [["lago", "dragon_jade", "bai_suzhen", "noche"], ["rio", "mohan", "hilo_rojo", "noche"], ["matcha", "conejo_jade", "mariposas", "atardecer"]]) {
+for (const [lugar, mythical, celestial, hora] of [["lago", "dragon_jade", "bai_suzhen", "noche"], ["rio", "mohan", "hilo_rojo", "noche"], ["matcha", "conejo_luna", "mariposas", "atardecer"]]) {
     assert.equal(elegirPez({ lugar, momento: "dia", cana: "bambu" }, () => 0).id, mythical);
     assert.equal(elegirPez({ lugar, momento: hora, cana: "bambu" }, () => 0).id, celestial);
 }

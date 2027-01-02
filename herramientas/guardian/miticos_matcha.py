@@ -443,7 +443,7 @@ def mariposas(t):
     return l
 
 
-FIGURAS = {"conejo_jade": (conejo, 110), "tejedora": (tejedora, 110), "bixi": (bixi, 120), "mariposas": (mariposas, 90)}
+FIGURAS = {"conejo_luna": (conejo, 110), "tejedora": (tejedora, 110), "bixi": (bixi, 120), "mariposas": (mariposas, 90)}
 
 if __name__ == "__main__":
     for id in sys.argv[1:] or FIGURAS:

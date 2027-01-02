@@ -1279,7 +1279,7 @@ export const PECES = [ {
     fuerza: 1.11,
     estilo: "nervioso"
 }, {
-    id: "conejo_jade",
+    id: "conejo_luna",
     nombre: "The Jade Rabbit",
     lugar: "matcha",
     puntos: 50,
@@ -1527,7 +1527,7 @@ export const esCelestial = p => !!(p && p.celestial);
 const ORBES_SERPIENTE = [ [ 25.2, 7.9, 7.4 ], [ 79.6, 16.5, 7.4 ], [ 13.8, 22.9, 7.4 ], [ 90.5, 42.4, 6.2 ], [ 9.6, 46.6, 7.9 ], [ 90.7, 58.9, 6.2 ] ];
 
 const CIELO_MITICO = {
-    conejo_jade: {
+    conejo_luna: {
         arriba: [ 10, 20, 46 ],
         horizonte: [ 70, 124, 122 ],
         agua: [ 16, 50, 62 ],
@@ -2089,7 +2089,7 @@ export const probMitico = (cana = CANAS.bambu) => PROB_MITICO * suerteEspecial(c
 export const esMitico = p => !!(p && p.mitico);
 
 const LEYENDA_MITICO = {
-    conejo_jade: "The moon ran out of matcha, so it came down for more…",
+    conejo_luna: "The moon ran out of matcha, so it came down for more…",
     tejedora: "She weeps pearls and weaves the mist into silk…",
     bixi: "The dragon’s eldest son. The stone on his back remembers every name…",
     dragon_jade: "It came back for the pearl of West Lake…",
@@ -2101,7 +2101,7 @@ const LEYENDA_MITICO = {
 };
 
 const SE_ESCAPO_MITICO = {
-    conejo_jade: "Who left a mortar in the lake?",
+    conejo_luna: "Who left a mortar in the lake?",
     tejedora: "A single silk thread stayed on the hook…",
     bixi: "The little island just swam away!",
     dragon_jade: "Was that… a dragon?!",
