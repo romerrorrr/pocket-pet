@@ -1362,7 +1362,7 @@ export const PECES = [ {
     estilo: "nervioso",
     prob: 1 / 210,
     cuando: {
-        hora: [ "atardecer", "noche" ]
+        hora: [ "atardecer" ]
     }
 }, {
     id: "kunpeng",
@@ -1395,6 +1395,23 @@ export const PECES = [ {
     cm: null,
     fuerza: 1.35,
     estilo: "tirones",
+    cuando: {
+        hora: [ "amanecer", "atardecer" ]
+    }
+}, {
+    id: "fuzhu",
+    nombre: "Fuzhu, the Deer That Flooded the Forest",
+    lugar: "matcha",
+    puntos: 250,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    eterno: true,
+    monedas: 6e3,
+    cm: null,
+    fuerza: 1.35,
+    estilo: "saltarin",
     cuando: {
         hora: [ "amanecer", "atardecer" ]
     }

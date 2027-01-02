@@ -13,6 +13,7 @@ RAIZ = Path(__file__).resolve().parents[2] / "assets/pesca"
 FICHAS = {
     "kunpeng": ("kunpeng3", 136, 12, 88, 0.0, {}),
     "yuma": ("yuma3", 200, 12, 92, 0.6, {}),
+    "fuzhu": ("venado3", 205, 24, 118, 0.0, {}),
     "yinyang": ("dual3", 228, 24, 104, 0.9, {"rayas": False}),
 }
 

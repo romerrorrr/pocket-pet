@@ -875,6 +875,17 @@ const TEMAS_ETERNOS = {
         patron: "-/1 3/1 4/1 5/1 -/1 4/1 5/1 3/1",
         tambor: "D2/1 A2/1 A2/.5 A2/.5 D2/1 D2/1 A2/1 A2/1 A2/1  D2/1 A2/1 A2/.5 A2/.5 D2/1 D2/1 A2/.5 A2/.5 A2/1 A2/1"
     }),
+    // el bosque despierta gota a gota: la dizi arriba, el guzheng cayendo como lluvia y un paso de ciervo en el tambor
+    eterno_fuzhu: temaEterno({
+        intro: "D2",
+        arrastre: "D2/3 G2/3 A2/3 C3/3",
+        acordes: [ "F", "C", "Dm", "Bbmaj7", "F", "C", "Bbmaj7", "D" ],
+        melodia: "A5/2 C6/1 F6/3 E6/1 C6/1  G5/2 C6/2 E6/4  F6/1 E6/1 D6/2 A5/2 F5/2  D6/3 C6/1 A5/4  C6/2 F6/2 A6/3 G6/1  E6/2 G6/2 C6/4  D6/1 F6/1 A6/2 F6/2 D6/2  F#6/6 -/2",
+        canta: "dizi",
+        pulsa: "guzheng",
+        patron: "5/1 4/1 3/1 2/1 4/1 3/1 2/1 1/1",
+        tambor: "D2/2 A2/.5 A2/.5 A2/1 D2/2 A2/1 A2/1  D2/2 A2/.5 A2/.5 A2/1 D2/1 A2/1 A2/.5 A2/.5 A2/1"
+    }),
     // dos voces que se persiguen: el erhu es la noche, la dizi es el día, y al final cantan juntas
     eterno_yinyang: temaEterno({
         intro: "D2",
@@ -1172,6 +1183,7 @@ const VOLUMEN = {
     eterno_kunpeng: .32,
     eterno_yuma: .3,
     eterno_yinyang: .3,
+    eterno_fuzhu: .3,
     radio_paz: .55,
     radio_aguinaldo: .5,
     radio_porro: .5,

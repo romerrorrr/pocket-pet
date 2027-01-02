@@ -323,7 +323,7 @@ for (const [id, a] of Object.entries(ANIM_SEMANALES)) ANIM[id] = [ a.n, a.cuadro
 for (const [id, donde] of Object.entries(DONDE_SEMANALES)) if (donde === "techo") DECOS_TECHO.add(id); else if (donde === "pared") DECOS_PARED.add(id);
 
 // Los rollos de los eternos ya vienen montados en seda y el pez se mueve. Salen de herramientas/guardian/rollos.py.
-const ROLLO_VIVO = { kunpeng: [ 12, 2000 ], yuma: [ 12, 2400 ], yinyang: [ 36, 6000 ] };
+const ROLLO_VIVO = { kunpeng: [ 12, 2000 ], yuma: [ 12, 2400 ], yinyang: [ 36, 6000 ], fuzhu: [ 24, 6000 ] };
 const rolloVivo = id => {
     const [ n, dura ] = ROLLO_VIVO[id];
     return { src: `pesca/rollo_${id}_anim.png`, n, cuadro: t => Math.floor(t / dura * n) % n };

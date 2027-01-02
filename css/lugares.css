@@ -1423,6 +1423,7 @@ button.look.vacio:disabled { opacity: .45; }
 /* Peces eternos: la cinemática y su lugar en el libro, por encima de los celestiales. */
 .pesca-eterna { position: absolute; inset: 0; z-index: 12; overflow: hidden; background: #000; cursor: pointer; --pe-luz: rgb(255, 221, 116); --pe-sombra: rgb(12, 13, 43); }
 .pesca-eterna.pe-yinyang { --pe-luz: rgb(255, 232, 170); --pe-sombra: rgb(8, 30, 44); }
+.pesca-eterna.pe-fuzhu { --pe-luz: rgb(255, 240, 190); --pe-sombra: rgb(16, 52, 72); }
 .pesca-eterna.pe-yuma { --pe-luz: rgb(255, 232, 150); --pe-sombra: rgb(6, 32, 52); }
 .pesca-eterna.saliendo { opacity: 0; transition: opacity .7s steps(7); }
 .pe-lienzo { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
@@ -1448,12 +1449,15 @@ button.look.vacio:disabled { opacity: .45; }
 .libro-lista .libro-pez.celestial.eterno { box-shadow: 0 0 0 2px rgb(12, 13, 43), 0 0 0 4px rgb(255, 221, 116), 0 0 14px rgba(151, 214, 246, .95); }
 .libro-lista .libro-pez.celestial.eterno.e-yuma { box-shadow: 0 0 0 2px rgb(3, 20, 24), 0 0 0 4px rgb(255, 221, 116), 0 0 14px rgba(120, 240, 190, .9); background: radial-gradient(circle at 50% 42%, rgb(160, 232, 200) 0 14%, rgb(60, 156, 120) 15% 27%, rgb(20, 92, 88) 28% 46%, rgb(8, 44, 52) 47% 70%, rgb(4, 20, 28) 71%); animation: none; }
 .libro-lista .libro-pez.celestial.eterno.e-yinyang { box-shadow: 0 0 0 2px rgb(5, 6, 26), 0 0 0 4px rgb(255, 221, 116), 0 0 14px rgba(255, 220, 156, .95); background: linear-gradient(transparent 0 62%, rgb(10, 13, 44) 62%), linear-gradient(105deg, rgb(244, 168, 104) 0 24%, rgb(255, 220, 156) 24% 49%, rgb(48, 62, 136) 49% 74%, rgb(10, 13, 44) 74%); animation: none; }
+.libro-lista .libro-pez.celestial.eterno.e-fuzhu { box-shadow: 0 0 0 2px rgb(10, 36, 52), 0 0 0 4px rgb(255, 221, 116), 0 0 14px rgba(176, 244, 232, .95); background: linear-gradient(transparent 0 66%, rgb(36, 128, 148) 66% 70%, rgb(20, 84, 112) 70%), linear-gradient(90deg, rgb(240, 168, 188) 0 25%, rgb(72, 150, 100) 25% 50%, rgb(220, 124, 60) 50% 75%, rgb(196, 216, 240) 75%); animation: none; }
 .libro-lista .libro-pez.celestial.eterno::after { content: "ETERNAL"; padding-top: 3px; text-align: center; font-family: var(--fuente-display); font-size: 8px; line-height: 1; letter-spacing: 1px; text-indent: 1px; color: rgb(12, 13, 43); background: var(--lp-nuevo, linear-gradient(transparent, transparent)), linear-gradient(rgb(12, 13, 43) 0 1px, rgb(255, 246, 200) 1px 3px, rgb(255, 221, 116) 3px 11px, rgb(226, 160, 50) 11px 13px, rgb(12, 13, 43) 13px) 50% 0 / 86px 14px no-repeat, var(--lp-marco); }
 .libro-lista .libro-pez.celestial.eterno .estrellas::after { content: "★★★★★★★★"; color: rgb(255, 221, 116); }
 .libro-detalle.t-eterno { --t: rgb(255, 221, 116); --t3: rgb(151, 214, 246); --ray: rgba(151, 214, 246, .34); background: radial-gradient(circle at 24% 50%, rgb(69, 121, 207), rgb(28, 36, 104) 46%, rgb(12, 13, 43)); }
 .libro-detalle.t-eterno.e-yuma { --t3: rgb(120, 232, 190); --ray: rgba(140, 240, 200, .3); background: radial-gradient(circle at 24% 50%, rgb(60, 156, 120), rgb(16, 76, 80) 46%, rgb(4, 24, 32)); }
+.libro-detalle.t-eterno.e-fuzhu { --t3: rgb(176, 244, 232); --ray: rgba(210, 255, 240, .3); background: radial-gradient(circle at 24% 50%, rgb(140, 212, 196), rgb(40, 124, 136) 46%, rgb(10, 44, 64)); }
 .libro-detalle.t-eterno.e-yinyang { --t3: rgb(255, 220, 156); --ray: rgba(255, 220, 156, .3); background: linear-gradient(105deg, rgb(232, 140, 88) 0, rgb(244, 168, 104) 30%, rgb(48, 62, 136) 30.2%, rgb(10, 13, 44)); }
 .libro-detalle.t-eterno .ld-nombre { color: rgb(255, 232, 150); text-shadow: 0 2px 0 rgb(12, 13, 43), 0 0 14px rgba(151, 214, 246, .85); }
 .libro-detalle.t-eterno.e-yuma .ld-nombre { text-shadow: 0 2px 0 rgb(3, 20, 24), 0 0 14px rgba(120, 240, 190, .8); }
+.libro-detalle.t-eterno.e-fuzhu .ld-nombre { text-shadow: 0 2px 0 rgb(8, 32, 48), 0 0 14px rgba(176, 244, 232, .8); }
 .libro-detalle.t-eterno.e-yinyang .ld-nombre { text-shadow: 0 2px 0 rgb(5, 6, 26), 0 0 14px rgba(255, 220, 156, .8); }
 @media (max-height: 420px) { .ritmo-canciones .boton, .ritmo-canciones .boton.boton-fantasma { min-height: 30px; padding-block: 5px; } }

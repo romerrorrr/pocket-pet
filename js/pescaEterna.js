@@ -4,6 +4,7 @@ import * as Musica from "./musica.js";
 import { CUADROS_ETERNOS } from "./cuadrosEternos.js";
 import { ESTRELLAS, TAU, TONOS_GALAXIA, anillo, azar, ballena, carpa, degradado, elipse, estrella, florLoto, galaxia, gotasArriba, guardados, hojaLoto, lienzo, lim, meteoros, mitades, nube, numeros, pilar, porPunto, quieto, rayo, rgba, suave } from "./trazosEternos.js";
 import { OJO, REVELA, ROMPE, TRAGA, pintarIntro } from "./introEterna.js";
+import { ESCENAS_MATCHA } from "./eternosMatcha.js";
 
 export const ETERNOS = {
     kunpeng: {
@@ -34,6 +35,20 @@ export const ETERNOS = {
         sombra: "#030a14",
         iris: [ "#4c1c08", "#8f4c16", "#d88420", "#f8bc40", "#ffe488", "#fffbe0" ]
     },
+    fuzhu: {
+        signo: "夫诸",
+        aviso: "THE FOREST IS FLOODING",
+        lugar: "MATCHA LAKE",
+        leyenda: "A white deer with four antlers and a season on each one. Where it steps, the water rises to follow.",
+        verso: [ "The heron thought it was a branch…", "…until the branch looked up." ],
+        escapo: "The water went down, and left one white petal…",
+        musica: "eterno_fuzhu",
+        luz: [ 176, 244, 232 ], luz2: [ 255, 196, 212 ], oro: [ 255, 236, 168 ],
+        cielo: [ "#3c8cb4", "#64b4c4", "#9cd4c4", "#d4ecb8", "#fff4b8" ],
+        agua: [ "#8cd8cc", "#4cb0b4", "#2480a0", "#145880", "#0c3c60" ],
+        sombra: "#0c2440",
+        iris: [ "#04303c", "#0c5c74", "#1c94a0", "#4cccc4", "#a0f4e0", "#ecfff8" ]
+    },
     yinyang: {
         signo: "阴阳",
         aviso: "DAY AND NIGHT ARE DANCING",
@@ -56,6 +71,7 @@ export const ETERNOS = {
 const SECUENCIA = {
     kunpeng: { golpes: [ 3.25, 4.25, 5.35, 6.9 ], cada: 2, desde: 8.4, cortes: [], titulo: 6.7 },
     yuma: { golpes: [ .45, 1.5, 2.85, 6.95 ], cada: 0, cortes: [ 3, 6.2 ], titulo: 7.5 },
+    fuzhu: { golpes: [ 1.5, 2.5, 4.9, 6.75 ], cada: 0, cortes: [ 3, 4.5 ], titulo: 7.5 },
     yinyang: { golpes: [ .12, 1.3, 2.55, 4.3, 7.95 ], cada: 0, cortes: [ 4.85 ], titulo: 7.7 }
 };
 
@@ -170,7 +186,7 @@ function sombraEterna(m, id, E, t, x, y, fuerza, W, H, HOR) {
     m.rect(-4, HOR + 6, W + 8, H);
     m.clip();
     m.globalAlpha = .9 * fuerza + .1;
-    if (id === "kunpeng") {
+    if (ESCENAS_MATCHA[id]) ESCENAS_MATCHA[id].sombra(m, E, { t, sale, x, cy }); else if (id === "kunpeng") {
         const an = t * .55, dir = Math.sin(an) > 0 ? 1 : -1, L = 250 * sale * Math.max(.35, Math.min(1, Math.abs(Math.sin(an)) * 2.4)), cx = Math.min(W - 70, x) - Math.cos(an) * 60;
         ballena(m, W, H, cx + dir * L * .45, cy - 4, L, t * 1.6, { dir, plano: .42, cae: 0, sombra: E.sombra, borde: rgba(E.luz, 1) });
         const ox = cx + dir * L * .32;
@@ -225,7 +241,7 @@ export function cieloEterno(m, id, { t, pelea = false, captura = 0, x = 240, y =
         }
         m.globalAlpha = 1;
         constelacion(m, W, HOR, lim(captura * 1.25), k, t);
-    } else if (id === "yuma") cieloTormenta(m, E, t, k, W, H, HOR, pelea, calma); else cieloPartido(m, t, k, captura, W, H, HOR, calma);
+    } else if (ESCENAS_MATCHA[id]) ESCENAS_MATCHA[id].cielo(m, E, { t, k, captura, W, H, HOR, pelea, calma }); else if (id === "yuma") cieloTormenta(m, E, t, k, W, H, HOR, pelea, calma); else cieloPartido(m, t, k, captura, W, H, HOR, calma);
     gotasArriba(m, W, H, t, pelea ? 110 : 60, E.luz, k * .8);
     // horizonte encendido
     m.fillStyle = rgba(E.luz, k * (.6 + .3 * Math.sin(t * 4)));
@@ -293,7 +309,7 @@ function constelacion(m, w, h, k, a, t) {
 }
 
 export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = () => {}, reloj, alCerrar }) {
-    const E = ETERNOS[pez.id], kun = pez.id === "kunpeng", yuma = pez.id === "yuma", dual = pez.id === "yinyang", calma = quieto();
+    const E = ETERNOS[pez.id], kun = pez.id === "kunpeng", yuma = pez.id === "yuma", dual = pez.id === "yinyang", matcha = ESCENAS_MATCHA[pez.id], calma = quieto();
     const div = document.createElement("div");
     div.className = `pesca-eterna pe-${pez.id}`;
     div.innerHTML = `<canvas class="pe-lienzo" aria-label="${pez.nombre}"></canvas>
@@ -566,7 +582,7 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
         const i = calma && r > 0 ? sec.salto + Math.floor(s * 4) % sec.ciclo : n < sec.salto ? n : sec.salto + (n - sec.salto) % sec.ciclo;
         m.save();
         // mientras sale, el agua le tapa lo que falta
-        const filo = yuma || dual ? H : s < 1.3 ? hor + 12 : hor + 12 + (H - hor) * suave((s - 1.3) / .8);
+        const filo = yuma || dual || matcha ? H : s < 1.3 ? hor + 12 : hor + 12 + (H - hor) * suave((s - 1.3) / .8);
         if (filo < H) {
             m.beginPath();
             m.rect(-20, -20, W + 40, filo + 20);
@@ -605,6 +621,7 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
         if (!dual) for (let z = 0; z < 2; z++) anillo(m, cx, hor + 20, 30 + u * W * .6 + z * 3, (30 + u * W * .6) * .16);
     };
     const fondo = e => {
+        if (matcha) return matcha.fondo(m, W, H, e, E, { ROMPE, REVELA, calma });
         if (yuma) return fondoYuma(e);
         if (dual) return fondoDual(e);
         // Kun Peng: la galaxia entera gira detrás de él
@@ -703,14 +720,14 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
                 const q = (azar(i) + r * (.05 + azar(i + 2) * .05)) % 1, x = Math.round((azar(i + 30) + Math.sin(r + i) * .04) * W), y = Math.round(q * H), g = Math.round(Math.sin(r * 2 + i) * 2);
                 m.fillStyle = rgba(i % 3 ? E.luz : E.oro, suave(r) * (1 - q * .5));
                 for (let j = -3; j <= 3; j++) m.fillRect(x + j, y + Math.round(j * g / 3), 1, Math.abs(j) < 2 ? 2 : 1);
-            } else if (dual && s > 4.85) petalos(e, 1);
+            } else if (matcha) matcha.delante(m, W, H, e, { ROMPE, calma }); else if (dual && s > 4.85) petalos(e, 1);
             for (let i = 0; i < 16; i++) {
                 const z = (r * .8 + azar(i)) % 1;
                 if (z < .35) estrella(m, cx + (azar(i + 11) - .5) * w * 1.15, cy + (azar(i + 21) - .5) * h * 1.05, z < .17 ? 3 : 1, rgba(E.oro, 1));
             }
         }
         m.setTransform(1, 0, 0, 1, 0, 0);
-        for (const q of dual ? [ s, r, s - 4.68 ] : [ s, r ]) if (q >= 0 && q < .5) {
+        for (const q of dual ? [ s, r, s - 4.68 ] : matcha ? [ s, r, ...Q.cortes.slice(1).map(c => s - c) ] : [ s, r ]) if (q >= 0 && q < .5) {
             m.fillStyle = `rgba(255,255,255,${(1 - q / .5) * (calma ? .35 : 1)})`;
             m.fillRect(0, 0, W, H);
         }
