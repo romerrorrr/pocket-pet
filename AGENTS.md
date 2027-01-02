@@ -92,7 +92,7 @@ Vale para cualquier pantalla, no solo para los cuartos.
   `herramientas/arte/peces_magdalena.py` y su fecha va en `EXTRAS`, en `calendario_2027.py`.
 - **Peces eternos** (Kun Peng, Yin y Yang, y Yuma): van por encima de los celestiales. Se esculpen en 3D a tamaño real con
   `herramientas/guardian/escultura.py`, un módulo por pez (`kunpeng3.py`, `dual3.py`, `yuma3.py`). `hornear.py <modulo> <id>` hace
-  la secuencia y `fichas.py` las imágenes del libro. En `js/`: `introEterna.js` es lo que pasa antes de que salga del agua (cada
+  la secuencia, `fichas.py` las imágenes del libro y `rollos.py` el rollo vivo de Our Room. En `js/`: `introEterna.js` es lo que pasa antes de que salga del agua (cada
   uno tiene la suya), `pescaEterna.js` la picada, el cielo y la cinemática, y `trazosEternos.js` lo que comparten. Los tiempos
   siguen la música. Dos eternos nunca comparten lugar y hora. La caña eterna los atrae 50% más. Ejecutar `node tests/eternos.mjs`.
 - **Canciones:** todas las voces de una canción duran los mismos pasos. Ejecutar `node tests/estaciones.mjs`.

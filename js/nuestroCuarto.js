@@ -322,6 +322,13 @@ for (const [id, a] of Object.entries(ANIM_SEMANALES)) ANIM[id] = [ a.n, a.cuadro
 
 for (const [id, donde] of Object.entries(DONDE_SEMANALES)) if (donde === "techo") DECOS_TECHO.add(id); else if (donde === "pared") DECOS_PARED.add(id);
 
+// Los rollos de los eternos ya vienen montados en seda y el pez se mueve. Salen de herramientas/guardian/rollos.py.
+const ROLLO_VIVO = { kunpeng: [ 12, 2000 ], yuma: [ 12, 2400 ], yinyang: [ 36, 6000 ] };
+const rolloVivo = id => {
+    const [ n, dura ] = ROLLO_VIVO[id];
+    return { src: `pesca/rollo_${id}_anim.png`, n, cuadro: t => Math.floor(t / dura * n) % n };
+};
+
 export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces = [], sellados: sellados = [], muebles: muebles = [], estilos: estilos = [], todos: todos = false}) {
     const L = [];
     const temas = [ "depto", ...cuartos.filter(t => NOMBRE_ESTILO[t] && t !== "depto") ];
@@ -419,12 +426,13 @@ export function catalogo({cuartos: cuartos = [], decos: decos = [], peces: peces
     }
     for (const p of peces) L.push({
         id: `p:${p.id}`,
-        src: p.id === "hilo_rojo" ? "pesca/rollo_hilo_rojo.png" : `pesca/pez_${p.id}.png`,
+        src: p.id === "hilo_rojo" || p.eterno ? `pesca/rollo_${p.id}.png` : `pesca/pez_${p.id}.png`,
         nombre: p.nombre,
-        de: p.mitico ? "Mythic scroll" : "Fish trophy",
+        de: p.eterno ? "Eternal scroll" : p.mitico ? "Mythic scroll" : "Fish trophy",
         pestana: "Fishing",
         donde: "pared",
-        placa: p.mitico ? "rollo" : "marco",
+        placa: p.eterno ? null : p.mitico ? "rollo" : "marco",
+        anim: p.eterno ? rolloVivo(p.id) : null,
         tema: "cuartos"
     });
     L.estilos = estilos;

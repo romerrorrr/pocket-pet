@@ -9,6 +9,7 @@ import { REVELA, ROMPE } from "../js/introEterna.js";
 import { _duracionesDeVoces } from "../js/musica.js";
 import { htmlLibroPeces, htmlDetallePez } from "../js/render.js";
 import { porId } from "../js/tienda.js";
+import { catalogo } from "../js/nuestroCuarto.js";
 
 const leer = f => readFileSync(new URL(`../${f}`, import.meta.url));
 const sw = leer("sw.js").toString(), eternos = PECES.filter(p => p.eterno), celestiales = PECES.filter(p => p.celestial && !p.eterno);
@@ -50,6 +51,11 @@ for (const p of eternos) {
     assert.ok(!existsSync(new URL(`../assets/pesca/epico_${p.id}_${c.hojas}.png`, import.meta.url)));
     const lado = Array.from({ length: c.hojas }, (_, i) => leer(`assets/pesca/epico_${p.id}_${i}.png`)).map(b => [ b.readUInt32BE(16), b.readUInt32BE(20) ]);
     for (const [ h, x, y, w, al, ox, oy ] of c.r) assert.ok(x + w <= lado[h][0] && y + al <= lado[h][1] && ox + w <= c.w && oy + al <= c.h);
+    // su rollo para Our Room: ya montado en seda, con todos los cuadros del mismo tamaño que el quieto
+    const r = catalogo({ peces: [ p ] }).find(x => x.id === `p:${p.id}`), alto = f => [ leer(`assets/${f}`).readUInt32BE(16), leer(`assets/${f}`).readUInt32BE(20) ];
+    for (const f of [ r.src, r.anim.src ]) enElCache(`assets/${f}`);
+    assert.ok(!r.placa);
+    assert.deepEqual(alto(r.anim.src), [ alto(r.src)[0] * r.anim.n, alto(r.src)[1] ]);
     const v = _duracionesDeVoces()[ETERNOS[p.id].musica];
     assert.equal(new Set(v).size, 1, `voces parejas: ${v}`);
     const q = { ...p, n: 0, pista: pistaDe(p) };
