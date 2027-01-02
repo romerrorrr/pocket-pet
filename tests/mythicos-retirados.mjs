@@ -19,8 +19,8 @@ for (const id of retired) {
     }
 }
 assert.equal(esPezRegistrable("unknown-fish"), false);
-assert.deepEqual(PECES.filter(p => p.mitico && !p.celestial).map(p => p.id), ["dragon_jade", "mohan", "qilin_lunar", "fenix_tinta", "madre_rio", "colibri_tormenta", "conejo_luna", "tejedora", "bixi"]);
-for (const [lugar, ids] of Object.entries({lago: ["qilin_lunar","fenix_tinta"], rio: ["madre_rio","colibri_tormenta"], matcha: ["tejedora","bixi"]})) {
+assert.deepEqual(PECES.filter(p => p.mitico && !p.celestial).map(p => p.id), ["dragon_jade", "mohan", "qilin_lunar", "fenix_tinta", "madre_rio", "colibri_tormenta", "conejo_luna", "bixi"]);
+for (const [lugar, ids] of Object.entries({lago: ["qilin_lunar","fenix_tinta"], rio: ["madre_rio","colibri_tormenta"], matcha: ["bixi"]})) {
     for (const [i,id] of ids.entries()) {
         const rolls = [0, (i+1.5)/3];
         const p = elegirPez({lugar, momento:"dia", cana:"bambu"}, () => rolls.shift() ?? .99);

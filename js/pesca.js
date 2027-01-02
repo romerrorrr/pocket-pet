@@ -9,7 +9,7 @@ import { PECES_2027 } from "./calendario2027.js";
 import { PECES_MATCHA, NOTAS_MATCHA } from "./pecesMatcha.js";
 
 import { CUADROS_ETERNOS } from "./cuadrosEternos.js";
-import { prologoMariposas } from "./prologoMariposas.js";
+import { escenaMariposas, prologoMariposas } from "./prologoMariposas.js";
 import { ETERNOS, cieloEterno, avisoEterno, saltoEterno, cinematicaEterna } from "./pescaEterna.js";
 
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
@@ -1291,18 +1291,6 @@ export const PECES = [ {
     fuerza: 1.1,
     estilo: "saltarin"
 }, {
-    id: "tejedora",
-    nombre: "The Silk Weaver",
-    lugar: "matcha",
-    puntos: 50,
-    peso: 0,
-    rareza: 5,
-    mitico: true,
-    monedas: 1e3,
-    cm: null,
-    fuerza: 1.13,
-    estilo: "tirones"
-}, {
     id: "bixi",
     nombre: "Bixi, the Keeper of the Stone",
     lugar: "matcha",
@@ -1535,15 +1523,6 @@ const CIELO_MITICO = {
         acento: [ 206, 246, 176 ],
         lluvia: [ 222, 246, 220 ],
         rayo: [ 255, 244, 196 ]
-    },
-    tejedora: {
-        arriba: [ 32, 12, 48 ],
-        horizonte: [ 156, 76, 120 ],
-        agua: [ 60, 26, 72 ],
-        nube: [ 66, 30, 80 ],
-        acento: [ 255, 190, 206 ],
-        lluvia: [ 255, 220, 226 ],
-        rayo: [ 188, 244, 255 ]
     },
     bixi: {
         arriba: [ 6, 24, 32 ],
@@ -2090,7 +2069,6 @@ export const esMitico = p => !!(p && p.mitico);
 
 const LEYENDA_MITICO = {
     conejo_luna: "The moon ran out of matcha, so it came down for more…",
-    tejedora: "She weeps pearls and weaves the mist into silk…",
     bixi: "The dragon’s eldest son. The stone on his back remembers every name…",
     dragon_jade: "It came back for the pearl of West Lake…",
     mohan: "The old man of the river let you see him…",
@@ -2102,7 +2080,6 @@ const LEYENDA_MITICO = {
 
 const SE_ESCAPO_MITICO = {
     conejo_luna: "Who left a mortar in the lake?",
-    tejedora: "A single silk thread stayed on the hook…",
     bixi: "The little island just swam away!",
     dragon_jade: "Was that… a dragon?!",
     mohan: "Was that… the Mohán?!",
@@ -2961,7 +2938,7 @@ export function iniciarPesca(contenedor, opts) {
         const src = arte(`pesca/celestial_${pez.id}.png`);
         const div = document.createElement("div");
         div.className = `pesca-cine cine-${pez.id}${PROLOGO ? " en-prologo" : ""}`;
-        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · ${esHilo ? "Red Thread Charm for your room" : "a souvenir for Our Room"}</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
+        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>${mariposas ? `<canvas class="cine-amantes" aria-label="${pez.nombre}"></canvas>` : ""}\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · ${esHilo ? "Red Thread Charm for your room" : "a souvenir for Our Room"}</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
         area.appendChild(div);
         let pintarSerpiente = null;
         if (serpiente) {
@@ -3035,12 +3012,13 @@ export function iniciarPesca(contenedor, opts) {
             pasos.forEach(clearTimeout);
             vib.forEach(clearTimeout);
             const d = Math.max(0, t0 - reloj());
-            pasos = [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ].map(([ms, n]) => setTimeout(() => sonar(n), ms + d));
+            pasos = (mariposas ? [ [ 0, "encuentro" ], [ 1500, "encuentro" ], [ 3e3, "descubrimiento" ], [ 5e3, "hito" ], [ 5800, "moneda" ] ] : [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ]).map(([ms, n]) => setTimeout(() => sonar(n), ms + d));
             if (PROLOGO && d > 0) pasos.push(setTimeout(() => sonar("encuentro"), (pez.id === "bai_suzhen" ? 3e3 : mariposas ? 2100 : 1700) - (PROLOGO * 1e3 - d)));
             vib = [ setTimeout(() => vibrar([ 30, 50, 30, 50, 30 ]), 2700 + d), setTimeout(() => vibrar(220), 4600 + d) ];
         };
         programar();
         const pintarPrologo = !PROLOGO ? null : mariposas ? prologoMariposas(div.querySelector(".cine-prologo"), arte(fondoPesca("matcha", "atardecer"))) : hacerPrologo(div.querySelector(".cine-prologo"), pez, arte);
+        const pintarAmantes = mariposas ? escenaMariposas(div.querySelector(".cine-amantes"), arte) : null;
         let enPrologo = !!PROLOGO;
         const acabarPrologo = () => {
             if (!enPrologo) return;
@@ -3479,6 +3457,11 @@ export function iniciarPesca(contenedor, opts) {
                     return;
                 }
                 acabarPrologo();
+            }
+            if (pintarAmantes) {
+                pintarAmantes(e, matchMedia("(prefers-reduced-motion: reduce)").matches);
+                requestAnimationFrame(anima);
+                return;
             }
             if (cv.width !== Math.round(cv.clientWidth * dpr)) ajustar();
             g.clearRect(0, 0, W(), H());

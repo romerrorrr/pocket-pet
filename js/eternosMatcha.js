@@ -108,6 +108,39 @@ function caen(m, W, H, e, f, n, prisa = 1) {
     }
 }
 
+// La luz que trae: un disco pálido, rayos que giran despacio y bancos de niebla que dejan el bosque lejos.
+const TONO_LUZ = [ [ 255, 253, 244 ], [ 236, 246, 250 ], [ 255, 244, 224 ] ];
+
+function niebla(m, W, hor, e, cx, cy, q) {
+    const paso = Math.floor(e * 8), clave = `niebla${W}x${hor}`, R = hor * .52;
+    let c = guardados.get(clave);
+    if (!c) {
+        guardados.set(clave, c = lienzo(W, hor));
+        // lo que no cambia se mide una sola vez: el resplandor y el ángulo de cada punto
+        c.luz = new Float32Array(W * hor);
+        c.an = new Uint8Array(W * hor);
+        c.rayo = new Float32Array(W * hor);
+        for (let y = 0, o = 0; y < hor; y++) for (let x = 0; x < W; x++, o++) {
+            const d = Math.hypot(x - cx, y - cy);
+            c.luz[o] = d < R ? .66 + .4 * (1 - d / R) : .44 * Math.exp(-(d - R) / (hor * .2));
+            c.an[o] = Math.floor((Math.atan2(y - cy, x - cx) / TAU + 1) * 256) % 256;
+            c.rayo[o] = .46 * Math.max(0, 1 - d / (hor * 1.9));
+        }
+    }
+    if (c.paso !== paso) {
+        c.paso = paso;
+        const giro = Float32Array.from({ length: 256 }, (_, i) => Math.max(0, Math.sin(i / 256 * TAU * 11 + e * .22) * .6 + Math.sin(i / 256 * TAU * 7 - e * .15) * .5));
+        const b1 = Float32Array.from({ length: W }, (_, x) => hor * (.90 + .04 * Math.sin(x * .013 + e * .3))), b2 = Float32Array.from({ length: W }, (_, x) => hor * (.58 + .06 * Math.sin(x * .017 - e * .22))), g1 = Float32Array.from({ length: W }, (_, x) => .72 + .24 * Math.sin(x * .03 - e * .5));
+        porPunto(c.getContext("2d"), W, hor, (x, y, b) => {
+            const o = y * W + x, luz = c.luz[o], banco = Math.max(Math.max(0, 1 - Math.abs(y - b1[x]) / (hor * .2)) * g1[x], .5 * Math.max(0, 1 - Math.abs(y - b2[x]) / (hor * .07)));
+            return Math.max(luz, banco) + giro[c.an[o]] * c.rayo[o] + .06 > b ? luz >= .66 ? TONO_LUZ[0] : banco > luz ? TONO_LUZ[1] : TONO_LUZ[2] : 0;
+        });
+    }
+    m.globalAlpha = .62 * q;
+    m.drawImage(c, 0, 0);
+    m.globalAlpha = 1;
+}
+
 // Un cuerno que asoma: una vara con sus puntas y las hojas de su estación.
 const VARA = [ [ 0, 0, 3, -18, 3 ], [ 3, -18, 9, -38, 2 ], [ 9, -38, 8, -58, 1 ], [ 1, -12, -11, -27, 1 ], [ 5, -25, 19, -37, 1 ], [ 8, -36, -4, -51, 1 ], [ 9, -45, 20, -59, 1 ] ];
 
@@ -259,17 +292,19 @@ const fuzhu = {
             }
             return hor;
         }
-        // y queda el lago en calma, con el año dando la vuelta despacio
-        const f = calma ? 2 : (s - 6.3) / 3, y = Math.round(H * .7);
+        // y queda el lago en calma, con el año dando la vuelta despacio, detrás de la niebla
+        const f = calma ? 2 : (s - 6.3) / 3, y = Math.round(H * .7), q = suave((s - 6.3) / 1.6), cx = Math.round(W / 2 + 4), cy = Math.round(H * .3);
         pintarBosque(m, W, y, f);
-        espejo(m, W, H, y, e, E, [ "#fffbe8", "#b0e4d0", "#4ca8ac", "#1c6c84" ]);
-        for (const dx of [ -18, 40, 4 ]) for (let i = 0; i < 2; i++) {
-            const q = (e * .5 + i / 2 + dx * .013 + 1) % 1, R = 8 + q * 46;
-            m.fillStyle = rgba([ 255, 255, 255 ], .9 * (1 - q));
-            anillo(m, W / 2 + 46 + dx, H * .9, R, R * .22);
+        niebla(m, W, y, e, cx, cy, q);
+        espejo(m, W, H, y, e, E, [ "#fffbf0", "#d4f0ec", "#7cc4d0", "#3484a8" ]);
+        for (const dx of [ -60, 62, 4 ]) for (let i = 0; i < 2; i++) {
+            const k = (e * .4 + i / 2 + dx * .013 + 1) % 1, R = 8 + k * 60;
+            m.fillStyle = rgba([ 255, 255, 255 ], .9 * (1 - k));
+            anillo(m, W / 2 + 50 + dx, H * .965, R, R * .16);
         }
         return y;
     },
+    encendido: true,
     delante(m, W, H, e, { ROMPE }) {
         const s = e - ROMPE;
         if (s < 4.5) caen(m, W, H, e, (s - 3) * 2.6, 60, 3); else if (s < 6.3) caen(m, W, H, e, (s - 4.5) * 1.5, 50, 5); else caen(m, W, H, e, (s - 6.3) / 3, 44);

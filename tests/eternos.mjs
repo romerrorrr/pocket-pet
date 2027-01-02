@@ -19,7 +19,8 @@ const enElCache = f => {
 };
 assert.deepEqual(eternos.map(p => [ p.id, p.lugar ]), [ [ "kunpeng", "lago" ], [ "yinyang", "lago" ], [ "fuzhu", "matcha" ], [ "zhulong", "matcha" ], [ "yuma", "rio" ] ]);
 assert.deepEqual(Object.keys(ETERNOS).sort(), eternos.map(p => p.id).sort());
-assert.deepEqual(Object.keys(CUADROS_ETERNOS).sort(), eternos.map(p => p.id).sort());
+// Los Amantes Mariposa son un celestial, pero se hornean igual.
+assert.deepEqual(Object.keys(CUADROS_ETERNOS).sort(), [ ...eternos.map(p => p.id), "mariposas" ].sort());
 assert.ok(PROB_ETERNO < PROB_CELESTIAL / 2);
 // dos eternos no comparten lugar y hora: si no, uno le taparía el turno al otro
 const turnos = eternos.flatMap(p => p.cuando.hora.map(h => `${p.lugar} ${h}`));

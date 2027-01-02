@@ -1,6 +1,8 @@
 // El prólogo de Los Amantes Mariposa: atardecer en Matcha Lake, un rayo abre la tumba y salen dos mariposas.
 // Dibuja en píxeles del mismo tamaño que el lago. Devuelve la función que pinta el segundo `t` (de 0 a 5).
-import { BAYER, azar, degradado, lim, rgba, suave } from "./trazosEternos.js";
+// Después del prólogo, `escenaMariposas` pinta su cinemática: las alas de cerca, la subida dando vueltas y las dos sobre el lago.
+import { BAYER, TAU, anillo, azar, degradado, estrella, guardados, lienzo, lim, porPunto, rgba, suave } from "./trazosEternos.js";
+import { CUADROS_ETERNOS } from "./cuadrosEternos.js";
 
 const AZUL = [ "#0c2448", "#1c5c9c", "#44a8dc", "#c4f0ff" ], ROSA = [ "#4c1434", "#b43c70", "#f484a4", "#ffe0dc" ];
 
@@ -166,6 +168,141 @@ export function prologoMariposas(cv, fondo) {
         }
         if (sale > 0) {
             m.fillStyle = rgba([ 255, 244, 224 ], sale);
+            m.fillRect(0, 0, W, H);
+        }
+    };
+}
+
+// Un ciprés a contraluz, con el filo encendido del lado del sol.
+function cipres(m, x, base, h, k) {
+    const T = [ [ "#38143c", "#70284c", "#e06c50" ], [ "#441840", "#80304c", "#f08458" ], [ "#2c1038", "#602448", "#c85850" ] ][k];
+    for (let y = 0; y < h; y++) {
+        const u = y / h, piso = Math.max(3, Math.round(h * .09)), f = y % piso / piso, w = u > .86 ? Math.max(1, Math.round(h * .025 + (u - .86) * h * .2)) : Math.round(h * .2 * u ** .8 * (.62 + .5 * f));
+        m.fillStyle = T[0];
+        m.fillRect(x - w, base - h + y, w * 2 + 1, 1);
+        if (f > .55 && u < .86) {
+            m.fillStyle = T[1];
+            m.fillRect(x - w + 1, base - h + y, w * 2 - 1, 1);
+        }
+        if (f > .7 && u < .86) {
+            m.fillStyle = T[2];
+            m.fillRect(x - w, base - h + y, Math.max(1, Math.round(w * .5)), 1);
+        }
+    }
+}
+
+// Los cortes de herramientas/guardian/mariposas3.py, en segundos.
+const ELLA = 1.5, SUBEN = 3, QUIETAS = 5;
+const NOCHE = [ "#05061c", "#0c1038", "#182060", "#2c3c94", "#5468c0" ], ALBA = [ "#4c0c34", "#8c1c4c", "#d84858", "#fc9468", "#ffe0a0" ];
+
+// El resplandor con rayos que llevan detrás; de noche es una luna y al amanecer un sol.
+function halo(m, W, H, cx, cy, R, e, tonos) {
+    const paso = Math.floor(e * 8), clave = `halo${W}x${H}x${cx}x${cy}`;
+    let c = guardados.get(clave);
+    if (!c) {
+        guardados.set(clave, c = lienzo(W, H));
+        // la distancia y el ángulo de cada punto se miden una sola vez
+        c.d = new Float32Array(W * H);
+        c.an = new Uint8Array(W * H);
+        for (let y = 0, o = 0; y < H; y++) for (let x = 0; x < W; x++, o++) {
+            const d = Math.hypot(x - cx, y - cy) / R;
+            c.d[o] = d < 1 ? -d : Math.exp(-(d - 1) * 1.5);
+            c.an[o] = Math.floor((Math.atan2(y - cy, x - cx) / TAU + 1) * 256) % 256;
+        }
+    }
+    if (c.paso !== paso) {
+        c.paso = paso;
+        const rayo = Float32Array.from({ length: 256 }, (_, i) => .62 + .5 * Math.max(0, Math.sin(i / 256 * TAU * 9 + e * .3) + .5 * Math.sin(i / 256 * TAU * 14 - e * .2)));
+        porPunto(c.getContext("2d"), W, H, (x, y, b) => {
+            const o = y * W + x, d = c.d[o];
+            if (d <= 0) return d < -.955 ? tonos[1] : 1.25 + d * .55 > b ? tonos[0] : tonos[1];
+            const v = rayo[c.an[o]] * d;
+            return v > b ? tonos[1] : v * 1.7 > b ? tonos[2] : 0;
+        });
+    }
+    m.globalAlpha = .88;
+    m.drawImage(c, 0, 0);
+    m.globalAlpha = 1;
+}
+
+export function escenaMariposas(cv, arte) {
+    const m = cv.getContext("2d"), sec = CUADROS_ETERNOS.mariposas;
+    const hojas = Array.from({ length: sec.hojas }, (_, i) => {
+        const h = new Image;
+        h.src = arte(`pesca/epico_mariposas_${i}.png`);
+        return h;
+    });
+    let W = 0, H = 0;
+    const medir = () => {
+        // la misma medida de los eternos: píxeles parejos, y nunca más alto que un cuadro
+        const dpr = window.devicePixelRatio || 1, w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight, base = Math.max(1, Math.floor(h * dpr / 206)), k = h * dpr / base > sec.h ? base + 1 : base;
+        const nw = Math.ceil(w * dpr / k), nh = Math.ceil(h * dpr / k);
+        if (nw === W && nh === H && cv.width === W) return;
+        W = cv.width = nw;
+        H = cv.height = nh;
+        cv.style.width = `${nw * k / dpr}px`;
+        cv.style.height = `${nh * k / dpr}px`;
+        m.imageSmoothingEnabled = false;
+    };
+    const polvo = (e, n, sube) => {
+        for (let i = 0; i < n; i++) {
+            const u = (azar(i) + e * (.05 + .07 * azar(i + 5)) * sube) % 1, x = (azar(i + 20) + .03 * Math.sin(e * 1.3 + i)) * W, y = H * (1.05 - u * 1.1);
+            if (Math.sin(e * 4 + i * 2) < -.5) continue;
+            m.fillStyle = [ "#a8ecfc", "#ffe0a0", "#ffb4c0", "#ffffff" ][i % 4];
+            if (i % 13 === 0) estrella(m, x, y, 2, i % 2 ? "#ffe8b0" : "#c8f4ff"); else m.fillRect(Math.round(x), Math.round(y), 1 + i % 2, 1 + i % 2);
+        }
+    };
+    return (e, calma) => {
+        medir();
+        const n = Math.floor(e * sec.fps), i = calma ? sec.salto : n < sec.salto ? n : sec.salto + (n - sec.salto) % sec.ciclo;
+        const hor = Math.round(H * .74), cx = Math.round(W / 2);
+        if (e < SUBEN && !calma) {
+            // un cielo por cada uno: la noche de él y el amanecer de ella
+            const el = e < ELLA;
+            m.drawImage(degradado(W, H, el ? NOCHE : ALBA), 0, 0);
+            if (el) for (let j = 0; j < 190; j++) {
+                const x = (azar(j) * W * 1.1 + e * (4 + 8 * azar(j + 9))) % (W * 1.1) - 8, y = azar(j + 200) * H;
+                m.fillStyle = j % 3 ? "#8ca4ec" : "#ffffff";
+                if (j % 17 === 0) estrella(m, x, y, 2, "#c8dcff"); else m.fillRect(Math.round(x), Math.round(y), 1, 1);
+            }
+            halo(m, W, H, Math.round(W * (el ? .66 : .34)), Math.round(H * .44), Math.round(H * .36), e, el ? [ [ 240, 248, 255 ], [ 160, 190, 244 ], [ 76, 100, 196 ] ] : [ [ 255, 250, 220 ], [ 255, 214, 130 ], [ 252, 140, 100 ] ]);
+            polvo(e, 60, 4);
+        } else {
+            m.drawImage(degradado(W, hor, [ "#241448", "#54205c", "#a83860", "#f07858", "#ffc878" ]), 0, 0);
+            for (let j = 0; j < 70; j++) {
+                m.fillStyle = Math.sin(e * 3 + j) > 0 ? "#ffe8d8" : "#c890b8";
+                m.fillRect(Math.round(azar(j) * W), Math.round(azar(j + 90) ** 1.6 * hor * .6), 1, 1);
+            }
+            halo(m, W, H, cx, Math.round(H * .44), Math.round(H * .33), e, [ [ 255, 250, 224 ], [ 255, 220, 140 ], [ 255, 152, 104 ] ]);
+            // los cipreses de Matcha Lake, a contraluz
+            for (const g of [ -1, 1 ]) for (let j = 0; j < 30; j++) cipres(m, cx + g * Math.round(W * .15 + j * W * .0125 + azar(j + 3 + g) * 9), hor, Math.round((18 + 52 * (j / 30) ** 1.2) * (.8 + .4 * azar(j + g * 5 + 9))), j % 3);
+            // el agua repite todo lo de arriba
+            for (let y = hor; y < H; y++) {
+                const d = y - hor;
+                m.drawImage(cv, 0, Math.max(0, hor - 1 - Math.round(d * 2.1)), W, 1, Math.round(Math.sin(y * .7 - e * 3) * (1 + d * .06)), y, W, 1);
+            }
+            m.globalAlpha = .45;
+            m.drawImage(degradado(W, H - hor, [ "#ffb878", "#b04868", "#4c205c", "#1c1040" ]), 0, hor);
+            m.globalAlpha = 1;
+            for (let j = 0; j < 46; j++) {
+                const y = hor + 2 + Math.round(azar(j) ** 1.5 * (H - hor - 3)), L = 5 + azar(j + 3) * 26, x = cx + (azar(j + 7) - .5) * W * (.24 + .6 * (y - hor) / (H - hor));
+                m.fillStyle = j % 3 ? "#ffd898" : "#fff8e0";
+                m.fillRect(Math.round(x - L / 2), y, Math.round(L * (.6 + .4 * Math.sin(e * 3 + j))), 1);
+            }
+            m.fillStyle = "#ffe8b8";
+            m.fillRect(0, hor, W, 1);
+            for (let j = 0; j < 4; j++) {
+                const k = (e * .35 + j / 4) % 1;
+                m.fillStyle = rgba([ 255, 236, 190 ], 1 - k);
+                anillo(m, cx, hor + 20, 14 + k * W * .4, (14 + k * W * .4) * .12);
+            }
+            polvo(e, 90, 1.6);
+        }
+        const [ h, sx, sy, w, al, ox, oy ] = sec.r[i], img = hojas[h];
+        if (w > 1 && img.complete && img.naturalWidth) m.drawImage(img, sx, sy, w, al, Math.round((W - sec.w) / 2) + ox, Math.round((H - sec.h) / 2) + oy, w, al);
+        // un destello en cada corte
+        for (const c of [ 0, ELLA, SUBEN ]) if (e >= c && e < c + .45) {
+            m.fillStyle = rgba([ 255, 248, 232 ], (1 - (e - c) / .45) * (calma ? .3 : 1));
             m.fillRect(0, 0, W, H);
         }
     };

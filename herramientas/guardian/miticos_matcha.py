@@ -1,7 +1,7 @@
-"""Los tres míticos y el celestial de Matcha Lake, a 96x96, dibujados pixel a pixel con las formas de herramientas/arte.
+"""Los míticos de Matcha Lake, a 96x96, dibujados pixel a pixel con las formas de herramientas/arte.
 
 Uso: python3 herramientas/guardian/miticos_matcha.py [id ...]
-Guarda pez_<id>.png y la secuencia: mitico_<id>.webp, o celestial_<id>.png para los amantes mariposa.
+Guarda pez_<id>.png y la secuencia: mitico_<id>.webp.
 """
 import math
 import sys
@@ -123,109 +123,6 @@ def conejo(t):
     return l
 
 
-# ------------------------------------------------------------------ La tejedora de seda
-def tejedora(t):
-    l = Lienzo(96, 96)
-    v, w = 2 * sin(t), 2 * cos(t)
-    SEDA = r("7c2c5c d4688c f8a8b8 ffdce0 fffaf4")
-    PIEL = r("5c2c3c c87c74 f0b49c ffdcc4 fff4e4")
-    PELO = r("0c0c24 1c1c44 2c3468 4c5c9c 8ca4dc")
-    AGUA = r("0c2c48 1c5c7c 34949c 6cd4bc c4fce0")
-
-    def tela(u, q, s, k):
-        if abs(q) > 0.66:
-            return "f0ac44"
-        if int(s) % 13 == 4 and abs(q) < 0.5:
-            return "b43c68"
-        if int(s) % 13 in (3, 5) and abs(q) < 0.24:
-            return "f0ac44"
-    # la seda que teje: nace en sus manos y le da la vuelta
-    tubo(l, [(20, 47, 1.6), (9, 38 + v, 3.6), (8, 22 + w, 4.6), (22, 9 + v, 5), (42, 5, 5), (64, 7 + w, 5.4), (80, 18 - v, 5.4), (84, 34 - w, 5), (77, 46, 4.4), (84, 58 + v, 4), (93, 62 + v, 1)], SEDA, tela, suave=0)
-    # la cola
-    def escamas(u, q, s, k):
-        a, b = (s + int((q + 1) * 3) % 2 * 2.5) % 5, (q + 1) * 3 % 1
-        if u < 0.05:
-            return "ffe488"
-        if q < -0.66:
-            return "c4fce0" if int(s) % 4 else "6cd4bc"
-        if a < 1:
-            return "1c7c8c"
-        if a > 3.8 and 0.3 < b < 0.8:
-            return "ffb0c0" if int(s / 5) % 3 == 0 else "c4fce0"
-    for g, L in ((150, 20), (172, 22), (196, 22), (220, 19)):
-        a = math.radians(g + 5 * sin(t))
-        x, y = 20 + cos(a) * L, 78 + sin(a) * L * 0.9
-        tubo(l, [(24, 79, 2), ((24 + x) / 2, (79 + y) / 2 - 2, 4), (x, y, 0.8)], r("0c2c48 1c7c8c 54c4b8 a8f4d4 fffaf4"), lambda u, q, s, k: "ffb0c0" if u > 0.78 else None, suave=0)
-    for g, L in ((40, 15), (62, 14)):
-        a = math.radians(g + 4 * cos(t))
-        tubo(l, [(66, 66, 2), (66 + cos(a) * L * 0.6, 66 + sin(a) * L * 0.5, 3.4), (66 + cos(a) * L * 1.2, 66 + sin(a) * L, 0.7)], r("0c2c48 54c4b8 a8f4d4 ffb0c0"), suave=0)
-    tubo(l, [(48, 52, 7), (57, 60, 9.4), (62, 72, 9), (52, 83, 7.4), (36, 84, 5), (22, 78, 2.6)], AGUA, escamas, suave=0)
-    # pelo por detrás
-    tubo(l, [(46, 18, 9), (56, 28, 8), (59, 42, 6), (67, 52 + v, 4), (64, 63 + v, 1)], PELO, lambda u, q, s, k: "4c5c9c" if abs(q - 0.3) < 0.1 else None, suave=0)
-    # brazo de atrás
-    tubo(l, [(49, 39, 3.2), (39, 46, 2.8), (29, 40 + w * 0.5, 2.4)], PIEL, suave=0)
-    # torso y blusa
-    tubo(l, [(45, 31, 3), (46, 40, 6.4), (48, 50, 5.6), (50, 55, 7)], PIEL, suave=0)
-    BLUSA = r("7c2c5c c4487c f08ca4 fcc4cc fff0ec")
-    tubo(l, [(46, 39, 6.6), (47, 46, 6.6), (49, 55, 7)], BLUSA, suave=0)
-    l.linea([(41, 36), (46, 42), (50, 51)], "ffe488", 2)
-    l.linea([(51, 35), (47, 41)], "fffaf4", 2)
-    tubo(l, [(42, 54, 2), (49, 56, 2.4), (56, 53, 2)], ORO, suave=0)
-    l.disco(49, 57, 2.4, K)
-    l.disco(49, 57, 1.6, "6cd4bc")
-    # cabeza en tres cuartos
-    elipse(l, 40, 23, 9.6, 10.4, PIEL, suave=0)
-    l.rect(33, 23, 4, 2, K)
-    l.rect(32, 22, 5, 1, K)
-    l.punto(34, 24, "34949c")
-    l.rect(41, 23, 4, 2, K)
-    l.rect(41, 22, 5, 1, K)
-    l.punto(43, 24, "34949c")
-    l.linea([(33, 19), (36, 18)], "2c1c34")
-    l.linea([(41, 18), (45, 19)], "2c1c34")
-    l.punto(37, 27, "c87c74")
-    l.rect(36, 30, 3, 1, "c82c4c")
-    l.punto(37, 31, "e86c74")
-    l.rect(32, 27, 3, 1, "ffa49c")
-    l.rect(43, 27, 3, 1, "ffa49c")
-    l.punto(38, 16, "e8444c")
-    l.punto(38, 17, "ffe488")
-    # flequillo, moño y horquillas
-    forma(l, [(29, 23), (30, 13), (38, 9), (48, 10), (53, 18), (53, 30), (49, 34), (48, 22), (44, 15), (38, 14), (33, 17)], PELO)
-    elipse(l, 47, 8, 7, 5.6, PELO, suave=0)
-    elipse(l, 38, 8, 4.4, 4, PELO, suave=0)
-    l.linea([(32, 5), (55, 13)], "f0ac44")
-    l.linea([(32, 4), (55, 12)], "ffe488")
-    for x, y in ((42, 11), (46, 12), (50, 15)):
-        l.disco(x, y, 1, "fffaf4")
-    flor5(l, 53, 10, "ff9cac", "ffe488")
-    for d in (0, 4):
-        l.linea([(56 + d / 2, 13), (57 + d / 2, 18 + d + round(sin(t + d)))], "ffe488")
-        l.disco(57 + d / 2, 19 + d + round(sin(t + d)), 1, "ff9cac")
-    # aleta en la oreja
-    for g, L in ((-30, 8), (0, 9), (28, 8)):
-        a = math.radians(g)
-        tubo(l, [(49, 24, 1.4), (49 + cos(a) * L, 24 + sin(a) * L, 0.8)], r("0c2c48 54c4b8 c4fce0"), borde=False, suave=0, recta=True)
-    # brazo de adelante con la lanzadera
-    tubo(l, [(42, 39, 3.6), (36, 50, 3.2), (26, 50 - w * 0.5, 2.8), (21, 47 - w * 0.5, 2.4)], PIEL, suave=0)
-    tubo(l, [(32, 50.5, 3.4), (34, 50.5, 3.5)], ORO, suave=0, recta=True)
-    tubo(l, [(13, 50 - w * 0.5, 0.8), (20, 46 - w * 0.5, 2), (28, 42 - w * 0.5, 0.8)], ORO, suave=0, recta=True)
-    for i, y in enumerate((42, 45, 48)):
-        l.linea([(20, y), (29, 39 + i + w * 0.5)], ("fffaf4", "ffdce0", "f8a8b8")[i])
-    # cada lágrima es una perla
-    for i in range(4):
-        u = (i / 4 + t / (2 * pi)) % 1
-        x, y = 31 - 5 * u + i % 2, 27 + 44 * u * u + 6 * u
-        if u > 0.06:
-            l.disco(x, y, 1.6, "5c7ca4")
-            l.disco(x, y, 1.1, "fff8f0")
-            l.punto(x - 1, y - 1, "ffffff")
-    for i, (x, y) in enumerate(((88, 82), (6, 62), (72, 34), (94, 8), (74, 90))):
-        if sin(t + i * 1.9) > -0.1:
-            brillo(l, x, y, "ffd0dc" if i % 2 else "a8f4d4")
-    return l
-
-
 # ------------------------------------------------------------------ Bixi, el que carga la piedra
 def bixi(t):
     l = Lienzo(96, 96)
@@ -340,110 +237,7 @@ def bixi(t):
     return l
 
 
-# ------------------------------------------------------------------ Los amantes mariposa
-def ala(l, base, pts, f, k=1.0, lado=1):
-    """Un ala: pts es su borde alrededor de la base. f(q, a, x, y) da el color; q va de la base (0) al borde (1).
-
-    k la cierra hacia el cuerpo, como al batirla, y lado = -1 la voltea."""
-    b = [(x * k, y) for x, y in curva([*pts, pts[0]], 10)[:, :2]] if pts else []
-    n = len(b)
-    xs, ys = [p[0] for p in b], [p[1] for p in b]
-    for y in range(int(min(ys)) - 1, int(max(ys)) + 2):
-        for x in range(int(min(xs)) - 1, int(max(xs)) + 2):
-            px, py, dentro, lejos = x + 0.5, y + 0.5, False, 1e9
-            d = math.hypot(px, py) or 1
-            ux, uy = px / d, py / d
-            for i in range(n):
-                (ax, ay), (cx, cy) = b[i], b[(i + 1) % n]
-                if (ay > py) != (cy > py) and px < (cx - ax) * (py - ay) / (cy - ay) + ax:
-                    dentro = not dentro
-                # distancia al borde en esta dirección
-                ex, ey = cx - ax, cy - ay
-                det = ux * -ey + uy * ex
-                if abs(det) > 1e-9:
-                    s = (ax * -ey + ay * ex) / det
-                    w = (ux * ay - uy * ax) / det
-                    if s >= d - 0.5 and 0 <= w <= 1:
-                        lejos = min(lejos, s)
-            if dentro:
-                c = f(min(1, d / lejos), math.degrees(math.atan2(py, px / max(k, 0.2))), x, y)
-                if c:
-                    l.punto(base[0] + (x if lado > 0 else -x - 1), base[1] + y, c)
-
-
-ARRIBA = [(0, 0), (1, -12), (7, -25), (18, -35), (30, -38), (38, -34), (40, -25), (36, -15), (27, -6), (14, 1)]
-ABAJO = [(0, 0), (12, 0), (25, 0), (33, 6), (35, 15), (30, 23), (23, 27), (21, 36), (17, 42), (14, 40), (15, 31), (10, 24), (4, 13)]
-
-
-def mariposas(t):
-    l = Lienzo(96, 96)
-    v = round(1.6 * sin(t))
-
-    def pinta(R, lunar, arriba):
-        """R: del filo oscuro al centro claro (6). lunar: colores de los ojos del ala."""
-        def f(q, a, x, y):
-            if q > 0.95:
-                return K
-            vena = (a + 400) % (15 if arriba else 19)
-            if q > 0.8:
-                if 0.85 < q < 0.91 and 3.5 < vena < (11 if arriba else 14):
-                    return lunar[0]
-                return R[0]
-            if vena < 1.9 and q > 0.2:
-                return R[1]
-            if q > 0.7:
-                return R[2]
-            z = q + (0.04 if (x + y) % 2 else 0)
-            return R[3] if z > 0.5 else R[4] if z > 0.28 else R[5]
-        return f
-    NOCHE = r("14143c 2c3c84 2c64b4 3c9cd4 7cdcec e0fff8")
-    ROSA = r("541c44 a82c5c e85c74 fc9488 ffc89c fff4cc")
-    bate = [0.8 + 0.2 * cos(2 * t + d) for d in (0, 0.5)]
-    for lado, x, R, L, k in ((-1, 40, NOCHE, ("bcf4ff", "ffe488", "e8444c"), bate[0]), (1, 56, ROSA, ("ffe8a8", "fffce0", "7c3cb4"), bate[1])):
-        y = 49 + v * lado
-        ala(l, (x, y + 4), ABAJO, pinta(R, L, False), k, lado)
-        ala(l, (x, y), ARRIBA, pinta(R, L, True), k, lado)
-        # el ojo de cada ala
-        for ox, oy, z in ((27, -25, 4.4), (25, 15, 3.4)):
-            px, py = x + lado * ox * k, y + oy
-            l.disco(px, py, z, R[0])
-            l.disco(px, py, z - 1, L[1])
-            l.disco(px, py, z - 2.2, L[2])
-            l.punto(px - 1, py - 1, "ffffff")
-        # manchas de oro entre las venas
-        for g, q in ((-118, 19), (-100, 24), (-74, 23)):
-            a = math.radians(g)
-            px, py = x + lado * (-cos(a) * 0 + abs(cos(a)) * q * k + 4), y + sin(a) * q + 2
-            l.rect(px, py, 2, 2, "ffe488")
-    # cuerpos que se inclinan uno hacia el otro
-    for lado, x, R in ((-1, 40, r("14143c 2c3c84 4c84cc a4e4f4 f4ffff")), (1, 56, r("541c44 a82c5c f07c7c ffcca4 fffcec"))):
-        y = 49 + v * lado
-        tubo(l, [(x - lado * 4, y - 9, 2.6), (x - lado * 1, y - 2, 4), (x + lado * 2, y + 8, 3.2), (x + lado * 3, y + 20, 2.4), (x + lado * 1, y + 27, 0.8)], R, lambda u, q, s, n: "ffe488" if u > 0.36 and int(s) % 5 == 0 else None, suave=0)
-        hx, hy = x - lado * 4, y - 13
-        elipse(l, hx, hy, 4.4, 4.2, R, suave=0)
-        l.rect(hx - lado * 2 - 1, hy - 1, 2, 3, K)
-        l.punto(hx - lado * 2 - (1 if lado > 0 else 0), hy - 1, "ffffff")
-        # las antenas dibujan un corazón entre los dos
-        p = [(hx, hy - 4), (hx + lado * 3, hy - 13), (hx + lado * 1, hy - 19 - v * lado * 0.3), (hx - lado * 3.4, hy - 19 - v * lado * 0.3), (48 + lado * 0.8, 24)]
-        for a, b in curva(p, 16)[:, :2]:
-            l.rect(a, b, 2, 2, K)
-        for a, b in curva(p, 16)[:, :2]:
-            l.punto(a, b, "ffe488")
-    brillo(l, 48, 24, "ffb0b8", 2 if sin(2 * t) > 0 else 1)
-    # pétalos y polvo de luz que dejan al volar
-    for i in range(12):
-        u = (i / 12 + t / (2 * pi)) % 1
-        x, y = 48 + 15 * sin(i * 2.4 + u * 5) * (0.3 + u), 62 + 32 * u
-        c = ("ffb0b8", "bcf4ff", "ffe488")[i % 3]
-        if u < 0.92:
-            l.rect(int(x), int(y), 2 if i % 2 else 1, 1, c)
-    for i, (x, y) in enumerate(((4, 46), (92, 50), (48, 6), (12, 90), (84, 90))):
-        if sin(t + i * 2.1) > -0.1:
-            brillo(l, x, y)
-    return l
-
-
-FIGURAS = {"conejo_luna": (conejo, 110), "tejedora": (tejedora, 110), "bixi": (bixi, 120), "mariposas": (mariposas, 90)}
+FIGURAS = {"conejo_luna": (conejo, 110), "bixi": (bixi, 120)}
 
 if __name__ == "__main__":
     for id in sys.argv[1:] or FIGURAS:
@@ -451,8 +245,5 @@ if __name__ == "__main__":
         ims = [f(i * 2 * pi / 24).img for i in range(24)]
         d = RAIZ / "assets/pesca"
         ims[0].save(d / f"pez_{id}.png", optimize=True)
-        if id == "mariposas":
-            ims[0].save(d / f"celestial_{id}.png", save_all=True, append_images=ims[1:], duration=ms, loop=0, disposal=0, blend=0)
-        else:
-            ims[0].save(d / f"mitico_{id}.webp", save_all=True, append_images=ims[1:], duration=ms, loop=0, lossless=True, method=4)
+        ims[0].save(d / f"mitico_{id}.webp", save_all=True, append_images=ims[1:], duration=ms, loop=0, lossless=True, method=4)
         print(id, ims[0].size)

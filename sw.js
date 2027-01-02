@@ -1,4 +1,4 @@
-const VERSION = "baozi-e23fc8c69f";
+const VERSION = "baozi-5f679d32b1";
 
 const HASHES = {
     "./js/pecesMatcha.js": "100795c4ac48",
@@ -1769,7 +1769,7 @@ const HASHES = {
     "./assets/ui/g_tenedor@4.png": "3fad0fb76f92",
     "./assets/ui/pestanas.png": "c417e1918c06",
     "./css/glifos.css": "72fd20b65cbb",
-    "./css/style.css": "9d1c3224224f",
+    "./css/style.css": "f75aaa252b56",
     "./icons/mochi-192.png": "19f765341adb",
     "./icons/mochi-512.png": "1e1fb890608c",
     "./index.html": "fa444a1d2b29",
@@ -1818,13 +1818,13 @@ const HASHES = {
     "./js/palabras.js": "e77905a22bc8",
     "./js/personaje.js": "dbed93238fa7",
     "./js/personajes_datos.js": "1e07aa1bcd0e",
-    "./js/cuadrosEternos.js": "3b5aee7d9a4c",
-    "./js/trazosEternos.js": "05417979ef82",
+    "./js/cuadrosEternos.js": "036f62cdfd4f",
+    "./js/trazosEternos.js": "295d59585980",
     "./js/introEterna.js": "34159c223a6b",
-    "./js/prologoMariposas.js": "996edccc3135",
-    "./js/eternosMatcha.js": "06acf092b192",
+    "./js/prologoMariposas.js": "1865357241bc",
+    "./js/eternosMatcha.js": "4342b48edf1e",
     "./js/pescaEterna.js": "506b71705138",
-    "./js/pesca.js": "e0d18b15376b",
+    "./js/pesca.js": "ad4129617029",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d96eba4a3fe6",
     "./js/pieza_datos.js": "bb4ebcf16e65",
@@ -4843,19 +4843,17 @@ const HASHES = {
     "./assets/pesca/pez_yangmei.png": "ca0c12939d00",
     "./assets/pesca/pez_zapatero.png": "b8f634042f06",
     "./assets/pesca/pez_zorro_niebla.png": "6ed88aad575e",
-    "./assets/pesca/celestial_mariposas.png": "14fe0dd5248d",
+    "./assets/pesca/celestial_mariposas.png": "8cc0da5952b5",
     "./assets/pesca/mitico_bixi.webp": "a658496b2494",
-    "./assets/pesca/mitico_tejedora.webp": "10d42f137c0b",
     "./assets/pesca/pez_bixi.png": "e91e5d751067",
-    "./assets/pesca/pez_mariposas.png": "cddc4d4e570d",
-    "./assets/pesca/pez_tejedora.png": "6f2da427af04",
-    "./assets/pesca/celestial_fuzhu.png": "7eafde996195",
-    "./assets/pesca/epico_fuzhu_0.png": "28e08c1667c8",
-    "./assets/pesca/epico_fuzhu_1.png": "9cce91ee13e4",
-    "./assets/pesca/epico_fuzhu_2.png": "d5a652ba4340",
-    "./assets/pesca/pez_fuzhu.png": "39183e08c4fc",
-    "./assets/pesca/rollo_fuzhu.png": "7afb64c4dc43",
-    "./assets/pesca/rollo_fuzhu_anim.png": "782629853e49",
+    "./assets/pesca/pez_mariposas.png": "799a5784b42a",
+    "./assets/pesca/celestial_fuzhu.png": "c49256585ed9",
+    "./assets/pesca/epico_fuzhu_0.png": "5ce1b93346b7",
+    "./assets/pesca/epico_fuzhu_1.png": "4305f88d9be5",
+    "./assets/pesca/epico_fuzhu_2.png": "30d81e94d4e6",
+    "./assets/pesca/pez_fuzhu.png": "474b541ad6ab",
+    "./assets/pesca/rollo_fuzhu.png": "edeb82b4df32",
+    "./assets/pesca/rollo_fuzhu_anim.png": "86d2fc128a60",
     "./assets/pesca/celestial_zhulong.png": "062c9099f27f",
     "./assets/pesca/epico_zhulong_0.png": "887e9edc69ac",
     "./assets/pesca/epico_zhulong_1.png": "17a6c074bc3f",
@@ -4865,7 +4863,11 @@ const HASHES = {
     "./assets/pesca/rollo_zhulong.png": "bbbd09df0feb",
     "./assets/pesca/rollo_zhulong_anim.png": "3acb2b8f1b9c",
     "./assets/pesca/mitico_conejo_luna.webp": "f328d161be8b",
-    "./assets/pesca/pez_conejo_luna.png": "fc7453654470"
+    "./assets/pesca/pez_conejo_luna.png": "fc7453654470",
+    "./assets/pesca/epico_fuzhu_3.png": "3c0e8998183d",
+    "./assets/pesca/epico_mariposas_0.png": "a8404087bc32",
+    "./assets/pesca/epico_mariposas_1.png": "dc50750568b3",
+    "./assets/pesca/epico_mariposas_2.png": "43f815089939"
 };
 
 const SHELL = [ "./js/pecesMatcha.js", "./js/cuadrosEternos.js", "./js/trazosEternos.js", "./js/introEterna.js", "./js/prologoMariposas.js", "./js/eternosMatcha.js", "./js/pescaEterna.js", "./js/medianoche.js", "./js/girar.js", "./css/girar.css", "./js/togetherLink.js", "./js/togetherLogic.js", "./js/togetherUi.js", "./js/togetherHow.js", "./js/togetherPages.js", "./js/together.js", "./js/minijuegos.js", "./js/gestosMascota.js", "./js/hallazgosMascota.js", "./js/vidaMascotas.js", "./js/preguntasExtra.js", "./js/avisos.js", "./js/iluminacion.js", "./", "./index.html", "./manifest.webmanifest", "./css/style.css", "./css/glifos.css", "./css/fondos.css", "./js/main.js", "./js/arte.js", "./js/config.js", "./js/oculto.js", "./js/tele.js", "./js/tele_canales.js", "./js/pregunta.js", "./js/dondeEstuvimos.js", "./js/mapaDia.js", "./js/corchoReal.js", "./js/visorMapa.js", "./js/fechas.js", "./js/fiestas.js", "./js/clips.js", "./js/preguntas.js", "./js/juegoComun.js", "./js/torre.js", "./js/tejo.js", "./js/petState.js", "./js/mundo.js", "./js/storage.js", "./js/gameController.js", "./js/render.js", "./js/sensores.js", "./js/actuadores.js", "./js/sonido.js", "./js/musica.js", "./js/diario.js", "./js/cartas.js", "./js/camara.js", "./js/lente.js", "./js/dialogo.js", "./js/final.js", "./js/escena.js", "./js/escena_datos.js", "./js/escena_cuarto_datos.js", "./js/costa.js", "./js/ventana.js", "./js/ventana_datos.js", "./js/ventana_cuartos_datos.js", "./js/pieza.js", "./js/pieza_datos.js", "./js/clima.js", "./js/director.js", "./js/despierto.js", "./js/personaje.js", "./js/personajes_datos.js", "./js/juego.js", "./js/mapa_final.js", "./js/amigos.js", "./js/grabacion.js", "./js/galeria.js", "./js/exportarFotos.js", "./js/zipFotos.js", "./js/tienda.js", "./js/decoEspacios.js", "./js/choquesDeco.js", "./js/recordatorios.js", "./js/deseos.js", "./js/pesca.js", "./js/jardin.js", "./js/estiloDiario.js", "./js/decorar.js", "./js/palabras.js", "./js/album.js", "./js/nuestroMes.js", "./js/restaurante.js", "./js/cocina.js", "./js/coccion.js", "./js/pixelar.js", "./js/gestos.js", "./js/faroles.js", "./icons/mochi-192.png", "./icons/mochi-512.png", "./js/fiesta_datos.js", "./js/fiesta_pieza.js", "./js/fiesta_escena.js", "./js/fiesta_co.js", "./js/rana.js", "./js/libro.js", "./js/fotoDia.js", "./js/gestos_v114.js", "./js/gestos_v115c.js", "./js/gestos_v115a.js", "./js/gestos_v115b.js", "./js/nuestroCuarto.js", "./js/ambiente.js", "./js/nuestroCatalogo.js", "./js/semanal.js", "./js/calendario2027.js", "./js/cuartos2027.js", "./js/ventanas2027.js", "./js/libroColeccion.js", "./js/pecesNuevos.js", "./js/guiones.js", "./js/lecciones.js", "./js/climaAfuera.js", "./js/ensenar.js", "./css/lugares.css", "./js/previa.js", "./js/bar.js", "./js/barArte.js", "./js/cocteles.js", "./js/retos.js", "./js/torreCielo.js", "./js/mascotas.js", "./js/mascotaVista.js" ];
@@ -4960,10 +4962,12 @@ ARTE.push(...["./assets/pesca/epico_yinyang_0.png", "./assets/pesca/epico_yinyan
 ARTE.push(...["./assets/pesca/celestial_yinyang.png", "./assets/pesca/celestial_yuma.png", "./assets/pesca/pez_yinyang.png", "./assets/pesca/pez_yuma.png", "./assets/tienda/cana_eterna.png"]);
 ARTE.push(...["./assets/pesca/rollo_kunpeng.png", "./assets/pesca/rollo_kunpeng_anim.png", "./assets/pesca/rollo_yinyang.png", "./assets/pesca/rollo_yinyang_anim.png", "./assets/pesca/rollo_yuma.png", "./assets/pesca/rollo_yuma_anim.png"]);
 ARTE.push(...["./assets/pesca/fondo_matcha_amanecer.png", "./assets/pesca/fondo_matcha_atardecer.png", "./assets/pesca/fondo_matcha_dia.png", "./assets/pesca/fondo_matcha_noche.png", "./assets/pesca/pez_aguja_cipres.png", "./assets/pesca/pez_ajolote_matcha.png", "./assets/pesca/pez_amarga_esbelta.png", "./assets/pesca/pez_anguila_espinosa.png", "./assets/pesca/pez_arowana_esmeralda.png", "./assets/pesca/pez_azolla.png", "./assets/pesca/pez_bagre_ussuri.png", "./assets/pesca/pez_barbo_acero.png", "./assets/pesca/pez_batidor_perdido.png", "./assets/pesca/pez_betta_ginkgo.png", "./assets/pesca/pez_betta_hojicha.png", "./assets/pesca/pez_betta_niebla.png", "./assets/pesca/pez_bosque_luciernagas.png", "./assets/pesca/pez_bosque_niebla.png", "./assets/pesca/pez_bosque_rojizo.png", "./assets/pesca/pez_brote_bambu.png", "./assets/pesca/pez_camaron_hierba.png", "./assets/pesca/pez_campana_jingshan.png", "./assets/pesca/pez_campos_te.png", "./assets/pesca/pez_cangrejo_bosque.png", "./assets/pesca/pez_cangrejo_taza.png", "./assets/pesca/pez_capullo_nenufar.png", "./assets/pesca/pez_caqui.png", "./assets/pesca/pez_caracol_jade.png", "./assets/pesca/pez_caracol_planorbis.png", "./assets/pesca/pez_carpa_lucio.png", "./assets/pesca/pez_carpa_tienda.png", "./assets/pesca/pez_carpita_amur.png", "./assets/pesca/pez_casco_bici.png", "./assets/pesca/pez_celadon_secreto.png", "./assets/pesca/pez_ciervo_sika.png", "./assets/pesca/pez_cipres_cobre.png", "./assets/pesca/pez_cipres_nevado.png", "./assets/pesca/pez_cisne_luna.png", "./assets/pesca/pez_cola_amarilla.png", "./assets/pesca/pez_cola_golondrina.png", "./assets/pesca/pez_corazon_lenteja.png", "./assets/pesca/pez_cubo_hielo.png", "./assets/pesca/pez_cucharita_te.png", "./assets/pesca/pez_cuenco_matcha.png", "./assets/pesca/pez_culter_mongol.png", "./assets/pesca/pez_culter_rojo.png", "./assets/pesca/pez_daifuku_fresa.png", "./assets/pesca/pez_dama_te.png", "./assets/pesca/pez_disco_anillos.png", "./assets/pesca/pez_disco_arcoiris.png", "./assets/pesca/pez_dorayaki_pez.png", "./assets/pesca/pez_dragoneta.png", "./assets/pesca/pez_emperatriz_matcha.png", "./assets/pesca/pez_escarabajo_buzo.png", "./assets/pesca/pez_escarabajo_joya.png", "./assets/pesca/pez_espiritu_bosque.png", "./assets/pesca/pez_espuma_matcha.png", "./assets/pesca/pez_esturion_bosque.png", "./assets/pesca/pez_flores_camino.png", "./assets/pesca/pez_galleta_matcha.png", "./assets/pesca/pez_gamba_abeja.png", "./assets/pesca/pez_garceta.png", "./assets/pesca/pez_genmaicha.png", "./assets/pesca/pez_gobio_aceite.png", "./assets/pesca/pez_gobio_lagarto.png", "./assets/pesca/pez_gobio_plata.png", "./assets/pesca/pez_gobio_tianmu.png", "./assets/pesca/pez_guppy_pavo.png", "./assets/pesca/pez_helado_matcha.png", "./assets/pesca/pez_hipocampo.png", "./assets/pesca/pez_hoja_ginkgo.png", "./assets/pesca/pez_hoja_tencha.png", "./assets/pesca/pez_hora_dorada.png", "./assets/pesca/pez_kintsugi.png", "./assets/pesca/pez_koi_marmol.png", "./assets/pesca/pez_koi_matcha.png", "./assets/pesca/pez_koi_nevado.png", "./assets/pesca/pez_larva_estuche.png", "./assets/pesca/pez_lata_matcha.png", "./assets/pesca/pez_latte_art.png", "./assets/pesca/pez_leon_batidor.png", "./assets/pesca/pez_leopardo_nublado.png", "./assets/pesca/pez_lluvia_verde.png", "./assets/pesca/pez_locha_carpintera.png", "./assets/pesca/pez_locha_espina.png", "./assets/pesca/pez_locha_leopardo.png", "./assets/pesca/pez_locha_totora.png", "./assets/pesca/pez_luna_cuenco.png", "./assets/pesca/pez_macaron_matcha.png", "./assets/pesca/pez_marimo.png", "./assets/pesca/pez_martin_pescador.png", "./assets/pesca/pez_medio_pico.png", "./assets/pesca/pez_medusa_matcha.png", "./assets/pesca/pez_mejillon_cisne.png", "./assets/pesca/pez_mil_crepes.png", "./assets/pesca/pez_mochi_matcha.png", "./assets/pesca/pez_muntjac.png", "./assets/pesca/pez_natsume.png", "./assets/pesca/pez_ninfa_libelula.png", "./assets/pesca/pez_noren.png", "./assets/pesca/pez_nuez_linan.png", "./assets/pesca/pez_nutria.png", "./assets/pesca/pez_oblea_te.png", "./assets/pesca/pez_ojo_cielo.png", "./assets/pesca/pez_oranda_camelia.png", "./assets/pesca/pez_oreja_bosque.png", "./assets/pesca/pez_oruga_te.png", "./assets/pesca/pez_pala_kayak.png", "./assets/pesca/pez_palito_matcha.png", "./assets/pesca/pez_pangolin.png", "./assets/pesca/pez_paraiso_redondo.png", "./assets/pesca/pez_parfait.png", "./assets/pesca/pez_pato_mandarin.png", "./assets/pesca/pez_perca_cristal.png", "./assets/pesca/pez_perla_boba.png", "./assets/pesca/pez_pez_ardilla.png", "./assets/pesca/pez_pez_avena.png", "./assets/pesca/pez_pez_batidor.png", "./assets/pesca/pez_pez_bonsai.png", "./assets/pesca/pez_pez_camara.png", "./assets/pesca/pez_pez_canoa.png", "./assets/pesca/pez_pez_cigarra.png", "./assets/pesca/pez_pez_corteza.png", "./assets/pesca/pez_pez_guijarro.png", "./assets/pesca/pez_pez_kayak.png", "./assets/pesca/pez_pez_lenteja.png", "./assets/pesca/pez_pez_mariquita.png", "./assets/pesca/pez_pez_onda.png", "./assets/pesca/pez_pez_pajilla.png", "./assets/pesca/pez_pez_pasarela.png", "./assets/pesca/pez_pez_patito.png", "./assets/pesca/pez_pez_reflejo.png", "./assets/pesca/pez_pez_rodilla.png", "./assets/pesca/pez_pez_sombra.png", "./assets/pesca/pez_pez_termo.png", "./assets/pesca/pez_piedra_sangre.png", "./assets/pesca/pez_pina_cipres.png", "./assets/pesca/pez_pluma_garceta.png", "./assets/pesca/pez_polilla_luna.png", "./assets/pesca/pez_polvo_matcha.png", "./assets/pesca/pez_pudin_matcha.png", "./assets/pesca/pez_rama_cipres.png", "./assets/pesca/pez_rana_bocado.png", "./assets/pesca/pez_rana_dorada_raya.png", "./assets/pesca/pez_rana_lenteja.png", "./assets/pesca/pez_ranchu_matcha.png", "./assets/pesca/pez_ranita_arbol.png", "./assets/pesca/pez_ranita_cola.png", "./assets/pesca/pez_raya_dona.png", "./assets/pesca/pez_raya_nenufar.png", "./assets/pesca/pez_rayo_sol.png", "./assets/pesca/pez_recolectora.png", "./assets/pesca/pez_rey_wuyue.png", "./assets/pesca/pez_rollo_suizo.png", "./assets/pesca/pez_sabio_te.png", "./assets/pesca/pez_sombrero_bambu.png", "./assets/pesca/pez_somormujo.png", "./assets/pesca/pez_tabla_remo.png", "./assets/pesca/pez_taiyaki_matcha.png", "./assets/pesca/pez_tarta_vasca.png", "./assets/pesca/pez_te_burbujas.png", "./assets/pesca/pez_tenmoku.png", "./assets/pesca/pez_timbre_bici.png", "./assets/pesca/pez_tiramisu_matcha.png", "./assets/pesca/pez_tortuga_musgo.png", "./assets/pesca/pez_trebol_agua.png", "./assets/pesca/pez_triton_tianmu.png", "./assets/pesca/pez_vaso_latte.png", "./assets/pesca/pez_wagashi.png", "./assets/pesca/pez_yangmei.png", "./assets/pesca/pez_zapatero.png", "./assets/pesca/pez_zorro_niebla.png"]);
-ARTE.push(...["./assets/pesca/celestial_mariposas.png", "./assets/pesca/mitico_bixi.webp", "./assets/pesca/mitico_conejo_luna.webp", "./assets/pesca/mitico_tejedora.webp", "./assets/pesca/pez_bixi.png", "./assets/pesca/pez_mariposas.png", "./assets/pesca/pez_tejedora.png"]);
+ARTE.push(...["./assets/pesca/celestial_mariposas.png", "./assets/pesca/mitico_bixi.webp", "./assets/pesca/mitico_conejo_luna.webp", "./assets/pesca/pez_bixi.png", "./assets/pesca/pez_mariposas.png"]);
 ARTE.push(...["./assets/pesca/celestial_fuzhu.png", "./assets/pesca/epico_fuzhu_0.png", "./assets/pesca/epico_fuzhu_1.png", "./assets/pesca/epico_fuzhu_2.png", "./assets/pesca/pez_fuzhu.png", "./assets/pesca/rollo_fuzhu.png", "./assets/pesca/rollo_fuzhu_anim.png"]);
 ARTE.push(...["./assets/pesca/celestial_zhulong.png", "./assets/pesca/epico_zhulong_0.png", "./assets/pesca/epico_zhulong_1.png", "./assets/pesca/epico_zhulong_2.png", "./assets/pesca/epico_zhulong_3.png", "./assets/pesca/pez_zhulong.png", "./assets/pesca/rollo_zhulong.png", "./assets/pesca/rollo_zhulong_anim.png"]);
 ARTE.push(...["./assets/pesca/mitico_conejo_luna.webp", "./assets/pesca/pez_conejo_luna.png"]);
+ARTE.push(...["./assets/pesca/epico_fuzhu_3.png"]);
+ARTE.push(...["./assets/pesca/epico_mariposas_0.png", "./assets/pesca/epico_mariposas_1.png", "./assets/pesca/epico_mariposas_2.png"]);
 
 const MUSICA_OPCIONAL = [ "./assets/musica/propuesta.mp3" ];
 
