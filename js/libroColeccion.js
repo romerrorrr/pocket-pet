@@ -8,7 +8,7 @@ const SECCIONES = [
   ["r1", "Common", b => !!b.querySelector(":scope > .estrellas.r1")],
   ["r0", "Odds & ends", () => true]
 ];
-const ordenLeyenda = b => b.classList.contains("celestial") ? 0 : b.classList.contains("mitico") ? 1 : 2;
+const ordenLeyenda = b => b.classList.contains("eterno") ? -1 : b.classList.contains("celestial") ? 0 : b.classList.contains("mitico") ? 1 : 2;
 
 function organizar(lista) {
   if (lista.dataset.coleccion) return;

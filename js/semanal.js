@@ -33,7 +33,7 @@ export const SEMANAS = [ {
 // ---------------------------------------------------------------- fish
 export const PECES_SEMANALES = [ {
     id: "makou",
-    nombre: "Hook-snout carp",
+    nombre: "Makou minnow",
     lugar: "lago",
     puntos: 3,
     peso: 9,

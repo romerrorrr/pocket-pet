@@ -12,7 +12,7 @@ const cuartos = CATALOGO_2027.filter(c => c.tipo === "cuarto");
 
 assert.equal(SEMANAS_2027.length, 52);
 // Siete sets chinos salieron juntos el día que se publicaron; los demás, uno por lunes y sin saltarse ninguno.
-const YA = "2026-12-28", fechas = [ ...new Set(SEMANAS_2027.map(s => s.fecha)) ].sort();
+const YA = "2026-12-28", DE_SETS = 52 * 3, fechas = [ ...new Set(SEMANAS_2027.map(s => s.fecha)) ].sort();
 assert.equal(SEMANAS_2027.filter(s => s.fecha === YA).length, 7);
 assert.deepEqual(cuartos.filter(c => c.fecha === YA).map(c => c.id), [ "suzhou", "xian", "zhuhai", "shanghai" ]);
 assert.equal(fechas.length, 46);
@@ -21,7 +21,7 @@ for (const fecha of fechas) {
     const n = fecha === YA ? 21 : 3;
     assert.equal(new Date(lunes(fecha)).getDay(), 1, `${fecha} no es lunes`);
     const de = tipo => CATALOGO_2027.filter(c => c.fecha === fecha && c.tipo === tipo).length;
-    assert.deepEqual([ de("accesorio"), de("decoracion"), PECES_2027.filter(p => p.fecha === fecha).length ], [ n, n, n ], fecha);
+    assert.deepEqual([ de("accesorio"), de("decoracion"), PECES_2027.slice(0, DE_SETS).filter(p => p.fecha === fecha).length ], [ n, n, n ], fecha);
     // Una hora antes no se ve nada; ese día sale todo como novedad de la semana.
     const t = new Tienda(lunes("2026-12-01")), antes = t.disponibles(lunes(fecha) - 36e5), nuevas = t.deEstaSemana(lunes(fecha) + 36e5);
     for (const c of CATALOGO_2027.filter(c => c.fecha === fecha)) {
@@ -60,13 +60,18 @@ const CHINOS = [ "Lunar New Year", "Paper lanterns", "Longjing harvest", "Wuzhen
 SEMANAS_2027.forEach(({ tema }, i) => {
     if (CHINOS.includes(tema)) for (const p of PECES_2027.slice(i * 3, i * 3 + 3)) assert.equal(p.lugar, "lago", `${p.nombre} (${tema})`);
 });
+// Al final van los colombianos que ocupan el lugar que dejaron en el Magdalena: la misma cantidad, con las mismas rarezas.
+const extras = PECES_2027.slice(DE_SETS);
+assert.equal(extras.length, 21);
+assert.ok(extras.every(p => p.lugar === "rio" && fechas.includes(p.fecha)));
+assert.deepEqual([ 1, 2, 3, 4, 5 ].map(r => extras.filter(p => p.rareza === r).length), [ 4, 4, 5, 4, 4 ]);
 assert.ok(CHINOS.every(t => SEMANAS_2027.some(s => s.tema === t)));
 
 // Los peces entran en su semana y cada rareza conserva su probabilidad.
 const suma = () => PECES.filter(p => !p.mitico).reduce((s, p) => (s[p.lugar + p.rareza] = (s[p.lugar + p.rareza] || 0) + p.peso, s), {});
-assert.equal(PECES_2027.filter(p => p.fecha === YA && PECES.includes(p)).length, 21);
+assert.equal(PECES_2027.filter(p => p.fecha === YA && PECES.includes(p)).length, 32);
 const total = PECES.length, antes = suma(), afuera = PECES_2027.filter(p => !PECES.includes(p)).length;
-if (Date.now() < lunes("2027-01-04")) assert.equal(afuera, 135);
+if (Date.now() < lunes("2027-01-04")) assert.equal(afuera, 145);
 assert.equal(soltarPeces(0), 0);
 soltarPeces(lunes("2027-12-01"));
 assert.equal(PECES.length, total + afuera);

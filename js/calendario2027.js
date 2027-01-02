@@ -56,7 +56,7 @@ export const SEMANAS_2027 = [
     {"fecha": "2027-11-08", "tema": "Cat café"}
 ];
 
-// They start biting on `fecha` (pesca.js).
+// They start biting on `fecha` (pesca.js). Three per set, in order; the Magdalena extras come last.
 export const PECES_2027 = [
     {"id": "croissant", "nombre": "Croissant fish", "lugar": "lago", "puntos": 6, "peso": 1.5, "rareza": 3, "cm": [12, 28], "fuerza": 0.4, "estilo": "saltarin", "fecha": "2027-01-04"},
     {"id": "espiga", "nombre": "Wheat minnow", "lugar": "rio", "puntos": 2, "peso": 5, "rareza": 1, "cm": [4, 9], "fuerza": 0.15, "estilo": "nervioso", "fecha": "2027-01-04"},
@@ -213,7 +213,28 @@ export const PECES_2027 = [
     {"id": "erizo", "nombre": "Hedgehog loach", "lugar": "rio", "puntos": 3, "peso": 3, "rareza": 2, "cm": [10, 20], "fuerza": 0.3, "estilo": "nervioso", "fecha": "2027-11-01"},
     {"id": "pez_calico", "nombre": "Calico cat koi", "lugar": "lago", "puntos": 25, "peso": 0.3, "rareza": 5, "cm": [30, 56], "fuerza": 0.74, "estilo": "nervioso", "fecha": "2027-11-08"},
     {"id": "ovillo", "nombre": "Yarn ball puffer", "lugar": "rio", "puntos": 3, "peso": 3, "rareza": 2, "cm": [8, 16], "fuerza": 0.3, "estilo": "saltarin", "fecha": "2027-11-08"},
-    {"id": "galleta_pez", "nombre": "Fish cookie", "lugar": "lago", "puntos": 2, "peso": 5, "rareza": 1, "cm": [5, 10], "fuerza": 0.16, "estilo": "tranquilo", "fecha": "2027-11-08"}
+    {"id": "galleta_pez", "nombre": "Fish cookie", "lugar": "lago", "puntos": 2, "peso": 5, "rareza": 1, "cm": [5, 10], "fuerza": 0.16, "estilo": "tranquilo", "fecha": "2027-11-08"},
+    {"id": "mochila_arhuaca", "nombre": "Arhuaca-bag fish", "lugar": "rio", "puntos": 3, "peso": 3, "rareza": 2, "cm": [9, 16], "fuerza": 0.32, "estilo": "tranquilo", "fecha": "2026-12-28"},
+    {"id": "jeep_yipao", "nombre": "Yipao jeep fish", "lugar": "rio", "puntos": 12, "peso": 1.2, "rareza": 4, "cm": [28, 50], "fuerza": 0.68, "estilo": "nervioso", "fecha": "2026-12-28", "cuando": {"hora": ["dia", "atardecer"]}},
+    {"id": "hamaca_pez", "nombre": "Hammock fish", "lugar": "rio", "puntos": 3, "peso": 3, "rareza": 2, "cm": [14, 26], "fuerza": 0.28, "estilo": "tranquilo", "fecha": "2026-12-28"},
+    {"id": "manati_rio", "nombre": "Magdalena manatee", "lugar": "rio", "puntos": 25, "peso": 0.3, "rareza": 5, "cm": [180, 300], "fuerza": 0.72, "estilo": "tranquilo", "fecha": "2026-12-28", "cuando": {"hora": ["amanecer", "dia"]}},
+    {"id": "gaita", "nombre": "Gaita-flute fish", "lugar": "rio", "puntos": 6, "peso": 1.5, "rareza": 3, "cm": [20, 38], "fuerza": 0.46, "estilo": "saltarin", "fecha": "2026-12-28"},
+    {"id": "poporo", "nombre": "Golden poporo fish", "lugar": "rio", "puntos": 25, "peso": 0.3, "rareza": 5, "cm": [24, 40], "fuerza": 0.76, "estilo": "tirones", "fecha": "2026-12-28"},
+    {"id": "bocadillo", "nombre": "Bocadillo fish", "lugar": "rio", "puntos": 2, "peso": 5, "rareza": 1, "cm": [6, 12], "fuerza": 0.18, "estilo": "nervioso", "fecha": "2026-12-28"},
+    {"id": "filigrana", "nombre": "Filigree fish", "lugar": "rio", "puntos": 6, "peso": 1.5, "rareza": 3, "cm": [12, 22], "fuerza": 0.44, "estilo": "nervioso", "fecha": "2026-12-28"},
+    {"id": "guardian_piedra", "nombre": "Stone guardian", "lugar": "rio", "puntos": 12, "peso": 1.2, "rareza": 4, "cm": [30, 52], "fuerza": 0.66, "estilo": "tranquilo", "fecha": "2026-12-28"},
+    {"id": "sal_zipaquira", "nombre": "Salt-cathedral fish", "lugar": "rio", "puntos": 6, "peso": 1.5, "rareza": 3, "cm": [18, 34], "fuerza": 0.48, "estilo": "tranquilo", "fecha": "2026-12-28", "cuando": {"hora": ["atardecer", "noche"]}},
+    {"id": "ajiaco", "nombre": "Ajiaco puffer", "lugar": "rio", "puntos": 3, "peso": 3, "rareza": 2, "cm": [10, 18], "fuerza": 0.34, "estilo": "saltarin", "fecha": "2026-12-28"},
+    {"id": "cometa_pez", "nombre": "Plaza-kite fish", "lugar": "rio", "puntos": 3, "peso": 3, "rareza": 2, "cm": [14, 28], "fuerza": 0.36, "estilo": "saltarin", "fecha": "2027-08-30", "cuando": {"hora": ["dia", "atardecer"]}},
+    {"id": "oso_anteojos", "nombre": "Spectacled-bear puffer", "lugar": "rio", "puntos": 12, "peso": 1.2, "rareza": 4, "cm": [26, 46], "fuerza": 0.7, "estilo": "tirones", "fecha": "2027-09-06"},
+    {"id": "almojabana", "nombre": "Almojábana fish", "lugar": "rio", "puntos": 2, "peso": 5, "rareza": 1, "cm": [5, 10], "fuerza": 0.16, "estilo": "tranquilo", "fecha": "2027-09-06"},
+    {"id": "guadua", "nombre": "Guadua fish", "lugar": "rio", "puntos": 2, "peso": 5, "rareza": 1, "cm": [10, 20], "fuerza": 0.2, "estilo": "tranquilo", "fecha": "2027-09-13"},
+    {"id": "palenquera", "nombre": "Fruit-basket fish", "lugar": "rio", "puntos": 6, "peso": 1.5, "rareza": 3, "cm": [16, 30], "fuerza": 0.46, "estilo": "saltarin", "fecha": "2027-09-20", "cuando": {"hora": ["dia", "atardecer"]}},
+    {"id": "pico_sonoro", "nombre": "Picó sound-system fish", "lugar": "rio", "puntos": 12, "peso": 1.2, "rareza": 4, "cm": [28, 50], "fuerza": 0.72, "estilo": "nervioso", "fecha": "2027-09-27", "cuando": {"hora": ["atardecer", "noche"]}},
+    {"id": "titi_cabeciblanco", "nombre": "Cotton-top tamarin fish", "lugar": "rio", "puntos": 6, "peso": 1.5, "rareza": 3, "cm": [12, 22], "fuerza": 0.5, "estilo": "saltarin", "fecha": "2027-09-27"},
+    {"id": "nevado_cocuy", "nombre": "Snow-peak fish", "lugar": "rio", "puntos": 25, "peso": 0.3, "rareza": 5, "cm": [34, 60], "fuerza": 0.76, "estilo": "tirones", "fecha": "2027-10-04", "cuando": {"hora": ["amanecer", "dia"]}},
+    {"id": "tatacoa", "nombre": "Starry-desert fish", "lugar": "rio", "puntos": 25, "peso": 0.3, "rareza": 5, "cm": [32, 56], "fuerza": 0.78, "estilo": "tirones", "fecha": "2027-10-11", "cuando": {"hora": ["atardecer", "noche"]}},
+    {"id": "raspao", "nombre": "Raspao fish", "lugar": "rio", "puntos": 2, "peso": 5, "rareza": 1, "cm": [5, 11], "fuerza": 0.18, "estilo": "nervioso", "fecha": "2027-10-11"}
 ];
 
 export const NOTAS_PECES_2027 = {
@@ -372,7 +393,28 @@ export const NOTAS_PECES_2027 = {
     "erizo": "Rolls into a ball if you look too long.",
     "pez_calico": "Comes when you call. Only if it wants to.",
     "ovillo": "Do not pull the end.",
-    "galleta_pez": "Baked for the cats. They shared one."
+    "galleta_pez": "Baked for the cats. They shared one.",
+    "mochila_arhuaca": "Woven one thought at a time, high in the Sierra.",
+    "jeep_yipao": "Coffee, plantains, a sofa. There is always room.",
+    "hamaca_pez": "It only swims after its nap.",
+    "manati_rio": "It carries its own garden. Say hello and let it pass.",
+    "gaita": "Five holes and a feather. The whole river dances.",
+    "poporo": "Shaped by Quimbaya hands. Still shining.",
+    "bocadillo": "Guava paste in a leaf. Better with cheese.",
+    "filigrana": "Silver thread from Mompox, curl by curl.",
+    "guardian_piedra": "It has kept the valley for two thousand years. Nice teeth.",
+    "sal_zipaquira": "Cut from salt, lit from inside.",
+    "ajiaco": "Three kinds of potato and a corncob. Cream on top.",
+    "cometa_pez": "August wind in the plaza. Hold the string.",
+    "oso_anteojos": "The only bear in the Andes. It dresses up for it.",
+    "almojabana": "Warm cheese bread. Gone by breakfast.",
+    "guadua": "It grows a little while you look at it.",
+    "palenquera": "Everything balanced, and she is still dancing.",
+    "pico_sonoro": "You hear it three towns before you see it.",
+    "titi_cabeciblanco": "It lives only in Colombia. That hair is natural.",
+    "nevado_cocuy": "A piece of the Cocuy, with its own small lagoon.",
+    "tatacoa": "Red earth below, the Milky Way above.",
+    "raspao": "Shaved ice, three syrups, condensed milk. Eat fast."
 };
 
 export const CATALOGO_2027 = [

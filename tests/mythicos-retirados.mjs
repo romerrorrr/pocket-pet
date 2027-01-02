@@ -37,7 +37,7 @@ for (const [lugar, ids] of Object.entries({lago: ["qilin_lunar","fenix_tinta"], 
         }
     }
 }
-assert.deepEqual(PECES.filter(p => p.celestial).map(p => p.id), ["bai_suzhen", "hilo_rojo"]);
+assert.deepEqual(PECES.filter(p => p.celestial && !p.eterno).map(p => p.id), ["bai_suzhen", "hilo_rojo"]);
 assert.equal(PROB_MITICO, 1/300);
 for (const [lugar, mythical, celestial] of [["lago", "dragon_jade", "bai_suzhen"], ["rio", "mohan", "hilo_rojo"]]) {
     assert.equal(elegirPez({ lugar, momento: "dia", cana: "bambu" }, () => 0).id, mythical);

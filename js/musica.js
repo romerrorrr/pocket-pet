@@ -360,7 +360,179 @@ const TEMAS_CINE = {
     }
 };
 
-Object.assign(ESTACIONES_TEMAS, TEMAS_CINE);
+// Canciones chinas originales, en escalas de cinco notas: erhu, guzheng, dizi, pipa, tambores y gong.
+const CINCO = {
+    A: [ "A2", "E3", "A3", "B3", "E4", "A4" ],
+    Ay: [ "A2", "E3", "A3", "C4", "E4", "A4" ],
+    B: [ "B2", "F#3", "B3", "D4", "F#4", "B4" ],
+    C: [ "C3", "G3", "C4", "D4", "E4", "G4" ],
+    D: [ "D3", "A3", "D4", "E4", "F#4", "A4" ],
+    Dy: [ "D3", "A3", "D4", "E4", "G4", "A4" ],
+    E: [ "E3", "B3", "E4", "F#4", "B4", "E5" ],
+    Ey: [ "E3", "B3", "D4", "E4", "G4", "B4" ],
+    G: [ "G2", "D3", "G3", "B3", "D4", "G4" ],
+    Gy: [ "G2", "D3", "G3", "A3", "D4", "G4" ]
+};
+
+function vozChina(acordes, plantilla) {
+    const pasos = plantilla.split(" ").map(t => t.split("/"));
+    return acordes.map(a => pasos.map(([i, p]) => `${i === "-" ? "-" : CINCO[a][i] || i}/${p}`).join(" ")).join(" ");
+}
+
+const repetir = (texto, n) => Array(n).fill(texto).join(" ");
+
+const ERHU_ACORDES = [ "D", "D", "B", "E", "D", "B", "A", "D", "D", "B", "D", "A", "B", "D", "A", "D" ];
+
+const DRAGON_ACORDES = [ "G", "G", "G", "Dy", "G", "Ey", "G", "G", "G", "Ey", "Dy", "G", "G", "Ey", "Dy", "G" ];
+
+const CIRUELO_ACORDES = [ "C", "C", "Ay", "C", "Ay", "Ay", "Gy", "C", "Ay", "Ay", "C", "Gy", "C", "Gy", "Gy", "C" ];
+
+const OPERA_ACORDES = [ "B", "D", "A", "B", "D", "E", "B", "D", "D", "D", "E", "E", "B", "B", "A", "D" ];
+
+const JADE_ACORDES = [ "Ay", "Ay", "Dy", "Ay", "C", "C", "Dy", "Gy", "Ay", "Gy", "C", "Dy", "Ay", "Gy", "C", "Ay" ];
+
+const TEMAS_CHINA = {
+    radio_luna: {
+        bpm: 60,
+        loop: true,
+        sala: .5,
+        voces: [ {
+            onda: "erhu",
+            vol: .05,
+            notas: `A4/3 B4/1 D5/4  E5/2 D5/1 B4/1 A4/4  F#4/2 A4/2 B4/3 A4/1  E4/8\n                F#4/3 A4/1 B4/2 D5/2  E5/3 F#5/1 E5/1 D5/1 B4/2  A4/2 B4/1 A4/1 F#4/2 E4/2  D4/8\n                A5/4 F#5/2 E5/2  F#5/3 E5/1 D5/2 B4/2  D5/2 E5/1 F#5/1 A5/3 F#5/1  E5/8\n                F#5/2 E5/1 D5/1 B4/3 D5/1  A4/3 B4/1 D5/2 E5/2  B4/2 A4/1 F#4/1 E4/2 F#4/2  D4/8`
+        }, {
+            onda: "guzheng",
+            vol: .034,
+            notas: vozChina(ERHU_ACORDES, "0/1 1/1 2/1 3/1 4/1 5/1 4/1 2/1")
+        }, {
+            onda: "guzheng",
+            vol: .02,
+            notas: repetir("-/24 -/6 B5/.25 A5/.25 F#5/.25 E5/.25 D5/.25 B4/.25 A4/.25 F#4/.25", 4)
+        }, {
+            onda: "cuerdas",
+            vol: .012,
+            notas: vozChina(ERHU_ACORDES, "0/8")
+        }, {
+            onda: "cuerdas",
+            vol: .009,
+            notas: vozChina(ERHU_ACORDES, "1/8")
+        } ]
+    },
+    radio_dragon: {
+        bpm: 138,
+        loop: true,
+        sala: .25,
+        voces: [ {
+            onda: "dizi",
+            vol: .05,
+            notas: `D5/2 D5/1 E5/1 G5/2 E5/1 D5/1  B4/2 D5/1 B4/1 A4/4  G4/1 A4/1 B4/2 D5/1 E5/1 D5/2  B4/1 A4/1 G4/2 A4/4\n                D5/2 D5/1 E5/1 G5/2 A5/2  B5/2 A5/1 G5/1 E5/4  G5/1 E5/1 D5/2 B4/1 D5/1 A4/2  G4/6 -/2\n                G5/1 G5/1 A5/2 B5/1 A5/1 G5/2  E5/1 G5/1 E5/1 D5/1 E5/4  A5/1 A5/1 B5/2 D6/1 B5/1 A5/2  G5/1 A5/1 G5/1 E5/1 D5/4\n                B4/1 D5/1 E5/2 G5/1 E5/1 D5/2  E5/1 D5/1 B4/1 A4/1 B4/2 D5/2  A4/1 B4/1 D5/1 E5/1 G5/2 A5/2  G5/6 -/2`
+        }, {
+            onda: "pipa",
+            vol: .032,
+            notas: vozChina(DRAGON_ACORDES, "2/1 4/.5 4/.5 5/1 4/1 3/1 4/.5 4/.5 5/1 4/1")
+        }, {
+            onda: "tambor",
+            vol: .2,
+            notas: repetir("D2/2 D2/1 A2/1 D2/2 A2/1 A2/1  D2/2 D2/1 A2/1 D2/1 A2/.5 A2/.5 A2/1 A2/1", 8)
+        }, {
+            onda: "madera",
+            vol: .03,
+            notas: repetir("-/1 A6/1 -/1 A6/1 -/1 A6/1 D6/1 A6/1", 16)
+        }, {
+            onda: "gong",
+            vol: .02,
+            notas: repetir("G3/32", 4)
+        }, {
+            onda: "guzheng",
+            vol: .05,
+            notas: vozChina(DRAGON_ACORDES, "0/3 0/1 1/2 0/2")
+        } ]
+    },
+    radio_ciruelo: {
+        bpm: 84,
+        loop: true,
+        sala: .4,
+        voces: [ {
+            onda: "guzheng",
+            vol: .07,
+            notas: `G4/1 A4/1 C5/2 D5/2 E5/2  G5/3 E5/1 D5/4  E5/1 G5/1 A5/2 G5/1 E5/1 D5/2  C5/6 -/2\n                A4/1 C5/1 D5/2 E5/1 D5/1 C5/2  A4/2 G4/2 A4/4  C5/1 D5/1 E5/1 G5/1 E5/2 D5/2  C5/8\n                A5/3 G5/1 E5/2 G5/2  A5/2 C6/2 A5/1 G5/1 E5/2  G5/1 E5/1 D5/2 C5/1 D5/1 E5/2  D5/6 -/2\n                E5/3 G5/1 A5/2 C6/2  D6/2 C6/1 A5/1 G5/4  E5/1 G5/1 D5/2 E5/1 D5/1 C5/1 A4/1  C5/8`
+        }, {
+            onda: "guzheng",
+            vol: .03,
+            notas: vozChina(CIRUELO_ACORDES, "0/1 1/1 2/1 4/1 1/1 2/1 4/1 2/1")
+        }, {
+            onda: "dizi",
+            vol: .018,
+            notas: `-/64  E5/8 C6/4 A5/4 G5/8 D5/8  C6/8 A5/4 G5/4 E5/4 D5/4 C5/8`
+        }, {
+            onda: "campanita",
+            vol: .016,
+            notas: repetir("-/6 G6/1 E6/1  -/8  -/6 D6/1 A6/1  -/4 C6/1 E6/1 G6/2", 4)
+        } ]
+    },
+    radio_opera: {
+        bpm: 116,
+        loop: true,
+        sala: .2,
+        voces: [ {
+            onda: "pipa",
+            vol: .07,
+            notas: `B4/1 D5/1 E5/1 D5/1 B4/1 A4/1 B4/2  D5/1 E5/1 F#5/2 E5/1 D5/1 B4/2  A4/1 B4/1 D5/1 B4/1 A4/1 F#4/1 E4/2  F#4/1 A4/1 B4/6\n                E5/1 F#5/1 A5/2 F#5/1 E5/1 D5/2  E5/1 D5/1 B4/1 D5/1 E5/4  F#5/1 E5/1 D5/1 B4/1 A4/1 B4/1 D5/2  B4/1 A4/1 F#4/1 A4/1 D4/4\n                A5/1 A5/1 B5/1 A5/1 F#5/2 E5/2  F#5/1 F#5/1 A5/1 F#5/1 E5/2 D5/2  E5/1 E5/1 F#5/1 E5/1 D5/1 B4/1 A4/2  B4/1 D5/1 E5/1 F#5/1 E5/4\n                B5/2 A5/1 F#5/1 A5/2 E5/2  F#5/1 E5/1 D5/1 E5/1 B4/4  A4/1 B4/1 D5/1 E5/1 F#5/1 E5/1 D5/1 B4/1  D5/6 -/2`
+        }, {
+            onda: "erhu",
+            vol: .024,
+            notas: `B5/4 A5/2 B5/2  D6/2 B5/2 A5/4  A5/4 F#5/2 E5/2  F#5/2 B5/6  E5/2 A5/2 F#5/2 D5/2  E5/2 B5/2 E5/4  F#5/2 D5/2 A5/2 D5/2  B5/2 F#5/2 D5/4\n                A5/2 B5/2 F#5/2 E5/2  F#5/2 A5/2 E5/2 D5/2  E5/2 F#5/2 D5/2 A5/2  B5/2 E5/2 E5/4  B5/4 A5/2 E5/2  F#5/2 D5/2 B5/4  A5/2 D5/2 F#5/2 D5/2  D5/6 -/2`
+        }, {
+            onda: "pipa",
+            vol: .034,
+            notas: vozChina(OPERA_ACORDES, "0/2 2/1 2/1 1/2 2/2")
+        }, {
+            onda: "madera",
+            vol: .045,
+            notas: repetir("D6/2 A6/1 A6/1 D6/2 A6/2  D6/2 A6/1 A6/1 D6/1 D6/1 A6/.5 A6/.5 A6/1", 8)
+        }, {
+            onda: "tambor",
+            vol: .1,
+            notas: repetir("A2/4 A2/4  A2/4 A2/2 D3/1 D3/1", 8)
+        }, {
+            onda: "gong",
+            vol: .014,
+            notas: repetir("-/28 B4/2 E4/2", 4)
+        } ]
+    },
+    radio_jade: {
+        bpm: 66,
+        loop: true,
+        sala: .55,
+        voces: [ {
+            onda: "dizi",
+            vol: .045,
+            notas: `E4/4 G4/2 A4/2  C5/6 A4/2  D5/3 C5/1 A4/2 G4/2  A4/8  C5/3 D5/1 E5/4  G5/2 E5/2 D5/2 C5/2  D5/2 E5/1 D5/1 C5/2 A4/2  G4/8\n                A5/4 G5/2 E5/2  G5/3 E5/1 D5/4  E5/2 G5/1 E5/1 D5/2 C5/2  D5/8  C5/2 D5/1 C5/1 A4/4  G4/2 A4/2 C5/2 D5/2  E5/3 D5/1 C5/2 G4/2  A4/8`
+        }, {
+            onda: "guzheng",
+            vol: .036,
+            notas: vozChina(JADE_ACORDES, "0/2 2/1 4/1 5/2 4/1 2/1")
+        }, {
+            onda: "campanita",
+            vol: .014,
+            notas: vozChina(JADE_ACORDES, "-/3 5/1 -/2 4/1 5/1")
+        }, {
+            onda: "cuerdas",
+            vol: .013,
+            notas: vozChina(JADE_ACORDES, "0/8")
+        }, {
+            onda: "cuerdas",
+            vol: .009,
+            notas: vozChina(JADE_ACORDES, "1/8")
+        }, {
+            onda: "gong",
+            vol: .014,
+            notas: repetir("A3/64", 2)
+        } ]
+    }
+};
+
+Object.assign(ESTACIONES_TEMAS, TEMAS_CINE, TEMAS_CHINA);
 
 const PROPUESTA_ACORDES = [ "G", "D", "Em", "C", "G", "D", "C", "D", "Em", "C", "G", "D", "Em", "C", "D", "G" ];
 
@@ -637,7 +809,69 @@ const TEMAS_FIESTA = {
     }
 };
 
-Object.assign(TEMAS, TEMAS_DICIEMBRE, TEMAS_FIESTA);
+// Los peces eternos. 120 por minuto y dos pasos por tiempo: cada paso dura un cuarto de segundo, y la cinemática
+// (pescaEterna.js) cuenta con que la explosión sea el paso 18 y la revelación el 30, donde empieza la vuelta.
+const SUBE_TAMBOR = "D2/4 D2/4 D2/4 D2/3 D2/1.5 D2/1.5  D2/2 D2/2 D2/2 D2/1 D2/1 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5 D2/.5";
+
+function temaEterno({ intro, acordes, melodia, canta, pulsa, patron, tambor, arrastre }) {
+    const colchones = [ 3, 4, 5 ].map(i => ({
+        onda: "cuerdas",
+        vol: .02,
+        notas: `-/18 ${CINE[acordes[0]][i]}/12 ${vozCine(acordes, `${i}/8`)}`
+    }));
+    return {
+        bpm: 120,
+        loop: true,
+        loopDesde: 30,
+        sala: .5,
+        voces: [ {
+            onda: canta,
+            vol: .07,
+            notas: `-/30 ${melodia}`
+        }, {
+            onda: "cuerdas",
+            vol: .05,
+            notas: `${intro}/18 ${arrastre} ${vozCine(acordes, "0/8")}`
+        }, {
+            onda: "tambor",
+            vol: .34,
+            notas: `${SUBE_TAMBOR} ${repetir(tambor, acordes.length / 2)}`
+        }, {
+            onda: "gong",
+            vol: .05,
+            notas: `-/18 D3/12 ${repetir("D3/32", acordes.length / 4)}`
+        }, {
+            onda: pulsa,
+            vol: .045,
+            notas: `-/30 ${vozCine(acordes, patron)}`
+        }, ...colchones ]
+    };
+}
+
+const TEMAS_ETERNOS = {
+    eterno_kunpeng: temaEterno({
+        intro: "D2",
+        arrastre: "D2/3 E2/3 F2/3 A2/3",
+        acordes: [ "Bbmaj7", "C", "Dm", "F", "Bbmaj7", "C", "D", "D" ],
+        melodia: "F5/3 A5/1 D6/4  C6/2 G5/2 E5/4  F5/2 A5/2 D6/3 E6/1  C6/6 A5/2  D6/3 C6/1 A5/2 F5/2  G5/2 C6/2 E6/4  F#5/2 A5/2 D6/4  D6/6 -/2",
+        canta: "erhu",
+        pulsa: "guzheng",
+        patron: "0/1 1/1 2/1 3/1 4/1 5/1 4/1 3/1",
+        tambor: "D2/3 D2/1 A2/2 D2/2  D2/3 D2/1 A2/1 A2/1 A2/1 A2/1"
+    }),
+    eterno_sua: temaEterno({
+        intro: "A2",
+        arrastre: "A2/3 B2/3 C3/3 E3/3",
+        acordes: [ "Am", "F", "C", "G", "Am", "F", "G", "A7" ],
+        melodia: "A5/2 A5/1 C6/1 E6/3 D6/1  C6/2 A5/2 F5/4  G5/2 G5/1 C6/1 E6/3 C6/1  D6/6 B5/2  E6/2 D6/1 C6/1 A5/2 C6/2  A5/1 C6/1 F6/2 E6/2 C6/2  D6/2 B5/2 G5/2 B5/2  C#6/2 E6/2 A5/4",
+        canta: "dizi",
+        pulsa: "campanita",
+        patron: "-/1 3/1 5/1 4/1 -/1 3/1 5/1 4/1",
+        tambor: "D2/2 A2/1 A2/1 D2/1 A2/1 D2/1 A2/1  D2/2 A2/1 A2/1 D2/1 A2/.5 A2/.5 D2/1 A2/1"
+    })
+};
+
+Object.assign(TEMAS, TEMAS_DICIEMBRE, TEMAS_FIESTA, TEMAS_ETERNOS);
 
 const ondasPulso = {};
 
@@ -674,6 +908,47 @@ const INSTRUMENTOS = {
         ataque: .3,
         cola: .45,
         coro: 6
+    },
+    guzheng: {
+        armonicos: [ 1, .7, .46, .3, .2, .14, .09, .05 ],
+        ataque: .004,
+        suena: 1.7,
+        desliz: -45
+    },
+    pipa: {
+        armonicos: [ 1, .8, .62, .36, .3, .18, .12, .08 ],
+        ataque: .003,
+        suena: .5
+    },
+    erhu: {
+        armonicos: [ 1, .62, .5, .3, .24, .12, .08, .05 ],
+        ataque: .09,
+        cola: .16,
+        vibrato: 22,
+        desliz: -130
+    },
+    dizi: {
+        armonicos: [ 1, .34, .3, .1, .09, .03 ],
+        ataque: .035,
+        vibrato: 12,
+        desliz: -60
+    },
+    tambor: {
+        armonicos: [ 1, .22, .06 ],
+        ataque: .003,
+        suena: .5,
+        cae: 1900
+    },
+    madera: {
+        armonicos: [ 1, .1, .4 ],
+        ataque: .002,
+        suena: .09
+    },
+    gong: {
+        armonicos: [ 1, .2 ],
+        ataque: .02,
+        suena: 3.2,
+        parciales: [ 1, 1.48, 2.09, 2.77, 3.61 ]
     }
 };
 
@@ -703,11 +978,15 @@ function tocarInstrumento(c, destino, voz, frec, inicio, dur) {
         g.gain.linearRampToValueAtTime(1e-4, fin);
     }
     g.connect(destino);
-    for (const d of ins.coro ? [ -ins.coro, ins.coro ] : [ 0 ]) {
+    const afinaciones = ins.parciales ? ins.parciales.map(p => 1200 * Math.log2(p)) : ins.coro ? [ -ins.coro, ins.coro ] : [ 0 ];
+    for (const d of afinaciones) {
         const osc = c.createOscillator();
         osc.setPeriodicWave(ondaInstrumento(c, voz.onda));
         osc.frequency.setValueAtTime(frec, inicio);
-        osc.detune.setValueAtTime(d, inicio);
+        // La nota entra resbalando: hacia arriba en las cuerdas chinas, hacia abajo en el parche del tambor.
+        const entra = ins.cae || (dur > .2 ? ins.desliz : 0) || 0;
+        osc.detune.setValueAtTime(d + entra, inicio);
+        if (entra) osc.detune.linearRampToValueAtTime(d, inicio + (ins.cae ? .05 : .09));
         if (ins.vibrato && dur > .35) {
             const lfo = c.createOscillator();
             const hondo = c.createGain();
@@ -867,6 +1146,13 @@ const VOLUMEN = {
     radio_bosque: .55,
     radio_bici: .5,
     radio_nana: .85,
+    radio_luna: .8,
+    radio_dragon: .35,
+    radio_ciruelo: 1,
+    radio_opera: .6,
+    radio_jade: .72,
+    eterno_kunpeng: .32,
+    eterno_sua: .3,
     radio_paz: .55,
     radio_aguinaldo: .5,
     radio_porro: .5,
@@ -911,6 +1197,21 @@ const NOMBRES_ESTACIONES = [ {
 }, {
     id: "radio_nana",
     nombre: "Lantern Lullaby"
+}, {
+    id: "radio_luna",
+    nombre: "Moonlit Erhu"
+}, {
+    id: "radio_dragon",
+    nombre: "Dragon Boat Drums"
+}, {
+    id: "radio_ciruelo",
+    nombre: "Plum Courtyard"
+}, {
+    id: "radio_opera",
+    nombre: "Opera Teahouse"
+}, {
+    id: "radio_jade",
+    nombre: "Jade Mountain Mist"
 } ];
 
 export function estacionesDeTemporada(f = new Date) {

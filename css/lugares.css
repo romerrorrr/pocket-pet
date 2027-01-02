@@ -1419,3 +1419,30 @@ button.look.vacio:disabled { opacity: .45; }
 .mz-cosa b { font: 400 clamp(9px, 3.6vh, 16px)/1 var(--fuente-display); color: rgb(196, 58, 88); } .mz-cosa span { font: 400 clamp(9px, 3vh, 13px)/1.05 var(--fuente-cuerpo); text-align: center; color: rgb(60, 70, 140); }
 .mz-dibujo { padding-bottom: 2vh; } .mz-dibujo img { image-rendering: pixelated; } .mz-dibujo figcaption { margin-top: 1.4vh; font-size: clamp(7px, 1.8vh, 9px); text-align: center; }
 .mz-hilos.pocas { top: 38%; gap: 1.4vh; } .mz-hilos.pocas .mz-cosa { padding-block: 2.4vh; } .mz-hilos.pocas .mz-cosa img { width: 92px; height: 76px; } .mz-hilos.pocas .mz-cosa b { font-size: clamp(12px, 5vh, 20px); }
+
+/* Peces eternos: la cinemática y su lugar en el libro, por encima de los celestiales. */
+.pesca-eterna { position: absolute; inset: 0; z-index: 12; overflow: hidden; background: #000; cursor: pointer; --pe-luz: rgb(255, 221, 116); --pe-sombra: rgb(12, 13, 43); }
+.pesca-eterna.pe-sua { --pe-luz: rgb(255, 240, 160); --pe-sombra: rgb(60, 10, 30); }
+.pesca-eterna.saliendo { opacity: 0; transition: opacity .7s steps(7); }
+.pe-lienzo { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+.pe-verso { position: absolute; left: 0; right: 0; top: max(22px, env(safe-area-inset-top)); margin: 0; padding: 0 24px; text-align: center; font-family: var(--fuente-display); font-size: 12px; line-height: 1.8; color: #fff; text-shadow: 0 2px 0 var(--pe-sombra), 2px 0 0 var(--pe-sombra), -2px 0 0 var(--pe-sombra), 0 -2px 0 var(--pe-sombra); opacity: 0; transition: opacity .4s steps(4); pointer-events: none; }
+.pe-verso.visible { opacity: 1; }
+.pe-titulo { position: absolute; left: max(22px, env(safe-area-inset-left)); top: 50%; width: 36%; display: grid; gap: 10px; justify-items: start; transform: translate(-16px, -50%); opacity: 0; pointer-events: none; text-align: left; color: #fff; }
+.con-titulo .pe-titulo { opacity: 1; transform: translate(0, -50%); transition: opacity .5s steps(5), transform .5s steps(5); }
+.pe-titulo small { font-family: var(--fuente-display); font-size: 9px; line-height: 1; padding: 7px 9px; color: var(--pe-sombra); background: var(--pe-luz); box-shadow: 0 0 0 2px var(--pe-sombra), 0 4px 0 var(--pe-sombra); }
+.pe-titulo b { font-family: var(--fuente-display); font-weight: 400; font-size: 17px; line-height: 1.55; color: var(--pe-luz); text-wrap: balance; text-shadow: 0 2px 0 var(--pe-sombra), 2px 0 0 var(--pe-sombra), -2px 0 0 var(--pe-sombra), 0 -2px 0 var(--pe-sombra), 0 4px 0 var(--pe-sombra); }
+.pe-titulo span { font-family: var(--fuente-cuerpo); font-size: 15px; line-height: 1.3; padding: 8px 10px; background: var(--pe-sombra); }
+.pe-titulo em { font-family: var(--fuente-cuerpo); font-style: normal; font-size: 13px; padding: 3px 8px; color: var(--pe-luz); background: var(--pe-sombra); }
+.pe-titulo i { font-family: var(--fuente-cuerpo); font-style: normal; font-size: 12px; padding: 2px 8px; background: var(--pe-sombra); visibility: hidden; }
+.lista .pe-titulo i { visibility: visible; animation: latido-suave 1.4s steps(2) infinite; }
+@media (max-width: 700px) { .pe-titulo b { font-size: 13px; } .pe-titulo span { font-size: 13px; } .pe-titulo { gap: 8px; } }
+
+.libro-lista .libro-pez.celestial.eterno { box-shadow: 0 0 0 2px rgb(12, 13, 43), 0 0 0 4px rgb(255, 221, 116), 0 0 14px rgba(151, 214, 246, .95); }
+.libro-lista .libro-pez.celestial.eterno.e-sua { box-shadow: 0 0 0 2px rgb(60, 10, 30), 0 0 0 4px rgb(255, 221, 116), 0 0 14px rgba(255, 170, 60, .95); background: radial-gradient(circle at 50% 42%, rgb(255, 210, 87) 0 14%, rgb(226, 122, 23) 15% 27%, rgb(138, 36, 32) 28% 46%, rgb(60, 10, 30) 47% 70%, rgb(34, 8, 26) 71%); animation: none; }
+.libro-lista .libro-pez.celestial.eterno::after { content: "ETERNAL"; padding-top: 3px; text-align: center; font-family: var(--fuente-display); font-size: 8px; line-height: 1; letter-spacing: 1px; text-indent: 1px; color: rgb(12, 13, 43); background: var(--lp-nuevo, linear-gradient(transparent, transparent)), linear-gradient(rgb(12, 13, 43) 0 1px, rgb(255, 246, 200) 1px 3px, rgb(255, 221, 116) 3px 11px, rgb(226, 160, 50) 11px 13px, rgb(12, 13, 43) 13px) 50% 0 / 86px 14px no-repeat, var(--lp-marco); }
+.libro-lista .libro-pez.celestial.eterno .estrellas::after { content: "★★★★★★★★"; color: rgb(255, 221, 116); }
+.libro-detalle.t-eterno { --t: rgb(255, 221, 116); --t3: rgb(151, 214, 246); --ray: rgba(151, 214, 246, .34); background: radial-gradient(circle at 24% 50%, rgb(69, 121, 207), rgb(28, 36, 104) 46%, rgb(12, 13, 43)); }
+.libro-detalle.t-eterno.e-sua { --t3: rgb(255, 170, 60); --ray: rgba(255, 210, 87, .34); background: radial-gradient(circle at 24% 50%, rgb(226, 122, 23), rgb(138, 36, 32) 46%, rgb(34, 8, 26)); }
+.libro-detalle.t-eterno .ld-nombre { color: rgb(255, 232, 150); text-shadow: 0 2px 0 rgb(12, 13, 43), 0 0 14px rgba(151, 214, 246, .85); }
+.libro-detalle.t-eterno.e-sua .ld-nombre { text-shadow: 0 2px 0 rgb(60, 10, 30), 0 0 14px rgba(255, 170, 60, .85); }
+@media (max-height: 420px) { .ritmo-canciones .boton, .ritmo-canciones .boton.boton-fantasma { min-height: 30px; padding-block: 5px; } }

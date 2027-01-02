@@ -36,7 +36,7 @@ soltarPeces(tiempo("2027-01-04"));
 assert.ok(PECES.includes(fechaPez));
 assert.equal(pecesConHistorial({ [fechaPez.id]: 1 }).filter(p => p.id === fechaPez.id).length, 1);
 soltarPeces(fin);
-assert.equal(PECES_2027.filter(p => PECES.includes(p)).length, 156);
+assert.equal(PECES_2027.filter(p => PECES.includes(p)).length, 177);
 mismasSumas(pesos, sumas());
 
 const room = new NuestroCuarto;

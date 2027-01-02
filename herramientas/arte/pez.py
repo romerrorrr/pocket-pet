@@ -94,16 +94,16 @@ def _cola(tipo, x, y, m, L, H):
 def pez(
     L, H, silueta, lomo, aletas, cola=("horquilla", 0.28, 0.8), dorsal=(0.3, 0.7, 0.4, "alta"), anal=(0.62, 0.84, 0.26),
     pelvica=0.24, pecho=0.2, dibujo=None, escamas=0.0, ojo="e8c860", orla=None, orla_cola=None, bigotes=0, boca="abajo",
-    marca_aleta=None, brillos=None, eje=0.0, tam_ojo=None, detras=None, delante=None, branquia=True, raya_cola=9,
+    marca_aleta=None, brillos=None, eje=0.0, tam_ojo=None, detras=None, delante=None, branquia=True, raya_cola=9, aire=0,
 ):
     """L y H son el largo y el alto del cuerpo. lomo es la rampa vertical, del lomo a la panza.
 
     aletas = (sombra, base, luz). dorsal = (desde, hasta, alto, forma). dibujo(t, v, x, y) puede devolver un color:
-    t va de la boca a la cola y v del lomo a la panza. delante(l, F) y detras(l, F) agregan detalles propios.
+    t va de la boca a la cola y v del lomo a la panza. aire agranda el lienzo si lleva algo alto encima. delante(l, F) y detras(l, F) agregan detalles propios.
     """
     colaL, colaH = max(3, cola[1] * L), max(3, cola[2] * H / 2)
     dA, aA = dorsal[2] * H if dorsal else 0, anal[2] * H if anal else 0
-    mx, my = 12, int(max(dA, aA, pelvica * H, colaH - H / 2, 0)) + 12
+    mx, my = 12, int(max(dA, aA, pelvica * H, colaH - H / 2, 0)) + 12 + aire
     l = Lienzo(int(L + colaL * 1.1) + mx * 2, int(H) + my * 2)
     cy = my + H / 2
     arriba, abajo = (curva(q, 10) for q in SILUETAS[silueta])
