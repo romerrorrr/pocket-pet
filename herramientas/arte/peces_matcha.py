@@ -10,9 +10,10 @@ import math
 
 from formas import Lienzo, elipse, tubo
 from pez import (
-    X, _ojito, aleta, barras, cabeza, camaron, caracol, cangrejo, junta, linea, manchas, mezcla, motas, pez, rana, raya,
+    X, _ojito, aleta, barras, cabeza, camaron, caracol, cangrejo, junta, linea, manchas, mezcla, motas, rana, raya,
     recortar, ruido,
 )
+from pez import pez as _pez
 from peces_2027 import flor5, r, sobre_cuerpo
 from peces_otono import hoja, ojo
 from ropa import forma
@@ -41,6 +42,27 @@ def m(id, nombre, rareza, cm, fuerza, estilo, nota="", hora=None, lluvia=False, 
 
 def en(F, t, v):
     return int(F.px(t)), int(F.top(t) + (F.bot(t) - F.top(t)) * v)
+
+
+def pez(L, H, *a, delante=None, **k):
+    """El pez de siempre, con más volumen: brillo en el lomo, sombra en la panza y en la base de la cola."""
+    def pulir(l, F):
+        if H >= 10:
+            for i in range(int(L)):
+                t = (i + 0.5) / L
+                x, y0, y1 = int(F.px(0)) + i, int(round(F.top(t))), int(round(F.bot(t)))
+                oscuros = [y1 - 1] + ([y1 - 2] if H >= 16 and (x + y1) % 2 and 0.2 < t < 0.9 else [])
+                if t > 0.93:
+                    oscuros = range(y0, y1)
+                for y in oscuros:
+                    if l.hay(x, y):
+                        l.punto(x, y, mezcla(l.p[x, y], X, 0.2))
+                y = y0 + 2 + (H >= 18)
+                if (0.32 < t < 0.5 or 0.55 < t < 0.6) and l.hay(x, y):
+                    l.punto(x, y, mezcla(l.p[x, y], "fffff0", 0.5))
+        if delante:
+            delante(l, F)
+    return _pez(L, H, *a, delante=pulir, **k)
 
 
 def caja(l, x, y, w, h, R, esquina=1):
@@ -406,24 +428,37 @@ def _():
 
 @m("capullo_nenufar", "Water-lily bud fish", 1, (4, 8), 0.15, "tranquilo", hora="amanecer dia")
 def _():
-    def petalos(t, v, x, y):
-        q = abs(v - 0.5)
-        if t < 0.52 - q * 0.5:
-            return "fcf0f4" if t < 0.16 else "f4b8cc" if (t * 7 + q * 3) % 1 < 0.24 else "fcd4e0"
-        if t < 0.6 - q * 0.5:
-            return "4c8c44"
-    return pez(31, 12, "huso", r("94c870 7cb45c 68a050 548c44"), r("3c7c40 74b45c b4e08c"), ("horquilla", 0.28, 1.1), None, (0.66, 0.84, 0.26), 0.2, 0.15, petalos)
+    l = Lienzo(52, 34)
+    V = r("2c5c34 548c44 84bc5c bce48c")
+    colita(l, 33, 17, 13, 8, V[1:])
+    R = r("a84c74 e484a4 f8b4cc fcdce8 ffffff")
+    for g, k in ((-26, 20), (26, 20), (-12, 23), (12, 23), (0, 25)):
+        a = math.radians(180 + g)
+        x1, y1 = 32 + math.cos(a) * k, 17 + math.sin(a) * k
+        tubo(l, [(32, 17, 2.4), (32 + math.cos(a) * k * 0.55, 17 + math.sin(a) * k * 0.75, 5), (x1, y1, 0.8)], R)
+    for s in (-1, 1):
+        hoja(l, 36, 17 + s * 2, 180 + s * -28, 15, 6, V)
+    elipse(l, 35, 17, 4, 5, V)
+    ojo(l, 14, 15, 4)
+    l.rect(17, 20, 3, 1, "e484a4")
+    l = contornear(l, X)
+    return recortar(l)
 
 
 @m("locha_totora", "Cattail loach", 1, (8, 16), 0.24, "pesado")
 def _():
-    def cana(t, v, x, y):
-        if t < 0.12:
-            return "a8c468"
-        if t < 0.62:
-            return "5c3420" if ruido(x, y, 6, 1.4) > 0.62 else None
-        return "84ac4c" if v < 0.5 else "64903c"
-    return pez(43, 8, "cinta", r("a4683c 8c5430 744428 603820"), r("4c7c34 84b04c c0dc80"), ("punta", 0.34, 1.3), None, (0.7, 0.86, 0.3), 0.2, 0.1, cana)
+    l = Lienzo(74, 30)
+    V = r("3c6c2c 74a444 b8dc74")
+    for g, L in ((-20, 24), (16, 22), (-4, 28)):
+        hoja(l, 42, 15, g, L, 5, V)
+    l.linea([(2, 15), (10, 15)], "b8dc74", 2)
+    tubo(l, [(10, 15, 4.6), (18, 15, 5.6), (34, 15, 5.6), (42, 15, 4)], r("3c2018 6c3c24 94583a b87c50 dca878".replace("94583a", "945838")), lambda u, v, s, t: "4c2c1c" if ruido(s, v * 6, 6, 1.4) > 0.74 else None)
+    tubo(l, [(42, 15, 2.4), (52, 15, 2)], V, borde=False)
+    for s in (-1, 1):
+        hoja(l, 26, 15 + s * 4, s * 52, 10, 4, V)
+    ojo(l, 12, 12, 4)
+    l = contornear(l, X)
+    return recortar(l)
 
 
 @m("brote_bambu", "Bamboo-shoot fish", 1, (6, 14), 0.2, "tranquilo", "Lin'an's favorite spring dinner", estacion="primavera")
@@ -569,22 +604,49 @@ def _():
 
 @m("pez_sombra", "Dappled-shade fish", 1, (5, 11), 0.18, "tranquilo")
 def _():
-    return pez(33, 13, "carpa", r("2c5444 386450 48745c 6c947c"), r("2c5444 4c8068 94b89c"), ("suave", 0.26, 1.05), (0.34, 0.64, 0.34, "alta"), (0.62, 0.8, 0.24), 0.2, 0.15, lambda t, v, x, y: "d8e88c" if ruido(x, y, 15, 2.4) > 0.7 else None)
+    def luz(l, F):
+        # manchas de sol con forma de hojita, como las que pasan entre las ramas
+        for t, v, g in ((0.34, 0.3, -30), (0.48, 0.62, 20), (0.6, 0.26, -10), (0.74, 0.56, -40), (0.88, 0.4, 10)):
+            x, y = en(F, t, v)
+            a = math.radians(g)
+            l.linea([(x - math.cos(a) * 2, y - math.sin(a) * 2), (x + math.cos(a) * 2, y + math.sin(a) * 2)], "b4d870", 2)
+            l.punto(x, y, "f4fcb4")
+    return pez(35, 15, "carpa", r("1c4434 2c5c44 44785c 84b090"), r("1c4434 44806c 94c0a0"), ("velo", 0.3, 1.1), (0.34, 0.66, 0.36, "vela"), (0.62, 0.8, 0.26), 0.2, 0.15, None, delante=sobre_cuerpo(luz))
 
 
 @m("lluvia_verde", "Green-rain fish", 1, (3, 7), 0.14, "nervioso", "It only falls here", lluvia=True)
 def _():
-    return pez(28, 11, "hacha", r("5c94a0 84b4b0 b0d4c0 dcf0dc"), r("5c9c6c 94c88c d4f0bc"), ("punta", 0.28, 1.1), None, (0.66, 0.9, 0.24, "larga"), 0, 0.2, lambda t, v, x, y: "f0fce4" if t > 0.22 and x % 4 == 0 and (int(round(y)) + x) % 6 < 3 else None)
+    l = Lienzo(46, 32)
+    G = r("2c6c5c 54a47c 84cc94 bcecb0 f0ffe0")
+    colita(l, 33, 12, 9, 6, r("3c8c64 84cc94 dcfcc8"))
+    forma(l, [(5, 20), (7, 13), (13, 10), (22, 10), (36, 11), (26, 20), (21, 26), (14, 28), (8, 26)], G)
+    l.linea([(10, 14), (14, 12)], "ffffff", 2)
+    for x, y in ((20, 15), (24, 17), (19, 21), (15, 24)):
+        l.linea([(x, y), (x + 2, y - 2)], G[3])
+    cara(l, 9, 17, 4, "f0b098")
+    aletita(l, 18, 20, 7, 5, r("3c8c64 84cc94 dcfcc8"))
+    l = contornear(l, X)
+    for x, y in ((8, 3), (40, 24), (30, 29)):
+        l.linea([(x + 2, y), (x, y + 3)], "84cc94")
+    return recortar(l)
 
 
 @m("pluma_garceta", "Egret-feather fish", 1, (5, 10), 0.13, "tranquilo", "Light as it looks")
 def _():
-    def barbas(t, v, x, y):
-        if abs(v - 0.5) < 0.06:
-            return "b4bcc8"
-        if t > 0.24 and (x + int(abs(y) * 2)) % 5 == 0:
-            return "d0d8e0"
-    return pez(36, 10, "aguja", r("f4f8fc ffffff ffffff ecf0f4"), r("b4c0cc e4ecf0 ffffff"), ("lira", 0.36, 1.5), (0.5, 0.9, 0.4, "hilo"), (0.54, 0.9, 0.36, "hilo"), 0, 0.14, barbas, ojo="f4c44c")
+    l = Lienzo(62, 30)
+    B = r("8c9cb4 ccd8e4 f0f4fa ffffff")
+    forma(l, [(5, 17), (10, 11), (20, 7), (32, 5), (36, 8), (39, 4), (50, 4), (57, 8), (50, 13), (46, 12), (44, 17), (34, 20), (30, 17), (26, 22), (14, 22)], B)
+    for i in range(9):
+        x, y = 15 + i * 4, 16.4 - i * 0.9
+        l.linea([(x, y), (x + 4, y - 5)], B[1])
+        l.linea([(x, y), (x + 4, y + 4)], B[1])
+    l.linea([(12, 17), (30, 14), (56, 8)], "8c9cb4")
+    l.rect(4, 17, 3, 2, "f0b03c")
+    _ojito(l, 9, 14)
+    for a, b in ((16, 24), (20, 25)):
+        l.linea([(14, 21), (a, b)], B[1])
+    l = contornear(l, X)
+    return recortar(l)
 
 
 @m("pez_patito", "Duckling fish", 1, (5, 9), 0.16, "saltarin", "It followed us back to the dock", estacion="primavera")
@@ -1124,7 +1186,25 @@ def _():
 
 @m("tabla_remo", "Paddleboard fish", 2, (15, 28), 0.38, "tranquilo", "Balance first, selfie later", estacion="verano")
 def _():
-    return pez(55, 11, "aguja", r("fff8e8 f4ead0 e4d4b0"), r("2c8c9c 5cc4c4 c0f0e4"), ("punta", 0.14, 1.2), (0.72, 0.86, 0.5, "triangulo"), (0.72, 0.86, 0.4), 0, 0.12, lambda t, v, x, y: "3ca4ac" if 0.24 < t < 0.3 or 0.8 < t < 0.84 else "f0845c" if 0.32 < t < 0.35 else "84c8c0" if 0.4 < t < 0.74 and 0.16 < v < 0.62 and (x + int(round(y))) % 2 else "54acac" if 0.4 < t < 0.74 and 0.16 < v < 0.62 else None)
+    l = Lienzo(84, 38)
+    colita(l, 62, 20, 13, 9, r("1c6c84 4cb4bc c0f0e4"))
+
+    def tabla(u, v, s, t):
+        if 0.3 < u < 0.74 and abs(v) < 0.56:
+            return "4ca8ac" if (int(s) + int((v + 2) * 5)) % 4 == 0 else "6cc4c0"
+        if 0.14 < u < 0.18:
+            return "f0845c"
+        if 0.19 < u < 0.22 or 0.82 < u < 0.86:
+            return "2c8c9c"
+    tubo(l, [(5, 20, 2), (14, 20, 7), (34, 20, 9), (54, 20, 8), (66, 20, 4)], r("8c7c64 dcccac f4ead0 fffaec ffffff"), tabla)
+    l.linea([(26, 31), (56, 7)], "3c3440", 2)
+    l.linea([(26, 30), (56, 6)], "84748c")
+    elipse(l, 59, 5, 5, 3, r("a83c1c e8642c fc9448 ffc88c"), giro=-40)
+    l.rect(23, 31, 4, 3, "e8642c")
+    ojo(l, 12, 16, 5)
+    l.rect(15, 23, 3, 2, "f4a48c")
+    l = contornear(l, X)
+    return recortar(l)
 
 
 @m("sombrero_bambu", "Bamboo-hat fish", 2, (8, 14), 0.34, "tranquilo", "The boatman lent it", lluvia=True)

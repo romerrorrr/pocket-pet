@@ -10,12 +10,12 @@ import math
 import sys
 from pathlib import Path
 
-from formas import Escalado, Lienzo, elipse, tubo
+from formas import Escalado, Lienzo, curva, elipse, tubo
 from peces_2027 import flor5, r, sobre_cuerpo
-from peces_matcha import MATCHA, aletita, caja, cara, cipres, colita, contornear, en, m
+from peces_matcha import MATCHA, aletita, caja, cara, cipres, colita, contornear, en, m, pez
 from peces_otono import hoja, ojo
 from pez import (
-    X, _ojito, ajolote, aleta, barras, cabeza, destellos, junta, linea, manchas, mezcla, motas, pez, raya, recortar,
+    X, _ojito, ajolote, aleta, barras, cabeza, destellos, junta, linea, manchas, mezcla, motas, raya, recortar,
     ruido, tortuga,
 )
 from ropa import forma
@@ -40,6 +40,52 @@ def corazon_latte(l, x, y):
                     l.punto(x - i, y + j, c)
 
 
+def koi_arriba(w, h, P, R, dibujo, A, orla=None, brillos=None, copos=False):
+    """Una koi vista desde arriba, como se ven en el lago. P es la curva de la cabeza a la cola."""
+    l = Lienzo(w, h)
+    K = curva(P, 20)
+
+    def en_curva(u):
+        i = min(len(K) - 2, max(1, int(u * (len(K) - 1))))
+        d = K[i + 1][:2] - K[i - 1][:2]
+        return K[i][0], K[i][1], K[i][2], math.atan2(d[1], d[0])
+    for u, L, g in ((0.3, 14, 50), (0.62, 8, 42)):
+        x, y, k, a = en_curva(u)
+        for s in (-1, 1):
+            b = a + s * math.pi / 2
+            x0, y0 = x + math.cos(b) * k * 0.6, y + math.sin(b) * k * 0.6
+            pts = [(x0 - math.cos(a) * 2, y0 - math.sin(a) * 2)]
+            for dg, q in ((34, 0.8), (16, 1), (-4, 1), (-24, 0.8)):
+                c = a + s * math.radians(g + dg)
+                pts.append((x0 + math.cos(c) * L * q, y0 + math.sin(c) * L * q))
+            aleta(l, pts + [(x0 + math.cos(a) * 3, y0 + math.sin(a) * 3)], (x0, y0), A, 8, orla)
+    x, y, k, a = en_curva(1)
+    pts = [(x + math.cos(a - 1.57) * k, y + math.sin(a - 1.57) * k)]
+    for g, q in ((-44, 0.62), (-38, 1), (-20, 0.96), (0, 0.66), (14, 0.92), (32, 1.06), (44, 0.66)):
+        c = a + math.radians(g)
+        pts.append((x + math.cos(c) * 19 * q, y + math.sin(c) * 19 * q))
+    aleta(l, pts + [(x + math.cos(a + 1.57) * k, y + math.sin(a + 1.57) * k)], (x, y), A, 9, orla)
+    tubo(l, P, R, dibujo)
+    # la aleta del lomo, doblada hacia atrás
+    for i in range(18):
+        x, y, k, a = en_curva(0.38 + i * 0.016)
+        l.rect(int(x), int(y) - 1, 2, 3 if 3 < i < 13 else 2, A[0] if i % 3 == 0 else A[2])
+    x, y, k, a = en_curva(0.1)
+    for s in (-1, 1):
+        b = a + s * math.pi / 2
+        l.rect(int(x + math.cos(b) * k * 0.74), int(y + math.sin(b) * k * 0.74), 2, 2, "120c18")
+        c = a + math.pi - s * 0.7
+        x0, y0 = P[0][0] + math.cos(c) * P[0][2], P[0][1] + math.sin(c) * P[0][2]
+        l.linea([(x0, y0), (x0 + math.cos(c - s * 0.3) * 4, y0 + math.sin(c - s * 0.3) * 4)], R[0])
+    l = contornear(l, X)
+    if copos:
+        for x, y in ((8, 10), (w - 10, 14), (w // 2, 5), (26, h - 4), (w - 22, h - 2)):
+            l.estrella(x, y, "c4e8f8", "ffffff")
+    if brillos:
+        destellos(l, brillos)
+    return recortar(l)
+
+
 # ================================================================ Raros (3)
 @m("latte_art", "Latte-art koi", 3, (20, 45), 0.56, "tranquilo", "Poured by someone in love ♥")
 def _():
@@ -49,7 +95,10 @@ def _():
 
 @m("koi_matcha", "Matcha koi", 3, (30, 65), 0.62, "pesado")
 def _():
-    return pez(51, 17, "carpa", r("fffcf0 fcf8e8 f4f0dc e0dcc4"), r("b4c48c e4ecc8 fffcf0"), ("suave", 0.3, 1.25), (0.3, 0.64, 0.36, "alta"), (0.62, 0.8, 0.26), 0.26, 0.18, manchas((7, 9, 0.5, r("5c8c34 84b448 a8d468"))), 0.14, bigotes=2, brillos="e4f8a4")
+    def manchitas(u, v, s, t):
+        q = ruido(s, v * 7, 7, 5.4)
+        return "4c7c2c" if q > 0.68 else "84b448" if q > 0.55 else None
+    return koi_arriba(84, 58, [(12, 20, 5.4), (20, 23, 8), (33, 30, 9), (46, 32, 7.4), (57, 26, 4.8), (64, 20, 2.6)], r("7c7c54 dcd4b0 f8f0d4 fffcf0 ffffff"), manchitas, r("b4bc84 e8ecc8 fffcf0"), None, "e4f8a4")
 
 
 @m("tortuga_musgo", "Green-haired turtle", 3, (14, 26), 0.6, "pesado", "A thousand years of not hurrying")
@@ -70,17 +119,29 @@ def _():
 
 @m("triton_tianmu", "Tianmu newt", 3, (8, 15), 0.52, "nervioso", "Found at the bottom of a mountain spring", lluvia=True)
 def _():
-    l = Lienzo(66, 36)
-    R = r("2c2420 4c3c34 745c4c a48c70 d0bc98")
-    aleta(l, [(36, 16), (46, 8), (60, 12), (64, 17), (54, 22), (40, 21)], (36, 18), r("94402c e0743c fcb464"), 9)
-    for x, s in ((18, 1), (34, 1), (22, -1), (37, -1)):
-        tubo(l, [(x, 18 + s * 2, 1.9), (x + 2, 18 + s * 8, 1.6), (x - 2, 18 + s * 11, 1.5)], R, borde=False)
-    tubo(l, [(8, 17, 5), (16, 17, 4), (28, 18, 5), (40, 18, 3), (60, 16, 1)], R, lambda u, v, s, t: "fc9444" if v > 0.5 or v < -0.5 else "e8743c" if abs(v) < 0.14 and u > 0.16 else None)
-    elipse(l, 9, 17.5, 7.4, 6.4, R, dibujo=lambda a, b, t: "fc9444" if abs(b) > 0.66 else None)
-    for y in (11, 20):
-        l.rect(6, y, 4, 4, "fff4dc")
-        _ojito(l, 6, y + 1)
-    l.contorno(X)
+    l = Lienzo(84, 52)
+    R = r("2c2028 4c3840 745854 a4846c d0b48c")
+    for x, y, a, b in ((26, 24, 23, 9), (24, 32, 17, 44), (43, 27, 48, 12), (40, 33, 42, 47)):
+        m_ = ((x + a) / 2 + 3, (y + b) / 2)
+        tubo(l, [(x, y, 2.4), (*m_, 2), (a, b, 1.8)], R)
+        s = -1 if b < y else 1
+        for d in (-3, 0, 3):
+            l.linea([(a, b), (a + d, b + s * 3)], "e0743c")
+    aleta(l, [(46, 27), (56, 15), (68, 13), (76, 20), (79, 30), (72, 29), (64, 25), (56, 30), (50, 34)], (48, 30), r("94402c e0743c fcb464"), 11)
+
+    def lomo(u, v, s, t):
+        if abs(v) < 0.2 and u > 0.1:
+            return "fc9444" if int(s) % 6 < 4 else "c85c30"
+        if int(s) % 6 == 2 and 0.5 < abs(v) < 0.8:
+            return "fc9444"
+    tubo(l, [(14, 30, 6), (24, 28, 5.4), (36, 31, 6.6), (48, 30, 4.6), (60, 22, 2.8), (75, 23, 0.8)], R, lomo)
+    elipse(l, 12, 30, 9.4, 8, R)
+    for y in (22, 34):
+        elipse(l, 10, y + 2, 3.4, 3.2, r("2c2028 fff4dc ffffff"))
+        l.rect(9, y + 1, 2, 3, "120c18")
+    for x, y in ((16, 29), (18, 32), (14, 32)):
+        l.punto(x, y, "fc9444")
+    l = contornear(l, X)
     destellos(l, "fcc884")
     return recortar(l)
 
@@ -113,29 +174,34 @@ def _():
 
 @m("nutria", "River-otter pup", 3, (30, 55), 0.66, "saltarin", "It gave you a pebble. Then it left. ♥")
 def _():
-    l = Lienzo(76, 46)
-    R = r("3c241c 6c4430 94644490 c0906c e4c4a0".replace("94644490", "946444"))
-    P = r("8c6c54 d8b894 f0dcc0 fff4e4")
-    tubo(l, [(50, 26, 5), (62, 30, 3.6), (72, 24, 1.4)], R)
-    tubo(l, [(18, 20, 9), (30, 24, 10), (44, 25, 9), (54, 27, 6)], R, lambda u, v, s, t: P[2] if v < -0.56 and u < 0.9 else None)
-    for x, y in ((46, 34), (52, 32)):
-        tubo(l, [(x, y, 2.4), (x + 5, y + 5, 2.4)], R)
-    for x in (22, 28):
-        tubo(l, [(x, 31, 2.6), (x - 3, 36, 2.4)], R)
-    elipse(l, 17, 17, 12, 10.5, R)
-    elipse(l, 12, 21, 7, 5.4, P, borde=False)
-    for x in (11, 25):
-        elipse(l, x, 8, 2.8, 2.8, R)
-    l.rect(7, 17, 4, 3, "2c1c20")
-    l.rect(10, 11, 3, 4, "1b1322")
-    l.rect(10, 11, 1, 1, "ffffff")
-    l.rect(19, 12, 3, 4, "1b1322")
-    l.rect(19, 12, 1, 1, "ffffff")
-    l.linea([(9, 22), (11, 23), (13, 22)], R[0])
-    l.rect(22, 17, 3, 2, "e89080")
-    elipse(l, 17, 37, 5, 3.4, r("5c645c 8c948c b8c0b4 e4e8dc"))
-    l.contorno(X)
-    destellos(l, "ffe8b8")
+    l = Lienzo(84, 50)
+    R = r("3c241c 6c4430 946444 b88460 dcb48c")
+    P = r("8c6c54 dcc09c f4e4c8 fff8ec")
+    # flota de espaldas, con la piedrita en la panza
+    tubo(l, [(54, 30, 5), (66, 32, 4), (76, 26, 2)], R)
+    for x, y in ((53, 19), (60, 21)):
+        tubo(l, [(x - 3, 28, 3), (x, y, 2.6)], R)
+        l.rect(x - 1, y - 2, 3, 2, "e8a898")
+    tubo(l, [(24, 28, 9), (38, 30, 10.5), (54, 30, 7)], R, lambda u, v, s, t: P[3] if v > 0.5 else P[2] if v > 0.1 else None)
+    elipse(l, 19, 20, 12.4, 11, R)
+    for x in (9, 28):
+        elipse(l, x, 11, 3, 3, R)
+        l.punto(x, 11, "e89080")
+    elipse(l, 17, 24, 7.4, 5.4, P, borde=False)
+    l.rect(15, 20, 4, 3, "2c1c20")
+    l.rect(16, 20, 1, 1, "a48c8c")
+    l.linea([(13, 25), (15, 27), (17, 25), (19, 27), (21, 25)], R[0])
+    for x in (10, 21):
+        ojo(l, x, 15, 5)
+    l.rect(7, 22, 3, 2, "f0a08c")
+    l.rect(25, 22, 3, 2, "f0a08c")
+    elipse(l, 39, 18, 5.4, 4, r("5c645c 949c94 c4ccc0 f0f4ec"))
+    for a in (33, 45):
+        tubo(l, [(a + (2 if a > 40 else -3), 26, 2.6), (a, 20, 2.4)], R)
+    l = contornear(l, X)
+    A = "a4dce0"
+    for x0, x1, y in ((2, 16, 41), (20, 58, 43), (62, 78, 40), (28, 46, 46)):
+        l.linea([(x0, y), (x1, y)], A)
     return recortar(l)
 
 
@@ -159,17 +225,25 @@ def _():
 
 @m("genmaicha", "Genmaicha fish", 3, (12, 22), 0.5, "nervioso", "Somebody put popcorn in the tea")
 def _():
+    P = r("a87838 f0dcb0 fffaec ffffff")
+
+    def palomita(l, x, y, k=1.0):
+        for a, b, q in ((-2.4, 0.6, 2.6), (2.2, 0.8, 2.6), (0, -1.8, 2.8)):
+            elipse(l, x + a * k, y + b * k, q * k, q * k, P, borde=False)
+        l.punto(x, y + 1, "d8a04c")
+        l.punto(x - 1, y + 1, "b87830")
+
     def arroz(l, F):
-        for t, v in ((0.36, 0.26), (0.5, 0.56), (0.62, 0.22), (0.72, 0.62), (0.84, 0.34)):
+        for t, h, k in ((0.34, 1, 1), (0.5, 4, 1.25), (0.68, 2, 1.05)):
+            palomita(l, F.px(t), F.top(t) - h, k)
+
+    def granos(l, F):
+        for t, v in ((0.36, 0.4), (0.5, 0.66), (0.64, 0.36), (0.78, 0.56)):
             x, y = en(F, t, v)
-            l.disco(x, y, 1.7, "fffaec")
-            l.punto(x + 1, y + 1, "d8b07c")
-        for t, h in ((0.36, 2), (0.52, 4), (0.68, 2)):
-            x, y = F.px(t), F.top(t) - h
-            l.disco(x, y, 2.6, "fffaec")
-            l.disco(x + 2, y + 1, 1.6, "f0d8ac")
-            l.punto(x + 1, y + 1, "c8944c")
-    return pez(41, 17, "carpa", r("7c9c3c 94b04c b4c868 dce0a0"), r("8c6c34 c8a054 f0d898"), ("abanico", 0.28, 1.1), None, (0.6, 0.8, 0.24), 0.24, 0.17, lambda t, v, x, y: "b07c3c" if ruido(x, y, 4, 1.4) > 0.74 else None, delante=arroz, brillos="fff0c4", aire=3)
+            l.rect(x - 1, y, 4, 2, "e8b860")
+            l.rect(x, y, 2, 1, "fce8b0")
+            l.rect(x - 1, y + 2, 4, 1, "5c7c2c")
+    return pez(43, 19, "carpa", r("7c9c3c 94b04c b4c868 dce0a0"), r("8c6c34 c8a054 f0d898"), ("abanico", 0.28, 1.1), None, (0.6, 0.8, 0.24), 0.24, 0.17, lambda t, v, x, y: "64883a" if ruido(x, y, 4, 1.4) > 0.78 else None, detras=arroz, delante=sobre_cuerpo(granos), brillos="fff0c4", aire=5)
 
 
 @m("ranchu_matcha", "Matcha ranchu", 3, (9, 17), 0.5, "tranquilo", "All cheeks")
@@ -194,15 +268,30 @@ def _():
 
 @m("somormujo", "Little-grebe fish", 3, (12, 22), 0.58, "tirones", "Blink and it's underwater", hora="amanecer atardecer")
 def _():
-    def pico(l, F):
-        tubo(l, [(F.px(-0.12), F.cy + 1, 0.8), (F.px(0.04), F.cy, 2)], r("3c3028 e8dc94 fcf8c8"), recta=True)
-
-    def pollito(l, F):
-        x, y = F.px(0.66), F.top(0.66) + 1
-        elipse(l, x, y, 6, 4, r("5c4838 94785c c4a888 e8d8b8"))
-        elipse(l, x - 5, y - 4, 3.6, 3.4, r("5c4838 94785c c4a888 e8d8b8"))
-        _ojito(l, int(x - 7), int(y - 5))
-    return pez(38, 18, "globo", r("4c342c 6c4c3c 94705c d8bc9c"), r("3c2c28 7c5c4c c0a080"), ("punta", 0.16, 0.5), None, (0.6, 0.78, 0.2), 0.24, 0.2, junta(lambda t, v, x, y: "b4442c" if t < 0.32 and v > 0.34 else None, motas("a4846c", 4, 0.36, 0.1, 0.9, 2)), detras=pico, delante=pollito, ojo="f8e45c", aire=5, brillos="ffe8a8")
+    l = Lienzo(74, 48)
+    B = r("3c2824 5c4034 846450 b49474 e4cca4")
+    K = r("5c4838 94785c c4a888 ecdcbc fffaec")
+    colita(l, 51, 29, 14, 9, r("3c2c28 7c5c4c c0a080"))
+    tubo(l, [(22, 29, 6), (34, 30, 10), (46, 29, 7), (54, 28, 3)], B, lambda u, v, s, t: B[4] if v < -0.6 else B[1] if int(s + v * 3) % 6 == 0 and u > 0.25 else None)
+    tubo(l, [(18, 15, 6), (20, 23, 5.4), (26, 30, 6)], r("2c1c1c 9c3424 c4502c e07c44"))
+    elipse(l, 17, 13, 8, 7, r("1c1418 342428 54383c 7c5c58"))
+    elipse(l, 16, 18, 6, 4, r("9c3424 b4442c d86438 f09458"), borde=False)
+    tubo(l, [(3, 16, 0.9), (11, 15, 2)], r("2c2420 5c5044 f0ec9c fffcc8"), recta=True)
+    l.rect(9, 16, 3, 2, "f8f49c")
+    ojo(l, 13, 10, 4)
+    # el pollito a cuestas
+    elipse(l, 40, 18, 7, 5, K)
+    elipse(l, 33, 13, 5, 5, K)
+    for a in (-1, 3):
+        l.linea([(32 + a, 8), (34 + a, 10)], K[1])
+    for x in (38, 42):
+        l.linea([(x, 15), (x + 3, 19)], K[1])
+    l.rect(27, 14, 2, 2, "f0a04c")
+    _ojito(l, 31, 12)
+    aletita(l, 34, 31, 11, 7, r("3c2824 846450 c4a47c"))
+    l = contornear(l, X)
+    destellos(l, "ffe8a8")
+    return recortar(l)
 
 
 @m("pez_canoa", "Little-canoe fish", 3, (22, 40), 0.6, "pesado", "Two seats. One paddle. Us ♥")
@@ -299,9 +388,33 @@ def _():
 
 @m("ajolote_matcha", "Matcha axolotl", 3, (14, 26), 0.52, "tranquilo", "It smiled first")
 def _():
-    l = ajolote(50, r("5c8c34 94bc54 bcdc80 dcf0b0 f4fcdc"), r("7c5430 b88448 e4b878 fce4b8"))
+    l = Lienzo(84, 54)
+    R = r("4c7c30 8cb850 b4d87c d8f0ac f4fcdc")
+    G = r("7c4430 c07848 ecac74 fcdcac")
+    aleta(l, [(38, 24), (52, 15), (66, 14), (78, 24), (70, 31), (56, 35), (42, 35)], (40, 28), r("7cac48 b4d87c e4f8bc"), 9)
+    for x, s in ((36, 1), (49, 1)):
+        tubo(l, [(x, 33, 2.8), (x + 2, 41, 2.2)], R)
+        for d in (-2, 0, 2):
+            l.punto(x + 2 + d, 44, R[1])
+    tubo(l, [(24, 28, 9), (38, 30, 8.4), (54, 28, 5), (74, 23, 1.4)], R, lambda u, v, s, t: "a8cc68" if int(s) % 7 == 3 and v > 0.2 else None)
+    # branquias de plumita, tres por lado
+    for s, x0 in ((-1, 10), (1, 31)):
+        for i, (dx, dy) in enumerate(((3, -15), (9, -9), (10, 0))):
+            x1, y1 = x0 + s * dx * (0.8 if s < 0 else 1), 22 + dy
+            tubo(l, [(x0, 22 + i * 2, 1.8), ((x0 + x1) / 2, (22 + y1) / 2, 1.9), (x1, y1, 1)], G, borde=False)
+            for k in (0.45, 0.7, 0.95):
+                x, y = x0 + (x1 - x0) * k, 22 + (y1 - 22) * k
+                l.linea([(x - 2, y + 2 * s), (x + 2, y - 2 * s)], G[2])
+                l.linea([(x - 2, y - 2), (x, y)], G[1])
+    elipse(l, 20, 26, 14, 11, R)
+    for x in (10, 27):
+        ojo(l, x, 21, 5)
+        l.rect(x - 1, 28, 4, 2, "f4a490")
+    l.linea([(16, 28), (18, 30), (22, 30), (24, 28)], R[0])
+    aletita(l, 22, 36, 7, 7, R[1:4])
+    l = contornear(l, X)
     destellos(l, "e4fcac")
-    return l
+    return recortar(l)
 
 
 @m("disco_anillos", "Tree-ring discus", 3, (14, 26), 0.54, "tranquilo", "Count them: older than the dam")
@@ -342,15 +455,37 @@ def _():
 
 @m("cola_golondrina", "Swallowtail fish", 3, (10, 18), 0.54, "nervioso", hora="dia")
 def _():
-    N, A, T = "2c2430", "f8dc6c", "3ca4c0"
+    l = Lienzo(76, 66)
+    N = "2c2430"
+    A = r("d8a83c f8dc6c fff4b0")
 
-    def alas(d, a, x, y):
-        if d > 0.84:
-            return T if (x + y) % 5 < 2 else N
-        if d > 0.72:
+    def ala(d, a, x, y):
+        if d > 0.94:
             return N
-        return N if math.floor(a * 7) % 2 and d < 0.66 and (x + y) % 2 == 0 else None
-    return pez(35, 14, "huso", r("3c3444 e8c454 fce88c fff4c0"), r("d8a83c f8dc6c fff4b0"), ("espada", 0.66, 2.1), (0.26, 0.74, 1.05, "punta"), (0.5, 0.84, 0.66, "velo"), 0.4, 0.18, linea("2c2430", 0.44, 0.54, 0.24), marca_aleta=alas, brillos="a4ecf4")
+        if d > 0.76:
+            return "f8dc6c" if math.floor(a * 9) % 2 and 0.82 < d < 0.9 else N
+        return N if (a * 4.5) % 1 < 0.2 or 0.5 < d < 0.56 else None
+
+    def baja(d, a, x, y):
+        if d > 0.92:
+            return N
+        if d > 0.66:
+            return "4ca8d4" if math.floor(a * 7) % 2 and 0.74 < d < 0.86 else N
+        return N if (a * 4.5) % 1 < 0.2 else None
+    tubo(l, [(48, 50, 2.4), (54, 57, 1.8), (57, 62, 2.4)], (N, N, N, "4c4458"), borde=False)
+    aleta(l, [(28, 30), (26, 14), (33, 4), (48, 2), (60, 8), (58, 18), (50, 26), (40, 32)], (28, 34), A, 9, None, ala)
+    aleta(l, [(27, 35), (42, 36), (53, 41), (55, 48), (50, 54), (41, 56), (32, 51)], (28, 33), A, 9, None, baja)
+    elipse(l, 44, 50, 2.8, 2.6, r("a42c2c e85c4c fcac8c"))
+    colita(l, 47, 34, 14, 8, A, (N, 0.84))
+    tubo(l, [(10, 34, 4), (20, 34, 6.6), (34, 34, 5), (50, 34, 1.8)], r("2c2430 e0b44c f8dc6c fff0a4 fffce0"), lambda u, v, s, t: N if abs(v - 0.1) < 0.14 and u > 0.24 or v > 0.72 else None)
+    for a, b in ((2, 22), (10, 19)):
+        l.linea([(13, 28), (a + 3, b + 3)], N)
+        l.disco(a + 3, b + 2, 1.2, N)
+    ojo(l, 9, 31, 4)
+    l.rect(13, 37, 3, 1, "f09c7c")
+    l = contornear(l, X)
+    destellos(l, "a4ecf4")
+    return recortar(l)
 
 
 @m("parfait", "Matcha-parfait fish", 3, (12, 22), 0.52, "saltarin", "We ordered one and two spoons ♥")
@@ -401,19 +536,51 @@ def _():
 
 @m("campana_jingshan", "Temple-bell fish", 3, (16, 30), 0.58, "pesado", "From Jingshan, where the tea ceremony began", hora="amanecer atardecer")
 def _():
-    def bronce(t, v, x, y):
-        y = int(round(y))
-        if t > 0.9 or 0.3 < t < 0.33 or 0.66 < t < 0.69:
-            return "d8c070"
-        if 0.33 < t < 0.66 and abs(v - 0.5) < 0.3 and x % 4 < 2 and y % 4 < 2:
-            return "dcd48c"
-        return "7cb098" if ruido(x, y, 21, 2.6) > 0.66 else None
-    return pez(40, 23, "torpedo", r("8c9c5c 6c8450 506c48 3c5040"), r("3c5040 7c9458 d8c070"), ("abanico", 0.28, 1), (0.34, 0.66, 0.22, "cresta"), (0.6, 0.78, 0.18), 0.16, 0.15, bronce, ojo="fce890", brillos="ecdc90")
+    l = Lienzo(68, 62)
+    B = r("243c34 4c6c54 789874 b0c48c e4ecb4")
+    colita(l, 35, 33, 20, 12, r("3c5c4c 7c9c64 dccc80"), ("e0c464", 0.86))
+    tubo(l, [(17, 13, 2), (19, 5, 2), (27, 5, 2), (29, 13, 2)], r("5c441c b08830 e4c05c fcec9c"))
+    forma(l, [(8, 50), (11, 42), (11, 24), (14, 15), (20, 11), (27, 11), (33, 15), (36, 24), (36, 42), (39, 50)], B)
+    for y, c in ((19, "d8b850"), (34, "d8b850"), (44, "d8b850")):
+        for x in range(8, 40):
+            if l.hay(x, y) and l.hay(x - 1, y) and l.hay(x + 1, y):
+                l.rect(x, y, 1, 2, c if (x + y) % 3 else "fcec9c")
+    for x in (27, 31):
+        for y in (23, 27, 30):
+            l.rect(x, y, 2, 2, "d8b850")
+            l.punto(x, y, "fcec9c")
+    for x, y in ((14, 39), (26, 39), (33, 40), (20, 41), (30, 16)):
+        l.rect(x, y, 2, 1, "84ccac")
+    elipse(l, 23.5, 50, 16, 3, r("243c34 1c2c2c 2c4438"))
+    tubo(l, [(23, 50, 2.4), (23, 55, 3)], r("5c441c b08830 fcdc7c"))
+    cara(l, 15, 23, 5, "e8a07c")
+    aletita(l, 26, 36, 10, 8, r("3c5c4c 7c9c64 dccc80"))
+    l = contornear(l, X)
+    for x, y in ((3, 30), (2, 36), (4, 42)):
+        l.linea([(x, y), (x, y + 3)], "ecdc90")
+    destellos(l, "ecdc90")
+    return recortar(l)
 
 
 @m("cipres_cobre", "Copper arowana", 3, (40, 75), 0.66, "saltarin", estacion="otono")
 def _():
-    return pez(60, 15, "arawana", r("8c4428 b4603c dc8c50 f4c48c"), r("943820 d8642c fcac5c"), ("redonda", 0.18, 1), (0.6, 0.96, 0.4, "vela"), (0.54, 0.96, 0.4, "larga"), 0.3, 0.2, lambda t, v, x, y: "6c3020" if t > 0.2 and (x + (int(round(y)) // 4 % 2) * 3) % 6 == 0 and int(round(y)) % 4 < 3 else "fcd894" if t > 0.2 and (x + (int(round(y)) // 4 % 2) * 3) % 6 == 2 and int(round(y)) % 4 == 1 else None, boca="arriba", bigotes=1, brillos="fccc84")
+    def ramas(l, F):
+        # aletas de hojitas de ciprés ya rojizas
+        C = r("943820 d8642c fcb464")
+        for s, t0, t1 in ((-1, 0.52, 0.98), (1, 0.5, 0.96)):
+            for i in range(9):
+                t = t0 + (t1 - t0) * i / 8
+                y = F.top(t) + 2 if s < 0 else F.bot(t) - 2
+                hoja(l, F.px(t), y, s * (64 - i * 5), 11 + 3 * math.sin(i / 8 * math.pi), 3.4, C)
+        for g in (-44, -22, 0, 22, 44):
+            hoja(l, F.px(0.98), F.cy, g, 17 - abs(g) * 0.05, 4.4, C)
+
+    def placas(t, v, x, y):
+        y = int(round(y))
+        a = (x + (y // 4 % 2) * 3) % 6
+        if t > 0.2:
+            return "6c3020" if a == 0 and y % 4 < 3 else "fcd894" if a == 2 and y % 4 == 1 else None
+    return pez(58, 15, "arawana", r("8c4428 b4603c dc8c50 f4c48c"), r("943820 d8642c fcac5c"), ("punta", 0.05, 0.3), None, None, 0.3, 0.2, placas, detras=ramas, boca="arriba", bigotes=1, aire=6, brillos="fccc84")
 
 
 @m("campos_te", "Tea-terrace fish", 3, (18, 34), 0.54, "tranquilo", "Row after row after row", hora="amanecer dia")
@@ -497,12 +664,16 @@ def _():
 @m("ciervo_sika", "Sika-deer fish", 3, (28, 50), 0.6, "saltarin", "From the high meadows of Lin'an")
 def _():
     def astas(l, F):
-        for dx, c in ((4, "7c5030"), (0, "a8744c")):
-            x, y = F.px(0.17) + dx, F.top(0.17) + 2
-            l.linea([(x, y), (x + 1, y - 7), (x + 6, y - 14)], c, 2)
-            l.linea([(x + 1, y - 6), (x - 4, y - 11)], c, 2)
-            l.linea([(x + 3, y - 10), (x + 9, y - 10)], c, 1)
-    return pez(47, 17, "carpa", r("94542c b8703c dc9c5c fce4bc fff8e8"), r("7c4424 c07c44 f4c88c"), ("suave", 0.26, 1.1), (0.36, 0.64, 0.26, "baja"), (0.62, 0.8, 0.22), 0.24, 0.18, motas("fff8e4", 5, 0.28, 0.08, 0.62, 3), detras=astas, tam_ojo=2, aire=10, brillos="fce4ac")
+        for dx, R in ((7, r("4c2c20 7c5030 a8744c")), (0, r("5c3424 a8744c e4bc84"))):
+            x, y = F.px(0.18) + dx, F.top(0.18) + 2
+            tubo(l, [(x, y, 1.6), (x + 2, y - 8, 1.5), (x + 9, y - 14, 1.4), (x + 10, y - 21, 0.9)], R, borde=False)
+            tubo(l, [(x + 1, y - 5, 1.2), (x - 5, y - 9, 1.1), (x - 6, y - 14, 0.8)], R, borde=False)
+            tubo(l, [(x + 6, y - 12, 1.2), (x + 3, y - 17, 1.1), (x + 3, y - 21, 0.8)], R, borde=False)
+
+    def oreja(l, F):
+        hoja(l, F.px(0.22), F.top(0.22) + 3, -20, 9, 5, r("7c4424 c88450 f4c49c"))
+        l.rect(int(F.px(0)), int(F.cy), 2, 2, "3c2020")
+    return pez(47, 18, "carpa", r("94542c b8703c dc9c5c fce4bc fff8e8"), r("7c4424 c07c44 f4c88c"), ("suave", 0.28, 1.15), (0.44, 0.7, 0.24, "baja"), (0.62, 0.8, 0.22), 0.24, 0.18, motas("fff8e4", 5, 0.28, 0.08, 0.62, 3), detras=astas, delante=oreja, tam_ojo=3, aire=14, brillos="fce4ac")
 
 
 # ================================================================ Súper raros (4)
@@ -603,14 +774,19 @@ def _():
 
 @m("dragoneta", "Duckweed dragonet", 4, (9, 17), 0.62, "nervioso", "Small dragon. Big opinions.")
 def _():
-    def ojos(t, v, x, y):
-        q = math.sin(t * 17) + math.cos(v * 9 + t * 3)
-        return "f8d44c" if q > 1.25 else "1c6c7c" if -0.3 < q < 0.1 else "54ccb0" if q < -1.1 else None
+    def dibujo(t, v, x, y):
+        q = ruido(x, y, 21, 5.5)
+        if t < 0.22:
+            return "f8d44c" if v > 0.6 else None
+        return "f8d44c" if 0.5 < q < 0.56 else "1c7c84" if q >= 0.56 else None
 
     def cuernos(l, F):
         for dx in (0, 5):
-            tubo(l, [(F.px(0.15) + dx, F.top(0.16) + 2, 1.6), (F.px(0.2) + dx, F.top(0.16) - 6, 0.8)], ORO[1:])
-    return pez(45, 16, "cory", r("2c8c54 4cac5c 7ccc64 dcf0a4"), r("145c5c 3cb48c f8d85c"), ("abanico", 0.44, 1.7), (0.3, 0.78, 1.1, "hilo"), (0.54, 0.86, 0.5, "hilo"), 0.6, 0.26, ojos, orla=("f8743c", 0.86), detras=cuernos, ojo="f8743c", brillos="c4fc9c")
+            tubo(l, [(F.px(0.15) + dx, F.top(0.16) + 2, 1.8), (F.px(0.2) + dx, F.top(0.16) - 4, 1.4), (F.px(0.3) + dx, F.top(0.16) - 8, 0.8)], ORO[1:])
+
+    def vela(d, a, x, y):
+        return "145c5c" if 0.56 < d < 0.64 else "f8d85c" if 0.64 <= d < 0.84 else None
+    return pez(47, 17, "cory", r("1c8464 34ac74 6ccc74 dcf0a4"), r("145c5c 34a484 7cdc9c"), ("abanico", 0.44, 1.7), (0.3, 0.8, 1.15, "hilo"), (0.54, 0.86, 0.5, "hilo"), 0.6, 0.26, dibujo, orla=("f8743c", 0.84), marca_aleta=vela, detras=cuernos, ojo="f8743c", tam_ojo=3, brillos="c4fc9c")
 
 
 @m("oranda_camelia", "Camellia oranda", 4, (14, 26), 0.6, "tranquilo", "Tea is a camellia. Surprise!", estacion="invierno")
@@ -705,18 +881,34 @@ def _():
 
 @m("piedra_sangre", "Bloodstone fish", 4, (18, 34), 0.66, "pesado", "Carved like a seal from Changhua stone")
 def _():
-    def vetas(t, v, x, y):
-        q = ruido(x, y, 12, 6.5)
-        if q > 0.56:
-            return "c41c30" if q > 0.64 else "e44c50"
-        return "7c6c74" if q < 0.18 else None
+    l = Lienzo(74, 66)
+    P = r("7c5c5c c8a89c ecd8c8 fcf0e4 ffffff")
+    S = r("5c1020 a01830 cc2c3c ec6460")
+    colita(l, 44, 44, 20, 12, r("7c1c2c c83c44 f8a49c"), ("fce0c8", 0.86))
 
-    def sello(l, F):
-        x, y = en(F, 0.72, 0.52)
-        l.rect(x - 4, y - 5, 10, 10, "a8142c")
-        for a, b, w, h in ((-2, -3, 6, 1), (0, -3, 1, 7), (3, -3, 1, 7), (-2, 0, 6, 1), (-2, 3, 6, 1)):
-            l.rect(x + a, y + b, w, h, "fce8dc")
-    return pez(48, 22, "carpa", r("fcf0e4 f4e4d4 e4ccbc ccb0a8"), r("7c1c2c c83c44 f8a49c"), ("abanico", 0.32, 1.2), (0.3, 0.7, 0.34, "cresta"), (0.6, 0.82, 0.26), 0.22, 0.17, vetas, ojo="fce0a0", delante=sobre_cuerpo(sello), brillos="fcb8a8")
+    def veta(x, y, c):
+        q = ruido(x, y * 1.2, 12, 8)
+        return S[2] if q > 0.62 else S[3] if q > 0.57 else S[1] if q < 0.16 else c
+    # el bloque del sello, con la base entintada
+    for y in range(28, 60):
+        for x in range(8, 46):
+            if min(x - 8, 45 - x) + min(y - 28, 59 - y) < 2:
+                continue
+            c = P[4] if y < 30 or x < 10 else P[1] if x > 41 or y > 53 else P[2] if x > 34 else P[3]
+            l.punto(x, y, "c41c30" if y > 55 else veta(x, y, c))
+    # el pez tallado encima
+    aleta(l, [(28, 14), (30, 5), (37, 6), (43, 13), (38, 18)], (30, 18), r("7c1c2c c83c44 f8a49c"), 7)
+    aleta(l, [(41, 21), (50, 10), (53, 16), (51, 22), (54, 29), (46, 28)], (41, 22), r("7c1c2c c83c44 f8a49c"), 7)
+    tubo(l, [(13, 21, 5), (24, 20, 9), (36, 21, 7), (43, 22, 3)], P, lambda u, v, s, t: S[2] if ruido(s, v * 8, 4, 6) > 0.6 else P[1] if int(s + abs(v) * 3) % 5 == 0 and u > 0.4 else None)
+    ojo(l, 14, 17, 4)
+    for y, fila in enumerate(("1111111", "1001001", "1111111", "1001001", "1111111", "0001000", "0001000")):
+        for x, c in enumerate(fila):
+            if c == "1":
+                l.rect(27 + x * 2, 35 + y * 2, 2, 2, "a01830")
+    cara(l, 13, 36, 5, "f09c8c")
+    l = contornear(l, X)
+    destellos(l, "fcb8a8")
+    return recortar(l)
 
 
 @m("celadon_secreto", "Secret-celadon fish", 4, (20, 38), 0.62, "tranquilo", "A green only the kings of Wuyue could own")
@@ -770,17 +962,12 @@ def _():
 
 @m("koi_nevado", "First-snow koi", 4, (35, 75), 0.68, "pesado", "Green below, white above, and nobody else around", estacion="invierno")
 def _():
-    def nieve(t, v, x, y):
-        if v < 0.34 + 0.14 * ruido(x, 2, 5, 5):
-            return "ffffff"
-        return "ffffff" if ruido(x, y, 31, 1.3) > 0.84 else None
-
-    def copos(l, F):
-        for t, v in ((0.44, 0.62), (0.68, 0.58)):
-            x, y = en(F, t, v)
-            for a, b in ((1, 1), (1, -1), (-1, 1), (-1, -1), (2, 0), (-2, 0), (0, 2), (0, -2)):
-                l.punto(x + a, y + b, "e8fcff")
-    return pez(55, 19, "carpa", r("f4fcff b4d4c0 7cac6c 64985c a4c894"), r("8cb4c8 cce4f0 ffffff"), ("velo", 0.42, 1.5), (0.28, 0.68, 0.42, "vela"), (0.58, 0.82, 0.32, "velo"), 0.3, 0.19, nieve, orla=("ffffff", 0.8), bigotes=2, delante=copos, brillos="e4fcff")
+    def nieve(u, v, s, t):
+        if u < 0.13:
+            return None
+        q = ruido(s, v * 7, 31, 5)
+        return "4c8454" if q > 0.66 else "7cb47c" if q > 0.56 else "a4ccac" if q > 0.52 else None
+    return koi_arriba(92, 64, [(13, 40, 6), (22, 36, 9), (36, 29, 10.4), (50, 28, 8.6), (62, 34, 5.6), (71, 38, 3)], r("6c8ca4 c8dce8 ecf6fc ffffff ffffff"), nieve, r("94bcd0 d4e8f4 ffffff"), ("7cc0dc", 0.9), copos=True)
 
 
 @m("leopardo_nublado", "Clouded-leopard fish", 4, (35, 65), 0.74, "tirones", "The shyest cat on Mount Tianmu", hora="atardecer noche")
@@ -820,60 +1007,106 @@ def _():
 # ================================================================ Legendarios (5)
 @m("rey_wuyue", "King of Wuyue", 5, (60, 110), 0.88, "pesado", "He tamed the tide with three thousand arrows")
 def _():
-    def cota(t, v, x, y):
-        y = int(round(y))
-        if t < 0.22:
+    l = Lienzo(100, 84)
+    M = r("14485c 2478a0 4cacc4 a4e4e4 f4fffc")
+    # la ola que domó: queda detrás de él
+    forma(l, [(6, 74), (20, 66), (40, 70), (58, 72), (74, 62), (80, 50), (76, 44), (70, 47), (73, 38), (82, 35), (90, 43), (92, 58), (88, 72), (76, 78), (12, 78)], M[:4])
+    for x, y, k in ((72, 46, 3), (77, 38, 3.4), (84, 36, 3), (68, 50, 2), (90, 43, 2.4)):
+        l.disco(x, y, k, M[4])
+    for d in (0, 5, 10):
+        l.linea([(86 - d, 46 + d), (86 - d, 58 + d * 0.6), (76 - d, 69 + d * 0.3)], M[3])
+    # la cola, arriba, como la de los peces dragón de los tejados
+    C = r("94201c d84838 fcb454")
+    aleta(l, [(54, 27), (41, 23), (34, 12), (42, 13), (43, 3), (52, 11), (59, 1), (63, 11), (74, 5), (72, 15), (80, 18), (68, 25), (62, 29)], (58, 28), C, 9, ("ffdc6e", 0.84))
+    aleta(l, [(62, 30), (72, 28), (70, 34), (80, 38), (72, 42), (78, 50), (68, 51), (68, 60), (56, 60)], (54, 44), C, 9, ("ffdc6e", 0.86))
+
+    def cota(u, v, s, t):
+        if v < -0.56 and u > 0.16:
+            return "fff4c0" if int(s) % 4 else "e0a834"
+        if u < 0.2:
             return None
-        a, b = (x + (y // 3 % 2) * 2) % 4, y % 3
-        if 0.44 < t < 0.5 or 0.74 < t < 0.78:
-            return "b82c34" if b else "7c1c2c"
-        return "94601c" if a == 0 or b == 2 else "fff0a8" if a == 2 and b == 0 and v < 0.5 else None
-
-    def corona(l, F):
-        x, y = F.px(0.16), F.top(0.16)
-        forma(l, [(x - 7, y + 3), (x - 9, y - 7), (x - 4, y - 3), (x, y - 12), (x + 4, y - 3), (x + 10, y - 7), (x + 8, y + 3)], ORO)
-        l.rect(int(x) - 7, int(y) + 1, 15, 2, "b82c34")
-        l.disco(x, y - 4, 1.4, "3cc498")
-        for a, b in ((-9, -8), (0, -13), (10, -8)):
-            l.disco(x + a, y + b, 1.2, "fff8d8")
-
-    def capa(l, F):
-        cintas(l, F, ("c83440", "c83440"), 0.34, 1.05, 1.42, 2.4)
-    return pez(54, 23, "carpa", r("c88c28 e0a834 f4c84c fce080 fff4c0"), r("94201c d84838 fcb454"), ("velo", 0.44, 1.6), (0.3, 0.76, 0.5, "cresta"), (0.58, 0.84, 0.36, "velo"), 0.36, 0.2, cota, orla=("ffdc6e", 0.84), detras=capa, delante=corona, bigotes=2, ojo="fff4b0", tam_ojo=3, aire=6, brillos="ffec9c")
+        if 0.5 < u < 0.545 or 0.24 < u < 0.28:
+            return "b82c34"
+        a, b = (s + int((v + 1) * 4) % 2 * 2.5) % 5, (v + 1) * 4 % 1
+        return "94601c" if a < 1.2 or b < 0.2 else "fff0a8" if a > 3.6 and v > 0 else None
+    tubo(l, [(17, 53, 10), (30, 57, 13), (46, 56, 13), (59, 45, 10.5), (62, 33, 7), (58, 24, 4)], r("7c4c14 c88c28 e8b03c f8d468 fff0a8"), cota)
+    # cara
+    elipse(l, 9, 57, 5.4, 4.4, r("7c4c14 e8b03c f8d468 fff0a8"))
+    l.linea([(5, 60), (11, 62), (17, 60)], "7c1c2c", 2)
+    l.rect(7, 55, 2, 2, "7c4c14")
+    for pts in (((8, 60, 1.3), (1 + 2, 66, 1.2), (6, 73, 0.7)), ((15, 62, 1.3), (14, 69, 1.2), (19, 75, 0.7))):
+        tubo(l, pts, r("94201c e85c44 fcb454"), borde=False)
+    l.linea([(12, 47), (19, 45)], "94201c", 2)
+    ojo(l, 14, 49, 5)
+    l.linea([(25, 47), (27, 53), (25, 62)], "94601c", 2)
+    aleta(l, [(31, 59), (45, 60), (50, 67), (42, 66), (43, 73), (34, 69)], (30, 58), C, 7, ("ffdc6e", 0.82))
+    forma(l, [(9, 45), (6, 32), (13, 38), (18, 28), (23, 38), (31, 33), (28, 46)], ORO)
+    l.rect(9, 43, 19, 3, "b82c34")
+    for x in (13, 18, 23):
+        l.rect(x, 44, 2, 1, "ffdc6e")
+    l.disco(18, 38, 1.8, "3cc498")
+    for x, y in ((6, 32), (18, 27), (31, 33)):
+        l.disco(x, y, 1.4, "fff8d8")
+    l = contornear(l, X)
+    destellos(l, "ffec9c")
+    return recortar(l)
 
 
 @m("flores_camino", "Flowers-on-the-path fish", 5, (45, 85), 0.82, "tranquilo", "“The flowers are open along the path. Take your time coming home.” ♥", estacion="primavera")
 def _():
     C = (("f484a8", "fff0a0"), ("ffffff", "fcc84c"), ("fcb45c", "fff4c0"), ("c49cec", "fff0a0"), ("fc8c7c", "fff4b0"))
+    l = Lienzo(100, 74)
+    P = [(13, 25, 7), (25, 21, 8.4), (37, 30, 8.6), (44, 46, 8.4), (58, 55, 8), (72, 46, 7), (75, 31, 5.4), (84, 21, 3)]
+    K = curva(P, 20)
+    A = r("e87c9c f8b4c4 fff0f0")
+    # la aleta del lomo lo acompaña en toda la curva, como los pétalos a la orilla
+    n = len(K)
+    for s, alto, a, b in ((1, 7.4, 0.17, 0.95), (-1, 5, 0.3, 0.95)):
+        ori, fin = [], []
+        for i in range(int(a * n), int(b * n), 5):
+            d = K[min(i + 1, n - 1)][:2] - K[i - 1][:2]
+            d = d / math.hypot(*d)
+            k = K[i][2] * 0.7
+            h = K[i][2] + alto * (0.6 if i // 5 % 2 else 1)
+            ori.append((K[i][0] + d[1] * s * k, K[i][1] - d[0] * s * k))
+            fin.append((K[i][0] + d[1] * s * h, K[i][1] - d[0] * s * h))
+        for i in range(len(ori) - 1):
+            aleta(l, [ori[i], fin[i], fin[i + 1], ori[i + 1]], ((ori[i][0] + ori[i + 1][0]) / 2, (ori[i][1] + ori[i + 1][1]) / 2), A, 5)
+    aleta(l, [(82, 24), (80, 12), (87, 3), (89, 11), (97, 8), (94, 17), (98, 25), (89, 27)], (82, 23), A, 9, ("fce48c", 0.86))
 
-    def senda(l, F):
-        pts = [(F.px(0.26 + i * 0.012), F.cy + math.sin(i * 0.14) * 4 + 1) for i in range(60)]
-        for x, y in pts:
-            l.rect(int(x), int(y) - 1, 2, 4, "f0dcac")
-            l.punto(x, y + 3, "c8a874")
-
-    def jardin(l, F):
-        sobre_cuerpo(senda)(l, F)
-        for i, (t, dy) in enumerate(((0.33, -6), (0.42, -8), (0.5, -5), (0.6, -7), (0.69, -5), (0.79, -4), (0.9, -3), (0.36, 7), (0.46, 9), (0.55, 7), (0.66, 7), (0.76, 5), (0.86, 4))):
-            flor5(l, int(F.px(t)), int(F.cy + dy), *C[i * 2 % 5])
-
-    def corona(l, F):
-        for i, t in enumerate((0.1, 0.17, 0.24, 0.31)):
-            x, y = F.px(t), F.top(t) - 1
-            c, k = C[i]
-            l.disco(x, y, 2.8, mezcla(c, X, 0.16))
-            l.disco(x - 0.5, y - 0.5, 2, c)
-            l.disco(x, y, 0.9, k)
-
-    def petalos(l, F):
-        cintas(l, F, ("8ccc6c", "8ccc6c"), 0.4, 1.02, 1.44, 1.6)
-        for i in range(12):
-            s = -1 if i % 2 else 1
-            u = i / 11
-            x = F.px(0.6 + u * 0.82)
-            y = F.cy + s * F.H * (0.98 + 0.2 * math.sin(u * 7))
-            flor5(l, x, y, *C[i % 5])
-    return pez(55, 23, "carpa", r("64a04c 7cb458 9ccc70 c4e498 ecf8d0"), r("e87c9c f8b4c4 fff0f0"), ("velo", 0.5, 1.75), (0.36, 0.76, 0.46, "vela"), (0.56, 0.84, 0.4, "velo"), 0.36, 0.2, None, 0, "fce48c", orla=("fce48c", 0.88), detras=petalos, delante=lambda l, F: (jardin(l, F), corona(l, F)), tam_ojo=3, branquia=False, brillos="fcd0e0")
+    def senda(u, v, s, t):
+        q = v + 0.16 * math.sin(s * 0.34)
+        if u > 0.13 and abs(q) < 0.27:
+            return "f4e4b8" if int(s) % 5 else "d4b480"
+        if u > 0.13 and abs(q) < 0.38:
+            return "4c8c3c"
+    tubo(l, P, r("3c6c34 64a04c 84bc5c acd87c d8f4ac"), senda)
+    for i in range(13):
+        k = K[int((0.2 + i * 0.06) * n)]
+        d = K[min(int((0.2 + i * 0.06) * n) + 1, n - 1)][:2] - k[:2]
+        d = d / math.hypot(*d)
+        s = 1 if i % 2 else -1
+        x, y = round(k[0] + d[1] * s * k[2] * 0.8), round(k[1] - d[0] * s * k[2] * 0.8)
+        c, q = C[i % 5]
+        for a, b in ((-2, 0), (1, 0), (0, -2), (0, 1)):
+            l.rect(x + a, y + b, 2, 2, c)
+        l.punto(x + 1, y + 2, mezcla(c, X, 0.3))
+        l.punto(x + 2, y + 1, mezcla(c, X, 0.3))
+        l.rect(x, y, 2, 2, q)
+    aleta(l, [(25, 27), (31, 33), (31, 42), (25, 38), (20, 41), (20, 31)], (25, 26), A, 7, ("fce48c", 0.84))
+    ojo(l, 10, 21, 5)
+    l.rect(13, 27, 4, 2, "f8a0a0")
+    l.linea([(6, 27), (9, 28)], "3c6c34")
+    for i, (x, y) in enumerate(((9, 16), (15, 13), (21, 11), (27, 13))):
+        c, k = C[i]
+        elipse(l, x, y, 3.8, 3.5, (mezcla(c, X, 0.35), mezcla(c, X, 0.12), c, mezcla(c, "ffffff", 0.5)))
+        l.disco(x, y, 1, k)
+    l = contornear(l, X)
+    for i, (x, y) in enumerate(((56, 24), (62, 34), (16, 52), (26, 60), (90, 50), (52, 12))):
+        c = C[i % 5][0] if i % 5 != 1 else "f8b4c4"
+        l.rect(x, y, 3, 2, c)
+        l.punto(x + 1, y - 1, mezcla(c, "ffffff", 0.5))
+    return recortar(l)
 
 
 @m("esturion_bosque", "Ancient-forest sturgeon", 5, (120, 220), 0.96, "pesado", "You thought it was an island")
@@ -903,41 +1136,77 @@ def _():
 
 @m("emperatriz_matcha", "Matcha empress", 5, (50, 95), 0.86, "tirones", "Ceremonial grade")
 def _():
-    def seda(t, v, x, y):
-        y = int(round(y))
-        q = math.sin(x * 0.3 + math.sin(y * 0.55) * 1.8)
-        if t < 0.22:
-            return "fffcee"
-        if q > 0.86:
-            return "fff4b4"
-        if q < -0.84:
-            return "3c7428"
-        return "f0d060" if (x + y * 2) % 9 == 0 and v > 0.3 else None
-
-    def tocado(l, F):
-        x, y = F.px(0.17), F.top(0.17) + 1
-        for g, L in ((-150, 12), (-118, 15), (-88, 17), (-58, 15), (-28, 12)):
-            hoja(l, x, y, g, L, 6, r("2c5c24 64a038 b4e068"))
-        elipse(l, x, y, 5.4, 4, ORO)
-        l.disco(x, y, 1.8, "e8505c")
-        for s in (0, 7):
-            l.linea([(x - 4 + s * 1.4, y + 3), (x - 4 + s * 1.4, y + 9)], "ffdc6e")
-            l.punto(x - 4 + s * 1.4, y + 10, "fff8e0")
-        l.rect(int(F.px(0.1)), int(F.cy) + 4, 4, 2, "f8a8a4")
-    return pez(51, 21, "carpa", r("5c9434 74ac40 94c854 bce07c ecf8c4"), r("4c8430 9ccc58 f0fcc0"), ("velo", 0.56, 2.05), (0.3, 0.74, 0.58, "vela"), (0.54, 0.84, 0.52, "velo"), 0.44, 0.22, seda, orla=("ffe07c", 0.85), detras=lambda l, F: cintas(l, F, ("fff0b8", "fff0b8"), 0.44, 1.35, 1.5, 1.7), delante=tocado, tam_ojo=3, ojo="e8c04c", branquia=False, aire=6, brillos="f4fca4")
+    l = Lienzo(100, 84)
+    V = r("3c7028 74a83c b4dc74")
+    N = ("ffe07c", 0.9)
+    # la falda: tres capas que caen desde la cintura
+    aleta(l, [(43, 36), (62, 32), (80, 38), (90, 50), (88, 56), (93, 63), (85, 65), (85, 73), (76, 70), (70, 78), (63, 72), (54, 78), (50, 70), (41, 72), (42, 62), (36, 56)], (44, 36), r("3c7028 5c9034 84b848"), 11, N)
+    aleta(l, [(43, 36), (58, 36), (72, 43), (80, 53), (73, 56), (72, 64), (64, 62), (57, 67), (52, 61), (44, 63), (40, 52)], (44, 36), V, 11, N)
+    aleta(l, [(43, 35), (54, 37), (63, 45), (65, 52), (58, 52), (54, 56), (49, 51), (43, 52)], (44, 36), r("a8d068 dcf0a4 fcffe8"), 11, ("f0c850", 0.88))
+    for x, y in ((66, 48), (78, 60), (60, 70), (50, 66), (72, 50), (84, 54)):
+        flor5(l, x, y, "fffcf0", "fcc84c")
+    # cuerpo de seda con faja dorada
+    def seda(u, v, s, t):
+        if u > 0.84:
+            return "f0c040" if int(s) % 3 else "b9781e"
+        if 0.24 < u < 0.36:
+            return "fffcee" if v > -0.5 else "f0c850"
+        return "3c7028" if u > 0.36 and math.sin(s * 0.9 + v * 5) < -0.86 else None
+    tubo(l, [(19, 27, 9), (29, 29, 10), (39, 33, 8), (45, 38, 5)], r("3c6c28 6ca03c 98c854 c4e884 ecfcc4"), seda)
+    # mangas largas
+    aleta(l, [(31, 32), (37, 40), (34, 52), (30, 61), (26, 56), (20, 60), (21, 50), (17, 46), (25, 38)], (32, 31), r("5c9434 a4d058 ecfcc4"), 8, ("ffe07c", 0.86))
+    aleta(l, [(33, 24), (42, 15), (54, 12), (51, 18), (58, 21), (49, 25), (50, 30), (40, 30)], (32, 27), r("5c9434 a4d058 ecfcc4"), 8, ("ffe07c", 0.86))
+    # cara empolvada
+    elipse(l, 16, 27, 9.4, 9, r("b8b08c f0ecd4 fffcf0 ffffff"))
+    ojo(l, 11, 23, 5)
+    l.linea([(10, 21), (14, 20)], "3c6c28")
+    l.rect(15, 29, 4, 2, "f8a8a4")
+    l.rect(7, 30, 3, 2, "d83c50")
+    l.punto(14, 18, "d83c50")
+    # corona de hojas de té
+    for g, L in ((-158, 13), (-128, 16), (-96, 18), (-64, 16), (-34, 13)):
+        hoja(l, 20, 18, g, L, 7, r("2c5c24 64a038 b4e068"))
+    elipse(l, 20, 18, 7, 3.6, ORO)
+    l.disco(20, 18, 1.8, "e8505c")
+    for x in (25, 28):
+        l.linea([(x, 20), (x, 26 + (x - 25))], "f0c040")
+        l.disco(x, 28 + (x - 25), 1, "e8505c")
+    l = contornear(l, X)
+    destellos(l, "f4fca4")
+    return recortar(l)
 
 
 @m("betta_niebla", "Spirit of the green mist", 5, (12, 22), 0.82, "nervioso", "At dawn the lake breathes out, and this is its breath", hora="amanecer")
 def _():
-    def velo(d, a, x, y):
-        q = ruido(x, y, 7, 5)
-        if d > 0.9:
-            return "ffffff"
-        if d > 0.6 and q > 0.62:
-            return "f0fcf4"
-        if d > 0.34 and q < 0.28:
-            return "8cd0a8"
-    return pez(42, 14, "huso", r("5cb088 84d0a0 b8ecc0 e8fce8 ffffff"), r("74c09c b4e8c4 e4fce8"), ("velo", 0.95, 3.8), (0.2, 0.9, 1.6, "punta"), (0.36, 0.92, 1.4, "hilo"), 1.1, 0.24, lambda t, v, x, y: "e0fc9c" if t > 0.24 and math.sin(x * 0.4 + y * 0.5) > 0.86 else None, marca_aleta=velo, raya_cola=13, ojo="f8fc9c", brillos="dcfce4")
+    l = Lienzo(104, 78)
+    B = r("4c9c7c 84cca4 b4e8c4 dcfce0 ffffff")
+
+    def rizo(x, y, x1, y1, k, giro, g0, r0=3.4, tono=B):
+        """Un hilo de vapor que termina enroscado."""
+        pts = [(x, y, r0), ((x + x1) / 2, (y + y1) / 2 - giro * 3, r0 + 0.4)]
+        for i in range(7):
+            g = math.radians(g0 + giro * i * 62)
+            q = k * (1 - i * 0.125)
+            pts.append((x1 + math.cos(g) * q, y1 + math.sin(g) * q, max(1, r0 - i * 0.38)))
+        tubo(l, pts, tono)
+    S = r("5ca88c 74bc98 98d4b0 c0ecc8 ecfcec")
+    rizo(42, 40, 74, 40, 7, -1, 90, 3, S)
+    rizo(38, 36, 67, 18, 9.5, 1, 120, 3.6)
+    rizo(38, 42, 65, 60, 9.5, -1, -120, 3.6)
+    rizo(27, 32, 42, 13, 7, 1, 130, 3, S)
+    rizo(27, 46, 42, 65, 7, -1, -130, 3, S)
+    tubo(l, [(13, 39, 7.4), (25, 39, 9.6), (38, 39, 7), (50, 39, 3)], B, lambda u, v, s, t: "ffffff" if 0.34 < u and math.sin(s * 0.5 + v * 3) > 0.84 else None)
+    aleta(l, [(24, 42), (35, 44), (38, 52), (30, 50), (27, 54)], (24, 42), r("74c09c b4e8c4 f4fff4"), 7)
+    ojo(l, 11, 34, 6)
+    l.rect(15, 42, 4, 2, "a4ecb0")
+    l.linea([(6, 42), (8, 43)], B[0])
+    hoja(l, 19, 30, -118, 11, 6, r("3c8c4c 7cc464 d4fc94"))
+    hoja(l, 20, 30, -66, 9, 5, r("3c8c4c 7cc464 d4fc94"))
+    l = contornear(l, "245c50")
+    # gotitas de rocío sueltas
+    for i, (x, y) in enumerate(((84, 20), (87, 32), (84, 58), (56, 6), (54, 74), (30, 10), (24, 66), (66, 30), (68, 52), (4, 22))):
+        l.estrella(x, y, "a4e4c0", "ffffff") if i % 3 == 0 else l.rect(x, y, 2, 2, "d4fce0")
+    return recortar(l)
 
 
 @m("ojo_cielo", "Eye-of-Heaven fish", 5, (55, 100), 0.9, "pesado", "Tianmu means “the eyes of heaven”", hora="dia noche")
@@ -969,20 +1238,30 @@ def _():
 
 @m("leon_batidor", "Golden-whisk lionfish", 5, (30, 55), 0.88, "tirones", "One hundred and twenty bristles, hand-split")
 def _():
-    B = r("7c4c1c b88030 e4b450 fce08c fff8d0")
+    O = r("7c4c1c c88c34 f0c864 fff4c0")
+
+    def pua(l, x, y, g, L):
+        g = math.radians(g)
+        tubo(l, [(x, y, 1.8), (x + math.cos(g) * L * 0.6, y + math.sin(g) * L * 0.7, 1.7), (x + math.cos(g) * L * 0.86 + 3, y + math.sin(g) * L, 1)], O[1:], lambda u, v, s, t: "84b83c" if u > 0.84 else "3c5a24" if 0.44 < u < 0.54 else None, borde=False)
 
     def puas(l, F):
-        for i in range(13):
-            g = math.radians(-158 + i * 11)
-            L = 30 - abs(i - 6) * 0.9
-            x, y = F.px(0.34 + i * 0.035), F.cy - 3
-            tubo(l, [(x, y, 1.5), (x + math.cos(g) * L * 0.6, y + math.sin(g) * L * 0.72, 1.4), (x + math.cos(g) * L * 0.86 + 3, y + math.sin(g) * L, 0.7)], r("b88030 f0c864 fff4c0"), lambda u, v, s, t: "84b83c" if u > 0.84 else "3c5a24" if 0.44 < u < 0.52 else None, borde=False)
-        for i in range(8):
-            g = math.radians(28 + i * 15)
-            L = 24 - abs(i - 3) * 1.4
-            x, y = F.px(0.36 + i * 0.05), F.cy + 4
-            tubo(l, [(x, y, 1.5), (x + math.cos(g) * L * 0.6, y + math.sin(g) * L * 0.7, 1.3), (x + math.cos(g) * L * 0.8 + 3, y + math.sin(g) * L, 0.7)], r("b88030 f0c864 fff4c0"), lambda u, v, s, t: "84b83c" if u > 0.84 else None, borde=False)
-    return pez(54, 22, "jorobado", r("dca43c ecbc54 fcd878 fff0b4 fffae0"), r("94601c e0a840 fff0a8"), ("abanico", 0.44, 1.7), None, None, 0, 0.32, junta(barras("3c6c2c", (0.3, 0.44, 0.58, 0.72, 0.86), 0.034, "64983c", 0.012), barras("fffce8", (0.37, 0.51, 0.65, 0.79), 0.012)), detras=puas, orla=("84b83c", 0.86), ojo="d8f474", tam_ojo=3, aire=18, brillos="fff0a0")
+        for i in range(10):
+            pua(l, F.px(0.3 + i * 0.05), F.cy - 3, -152 + i * 13, 31 - abs(i - 5))
+
+    def abanico(l, F):
+        # las aletas del pecho, abiertas como un batidor
+        x, y = F.px(0.36), F.cy + 4
+        G = [math.radians(a) for a in (28, 50, 72, 94, 116)]
+        pts = [(x - 2, y)]
+        for i, g in enumerate(G):
+            pts.append((x + math.cos(g) * 21, y + math.sin(g) * 21))
+            if i < 4:
+                h = (g + G[i + 1]) / 2
+                pts.append((x + math.cos(h) * 15, y + math.sin(h) * 15))
+        aleta(l, pts, (x, y), r("a87424 e4b450 fce8a4"), 9, ("84b83c", 0.88))
+        for g in G:
+            l.linea([(x, y), (x + math.cos(g) * 20, y + math.sin(g) * 20)], "94601c")
+    return pez(54, 23, "jorobado", r("dca43c ecbc54 fcd878 fff0b4 fffae0"), r("94601c e0a840 fff0a8"), ("abanico", 0.42, 1.6), None, (0.66, 0.82, 0.34), 0, 0, junta(barras("3c6c2c", (0.3, 0.44, 0.58, 0.72, 0.86), 0.034, "64983c", 0.012), barras("fffce8", (0.37, 0.51, 0.65, 0.79), 0.012)), detras=puas, delante=abanico, orla=("84b83c", 0.86), ojo="d8f474", tam_ojo=3, aire=18, brillos="fff0a0")
 
 
 @m("sabio_te", "Sage of Tea", 5, (50, 90), 0.84, "tranquilo", "He wrote a whole book about one leaf", hora="amanecer atardecer")

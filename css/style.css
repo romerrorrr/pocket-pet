@@ -6784,10 +6784,13 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .pesca-revela.pr-fenix_tinta { --cielo: 133, 94, 138; --brillo: 236, 201, 255; }
 .pesca-revela.pr-madre_rio { --cielo: 40, 110, 83; --brillo: 221, 248, 123; }
 .pesca-revela.pr-colibri_tormenta { --cielo: 83, 64, 161; --brillo: 114, 255, 235; }
-.pesca-revela:is(.pr-qilin_lunar, .pr-fenix_tinta, .pr-madre_rio, .pr-colibri_tormenta) { background: radial-gradient(ellipse at 50% 62%, rgba(var(--cielo), .87), rgba(9, 8, 24, .96) 70%); }
-.pesca-revela:is(.pr-qilin_lunar, .pr-fenix_tinta, .pr-madre_rio, .pr-colibri_tormenta) .pr-rayos { background: repeating-conic-gradient(rgba(var(--brillo), .16) 0deg 6deg, transparent 6deg 16deg); }
-.pesca-revela:is(.pr-qilin_lunar, .pr-fenix_tinta, .pr-madre_rio, .pr-colibri_tormenta) .pr-criatura { image-rendering: pixelated; filter: drop-shadow(0 0 14px rgba(var(--brillo), .35)) drop-shadow(0 6px 0 rgba(0, 0, 0, .4)); }
-.pesca-revela:is(.pr-qilin_lunar, .pr-fenix_tinta, .pr-madre_rio, .pr-colibri_tormenta) .pr-pie b { color: rgb(var(--brillo)); }
+.pesca-revela.pr-conejo_jade { --cielo: 62, 112, 122; --brillo: 214, 248, 180; }
+.pesca-revela.pr-tejedora { --cielo: 138, 66, 116; --brillo: 255, 200, 214; }
+.pesca-revela.pr-bixi { --cielo: 46, 104, 96; --brillo: 255, 218, 130; }
+.pesca-revela:is(.pr-qilin_lunar, .pr-fenix_tinta, .pr-madre_rio, .pr-colibri_tormenta, .pr-conejo_jade, .pr-tejedora, .pr-bixi) { background: radial-gradient(ellipse at 50% 62%, rgba(var(--cielo), .87), rgba(9, 8, 24, .96) 70%); }
+.pesca-revela:is(.pr-qilin_lunar, .pr-fenix_tinta, .pr-madre_rio, .pr-colibri_tormenta, .pr-conejo_jade, .pr-tejedora, .pr-bixi) .pr-rayos { background: repeating-conic-gradient(rgba(var(--brillo), .16) 0deg 6deg, transparent 6deg 16deg); }
+.pesca-revela:is(.pr-qilin_lunar, .pr-fenix_tinta, .pr-madre_rio, .pr-colibri_tormenta, .pr-conejo_jade, .pr-tejedora, .pr-bixi) .pr-criatura { image-rendering: pixelated; filter: drop-shadow(0 0 14px rgba(var(--brillo), .35)) drop-shadow(0 6px 0 rgba(0, 0, 0, .4)); }
+.pesca-revela:is(.pr-qilin_lunar, .pr-fenix_tinta, .pr-madre_rio, .pr-colibri_tormenta, .pr-conejo_jade, .pr-tejedora, .pr-bixi) .pr-pie b { color: rgb(var(--brillo)); }
 .pr-pie span { font-size: 13px; font-style: italic; }
 .pr-pie em { font-style: normal; font-family: var(--fuente-display); font-size: 12px; color: rgb(244, 214, 122); text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8); }
 .pr-pie small { font-size: 11px; opacity: 0.6; animation: latido-suave 1.2s steps(2) 2s infinite; }
@@ -7012,6 +7015,12 @@ button.libro-cosa { color: rgb(186, 78, 104); cursor: pointer; }
 .cine-hilo_rojo .cine-aura { bottom: 46%; width: min(70vh, 380px); }
 .cine-hilo_rojo .cine-rayos { top: 37%; }
 .cine-hilo_rojo .cine-titulo { bottom: 6.5%; }
+.cine-mariposas { --tinte: 255, 190, 130; --tinte2: 255, 150, 160; --oro1: #fff8e0; --oro2: #ffc890; --oro3: #d8607c; }
+.cine-mariposas .cine-cielo { background: linear-gradient(#2c1848 0%, #6c2c60 26%, #c0506c 46%, #f49c68 62%, #8c3c5c 68%, #2c1838 100%); }
+.cine-mariposas .cine-estrellas { opacity: .4; }
+.cine-mariposas .cine-luna { top: 30%; background: #ffe8b4; box-shadow: 0 0 60px 20px rgba(255, 210, 140, .5), 0 0 160px 60px rgba(255, 140, 120, .3); }
+.cine-mariposas :is(.cine-criatura, .cine-reflejo) { image-rendering: pixelated; }
+.cine-mariposas .cine-titulo { bottom: 8%; }
 .cine-hilo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
 
 .pesca-cine.en-prologo *, .pesca-cine.en-prologo *::before, .pesca-cine.en-prologo *::after { animation-play-state: paused !important; }

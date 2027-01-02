@@ -39,12 +39,12 @@ for (const l of ORDEN_LUGARES) for (const m of ["amanecer", "dia", "atardecer", 
 }
 assert.equal(LUGARES_PESCA.matcha.nombre, "Matcha Lake");
 
-// Solo pican los de aquí, a cualquier hora y en cualquier estación; sin míticos todavía, el sorteo sigue de largo.
+// Solo pican los de aquí, a cualquier hora y en cualquier estación; los especiales también son de aquí.
 const vistos = new Set();
 for (const momento of ["amanecer", "dia", "atardecer", "noche"]) for (const estacion of ["invierno", "primavera", "verano", "otono"]) for (const lluvia of [false, true]) {
     assert.equal(elegirPez({ lugar: "matcha", momento, estacion, lluvia, cana: "bambu", espera: {} }, () => 0).lugar, "matcha");
     for (let i = 0; i < 4000; i++) {
-        const p = elegirPez({ lugar: "matcha", momento, estacion, lluvia, cana: "cana_eterna", espera: {} }, () => (i + .5) / 4000);
+        const p = elegirPez({ lugar: "matcha", momento, estacion, lluvia, cana: "cana_eterna", sinMitico: true, espera: {} }, () => (i + .5) / 4000);
         assert.equal(p.lugar, "matcha");
         vistos.add(p.id);
     }

@@ -9,6 +9,7 @@ import { PECES_2027 } from "./calendario2027.js";
 import { PECES_MATCHA, NOTAS_MATCHA } from "./pecesMatcha.js";
 
 import { CUADROS_ETERNOS } from "./cuadrosEternos.js";
+import { prologoMariposas } from "./prologoMariposas.js";
 import { ETERNOS, cieloEterno, avisoEterno, saltoEterno, cinematicaEterna } from "./pescaEterna.js";
 
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
@@ -1278,6 +1279,42 @@ export const PECES = [ {
     fuerza: 1.11,
     estilo: "nervioso"
 }, {
+    id: "conejo_jade",
+    nombre: "The Jade Rabbit",
+    lugar: "matcha",
+    puntos: 50,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    monedas: 1e3,
+    cm: null,
+    fuerza: 1.1,
+    estilo: "saltarin"
+}, {
+    id: "tejedora",
+    nombre: "The Silk Weaver",
+    lugar: "matcha",
+    puntos: 50,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    monedas: 1e3,
+    cm: null,
+    fuerza: 1.13,
+    estilo: "tirones"
+}, {
+    id: "bixi",
+    nombre: "Bixi, the Keeper of the Stone",
+    lugar: "matcha",
+    puntos: 50,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    monedas: 1e3,
+    cm: null,
+    fuerza: 1.16,
+    estilo: "pesado"
+}, {
     id: "bai_suzhen",
     nombre: "Bai Suzhen, the White Snake",
     lugar: "lago",
@@ -1306,6 +1343,23 @@ export const PECES = [ {
     cm: null,
     fuerza: 1.25,
     estilo: "pesado",
+    prob: 1 / 210,
+    cuando: {
+        hora: [ "atardecer", "noche" ]
+    }
+}, {
+    id: "mariposas",
+    nombre: "The Butterfly Lovers",
+    lugar: "matcha",
+    puntos: 100,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    monedas: 2500,
+    cm: null,
+    fuerza: 1.25,
+    estilo: "nervioso",
     prob: 1 / 210,
     cuando: {
         hora: [ "atardecer", "noche" ]
@@ -1439,6 +1493,43 @@ export const esCelestial = p => !!(p && p.celestial);
 const ORBES_SERPIENTE = [ [ 25.2, 7.9, 7.4 ], [ 79.6, 16.5, 7.4 ], [ 13.8, 22.9, 7.4 ], [ 90.5, 42.4, 6.2 ], [ 9.6, 46.6, 7.9 ], [ 90.7, 58.9, 6.2 ] ];
 
 const CIELO_MITICO = {
+    conejo_jade: {
+        arriba: [ 10, 20, 46 ],
+        horizonte: [ 70, 124, 122 ],
+        agua: [ 16, 50, 62 ],
+        nube: [ 28, 48, 78 ],
+        acento: [ 206, 246, 176 ],
+        lluvia: [ 222, 246, 220 ],
+        rayo: [ 255, 244, 196 ]
+    },
+    tejedora: {
+        arriba: [ 32, 12, 48 ],
+        horizonte: [ 156, 76, 120 ],
+        agua: [ 60, 26, 72 ],
+        nube: [ 66, 30, 80 ],
+        acento: [ 255, 190, 206 ],
+        lluvia: [ 255, 220, 226 ],
+        rayo: [ 188, 244, 255 ]
+    },
+    bixi: {
+        arriba: [ 6, 24, 32 ],
+        horizonte: [ 56, 116, 104 ],
+        agua: [ 10, 48, 52 ],
+        nube: [ 20, 50, 56 ],
+        acento: [ 255, 214, 120 ],
+        lluvia: [ 176, 232, 214 ],
+        rayo: [ 255, 236, 178 ]
+    },
+    mariposas: {
+        celeste: true,
+        arriba: [ 44, 20, 68 ],
+        horizonte: [ 236, 120, 92 ],
+        agua: [ 92, 40, 78 ],
+        acento: [ 255, 196, 140 ],
+        lluvia: [ 255, 216, 196 ],
+        rayo: [ 255, 240, 206 ],
+        aurora: [ [ 108, 200, 255 ], [ 255, 150, 180 ], [ 255, 214, 130 ] ]
+    },
     qilin_lunar: {
         arriba: [9, 17, 51],
         horizonte: [66, 103, 170],
@@ -1518,6 +1609,7 @@ const CIELO_MITICO = {
 const acentoDe = id => ETERNOS[id]?.oro || (CIELO_MITICO[id] || CIELO_MITICO.dragon_jade).acento;
 
 const LEYENDA_CELESTIAL = {
+    mariposas: "Liang and Zhu studied side by side in Hangzhou. Nothing could keep them apart, so they came back with wings…",
     bai_suzhen: "Under the rain on the Broken Bridge, she came back for love…",
     hilo_rojo: "Beneath the Magdalena, the Guardian carries two pearls on a single thread. Even an ocean cannot pull them apart…"
 };
@@ -1963,6 +2055,9 @@ export const probMitico = (cana = CANAS.bambu) => PROB_MITICO * suerteEspecial(c
 export const esMitico = p => !!(p && p.mitico);
 
 const LEYENDA_MITICO = {
+    conejo_jade: "The moon ran out of matcha, so it came down for more…",
+    tejedora: "She weeps pearls and weaves the mist into silk…",
+    bixi: "The dragon’s eldest son. The stone on his back remembers every name…",
     dragon_jade: "It came back for the pearl of West Lake…",
     mohan: "The old man of the river let you see him…",
     qilin_lunar: "Four hoofprints linger on the water. Each holds a moon…",
@@ -1972,6 +2067,9 @@ const LEYENDA_MITICO = {
 };
 
 const SE_ESCAPO_MITICO = {
+    conejo_jade: "Who left a mortar in the lake?",
+    tejedora: "A single silk thread stayed on the hook…",
+    bixi: "The little island just swam away!",
     dragon_jade: "Was that… a dragon?!",
     mohan: "Was that… the Mohán?!",
     qilin_lunar: "Did the moon just leap?",
@@ -2818,14 +2916,14 @@ export function iniciarPesca(contenedor, opts) {
         pista("Tap to cast");
     }
     function cinematica(pez) {
-        const PROLOGO = pez.id === "bai_suzhen" || pez.id === "hilo_rojo" ? 5 : 0;
+        const PROLOGO = [ "bai_suzhen", "hilo_rojo", "mariposas" ].includes(pez.id) ? 5 : 0;
         const tIni = reloj();
         let t0 = tIni + PROLOGO * 1e3;
         st.revelando = {
             t0: tIni
         };
-        const serpiente = pez.id === "bai_suzhen", esHilo = pez.id === "hilo_rojo";
-        const kanji = serpiente ? "白蛇" : esHilo ? "红线" : pez.nombre;
+        const serpiente = pez.id === "bai_suzhen", esHilo = pez.id === "hilo_rojo", mariposas = pez.id === "mariposas";
+        const kanji = serpiente ? "白蛇" : esHilo ? "红线" : mariposas ? "梁祝" : pez.nombre;
         const src = arte(`pesca/celestial_${pez.id}.png`);
         const div = document.createElement("div");
         div.className = `pesca-cine cine-${pez.id}${PROLOGO ? " en-prologo" : ""}`;
@@ -2904,11 +3002,11 @@ export function iniciarPesca(contenedor, opts) {
             vib.forEach(clearTimeout);
             const d = Math.max(0, t0 - reloj());
             pasos = [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ].map(([ms, n]) => setTimeout(() => sonar(n), ms + d));
-            if (PROLOGO && d > 0) pasos.push(setTimeout(() => sonar("encuentro"), (pez.id === "bai_suzhen" ? 3e3 : 1700) - (PROLOGO * 1e3 - d)));
+            if (PROLOGO && d > 0) pasos.push(setTimeout(() => sonar("encuentro"), (pez.id === "bai_suzhen" ? 3e3 : mariposas ? 2100 : 1700) - (PROLOGO * 1e3 - d)));
             vib = [ setTimeout(() => vibrar([ 30, 50, 30, 50, 30 ]), 2700 + d), setTimeout(() => vibrar(220), 4600 + d) ];
         };
         programar();
-        const pintarPrologo = PROLOGO ? hacerPrologo(div.querySelector(".cine-prologo"), pez, arte) : null;
+        const pintarPrologo = !PROLOGO ? null : mariposas ? prologoMariposas(div.querySelector(".cine-prologo"), arte(fondoPesca("matcha", "atardecer"))) : hacerPrologo(div.querySelector(".cine-prologo"), pez, arte);
         let enPrologo = !!PROLOGO;
         const acabarPrologo = () => {
             if (!enPrologo) return;
@@ -2925,8 +3023,8 @@ export function iniciarPesca(contenedor, opts) {
         };
         ajustar();
         const W = () => cv.width, H = () => cv.height;
-        const cols = serpiente ? [ "#ffd9e6", "#ffb6cf", "#fff6fa", "#f59ab9" ] : [ "#e8304e", "#ff8aa0", "#ffd27a", "#b8102e" ];
-        const luz = serpiente ? "255,236,190" : "255,190,200";
+        const cols = serpiente ? [ "#ffd9e6", "#ffb6cf", "#fff6fa", "#f59ab9" ] : mariposas ? [ "#8cd8ff", "#ff9cb8", "#ffe0a0", "#fff6ea" ] : [ "#e8304e", "#ff8aa0", "#ffd27a", "#b8102e" ];
+        const luz = serpiente ? "255,236,190" : mariposas ? "255,226,170" : "255,190,200";
         const bichos = Array.from({
             length: 34
         }, () => ({
@@ -2954,7 +3052,7 @@ export function iniciarPesca(contenedor, opts) {
             };
         });
         const fx = div.querySelector(".cine-fx"), fg = fx.getContext("2d");
-        const rgbT = serpiente ? [ 255, 220, 150 ] : [ 255, 150, 165 ];
+        const rgbT = serpiente ? [ 255, 220, 150 ] : mariposas ? [ 255, 206, 140 ] : [ 255, 150, 165 ];
         const T = (a, k = 1) => `rgba(${rgbT[0]},${rgbT[1]},${rgbT[2]},${a * k})`;
         const gotas = Array.from({
             length: 46
