@@ -1,4 +1,5 @@
 // Only small summaries live in the backup. No photos, DOM or derived image data.
+import { LUGARES_PESCA, fondoPesca } from "./pesca.js";
 import { NOMBRE_JUEGO } from "./retos.js";
 import { PARADAS } from "./torreCielo.js";
 import { claveDelDia } from "./diario.js";
@@ -106,14 +107,14 @@ export class CuadernoJuegos {
                 const tone=["Pearl","Midnight","Calico"].includes(c.variant)?c.variant:"";
                 const find=["Porcelain shard","Lake letter","Brass compass"].includes(c.find)?c.find:"";
                 const time=({__proto__:null,amanecer:"Dawn",dia:"Day",atardecer:"Sunset",noche:"Night"})[c.moment]||"";
-                const scene=art("pesca/fondo_"+(f.lugar==="rio"?"rio_":"")+(time?c.moment:"dia")+".png");
+                const scene=art(fondoPesca(f.lugar,time?c.moment:"dia"));
                 const event=["Red moon","Shooting stars","River mist","Migration"].includes(c.event)?c.event:"";
                 const [y,m,d]=c.day.split("-");
                 const notes=[time&&[c.moment,time],c.rain&&["lluvia","Rain"],int(c.cm)&&["regla",int(c.cm)+" cm"],find&&["hallazgo",find],event&&["evento",event]].filter(Boolean);
                 return `<article class="mj-post">
                     <div class="mj-foto" style="background-image:url('${scene}')">${img("pesca/pez_"+f.id+".png",tone)}
                     <span class="mj-mata"><b>${+d} ${MESES[m-1]||""}</b>${y}</span></div>
-                    <b class="mj-nombre">${tone} ${f.nombre}</b><small>${f.lugar==="rio"?"Río Magdalena":"West Lake"}</small>
+                    <b class="mj-nombre">${tone} ${f.nombre}</b><small>${LUGARES_PESCA[f.lugar].nombre}</small>
                     <span class="mj-notas">${notes.map(([i,t])=>`<span>${icon(i)}${t}</span>`).join("")}</span></article>`;
             }).join("");
             content=posts?`<div class="mj-album">${posts}</div>`:`<div class="mj-vacio">${img("juegos/pegatina_pesca.png")}<p>Your next extraordinary catch will leave a postcard here.</p></div>`;

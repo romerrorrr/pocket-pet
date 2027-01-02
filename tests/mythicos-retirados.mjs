@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
-import { PECES, elegirPez, pezPorId, esPezRegistrable, PROB_MITICO } from "../js/pesca.js";
+import { PECES, elegirPez, pezPorId, esPezRegistrable, PROB_MITICO, ORDEN_LUGARES } from "../js/pesca.js";
 
 const retired = ["buey_dorado", "hombre_caiman"];
 const root = new URL("../", import.meta.url);
@@ -48,7 +48,7 @@ for (const [lugar, mythical, celestial] of [["lago", "dragon_jade", "bai_suzhen"
 const start = main.indexOf("function cargarPesca(datos)");
 const end = main.indexOf("function diaDePesca()", start);
 assert.ok(start >= 0 && end > start);
-const sandbox = { PECES, esPezRegistrable, PECES_DE_PECERA: new Set(["koi"]), Date,
+const sandbox = { PECES, ORDEN_LUGARES, esPezRegistrable, PECES_DE_PECERA: new Set(["koi"]), Date,
     datos: { libro: { buey_dorado: 2, hombre_caiman: 1, dragon_jade: 1, koi: 3, invalid: 5 },
         grande: { buey_dorado: 300, koi: 40 }, vistos: { buey_dorado: 1, hombre_caiman: 1 }, pecera: ["koi"] } };
 vm.runInNewContext("let pescaReg;\n" + main.slice(start, end) + "\ncargarPesca(datos); globalThis.result = pescaReg;", sandbox);

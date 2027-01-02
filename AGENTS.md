@@ -88,6 +88,11 @@ Vale para cualquier pantalla, no solo para los cuartos.
   `*_ciudades.py`. Las 49 a 52
   (calabazas, Halloween, setas y café de gatos) salen de los `*_otono.py`.
 - Lo demás se registra en `js/semanal.js`.
+- **Los lugares de pesca** están en `LUGARES_PESCA`, en `js/pesca.js`: el libro, el álbum, el pez del día y los encargos los
+  toman de ahí. Matcha Lake (`matcha`) es el bosque de cipreses de Qingshan, en Hangzhou: el fondo sale de
+  `herramientas/arte/lago_matcha.py` y sus 162 peces y 6 objetos, con sus datos, de `peces_matcha.py` y
+  `peces_matcha_raros.py`, que escribe `js/pecesMatcha.js`. Un legendario mide hasta 89 px de ancho: más grande se corta en el libro.
+  Le faltan los míticos, el celestial y los eternos. Ejecutar `node tests/lago-matcha.mjs`.
 - **Peces chinos en West Lake (`lago`), colombianos en el Magdalena (`rio`).** Los colombianos sueltos, sin set, se dibujan en
   `herramientas/arte/peces_magdalena.py` y su fecha va en `EXTRAS`, en `calendario_2027.py`.
 - **Peces eternos** (Kun Peng, Yin y Yang, y Yuma): van por encima de los celestiales. Se esculpen en 3D a tamaño real con

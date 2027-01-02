@@ -6,6 +6,8 @@ import { PECES_SEMANALES, PECES_HD_SEMANALES, NOTAS_PECES_SEMANALES } from "./se
 
 import { PECES_2027 } from "./calendario2027.js";
 
+import { PECES_MATCHA, NOTAS_MATCHA } from "./pecesMatcha.js";
+
 import { CUADROS_ETERNOS } from "./cuadrosEternos.js";
 import { ETERNOS, cieloEterno, avisoEterno, saltoEterno, cinematicaEterna } from "./pescaEterna.js";
 
@@ -53,13 +55,24 @@ export const DIFICULTADES_PESCA = {
 export const LUGARES_PESCA = {
     lago: {
         nombre: "West Lake",
-        sub: "Hangzhou"
+        sub: "Hangzhou",
+        fondo: ""
+    },
+    matcha: {
+        nombre: "Matcha Lake",
+        sub: "Hangzhou",
+        fondo: "matcha_"
     },
     rio: {
         nombre: "Río Magdalena",
-        sub: "Colombia"
+        sub: "Colombia",
+        fondo: "rio_"
     }
 };
+
+export const ORDEN_LUGARES = Object.keys(LUGARES_PESCA);
+
+export const fondoPesca = (lugar, momento) => `pesca/fondo_${(LUGARES_PESCA[lugar] || LUGARES_PESCA.lago).fondo}${momento}.png`;
 
 export const CANAS = {
     bambu: {
@@ -1368,7 +1381,7 @@ export const PECES = [ {
 
 export const PECES_HD = new Set([ ...PECES_V130.map(p => p.id), "amarga", "anguila", "arenca", "bagre", "blanquillo", "bocachico", "bota", "brema", "cabeza_serpiente", "cachama", "camaron", "capaz", "carasio", "carpa", "carpa_hierba", "carpa_plata", "castana", "coco", "comelon", "coroncoro", "cucha", "culter", "doncella", "dorada", "dorado", "farolillo", "hoja", "huangsang", "koi", "locha", "mandarin", "mayupa", "medaka", "mojarra", "mojarra_amarilla", "moncholo", "nicuro", "paraguas", "paraiso", "pirana", "qingyu", "raiz", "sandalia", "sombrero", "tetra", "tilapia", "yongyu", "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo", "gancho", "canjo", "dormilon", "pez_hielo", "huagu", "gan", "caracol", "rana_arroz", "lata_te", "remo", "picuda", "vizcaina", "barbudo", "liso", "agujeta", "pacora", "iguana", "sardinata", "tinto", "guacharaca" ]);
 
-PECES.push(...PECES_SEMANALES);
+PECES.push(...PECES_SEMANALES, ...PECES_MATCHA);
 
 // Los peces de 2027 empiezan a picar el lunes de su semana. Al entrar, cada rareza conserva la probabilidad que ya tenía.
 const claseDe = p => p.lugar + p.rareza;
@@ -1411,7 +1424,7 @@ export function soltarPeces(ahora = Date.now(), todos = false) {
 
 soltarPeces();
 
-for (const id of [ ...PECES_HD_SEMANALES, ...PECES_2027.map(p => p.id) ]) PECES_HD.add(id);
+for (const id of [ ...PECES_HD_SEMANALES, ...PECES_2027.map(p => p.id), ...PECES_MATCHA.map(p => p.id) ]) PECES_HD.add(id);
 
 export const PROB_MITICO = 1 / 120;
 
@@ -1993,7 +2006,7 @@ const NOTAS_ESPECIALES = {
 
 Object.assign(NOTAS_ESPECIALES, NOTAS_V130);
 
-Object.assign(NOTAS_ESPECIALES, NOTAS_PECES_SEMANALES);
+Object.assign(NOTAS_ESPECIALES, NOTAS_PECES_SEMANALES, NOTAS_MATCHA);
 
 export const NOTAS_BOTELLA = [ "“You're my favorite catch.”", "“Meet me by the lake?”", "“Dumplings later? ♥”", "“The lake says hi.”", "“Found you!”", "“I ♥ fishing with you.”" ];
 
@@ -2489,11 +2502,11 @@ export function iniciarPesca(contenedor, opts) {
     const lienzo = $("pesca-lienzo");
     const m = lienzo.getContext("2d");
     m.imageSmoothingEnabled = false;
-    const fondoDe = () => E.img(`pesca/fondo_${lugar === "rio" ? "rio_" : ""}${momento}.png`);
+    const fondoDe = () => E.img(fondoPesca(lugar, momento));
     const now=new Date();
     const eventDay=[now.getFullYear(),now.getMonth()+1,now.getDate()].join("-");
     const eventFor={};
-    for(const site of ["rio","lago"]) eventFor[site]=fishingEvent(eventDay,site,momento,lluvia);
+    for(const site of ORDEN_LUGARES) eventFor[site]=fishingEvent(eventDay,site,momento,lluvia);
     const ctxPesca = () => ({
         event:eventFor[lugar],
         lugar: lugar,
