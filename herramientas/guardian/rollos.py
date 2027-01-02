@@ -20,6 +20,7 @@ ROLLOS = {
     "kunpeng": ("kunpeng3", 52, 12, ("1a1c4a", "3a3c86"), ("3a1e14", "6e3c20", "a86834"), ("c03030", "f0705c"), (5, 0), {}),
     "yuma": ("yuma3", 69, 12, ("0c3a30", "1e6450"), ("2c1a10", "5c3820", "946038"), ("d09020", "f8d468"), (0, 2), {}),
     "fuzhu": ("venado3", 68, 24, ("1c4440", "306860"), ("2c1c24", "5c3c34", "94684c"), ("2c8c9c", "a0f0ec"), (0, 1), {}),
+    "zhulong": ("candela3", 58, 24, ("3c0c20", "6c1c30"), ("1c1014", "4c2420", "8c4c30"), ("d89020", "fce080"), (0, 0), {}),
     "yinyang": ("dual3", 71, 36, ("181830", "343458"), ("30160e", "642c18", "9c5028"), ("b02838", "ec6468"), (0, 0), {"rayas": False}),
 }
 c = lambda h: tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
@@ -122,6 +123,17 @@ def fondo(id, u):
                     for x in range(-int(w), int(w) + 1):
                         o.pinta(int(cx) + x, int(base - h) + y, "4c3434" if y >= h * .8 else b if x < 0 and (y // 2) % 2 == 0 else a)
         olas(o, 58, ("e8fff4", "54b8b4", "1c6c78"), u)
+    elif id == "zhulong":
+        # de día o de noche, según tenga los ojos
+        dia = importlib.import_module("candela3").abiertos(7.8 + u * 6) > .5
+        o.bajada(["4c9cd0", "8cccdc", "dcecc8", "ffe0a0"] if dia else ["080a24", "101640", "1c2860", "3c3c7c"], lambda x, y: y * 1.5)
+        if not dia:
+            estrellas(o, 34, 9, u, 40)
+        for x in range(X0, X1):
+            a = max(26 * max(0, 1 - (abs(x - 27) / 24) ** .85), 30 * max(0, 1 - (abs(x - 65) / 26) ** .85)) + 3
+            for y in range(int(60 - a), Y1):
+                o.pinta(x, y, ("fff4d0" if y < 61 - a else "88b8cc") if dia else ("5c68ac" if y < 61 - a else "1c2456"))
+        olas(o, 58, ("ffecb0", "4cacb4", "1c6c84") if dia else ("7c88c8", "2c3470", "101640"), u)
     elif id == "yuma":
         o.bajada(["1c6c74", "3c9c8c", "8cc89c", "e0dc9c", "fcd078"], lambda x, y: y * 1.5)
         for y in range(-10, 11):

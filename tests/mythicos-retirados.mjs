@@ -39,9 +39,9 @@ for (const [lugar, ids] of Object.entries({lago: ["qilin_lunar","fenix_tinta"], 
 }
 assert.deepEqual(PECES.filter(p => p.celestial && !p.eterno).map(p => p.id), ["bai_suzhen", "hilo_rojo", "mariposas"]);
 assert.equal(PROB_MITICO, 1/120);
-for (const [lugar, mythical, celestial] of [["lago", "dragon_jade", "bai_suzhen"], ["rio", "mohan", "hilo_rojo"], ["matcha", "conejo_jade", "mariposas"]]) {
+for (const [lugar, mythical, celestial, hora] of [["lago", "dragon_jade", "bai_suzhen", "noche"], ["rio", "mohan", "hilo_rojo", "noche"], ["matcha", "conejo_jade", "mariposas", "atardecer"]]) {
     assert.equal(elegirPez({ lugar, momento: "dia", cana: "bambu" }, () => 0).id, mythical);
-    assert.equal(elegirPez({ lugar, momento: "noche", cana: "bambu" }, () => 0).id, celestial);
+    assert.equal(elegirPez({ lugar, momento: hora, cana: "bambu" }, () => 0).id, celestial);
 }
 // Run the existing save loader in isolation to check that inventory/history
 // survives a load, without needing a DOM or modifying actual user data.

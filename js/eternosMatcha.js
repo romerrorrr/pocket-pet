@@ -1,6 +1,6 @@
 // Los dos eternos de Matcha Lake: el cielo mientras pican, lo que pasa antes de que salgan y el lugar de su cinemática.
 // Fuzhu trae la inundación y una estación en cada cuerno; Zhulong abre los ojos y es de día, los cierra y es de noche.
-import { BAYER, TAU, anillo, azar, degradado, elipse, estrella, guardados, lienzo, lim, rgba, suave } from "./trazosEternos.js";
+import { BAYER, TAU, anillo, azar, degradado, elipse, estrella, guardados, lienzo, lim, nube, porPunto, rgba, suave } from "./trazosEternos.js";
 
 // ---------------------------------------------------------------- Fuzhu: el bosque de cipreses, en sus cuatro estaciones
 const ESTACION = [
@@ -276,4 +276,277 @@ const fuzhu = {
     }
 };
 
-export const ESCENAS_MATCHA = { fuzhu };
+// ---------------------------------------------------------------- Zhulong: el lago al pie de Tianmu, de noche y de día
+const paso = (s, a, b) => suave((s - a) / (b - a));
+
+// Cuánto tiene abiertos los ojos, en segundos desde que sale. Es la misma cuenta de herramientas/guardian/candela3.py.
+export function ojosDeZhulong(s) {
+    if (s < 6.2) return paso(s, 4, 4.2) * (1 - paso(s, 5.15, 5.35)) + paso(s, 5.85, 6.05);
+    if (s < 7.8) return 1;
+    const c = (s - 7.8) % 6;
+    return 1 - paso(c, 3.3, 3.6) + paso(c, 4.6, 4.9);
+}
+
+const LADO = [
+    { cielo: [ "#05061c", "#0a0e30", "#141c4c", "#242c68", "#3c3c7c" ], picos: [ "#2c3470", "#1c2456", "#101640" ], filo: [ "#5c68ac", "#38447c", "#202a5c" ], copa: [ "#05081c", "#0a1230", "#122048", "#243868" ], tronco: [ "#05081c", "#141838" ], agua: [ "#30387c", "#1c2458", "#0c1238", "#05061c" ] },
+    { cielo: [ "#2c84c8", "#64b4dc", "#a8dcdc", "#fcecb4", "#ffd088" ], picos: [ "#88b8cc", "#5c9cac", "#387c84" ], filo: [ "#fff4d0", "#c4e4c8", "#8ccca0" ], copa: [ "#0c3c38", "#1c6c48", "#4ca85c", "#bce47c" ], tronco: [ "#402c34", "#8c6450" ], agua: [ "#ffe4a8", "#7cccc4", "#3090a8", "#14587c" ] }
+];
+
+// El valle entero, de noche (0) o de día (1). Los dos picos del fondo son los ojos del cielo.
+function valle(W, hor, k) {
+    const clave = `valle${W}x${hor}x${k}`;
+    if (guardados.has(clave)) return guardados.get(clave);
+    const c = lienzo(W, hor), g = c.getContext("2d"), L = LADO[k];
+    g.drawImage(degradado(W, hor, L.cielo), 0, 0);
+    const pico = (x, cx, alto, ancho) => alto * Math.max(0, 1 - Math.pow(Math.abs(x - cx) / ancho, .85));
+    const capas = [
+        x => Math.max(pico(x, W * .30, hor * .66, W * .3), pico(x, W * .74, hor * .72, W * .32)) + hor * .06 * Math.sin(x * .09) * Math.sin(x * .037) + 8,
+        x => hor * .24 + hor * .10 * Math.sin(x * .016 + 2) + hor * .035 * Math.sin(x * .07),
+        x => hor * .13 + hor * .05 * Math.sin(x * .027 + 4) + hor * .02 * Math.sin(x * .11)
+    ];
+    capas.forEach((f, j) => {
+        for (let x = 0; x < W; x++) {
+            const h = Math.round(f(x)), cae = f(x + 1) < f(x), luz = Math.round((cae ? .35 : .16) * hor * (j ? .22 : .55));
+            for (let y = 0; y < h; y++) {
+                const b = BAYER[(hor - h + y) % 4 * 4 + x % 4] / 16;
+                g.fillStyle = y < 1 || !cae && y < luz && b > y / luz ? L.filo[j] : L.picos[j];
+                // niebla al pie de cada sierra
+                if (y > h * .55 && b < (y - h * .55) / (h * .9)) g.fillStyle = L.cielo[3];
+                g.fillRect(x, hor - h + y, 1, 1);
+            }
+        }
+    });
+    for (let i = 0; i < 13; i++) {
+        const x = Math.round((i + .5 + .5 * (azar(i + 70) - .5)) / 13 * W), lejos = Math.abs(x / W - .5);
+        if (lejos > .2) cipres(g, x, hor - 1, Math.round(hor * (.28 + .5 * lejos + .12 * azar(i + 5))), L.copa, i, L.tronco);
+    }
+    guardados.set(clave, c);
+    return c;
+}
+
+function estrellas(m, W, alto, e, a) {
+    if (a <= 0) return;
+    for (let i = 0; i < 170; i++) {
+        const y = Math.round(azar(i + 200) ** 1.3 * alto), x = Math.round(azar(i) * W);
+        if (Math.sin(e * 2.6 + i) < -.6) continue;
+        if (i % 19 === 0) estrella(m, x, y, 2, rgba([ 200, 214, 255 ], a)); else {
+            m.fillStyle = rgba(i % 3 ? [ 168, 184, 248 ] : [ 255, 255, 255 ], a);
+            m.fillRect(x, y, 1, 1);
+        }
+    }
+}
+
+// La luz que da una vela: un círculo de trama que tiembla.
+function resplandor(m, x, y, r, a, tonos = [ "#ffe890", "#f8a840", "#a84c2c" ]) {
+    x = Math.round(x);
+    y = Math.round(y);
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+        const q = 1 - Math.hypot(i, j) / r;
+        if (q * a < BAYER[(y + j + 400) % 4 * 4 + (x + i + 400) % 4] / 16 + .06) continue;
+        m.fillStyle = tonos[q > .62 ? 0 : q > .34 ? 1 : 2];
+        m.fillRect(x + i, y + j, 1, 1);
+    }
+}
+
+function llama(m, x, y, h, t) {
+    for (const [ k, c ] of [ [ 1, "#e84c18" ], [ .76, "#ff9c28" ], [ .5, "#ffe468" ], [ .26, "#ffffff" ] ]) {
+        m.fillStyle = c;
+        const H = Math.round(h * k);
+        for (let j = 0; j < H; j++) {
+            const u = j / H, w = Math.max(.5, h * .24 * k * Math.sin(Math.PI * Math.min(1, .18 + u * .82)) ** 1.1), de = Math.sin(t * 9 + u * 3) * u * u * h * .14;
+            m.fillRect(Math.round(x - w + de), Math.round(y - j), Math.max(1, Math.round(w * 2)), 1);
+        }
+    }
+}
+
+// Un tramo del cuerpo visto de cerca: escamas rojas con filo de oro.
+function cuerpoRojo(m, P, agua = 999) {
+    P.forEach(([ x, y, r ], i) => {
+        if (y - r > agua) return;
+        for (const [ k, c ] of [ [ 1.16, "#2c0618" ], [ 1, "#941828" ], [ .72, "#dc3428" ], [ .3, i % 4 < 2 ? "#ff9458" : "#f85c38" ] ]) {
+            m.fillStyle = c;
+            const R = r * k;
+            for (let j = -Math.floor(R); j <= R; j++) if (y + j < agua) {
+                const w = Math.sqrt(Math.max(0, R * R - j * j));
+                m.fillRect(Math.round(x - w - (1 - k) * r * .5), Math.round(y + j), Math.max(1, Math.round(w * 2)), 1);
+            }
+        }
+        if (i % 4 === 0 && r > 2 && y < agua) {
+            m.fillStyle = "#f4bc44";
+            m.fillRect(Math.round(x - r * .8), Math.round(y), Math.round(r * 1.5), 1);
+        }
+    });
+}
+
+function pintarValle(m, W, H, hor, e, E, dia) {
+    m.drawImage(valle(W, hor, 0), 0, 0);
+    if (dia < 1) {
+        estrellas(m, W, hor * .5, e, 1);
+        for (let i = 0; i < 5; i++) nube(m, (azar(i + 3) * (W + 160) + e * (4 + i % 3 * 3)) % (W + 160) - 80, hor * (.36 + .24 * azar(i + 20)), 12 + 14 * azar(i + 8), [ "#1c2456", "#2c3470", "#4c588c" ], i * 9);
+    }
+    if (dia > 0) {
+        m.globalAlpha = dia;
+        m.drawImage(valle(W, hor, 1), 0, 0);
+        for (let i = 0; i < 6; i++) nube(m, (azar(i + 3) * (W + 160) + e * (4 + i % 3 * 3)) % (W + 160) - 80, hor * (.1 + .36 * azar(i + 20)), 14 + 18 * azar(i + 8), [ "#b4dce0", "#e8f4dc", "#ffffff" ], i * 9);
+        m.globalAlpha = 1;
+    }
+    if (hor < H) espejo(m, W, H, hor, e, E, LADO[dia > .5 ? 1 : 0].agua);
+}
+
+const zhulong = {
+    cielo(m, E, { t, k, captura, W, H, HOR, calma }) {
+        // el cielo parpadea: dos ojos enormes que se abren y se cierran
+        const ritmo = 3.4, c = (t * (1 + captura * .6)) % ritmo, ab = calma ? 1 : suave((c - .7) / .3) * (1 - suave((c - 2.7) / .3)), hor = HOR + 6;
+        m.globalAlpha = k;
+        m.drawImage(valle(W, hor, 0), 0, 0);
+        m.globalAlpha = k * ab;
+        m.drawImage(valle(W, hor, 1), 0, 0);
+        m.globalAlpha = 1;
+        estrellas(m, W, hor * .6, t, k * (1 - ab));
+        m.globalAlpha = k * .8;
+        m.drawImage(degradado(W + 8, H - hor, LADO[ab > .5 ? 1 : 0].agua), -4, hor);
+        m.globalAlpha = k;
+        for (const g of [ -1, 1 ]) {
+            const cx = 222 + g * 62, cy = 31, rx = 45, ry = 21 * ab;
+            for (let x = -rx; x <= rx; x++) {
+                const v = Math.pow(1 - (x / rx) ** 2, .8), a = Math.round(ry * v), baja = Math.round(5 * v * (1 - ab)) + Math.round(g * x * -.06);
+                for (let y = -a; y <= a; y++) {
+                    const r = Math.hypot(x, y) / 19, b = BAYER[(y + 400) % 4 * 4 + (x + 400) % 4] / 16;
+                    m.fillStyle = r > 1.08 ? y < -a + 4 ? "#dc9c50" : "#fff8d8" : r > .97 || Math.abs(x) < 3.2 * Math.sqrt(Math.max(0, 1 - (y / 17) ** 2)) ? "#0c0820" : [ "#fffcd0", "#ffe060", "#ffa820", "#d85c10" ][Math.max(0, Math.min(3, Math.floor(r * 3.6 + b - .5 + .3 * Math.sin(Math.atan2(y, x) * 14))))];
+                    m.fillRect(cx + x, cy + y + baja, 1, 1);
+                }
+                m.fillStyle = "#f4bc44";
+                m.fillRect(cx + x, cy - a + baja - 2, 1, 2);
+                m.fillRect(cx + x, cy + a + baja, 1, 1);
+                if ((x + 60) % 9 === 0) m.fillRect(cx + x + g, cy + a + baja + 1, 1, Math.round(4 * v * (1 - ab)) + 1);
+                m.fillStyle = "#941828";
+                m.fillRect(cx + x, cy - a + baja - 4, 1, 2);
+            }
+        }
+        m.globalAlpha = 1;
+    },
+    sombra(m, E, { t, sale, x, cy }) {
+        // el cuerpo le da la vuelta al corcho, y la mecha queda prendida afuera del agua
+        const n = 120, P = Array.from({ length: n }, (_, i) => {
+            const u = i / n, a = t * .8 - u * 5.2 * sale, r = 1 + .08 * Math.sin(u * 14 - t * 4);
+            return [ x + Math.cos(a) * 86 * r, cy + 2 + Math.sin(a) * 23 * r, (u < .08 ? 5 + u * 50 : 8.5 * (1 - u) + 1) * sale ];
+        });
+        m.fillStyle = "#ff9c40";
+        for (const [ a, b, r ] of P) elipse(m, a, b, r + 1.4, r * .55 + 1.4);
+        m.fillStyle = "#3c0618";
+        for (const [ a, b, r ] of P) elipse(m, a, b, r, r * .55);
+        m.fillStyle = "#dc3428";
+        for (let i = 8; i < n - 6; i += 5) m.fillRect(Math.round(P[i][0]) - 1, Math.round(P[i][1]), 3, 1);
+        m.fillStyle = "#ffe468";
+        elipse(m, P[2][0] - 2, P[2][1], 1, 1);
+        elipse(m, P[2][0] + 3, P[2][1], 1, 1);
+        const [ fx, fy ] = P[n - 1];
+        resplandor(m, fx, fy - 12, 17, .7 * sale);
+        m.fillStyle = "#941828";
+        m.fillRect(Math.round(fx) - 1, Math.round(fy) - 7, 3, 7);
+        llama(m, fx, fy - 7, 13 * sale, t);
+    },
+    encendido: true,
+    // Una vela olvidada sobre el lago. Algo la levanta: es la punta de una cola.
+    antes(m, W, H, e, E) {
+        const hor = Math.round(H * .56), sube = suave((e - 1.05) / 1.45), cx = W / 2, agua = Math.round(H * .76), y0 = agua - 5 - sube * H * .46 + Math.sin(e * 2.4) * (1 - sube), vx = cx + Math.sin(sube * 4.2) * W * .07;
+        pintarValle(m, W, H, hor, e, E, 0);
+        resplandor(m, vx, y0 - 14, Math.round(H * (.17 + .07 * sube)), .74 + .08 * Math.sin(e * 15));
+        // el reflejo de la llama, en rayitas
+        for (let y = agua + 2; y < H; y += 2) {
+            const w = (H - y) * .22 * (1 + .5 * Math.sin(y * 1.3 + e * 7)) + 2;
+            m.fillStyle = y % 4 ? "#f8a840" : "#ffe890";
+            m.fillRect(Math.round(cx - w / 2 + Math.sin(y * .7 - e * 5) * 2), y, Math.round(w), 1);
+        }
+        for (let i = 0; i < 5; i++) {
+            const q = (e * .55 + i / 5) % 1;
+            m.fillStyle = rgba(i % 2 ? [ 255, 220, 140 ] : [ 255, 156, 64 ], (1 - q) * (.35 + .65 * sube));
+            anillo(m, cx, agua + 1, 14 + q * (40 + 130 * sube), (14 + q * (40 + 130 * sube)) * .18);
+        }
+        if (sube > .01) {
+            const largo = agua + 16 - y0, n = Math.ceil(largo * 1.1);
+            cuerpoRojo(m, Array.from({ length: n }, (_, i) => {
+                const u = i / n, v = 1 - u;
+                return [ cx + (vx - cx) * v + Math.sin(u * 6.4 + sube * 3 - .2) * u * v * W * .30, y0 + 2 + u * largo, 2 + 13 * u ];
+            }), agua + 2);
+        } else {
+            m.fillStyle = "#3c0618";
+            m.fillRect(Math.round(vx) - 4, Math.round(y0) + 1, 8, 7);
+            m.fillStyle = "#dc3428";
+            m.fillRect(Math.round(vx) - 3, Math.round(y0) + 1, 6, 6);
+            m.fillStyle = "#ff9468";
+            m.fillRect(Math.round(vx) - 3, Math.round(y0) + 1, 2, 5);
+        }
+        m.fillStyle = "#140c18";
+        m.fillRect(Math.round(vx), Math.round(y0) - 3, 1, 4);
+        llama(m, vx, y0 - 3, 17 + 5 * sube, e);
+        // luciérnagas que se acercan a mirar
+        for (let i = 0; i < 16; i++) {
+            if (Math.sin(e * 3 + i * 2) < 0) continue;
+            const a = e * .5 + i * 1.9, r = (.5 - .2 * sube) * W * (.4 + .6 * azar(i));
+            m.fillStyle = i % 2 ? "#fff4a8" : "#d4f080";
+            m.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(agua - 20 - 40 * azar(i + 4) + Math.sin(a * 2) * 9), 2, 1);
+        }
+    },
+    fondo(m, W, H, e, E, { ROMPE, REVELA }) {
+        const s = e - ROMPE, hor = Math.round(H * .66), dia = ojosDeZhulong(s), cx = W / 2;
+        if (e < REVELA) {
+            pintarValle(m, W, H, hor, e, E, 0);
+            if (s > 0) for (let y = hor + 14; y < H; y += 2) {
+                const w = W * .16 * (1 + .4 * Math.sin(y * 1.1 + e * 7));
+                m.fillStyle = y % 4 ? "#f8a840" : "#e84c18";
+                m.fillRect(Math.round(cx - w / 2 + Math.sin(y * .7 - e * 5) * 4), y, Math.round(w), 1);
+            }
+            return hor;
+        }
+        if (s < 4.6) {
+            // todo negro detrás de la cara, hasta que abre los ojos y amanece de golpe
+            m.drawImage(degradado(W, H, [ "#05061c", "#0c0a28", "#1c1034", "#0c0a28", "#05061c" ]), 0, 0);
+            estrellas(m, W, H, e, 1 - dia);
+            if (dia > 0) {
+                const gira = s * .35, R = Math.hypot(W, H) / 2, L = (s - 4) * R * 3.2, T = [ [ 255, 252, 216 ], [ 255, 232, 148 ], [ 255, 200, 96 ], [ 160, 216, 220 ], [ 84, 172, 212 ], [ 44, 132, 200 ] ];
+                const noche = [ 12, 10, 40 ];
+                porPunto(m, W, H, (x, y, b) => {
+                    const dx = x - cx, dy = y - H * .46, r = Math.sqrt(dx * dx + dy * dy);
+                    if (r > L * (.9 + .2 * b)) return noche;
+                    const rayo = Math.sin(Math.atan2(dy, dx) * 14 + gira * 6) > 0 ? .9 : 0;
+                    return T[Math.max(0, Math.min(5, Math.floor(r / R * 5.2 - rayo + b)))];
+                });
+            }
+            return hor;
+        }
+        if (s < 6.2) {
+            // viene de muy lejos entre las nubes, y el parpadeo lo apaga todo
+            const u = s - 4.6, N = LADO[0].cielo, D = LADO[1].cielo;
+            m.drawImage(degradado(W, H, N), 0, 0);
+            estrellas(m, W, H, e, 1 - dia);
+            m.globalAlpha = dia;
+            m.drawImage(degradado(W, H, [ ...D, "#fff4cc" ]), 0, 0);
+            m.globalAlpha = 1;
+            for (let i = 0; i < 90; i++) {
+                const a = azar(i) * TAU, q = (azar(i + 40) + u * (.5 + azar(i + 9) * .6)) % 1, r = q * q * W * .7, L = 2 + q * 24;
+                m.fillStyle = dia > .5 ? i % 3 ? "#ffffff" : "#ffe894" : i % 3 ? "#7c8cd8" : "#ff9c40";
+                for (let j = 0; j < L; j++) m.fillRect(Math.round(cx + Math.cos(a) * (r + j)), Math.round(H / 2 + Math.sin(a) * (r + j) * .8), 1, 1);
+            }
+            for (let i = 0; i < 9; i++) {
+                const a = azar(i + 60) * TAU, q = (azar(i + 70) + u * .42) % 1, r = (.16 + q * q) * W * .75;
+                nube(m, cx + Math.cos(a) * r, H / 2 + Math.sin(a) * r * .7, 5 + q * q * 50, dia > .5 ? [ "#9cd0dc", "#dcf0e4", "#ffffff" ] : [ "#141c4c", "#242c68", "#4c588c" ], i * 13);
+            }
+            return hor;
+        }
+        const y = Math.round(H * .8);
+        pintarValle(m, W, H, y, e, E, dia);
+        return y;
+    },
+    delante(m, W, H, e, { ROMPE }) {
+        // chispas que suben, y de noche se ven más
+        const dia = ojosDeZhulong(e - ROMPE), n = dia > .5 ? 26 : 60;
+        for (let i = 0; i < n; i++) {
+            const q = (azar(i) + e * (.12 + .14 * azar(i + 2))) % 1, x = (azar(i + 30) + Math.sin(e * 1.7 + i) * .02) * W, y = H * (1.02 - q * 1.05);
+            m.fillStyle = [ "#ffe468", "#ff9c28", "#e84c18" ][Math.floor(q * 2.9)];
+            m.fillRect(Math.round(x), Math.round(y), q < .4 ? 2 : 1, q < .4 ? 2 : 1);
+        }
+    }
+};
+
+export const ESCENAS_MATCHA = { fuzhu, zhulong };

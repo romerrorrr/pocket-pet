@@ -1416,6 +1416,23 @@ export const PECES = [ {
         hora: [ "amanecer", "atardecer" ]
     }
 }, {
+    id: "zhulong",
+    nombre: "Zhulong, the Eyes of Heaven",
+    lugar: "matcha",
+    puntos: 250,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    eterno: true,
+    monedas: 6e3,
+    cm: null,
+    fuerza: 1.35,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "noche" ]
+    }
+}, {
     id: "yuma",
     nombre: "Yuma, the River That Woke Up",
     lugar: "rio",

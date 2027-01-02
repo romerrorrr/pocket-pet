@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { PECES, PECES_HD, LUGARES_PESCA, ORDEN_LUGARES, fondoPesca, elegirPez, pezDelDia, encargosDelDia, pezPorId, pistaDe, notaDe } from "../js/pesca.js";
+import { ojosDeZhulong } from "../js/eternosMatcha.js";
 import { PECES_MATCHA, NOTAS_MATCHA } from "../js/pecesMatcha.js";
 
 const root = new URL("../", import.meta.url);
@@ -56,4 +57,8 @@ for (let d = 1; d < 29; d++) {
     assert.equal(pezPorId(pezDelDia(fecha, "matcha")).lugar, "matcha");
     assert.equal(pezPorId(encargosDelDia(fecha, "matcha")[0].pez).lugar, "matcha");
 }
+// Sus especiales: tres míticos, un celestial y dos eternos, y los ojos de Zhulong cierran igual en el dibujo y en el cielo.
+const especiales = PECES.filter(p => p.lugar === "matcha" && p.mitico);
+assert.deepEqual([ especiales.filter(p => !p.celestial).length, especiales.filter(p => p.celestial && !p.eterno).length, especiales.filter(p => p.eterno).length ], [3, 1, 2]);
+assert.deepEqual([3.5, 4.5, 5.6, 6.1, 7, 9, 12, 13.5, 18].map(s => Math.round(ojosDeZhulong(s))), [0, 1, 0, 1, 1, 1, 0, 1, 0]);
 console.log("PASS: Matcha Lake, 162 fish and 6 finds, same odds as the other places");

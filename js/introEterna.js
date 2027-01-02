@@ -10,6 +10,7 @@ const PIEL = {
     kunpeng: [ "#04040f", "#0a0b26", "#121640", "#1e2868", "#3352b0", "#6fa4e8" ],
     yuma: [ "#020d0e", "#06211f", "#0d3a30", "#1a5c40", "#3c9450", "#b0e070" ],
     fuzhu: [ "#50689c", "#84a4cc", "#b0cce4", "#dcecf8", "#fbfdff", "#ffffff" ],
+    zhulong: [ "#2c0618", "#5c0c24", "#941828", "#c42c28", "#ec5434", "#ffb46c" ],
     noche: [ "#04050e", "#0a0d24", "#131a42", "#223068", "#4868ac", "#a8ccff" ],
     dia: [ "#8c5430", "#c08048", "#e4ac68", "#f6d090", "#ffebbc", "#ffffff" ]
 };
@@ -187,7 +188,7 @@ function puntoDeOjo(x, y, b, o) {
     return o.piel.tonos[Math.max(0, Math.min(5, Math.floor(q * 6 + b * .9 - .2)))];
 }
 
-const BLANCO = [ 255, 255, 255 ], NEGRO = [ 4, 4, 12 ], ESCLERA = numeros([ "#5c5068", "#a89ca8", "#e4dcd4", "#fffaf0" ]), ESCLERA_NOCHE = numeros([ "#070820", "#152058", "#3352b0", "#7cb4f0" ]), ESCLERA_SELVA = numeros([ "#0a1c14", "#24502c", "#6c9038", "#d0cc68" ]), ESCLERA_CIERVO = numeros([ "#08142c", "#102848", "#1c4460", "#3c7c8c" ]), ESTRELLITAS = numeros([ "#ffffff", "#97d6f6", "#e9b8fb" ]);
+const BLANCO = [ 255, 255, 255 ], NEGRO = [ 4, 4, 12 ], ESCLERA = numeros([ "#5c5068", "#a89ca8", "#e4dcd4", "#fffaf0" ]), ESCLERA_NOCHE = numeros([ "#070820", "#152058", "#3352b0", "#7cb4f0" ]), ESCLERA_SELVA = numeros([ "#0a1c14", "#24502c", "#6c9038", "#d0cc68" ]), ESCLERA_CIERVO = numeros([ "#08142c", "#102848", "#1c4460", "#3c7c8c" ]), ESCLERA_VELA = numeros([ "#2c0618", "#7c2414", "#dc8c3c", "#ffe8a8" ]), ESTRELLITAS = numeros([ "#ffffff", "#97d6f6", "#e9b8fb" ]);
 let W0 = 1;
 
 function ojo(m, W, H, k, id, E, d) {
@@ -211,8 +212,8 @@ function ojo(m, W, H, k, id, E, d) {
         return;
     }
     const kun = id === "kunpeng", ciervo = id === "fuzhu", mira = Math.sin(k * 7) * 4;
-    const o = { cx: cx + mira, cy: cy + H * .02, R: H * (.33 + .05 * k) * zoom, abre: Math.max(.001, abre(.05, .34) * guino), pupila: .3 - .17 * suave((k - .3) / .2) + .9 * lim((k - .84) / .16) ** 2, iris: numeros(E.iris), blanco: ESCLERA, estrellas: ESTRELLITAS, ladea: .07, filo: kun ? [ 240, 181, 58 ] : ciervo ? [ 20, 24, 60 ] : d > .4 ? [ 255, 255, 255 ] : [ 176, 224, 112 ], piel: { tonos: PIEL[id], escamas: !kun && !ciervo, pelo: ciervo }, acostada: ciervo };
-    o.blanco = kun ? ESCLERA_NOCHE : ciervo ? ESCLERA_CIERVO : ESCLERA_SELVA;
+    const o = { cx: cx + mira, cy: cy + H * .02, R: H * (.33 + .05 * k) * zoom, abre: Math.max(.001, abre(.05, .34) * guino), pupila: .3 - .17 * suave((k - .3) / .2) + .9 * lim((k - .84) / .16) ** 2, iris: numeros(E.iris), blanco: ESCLERA, estrellas: ESTRELLITAS, ladea: .07, filo: kun ? [ 240, 181, 58 ] : ciervo ? [ 20, 24, 60 ] : id === "zhulong" ? [ 244, 188, 68 ] : d > .4 ? [ 255, 255, 255 ] : [ 176, 224, 112 ], piel: { tonos: PIEL[id], escamas: !kun && !ciervo, pelo: ciervo }, acostada: ciervo };
+    o.blanco = kun ? ESCLERA_NOCHE : ciervo ? ESCLERA_CIERVO : id === "zhulong" ? ESCLERA_VELA : ESCLERA_SELVA;
     porPunto(m, W, H, (x, y, b) => puntoDeOjo(x, y, b + d * 1.5, o));
     if (kun && o.abre > .8 && zoom === 1) {
         // en la pupila todavía se ve la barca, chiquita

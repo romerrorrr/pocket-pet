@@ -886,6 +886,17 @@ const TEMAS_ETERNOS = {
         patron: "5/1 4/1 3/1 2/1 4/1 3/1 2/1 1/1",
         tambor: "D2/2 A2/.5 A2/.5 A2/1 D2/2 A2/1 A2/1  D2/2 A2/.5 A2/.5 A2/1 D2/1 A2/1 A2/.5 A2/.5 A2/1"
     }),
+    // una vela en la oscuridad: el erhu solo, la pipa como chispas, y el día entra con el tambor grande
+    eterno_zhulong: temaEterno({
+        intro: "D2",
+        arrastre: "D2/3 F2/3 A2/3 D3/3",
+        acordes: [ "Dm", "Bbmaj7", "C", "Dm", "F", "C", "Bbmaj7", "D" ],
+        melodia: "D5/4 A5/3 G5/1  F5/2 D5/2 F5/4  G5/2 E5/2 C5/2 G5/2  A5/6 C6/2  D6/4 C6/2 A5/2  G5/3 A5/1 C6/4  D6/2 F6/2 E6/2 D6/2  F#6/6 -/2",
+        canta: "erhu",
+        pulsa: "pipa",
+        patron: "0/1 3/.5 3/.5 4/1 3/1 5/1 4/.5 4/.5 3/1 2/1",
+        tambor: "D2/3 D2/1 D2/2 A2/1 A2/1  D2/3 D2/1 D2/1 A2/.5 A2/.5 A2/1 A2/1"
+    }),
     // dos voces que se persiguen: el erhu es la noche, la dizi es el día, y al final cantan juntas
     eterno_yinyang: temaEterno({
         intro: "D2",
@@ -1184,6 +1195,7 @@ const VOLUMEN = {
     eterno_yuma: .3,
     eterno_yinyang: .3,
     eterno_fuzhu: .3,
+    eterno_zhulong: .3,
     radio_paz: .55,
     radio_aguinaldo: .5,
     radio_porro: .5,

@@ -17,7 +17,7 @@ const enElCache = f => {
     assert.ok(sw.includes(`"./${f}": "${createHash("sha256").update(leer(f)).digest("hex").slice(0, 12)}"`), `${f} con su hash`);
     assert.ok(sw.slice(sw.indexOf("const ARTE =")).includes(`"./${f}"`), `${f} se instala`);
 };
-assert.deepEqual(eternos.map(p => [ p.id, p.lugar ]), [ [ "kunpeng", "lago" ], [ "yinyang", "lago" ], [ "yuma", "rio" ] ]);
+assert.deepEqual(eternos.map(p => [ p.id, p.lugar ]), [ [ "kunpeng", "lago" ], [ "yinyang", "lago" ], [ "fuzhu", "matcha" ], [ "zhulong", "matcha" ], [ "yuma", "rio" ] ]);
 assert.deepEqual(Object.keys(ETERNOS).sort(), eternos.map(p => p.id).sort());
 assert.deepEqual(Object.keys(CUADROS_ETERNOS).sort(), eternos.map(p => p.id).sort());
 assert.ok(PROB_ETERNO < PROB_CELESTIAL / 2);
@@ -69,4 +69,4 @@ const cana = porId("cana_eterna");
 assert.deepEqual([ cana.tipo, cana.precio ], [ "cana", 3000 ]);
 for (const k of [ "linea", "carrete", "suerte", "suerteEspecial" ]) assert.equal(CANAS.cana_eterna[k], CANAS.cana_jade[k]);
 enElCache("assets/tienda/cana_eterna.png");
-console.log("PASS: los tres eternos y su caña");
+console.log("PASS: los cinco eternos y su caña");

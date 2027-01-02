@@ -49,6 +49,20 @@ export const ETERNOS = {
         sombra: "#0c2440",
         iris: [ "#04303c", "#0c5c74", "#1c94a0", "#4cccc4", "#a0f4e0", "#ecfff8" ]
     },
+    zhulong: {
+        signo: "烛龙",
+        aviso: "THE SKY IS BLINKING",
+        lugar: "MATCHA LAKE",
+        leyenda: "When it opens its eyes, it is day. When it closes them, it is night. It is never in a hurry to blink.",
+        verso: [ "Someone left a candle on the lake…", "…and it was holding up the night." ],
+        escapo: "It closed one eye at you, and the evening came a little early…",
+        musica: "eterno_zhulong",
+        luz: [ 255, 200, 110 ], luz2: [ 255, 120, 64 ], oro: [ 255, 232, 140 ],
+        cielo: [ "#05061c", "#0a0e30", "#141c4c", "#242c68", "#3c3c7c" ],
+        agua: [ "#c43c28", "#7c1c34", "#3c1440", "#141038", "#05061c" ],
+        sombra: "#1c0614",
+        iris: [ "#7c2008", "#d85c10", "#ffa820", "#ffe060", "#fffcd0", "#ffffff" ]
+    },
     yinyang: {
         signo: "阴阳",
         aviso: "DAY AND NIGHT ARE DANCING",
@@ -72,6 +86,7 @@ const SECUENCIA = {
     kunpeng: { golpes: [ 3.25, 4.25, 5.35, 6.9 ], cada: 2, desde: 8.4, cortes: [], titulo: 6.7 },
     yuma: { golpes: [ .45, 1.5, 2.85, 6.95 ], cada: 0, cortes: [ 3, 6.2 ], titulo: 7.5 },
     fuzhu: { golpes: [ 1.5, 2.5, 4.9, 6.75 ], cada: 0, cortes: [ 3, 4.5 ], titulo: 7.5 },
+    zhulong: { golpes: [ .3, 1.9, 4.05, 6.2 ], cada: 0, cortes: [ 3, 4.6, 6.2 ], titulo: 7.5 },
     yinyang: { golpes: [ .12, 1.3, 2.55, 4.3, 7.95 ], cada: 0, cortes: [ 4.85 ], titulo: 7.7 }
 };
 
@@ -592,7 +607,7 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
         if (r < 0 && !vela) {
             const borde = Math.floor(e * 12) % 2 ? E.oro : E.luz, f = forma(i, x, y, rgba(borde, 1));
             for (const [ a, b ] of [ [ -2, 0 ], [ 2, 0 ], [ 0, -2 ], [ 0, 2 ], [ -1, -1 ], [ 1, 1 ], [ 1, -1 ], [ -1, 1 ] ]) m.drawImage(f, a, b);
-            if (dual) enHoja(m, i, x, y); else m.drawImage(forma(i, x, y, E.sombra), 0, 0);
+            if (dual || matcha?.encendido) enHoja(m, i, x, y); else m.drawImage(forma(i, x, y, E.sombra), 0, 0);
         } else {
             if (r >= 0 && r < .45) {
                 const f = forma(i, x, y, "#ffffff");
