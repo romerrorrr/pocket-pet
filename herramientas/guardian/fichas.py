@@ -13,6 +13,9 @@ RAIZ = Path(__file__).resolve().parents[2] / "assets/pesca"
 FICHAS = {
     "kunpeng": ("kunpeng3", 136, 12, 88, 0.0, {}),
     "yuma": ("yuma3", 200, 12, 92, 0.6, {}),
+    "fuzhu": ("fuzhu3", 262, 24, 128, 0.0, {"aro": 0, "agua": None}),
+    "zhulong": ("candela3", 176, 24, 100, 0.0, {}),
+    "mariposas": ("mariposas3", 236, 24, 104, 0.5, {"polvo": 0}),
     "yinyang": ("dual3", 228, 24, 104, 0.9, {"rayas": False}),
 }
 
@@ -33,7 +36,7 @@ if __name__ == "__main__":
         mod, lente, n, chica, s, extra = FICHAS[id]
         M = importlib.import_module(mod)
         with Pool() as g:
-            ims = g.map(cuadro, [(mod, M.DURA + i * M.CICLO / n, dict(foco=lente)) for i in range(n)])
+            ims = g.map(cuadro, [(mod, M.DURA + i * M.CICLO / n, dict(foco=lente, **({"agua": None} if id == "fuzhu" else {}))) for i in range(n)])
         c = caja(ims)
         ims = [i.crop(c) for i in ims]
         ims[0].save(RAIZ / f"celestial_{id}.png", save_all=True, append_images=ims[1:], duration=round(M.CICLO * 1000 / n), loop=0, disposal=0, blend=0)

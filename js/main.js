@@ -71,7 +71,7 @@ import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
-import { iniciarPesca, soltarPeces, leerRecordPesca, PECES, pecesConHistorial, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, disponible as pezDisponible } from "./pesca.js";
+import { iniciarPesca, soltarPeces, leerRecordPesca, PECES, pecesConHistorial, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, ORDEN_LUGARES, disponible as pezDisponible } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -608,7 +608,7 @@ function cargarPesca(datos) {
     } else for (const id of Object.keys(pescaReg.libro)) pescaReg.vistos[id] = 1;
     if (datos.miticos && typeof datos.miticos === "object") {
         pescaReg.miticos = {};
-        for (const l of [ "lago", "rio" ]) if (Number.isFinite(datos.miticos[l])) pescaReg.miticos[l] = datos.miticos[l];
+        for (const l of ORDEN_LUGARES) if (Number.isFinite(datos.miticos[l])) pescaReg.miticos[l] = datos.miticos[l];
     }
     for (const p of PECES) if (p.mitico && !p.celestial && pescaReg.libro[p.id] && !(pescaReg.miticos && pescaReg.miticos[p.lugar])) pescaReg.miticos = {
         ...pescaReg.miticos || {},
@@ -620,13 +620,13 @@ function cargarPesca(datos) {
         if (p.celestial && !pescaReg.libro[p.id] && Number.isSafeInteger(n) && n > 0) pescaReg.espera[p.id] = Math.min(180,n);
     }
     pescaReg.intentos = {};
-    for(const l of ["lago","rio"]) if(Number.isFinite(datos.intentos?.[l])) pescaReg.intentos[l]=datos.intentos[l];
+    for(const l of ORDEN_LUGARES) if(Number.isFinite(datos.intentos?.[l])) pescaReg.intentos[l]=datos.intentos[l];
     const d = datos.dia;
     if (d && typeof d === "object" && typeof d.fecha === "string") {
         pescaReg.dia = {
             fecha: d.fecha
         };
-        for (const l of [ "lago", "rio" ]) {
+        for (const l of ORDEN_LUGARES) {
             const x = d[l] || {};
             pescaReg.dia[l] = {
                 prog: [ 0, 1, 2 ].map(i => Math.max(0, Math.floor(Number((x.prog || [])[i]) || 0))),
@@ -643,7 +643,7 @@ function diaDePesca() {
         pescaReg.dia = {
             fecha: hoy
         };
-        for (const l of [ "lago", "rio" ]) pescaReg.dia[l] = {
+        for (const l of ORDEN_LUGARES) pescaReg.dia[l] = {
             prog: [ 0, 0, 0 ],
             hecho: [ false, false, false ],
             pez: false
@@ -6729,7 +6729,7 @@ function terminarPesca(r = {}) {
     const monedasMitico = miticos.reduce((n, p) => n + tienda.ganar("mitico", p.monedas || 0), 0);
     let monedasDia = 0;
     const hechos = [];
-    if (r.lugar === "lago" || r.lugar === "rio") {
+    if (ORDEN_LUGARES.includes(r.lugar)) {
         const d = diaDePesca();
         const x = d[r.lugar];
         const pz = pezDelDia(d.fecha, r.lugar);

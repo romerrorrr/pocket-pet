@@ -1,6 +1,7 @@
 // Lo que pasa antes de que el pez eterno rompa el agua: cada uno despierta a su manera, abre el ojo y el mundo
 // entero corre hacia él. Luego un instante de silencio, y sale.
 import { BAYER, ESTRELLAS, TAU, TONOS_GALAXIA, anillo, azar, ballena, carpa, degradado, elipse, estrella, galaxia, guardados, lienzo, lim, mitades, nube, numeros, porPunto, rayo, rgba, suave } from "./trazosEternos.js";
+import { ESCENAS_MATCHA } from "./eternosMatcha.js";
 
 // Los tiempos siguen la música: 120 por minuto, la explosión en el paso 24 y la revelación en el 36.
 export const OJO = 2.6, TRAGA = 4.5, ROMPE = 6, REVELA = 9;
@@ -8,6 +9,8 @@ export const OJO = 2.6, TRAGA = 4.5, ROMPE = 6, REVELA = 9;
 const PIEL = {
     kunpeng: [ "#04040f", "#0a0b26", "#121640", "#1e2868", "#3352b0", "#6fa4e8" ],
     yuma: [ "#020d0e", "#06211f", "#0d3a30", "#1a5c40", "#3c9450", "#b0e070" ],
+    fuzhu: [ "#50689c", "#84a4cc", "#b0cce4", "#dcecf8", "#fbfdff", "#ffffff" ],
+    zhulong: [ "#2c0618", "#5c0c24", "#941828", "#c42c28", "#ec5434", "#ffb46c" ],
     noche: [ "#04050e", "#0a0d24", "#131a42", "#223068", "#4868ac", "#a8ccff" ],
     dia: [ "#8c5430", "#c08048", "#e4ac68", "#f6d090", "#ffebbc", "#ffffff" ]
 };
@@ -158,9 +161,9 @@ function puntoDeOjo(x, y, b, o) {
     if (parpado > 1 && dy > -arriba && dy < abajo) {
         const r = Math.sqrt(dx * dx + dy * dy) / (R * .84), techo = lim(1 - (dy + arriba) / (R * .2));
         if (r > 1) return o.blanco[Math.max(0, Math.min(3, Math.floor((1.02 - ax * .9 - techo * .7) * 3.4 + b)))];
-        const pup = R * o.pupila * Math.sqrt(Math.max(0, 1 - (dy / (R * .8)) ** 2)), lado = o.doble && o.doble(dx, dy);
+        const pup = R * o.pupila * Math.sqrt(Math.max(0, 1 - ((o.acostada ? dx / (R * .6) : dy / (R * .8))) ** 2)), lado = o.doble && o.doble(dx, dy);
         if ((dx + R * .3) ** 2 + (dy + R * .3) ** 2 < R * R * .0144 || (dx - R * .27) ** 2 + (dy - R * .36) ** 2 < R * R * .0025) return BLANCO;
-        if (Math.abs(dx) < pup) return o.doble ? lado ? BLANCO : NEGRO : o.fondo || NEGRO;
+        if (Math.abs(o.acostada ? dy : dx) < pup) return o.doble ? lado ? BLANCO : NEGRO : o.fondo || NEGRO;
         if (r > .93) return NEGRO;
         const a = Math.atan2(dy, dx), raya = Math.sin(a * 34 + Math.sin(r * 9) * 2) * .1 + Math.sin(a * 11 + r * 5) * .05;
         return (o.doble && lado ? o.iris2 : o.iris)[Math.floor(lim(1.04 - r + raya - techo * .45 + (b - .5) * .2, 0, .999) * 6)];
@@ -173,6 +176,10 @@ function puntoDeOjo(x, y, b, o) {
     if (o.piel.escamas) {
         const e = R * .17, f = Math.floor(y / e), px = ((x / (e * 1.5) + f % 2 * .5) % 1 + 1) % 1 - .5, py = ((y / e) % 1 + 1) % 1, borde = Math.abs(py - .95 + px * px * 2.6);
         q += borde < .13 ? -.2 : .1 * (1 - py);
+    } else if (o.piel.pelo) {
+        // pelo corto, peinado hacia afuera del ojo
+        const a = Math.atan2(dy, dx * .6);
+        q += .11 * Math.sin(a * 61 + Math.sin(d * 9 + a * 23) * 2.2) * (1 - d * .5) + .2 - (d < .16 ? .5 * (1 - d / .16) : 0);
     } else {
         // en Kun Peng la piel es cielo
         const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453, k = s - Math.floor(s);
@@ -181,7 +188,7 @@ function puntoDeOjo(x, y, b, o) {
     return o.piel.tonos[Math.max(0, Math.min(5, Math.floor(q * 6 + b * .9 - .2)))];
 }
 
-const BLANCO = [ 255, 255, 255 ], NEGRO = [ 4, 4, 12 ], ESCLERA = numeros([ "#5c5068", "#a89ca8", "#e4dcd4", "#fffaf0" ]), ESCLERA_NOCHE = numeros([ "#070820", "#152058", "#3352b0", "#7cb4f0" ]), ESCLERA_SELVA = numeros([ "#0a1c14", "#24502c", "#6c9038", "#d0cc68" ]), ESTRELLITAS = numeros([ "#ffffff", "#97d6f6", "#e9b8fb" ]);
+const BLANCO = [ 255, 255, 255 ], NEGRO = [ 4, 4, 12 ], ESCLERA = numeros([ "#5c5068", "#a89ca8", "#e4dcd4", "#fffaf0" ]), ESCLERA_NOCHE = numeros([ "#070820", "#152058", "#3352b0", "#7cb4f0" ]), ESCLERA_SELVA = numeros([ "#0a1c14", "#24502c", "#6c9038", "#d0cc68" ]), ESCLERA_CIERVO = numeros([ "#08142c", "#102848", "#1c4460", "#3c7c8c" ]), ESCLERA_VELA = numeros([ "#2c0618", "#7c2414", "#dc8c3c", "#ffe8a8" ]), ESTRELLITAS = numeros([ "#ffffff", "#97d6f6", "#e9b8fb" ]);
 let W0 = 1;
 
 function ojo(m, W, H, k, id, E, d) {
@@ -204,9 +211,9 @@ function ojo(m, W, H, k, id, E, d) {
         porPunto(m, W, H, (x, y, b) => puntoDeOjo(x, y, b, lado(x - cx, y - cy) ? A : B));
         return;
     }
-    const kun = id === "kunpeng", mira = Math.sin(k * 7) * 4;
-    const o = { cx: cx + mira, cy: cy + H * .02, R: H * (.33 + .05 * k) * zoom, abre: Math.max(.001, abre(.05, .34) * guino), pupila: .3 - .17 * suave((k - .3) / .2) + .9 * lim((k - .84) / .16) ** 2, iris: numeros(E.iris), blanco: ESCLERA, estrellas: ESTRELLITAS, ladea: .07, filo: kun ? [ 240, 181, 58 ] : d > .4 ? [ 255, 255, 255 ] : [ 176, 224, 112 ], piel: { tonos: PIEL[id], escamas: !kun } };
-    o.blanco = kun ? ESCLERA_NOCHE : ESCLERA_SELVA;
+    const kun = id === "kunpeng", ciervo = id === "fuzhu", mira = Math.sin(k * 7) * 4;
+    const o = { cx: cx + mira, cy: cy + H * .02, R: H * (.33 + .05 * k) * zoom, abre: Math.max(.001, abre(.05, .34) * guino), pupila: .3 - .17 * suave((k - .3) / .2) + .9 * lim((k - .84) / .16) ** 2, iris: numeros(E.iris), blanco: ESCLERA, estrellas: ESTRELLITAS, ladea: .07, filo: kun ? [ 240, 181, 58 ] : ciervo ? [ 20, 24, 60 ] : id === "zhulong" ? [ 244, 188, 68 ] : d > .4 ? [ 255, 255, 255 ] : [ 176, 224, 112 ], piel: { tonos: PIEL[id], escamas: !kun && !ciervo, pelo: ciervo }, acostada: ciervo };
+    o.blanco = kun ? ESCLERA_NOCHE : ciervo ? ESCLERA_CIERVO : id === "zhulong" ? ESCLERA_VELA : ESCLERA_SELVA;
     porPunto(m, W, H, (x, y, b) => puntoDeOjo(x, y, b + d * 1.5, o));
     if (kun && o.abre > .8 && zoom === 1) {
         // en la pupila todavía se ve la barca, chiquita
@@ -273,7 +280,7 @@ function recoge(m, W, H, e, E, hor, id, calma) {
 // Pinta un instante de la intro. `fondo` dibuja el cielo y el lago de ese pez y devuelve dónde queda el horizonte.
 export function pintarIntro(m, W, H, e, id, E, { fondo, destello, calma }) {
     if (e < OJO) {
-        if (id === "kunpeng") lagoDeEstrellas(m, W, H, e, E); else if (id === "yuma") {
+        if (ESCENAS_MATCHA[id]) ESCENAS_MATCHA[id].antes(m, W, H, e, E); else if (id === "kunpeng") lagoDeEstrellas(m, W, H, e, E); else if (id === "yuma") {
             const d = calma ? 0 : destello(e);
             rioDormido(m, W, H, e, E, d);
             if (d) rayo(m, W * (.2 + .6 * azar(Math.floor(e * 2))), 0, H * .24, Math.floor(e * 9), d);

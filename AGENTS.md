@@ -88,12 +88,19 @@ Vale para cualquier pantalla, no solo para los cuartos.
   `*_ciudades.py`. Las 49 a 52
   (calabazas, Halloween, setas y café de gatos) salen de los `*_otono.py`.
 - Lo demás se registra en `js/semanal.js`.
+- **Los lugares de pesca** están en `LUGARES_PESCA`, en `js/pesca.js`: el libro, el álbum, el pez del día y los encargos los
+  toman de ahí. Matcha Lake (`matcha`) es el bosque de cipreses de Qingshan, en Hangzhou: el fondo sale de
+  `herramientas/arte/lago_matcha.py` y sus 162 peces y 6 objetos, con sus datos, de `peces_matcha.py` y
+  `peces_matcha_raros.py`, que escribe `js/pecesMatcha.js`. Un legendario mide hasta 89 px de ancho: más grande se corta en el libro.
+  Sus míticos (Conejo de Jade y Bixi) salen de `herramientas/guardian/miticos_matcha.py`. Los Amantes Mariposa se esculpen en
+  `mariposas3.py` y se hornean como los eternos; su prólogo y su cinemática están en `js/prologoMariposas.js`. Ejecutar `node tests/lago-matcha.mjs`.
 - **Peces chinos en West Lake (`lago`), colombianos en el Magdalena (`rio`).** Los colombianos sueltos, sin set, se dibujan en
   `herramientas/arte/peces_magdalena.py` y su fecha va en `EXTRAS`, en `calendario_2027.py`.
-- **Peces eternos** (Kun Peng, Yin y Yang, y Yuma): van por encima de los celestiales. Se esculpen en 3D a tamaño real con
-  `herramientas/guardian/escultura.py`, un módulo por pez (`kunpeng3.py`, `dual3.py`, `yuma3.py`). `hornear.py <modulo> <id>` hace
+- **Peces eternos** (Kun Peng, Yin y Yang, Yuma, Fuzhu y Zhulong): van por encima de los celestiales. Se esculpen en 3D a tamaño real con
+  `herramientas/guardian/escultura.py`, un módulo por pez (`kunpeng3.py`, `dual3.py`, `yuma3.py`, `fuzhu3.py`, `candela3.py`). Los animales con piel
+  se modelan con `barro.py`, que funde los bultos en una sola pieza (compila `barro.c` con `cc`). `hornear.py <modulo> <id>` hace
   la secuencia, `fichas.py` las imágenes del libro y `rollos.py` el rollo vivo de Our Room. En `js/`: `introEterna.js` es lo que pasa antes de que salga del agua (cada
-  uno tiene la suya), `pescaEterna.js` la picada, el cielo y la cinemática, y `trazosEternos.js` lo que comparten. Los tiempos
+  uno tiene la suya), `pescaEterna.js` la picada, el cielo y la cinemática, `eternosMatcha.js` los lugares de Fuzhu y Zhulong, y `trazosEternos.js` lo que comparten. Los tiempos
   siguen la música. Dos eternos nunca comparten lugar y hora. La caña eterna los atrae 50% más. Ejecutar `node tests/eternos.mjs`.
 - **Canciones:** todas las voces de una canción duran los mismos pasos. Ejecutar `node tests/estaciones.mjs`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración

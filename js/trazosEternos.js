@@ -187,6 +187,10 @@ export function porPunto(m, w, h, color) {
     const d = punto.data;
     for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o += 4) {
         const t = color(x, y, BAYER[y % 4 * 4 + x % 4] / 16);
+        if (!t) {
+            d[o + 3] = 0;
+            continue;
+        }
         d[o] = t[0];
         d[o + 1] = t[1];
         d[o + 2] = t[2];

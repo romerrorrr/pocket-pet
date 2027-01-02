@@ -6,7 +6,10 @@ import { PECES_SEMANALES, PECES_HD_SEMANALES, NOTAS_PECES_SEMANALES } from "./se
 
 import { PECES_2027 } from "./calendario2027.js";
 
+import { PECES_MATCHA, NOTAS_MATCHA } from "./pecesMatcha.js";
+
 import { CUADROS_ETERNOS } from "./cuadrosEternos.js";
+import { escenaMariposas, prologoMariposas } from "./prologoMariposas.js";
 import { ETERNOS, cieloEterno, avisoEterno, saltoEterno, cinematicaEterna } from "./pescaEterna.js";
 
 import { HTML_VOLVER, cablearVolver, crearPausa, blindarToques } from "./juegoComun.js";
@@ -53,13 +56,24 @@ export const DIFICULTADES_PESCA = {
 export const LUGARES_PESCA = {
     lago: {
         nombre: "West Lake",
-        sub: "Hangzhou"
+        sub: "Hangzhou",
+        fondo: ""
+    },
+    matcha: {
+        nombre: "Matcha Lake",
+        sub: "Hangzhou",
+        fondo: "matcha_"
     },
     rio: {
         nombre: "Río Magdalena",
-        sub: "Colombia"
+        sub: "Colombia",
+        fondo: "rio_"
     }
 };
+
+export const ORDEN_LUGARES = Object.keys(LUGARES_PESCA);
+
+export const fondoPesca = (lugar, momento) => `pesca/fondo_${(LUGARES_PESCA[lugar] || LUGARES_PESCA.lago).fondo}${momento}.png`;
 
 export const CANAS = {
     bambu: {
@@ -1265,6 +1279,30 @@ export const PECES = [ {
     fuerza: 1.11,
     estilo: "nervioso"
 }, {
+    id: "conejo_luna",
+    nombre: "The Jade Rabbit",
+    lugar: "matcha",
+    puntos: 50,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    monedas: 1e3,
+    cm: null,
+    fuerza: 1.1,
+    estilo: "saltarin"
+}, {
+    id: "bixi",
+    nombre: "Bixi, the Keeper of the Stone",
+    lugar: "matcha",
+    puntos: 50,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    monedas: 1e3,
+    cm: null,
+    fuerza: 1.16,
+    estilo: "pesado"
+}, {
     id: "bai_suzhen",
     nombre: "Bai Suzhen, the White Snake",
     lugar: "lago",
@@ -1296,6 +1334,23 @@ export const PECES = [ {
     prob: 1 / 210,
     cuando: {
         hora: [ "atardecer", "noche" ]
+    }
+}, {
+    id: "mariposas",
+    nombre: "The Butterfly Lovers",
+    lugar: "matcha",
+    puntos: 100,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    monedas: 2500,
+    cm: null,
+    fuerza: 1.25,
+    estilo: "nervioso",
+    prob: 1 / 210,
+    cuando: {
+        hora: [ "atardecer" ]
     }
 }, {
     id: "kunpeng",
@@ -1330,6 +1385,40 @@ export const PECES = [ {
     estilo: "tirones",
     cuando: {
         hora: [ "amanecer", "atardecer" ]
+    }
+}, {
+    id: "fuzhu",
+    nombre: "Fuzhu, the Deer That Flooded the Forest",
+    lugar: "matcha",
+    puntos: 250,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    eterno: true,
+    monedas: 6e3,
+    cm: null,
+    fuerza: 1.35,
+    estilo: "saltarin",
+    cuando: {
+        hora: [ "amanecer", "atardecer" ]
+    }
+}, {
+    id: "zhulong",
+    nombre: "Zhulong, the Eyes of Heaven",
+    lugar: "matcha",
+    puntos: 250,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    eterno: true,
+    monedas: 6e3,
+    cm: null,
+    fuerza: 1.35,
+    estilo: "pesado",
+    cuando: {
+        hora: [ "noche" ]
     }
 }, {
     id: "yuma",
@@ -1368,7 +1457,7 @@ export const PECES = [ {
 
 export const PECES_HD = new Set([ ...PECES_V130.map(p => p.id), "amarga", "anguila", "arenca", "bagre", "blanquillo", "bocachico", "bota", "brema", "cabeza_serpiente", "cachama", "camaron", "capaz", "carasio", "carpa", "carpa_hierba", "carpa_plata", "castana", "coco", "comelon", "coroncoro", "cucha", "culter", "doncella", "dorada", "dorado", "farolillo", "hoja", "huangsang", "koi", "locha", "mandarin", "mayupa", "medaka", "mojarra", "mojarra_amarilla", "moncholo", "nicuro", "paraguas", "paraiso", "pirana", "qingyu", "raiz", "sandalia", "sombrero", "tetra", "tilapia", "yongyu", "el_dorado", "koi_dragon", "koi_jade", "esturion", "pirarucu", "koi_dorado", "luna", "salamandra", "sabalo", "arawana", "raya", "babilla", "medusa", "esmeralda", "pulsera", "tunjo", "tortuga", "charapa", "botella", "almeja", "moneda", "bagre_rayado", "yanzhi", "jiayu", "koi_mariposa", "patalo", "tucunare", "cangrejo_azul", "cangrejo", "gancho", "canjo", "dormilon", "pez_hielo", "huagu", "gan", "caracol", "rana_arroz", "lata_te", "remo", "picuda", "vizcaina", "barbudo", "liso", "agujeta", "pacora", "iguana", "sardinata", "tinto", "guacharaca" ]);
 
-PECES.push(...PECES_SEMANALES);
+PECES.push(...PECES_SEMANALES, ...PECES_MATCHA);
 
 // Los peces de 2027 empiezan a picar el lunes de su semana. Al entrar, cada rareza conserva la probabilidad que ya tenía.
 const claseDe = p => p.lugar + p.rareza;
@@ -1411,7 +1500,7 @@ export function soltarPeces(ahora = Date.now(), todos = false) {
 
 soltarPeces();
 
-for (const id of [ ...PECES_HD_SEMANALES, ...PECES_2027.map(p => p.id) ]) PECES_HD.add(id);
+for (const id of [ ...PECES_HD_SEMANALES, ...PECES_2027.map(p => p.id), ...PECES_MATCHA.map(p => p.id) ]) PECES_HD.add(id);
 
 export const PROB_MITICO = 1 / 120;
 
@@ -1426,6 +1515,34 @@ export const esCelestial = p => !!(p && p.celestial);
 const ORBES_SERPIENTE = [ [ 25.2, 7.9, 7.4 ], [ 79.6, 16.5, 7.4 ], [ 13.8, 22.9, 7.4 ], [ 90.5, 42.4, 6.2 ], [ 9.6, 46.6, 7.9 ], [ 90.7, 58.9, 6.2 ] ];
 
 const CIELO_MITICO = {
+    conejo_luna: {
+        arriba: [ 10, 20, 46 ],
+        horizonte: [ 70, 124, 122 ],
+        agua: [ 16, 50, 62 ],
+        nube: [ 28, 48, 78 ],
+        acento: [ 206, 246, 176 ],
+        lluvia: [ 222, 246, 220 ],
+        rayo: [ 255, 244, 196 ]
+    },
+    bixi: {
+        arriba: [ 6, 24, 32 ],
+        horizonte: [ 56, 116, 104 ],
+        agua: [ 10, 48, 52 ],
+        nube: [ 20, 50, 56 ],
+        acento: [ 255, 214, 120 ],
+        lluvia: [ 176, 232, 214 ],
+        rayo: [ 255, 236, 178 ]
+    },
+    mariposas: {
+        celeste: true,
+        arriba: [ 44, 20, 68 ],
+        horizonte: [ 236, 120, 92 ],
+        agua: [ 92, 40, 78 ],
+        acento: [ 255, 196, 140 ],
+        lluvia: [ 255, 216, 196 ],
+        rayo: [ 255, 240, 206 ],
+        aurora: [ [ 108, 200, 255 ], [ 255, 150, 180 ], [ 255, 214, 130 ] ]
+    },
     qilin_lunar: {
         arriba: [9, 17, 51],
         horizonte: [66, 103, 170],
@@ -1505,6 +1622,7 @@ const CIELO_MITICO = {
 const acentoDe = id => ETERNOS[id]?.oro || (CIELO_MITICO[id] || CIELO_MITICO.dragon_jade).acento;
 
 const LEYENDA_CELESTIAL = {
+    mariposas: "Liang and Zhu studied side by side in Hangzhou. Nothing could keep them apart, so they came back with wings…",
     bai_suzhen: "Under the rain on the Broken Bridge, she came back for love…",
     hilo_rojo: "Beneath the Magdalena, the Guardian carries two pearls on a single thread. Even an ocean cannot pull them apart…"
 };
@@ -1950,6 +2068,8 @@ export const probMitico = (cana = CANAS.bambu) => PROB_MITICO * suerteEspecial(c
 export const esMitico = p => !!(p && p.mitico);
 
 const LEYENDA_MITICO = {
+    conejo_luna: "The moon ran out of matcha, so it came down for more…",
+    bixi: "The dragon’s eldest son. The stone on his back remembers every name…",
     dragon_jade: "It came back for the pearl of West Lake…",
     mohan: "The old man of the river let you see him…",
     qilin_lunar: "Four hoofprints linger on the water. Each holds a moon…",
@@ -1959,6 +2079,8 @@ const LEYENDA_MITICO = {
 };
 
 const SE_ESCAPO_MITICO = {
+    conejo_luna: "Who left a mortar in the lake?",
+    bixi: "The little island just swam away!",
     dragon_jade: "Was that… a dragon?!",
     mohan: "Was that… the Mohán?!",
     qilin_lunar: "Did the moon just leap?",
@@ -1993,7 +2115,7 @@ const NOTAS_ESPECIALES = {
 
 Object.assign(NOTAS_ESPECIALES, NOTAS_V130);
 
-Object.assign(NOTAS_ESPECIALES, NOTAS_PECES_SEMANALES);
+Object.assign(NOTAS_ESPECIALES, NOTAS_PECES_SEMANALES, NOTAS_MATCHA);
 
 export const NOTAS_BOTELLA = [ "“You're my favorite catch.”", "“Meet me by the lake?”", "“Dumplings later? ♥”", "“The lake says hi.”", "“Found you!”", "“I ♥ fishing with you.”" ];
 
@@ -2489,11 +2611,11 @@ export function iniciarPesca(contenedor, opts) {
     const lienzo = $("pesca-lienzo");
     const m = lienzo.getContext("2d");
     m.imageSmoothingEnabled = false;
-    const fondoDe = () => E.img(`pesca/fondo_${lugar === "rio" ? "rio_" : ""}${momento}.png`);
+    const fondoDe = () => E.img(fondoPesca(lugar, momento));
     const now=new Date();
     const eventDay=[now.getFullYear(),now.getMonth()+1,now.getDate()].join("-");
     const eventFor={};
-    for(const site of ["rio","lago"]) eventFor[site]=fishingEvent(eventDay,site,momento,lluvia);
+    for(const site of ORDEN_LUGARES) eventFor[site]=fishingEvent(eventDay,site,momento,lluvia);
     const ctxPesca = () => ({
         event:eventFor[lugar],
         lugar: lugar,
@@ -2805,18 +2927,18 @@ export function iniciarPesca(contenedor, opts) {
         pista("Tap to cast");
     }
     function cinematica(pez) {
-        const PROLOGO = pez.id === "bai_suzhen" || pez.id === "hilo_rojo" ? 5 : 0;
+        const PROLOGO = [ "bai_suzhen", "hilo_rojo", "mariposas" ].includes(pez.id) ? 5 : 0;
         const tIni = reloj();
         let t0 = tIni + PROLOGO * 1e3;
         st.revelando = {
             t0: tIni
         };
-        const serpiente = pez.id === "bai_suzhen", esHilo = pez.id === "hilo_rojo";
-        const kanji = serpiente ? "白蛇" : esHilo ? "红线" : pez.nombre;
+        const serpiente = pez.id === "bai_suzhen", esHilo = pez.id === "hilo_rojo", mariposas = pez.id === "mariposas";
+        const kanji = serpiente ? "白蛇" : esHilo ? "红线" : mariposas ? "梁祝" : pez.nombre;
         const src = arte(`pesca/celestial_${pez.id}.png`);
         const div = document.createElement("div");
         div.className = `pesca-cine cine-${pez.id}${PROLOGO ? " en-prologo" : ""}`;
-        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · ${esHilo ? "Red Thread Charm for your room" : "a souvenir for Our Room"}</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
+        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>${mariposas ? `<canvas class="cine-amantes" aria-label="${pez.nombre}"></canvas>` : ""}\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · ${esHilo ? "Red Thread Charm for your room" : "a souvenir for Our Room"}</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
         area.appendChild(div);
         let pintarSerpiente = null;
         if (serpiente) {
@@ -2890,12 +3012,13 @@ export function iniciarPesca(contenedor, opts) {
             pasos.forEach(clearTimeout);
             vib.forEach(clearTimeout);
             const d = Math.max(0, t0 - reloj());
-            pasos = [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ].map(([ms, n]) => setTimeout(() => sonar(n), ms + d));
-            if (PROLOGO && d > 0) pasos.push(setTimeout(() => sonar("encuentro"), (pez.id === "bai_suzhen" ? 3e3 : 1700) - (PROLOGO * 1e3 - d)));
+            pasos = (mariposas ? [ [ 0, "encuentro" ], [ 1500, "encuentro" ], [ 3e3, "descubrimiento" ], [ 5e3, "hito" ], [ 5800, "moneda" ] ] : [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ]).map(([ms, n]) => setTimeout(() => sonar(n), ms + d));
+            if (PROLOGO && d > 0) pasos.push(setTimeout(() => sonar("encuentro"), (pez.id === "bai_suzhen" ? 3e3 : mariposas ? 2100 : 1700) - (PROLOGO * 1e3 - d)));
             vib = [ setTimeout(() => vibrar([ 30, 50, 30, 50, 30 ]), 2700 + d), setTimeout(() => vibrar(220), 4600 + d) ];
         };
         programar();
-        const pintarPrologo = PROLOGO ? hacerPrologo(div.querySelector(".cine-prologo"), pez, arte) : null;
+        const pintarPrologo = !PROLOGO ? null : mariposas ? prologoMariposas(div.querySelector(".cine-prologo"), arte(fondoPesca("matcha", "atardecer"))) : hacerPrologo(div.querySelector(".cine-prologo"), pez, arte);
+        const pintarAmantes = mariposas ? escenaMariposas(div.querySelector(".cine-amantes"), arte) : null;
         let enPrologo = !!PROLOGO;
         const acabarPrologo = () => {
             if (!enPrologo) return;
@@ -2912,8 +3035,8 @@ export function iniciarPesca(contenedor, opts) {
         };
         ajustar();
         const W = () => cv.width, H = () => cv.height;
-        const cols = serpiente ? [ "#ffd9e6", "#ffb6cf", "#fff6fa", "#f59ab9" ] : [ "#e8304e", "#ff8aa0", "#ffd27a", "#b8102e" ];
-        const luz = serpiente ? "255,236,190" : "255,190,200";
+        const cols = serpiente ? [ "#ffd9e6", "#ffb6cf", "#fff6fa", "#f59ab9" ] : mariposas ? [ "#8cd8ff", "#ff9cb8", "#ffe0a0", "#fff6ea" ] : [ "#e8304e", "#ff8aa0", "#ffd27a", "#b8102e" ];
+        const luz = serpiente ? "255,236,190" : mariposas ? "255,226,170" : "255,190,200";
         const bichos = Array.from({
             length: 34
         }, () => ({
@@ -2941,7 +3064,7 @@ export function iniciarPesca(contenedor, opts) {
             };
         });
         const fx = div.querySelector(".cine-fx"), fg = fx.getContext("2d");
-        const rgbT = serpiente ? [ 255, 220, 150 ] : [ 255, 150, 165 ];
+        const rgbT = serpiente ? [ 255, 220, 150 ] : mariposas ? [ 255, 206, 140 ] : [ 255, 150, 165 ];
         const T = (a, k = 1) => `rgba(${rgbT[0]},${rgbT[1]},${rgbT[2]},${a * k})`;
         const gotas = Array.from({
             length: 46
@@ -3334,6 +3457,11 @@ export function iniciarPesca(contenedor, opts) {
                     return;
                 }
                 acabarPrologo();
+            }
+            if (pintarAmantes) {
+                pintarAmantes(e, matchMedia("(prefers-reduced-motion: reduce)").matches);
+                requestAnimationFrame(anima);
+                return;
             }
             if (cv.width !== Math.round(cv.clientWidth * dpr)) ajustar();
             g.clearRect(0, 0, W(), H());
