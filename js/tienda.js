@@ -886,15 +886,6 @@ export const CATALOGO = [ {
     arte: "tienda/cana_jade.png",
     texto: "As strong as gold, with a 15% better chance of a mythic or celestial bite."
 }, {
-    id: "cana_eterna",
-    tipo: "cana",
-    nombre: "Eternal rod",
-    precio: 3e3,
-    fecha: "2027-01-02",
-    semana: 99,
-    arte: "tienda/cana_eterna.png",
-    texto: "Strung with starlight. Everything the Jade rod does, and eternal fish bite 50% more often."
-}, {
     id: "cartagena",
     tipo: "cuarto",
     nombre: "Cartagena house",
@@ -1600,6 +1591,15 @@ export class Tienda {
         t.ganadas = entero(datos.ganadas);
         t.inicio = Number.isFinite(datos.inicio) && datos.inicio <= ahora ? datos.inicio : ahora;
         t.compradas = new Set((datos.compradas || []).filter(id => porId(id) && porId(id).tipo !== "comida"));
+        // Retirar la caña eterna sin destruir la compra. Las monedas se restituyen,
+        // no cuentan como ganadas; al guardar ya no queda la ID antigua.
+        if (Array.isArray(datos.compradas) && datos.compradas.includes("cana_eterna")) {
+            if (t.compradas.has("cana_jade")) t.monedas += 3000;
+            else {
+                t.compradas.add("cana_jade");
+                t.monedas += 3000 - porId("cana_jade").precio;
+            }
+        }
         for (const [id, n] of Object.entries(datos.comida || {})) {
             if (porId(id) && porId(id).tipo === "comida" && entero(n) > 0) t.comida[id] = entero(n);
         }

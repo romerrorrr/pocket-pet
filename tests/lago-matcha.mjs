@@ -45,7 +45,7 @@ const vistos = new Set();
 for (const momento of ["amanecer", "dia", "atardecer", "noche"]) for (const estacion of ["invierno", "primavera", "verano", "otono"]) for (const lluvia of [false, true]) {
     assert.equal(elegirPez({ lugar: "matcha", momento, estacion, lluvia, cana: "bambu", espera: {} }, () => 0).lugar, "matcha");
     for (let i = 0; i < 4000; i++) {
-        const p = elegirPez({ lugar: "matcha", momento, estacion, lluvia, cana: "cana_eterna", sinMitico: true, espera: {} }, () => (i + .5) / 4000);
+        const p = elegirPez({ lugar: "matcha", momento, estacion, lluvia, cana: "cana_jade", sinMitico: true, espera: {} }, () => (i + .5) / 4000);
         assert.equal(p.lugar, "matcha");
         vistos.add(p.id);
     }

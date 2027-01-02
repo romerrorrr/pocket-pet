@@ -25,7 +25,7 @@ for (const [lugar, ids] of Object.entries({lago: ["qilin_lunar","fenix_tinta"], 
         const rolls = [0, (i+1.5)/3];
         const p = elegirPez({lugar, momento:"dia", cana:"bambu"}, () => rolls.shift() ?? .99);
         assert.equal(p.id,id);
-        assert.equal(p.monedas,500);
+        assert.equal(p.monedas,350);
         assert.equal(p.rareza,5);
         for (const asset of [`assets/pesca/pez_${id}.png`, `assets/pesca/mitico_${id}.webp`]) {
             const data = read(asset);

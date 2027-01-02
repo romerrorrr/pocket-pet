@@ -106,18 +106,10 @@ export const CANAS = {
         carrete: 1.4,
         suerte: 1.8,
         suerteEspecial: 1.15
-    },
-    cana_eterna: {
-        nombre: "Eternal rod",
-        linea: 1.8,
-        carrete: 1.4,
-        suerte: 1.8,
-        suerteEspecial: 1.15,
-        suerteEterna: 1.5
     }
 };
 
-export const ORDEN_CANAS = [ "bambu", "cana_fibra", "cana_carbono", "cana_oro", "cana_jade", "cana_eterna" ];
+export const ORDEN_CANAS = [ "bambu", "cana_fibra", "cana_carbono", "cana_oro", "cana_jade" ];
 
 export const PECES = [ {
     id: "carpa",
@@ -1214,7 +1206,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 500,
+    monedas: 350,
     cm: [ 600, 1200 ],
     fuerza: 1.15,
     estilo: "tirones"
@@ -1226,7 +1218,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 500,
+    monedas: 350,
     cm: null,
     fuerza: 1.1,
     estilo: "pesado"
@@ -1238,7 +1230,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 500,
+    monedas: 350,
     cm: null,
     fuerza: 1.12,
     estilo: "saltarin"
@@ -1250,7 +1242,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 500,
+    monedas: 350,
     cm: null,
     fuerza: 1.15,
     estilo: "tirones"
@@ -1262,7 +1254,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 500,
+    monedas: 350,
     cm: null,
     fuerza: 1.16,
     estilo: "pesado"
@@ -1274,7 +1266,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 500,
+    monedas: 350,
     cm: null,
     fuerza: 1.11,
     estilo: "nervioso"
@@ -1286,7 +1278,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 500,
+    monedas: 350,
     cm: null,
     fuerza: 1.1,
     estilo: "saltarin"
@@ -1298,7 +1290,7 @@ export const PECES = [ {
     peso: 0,
     rareza: 5,
     mitico: true,
-    monedas: 500,
+    monedas: 350,
     cm: null,
     fuerza: 1.16,
     estilo: "pesado"
@@ -1311,7 +1303,7 @@ export const PECES = [ {
     rareza: 5,
     mitico: true,
     celestial: true,
-    monedas: 1000,
+    monedas: 700,
     cm: null,
     fuerza: 1.25,
     estilo: "saltarin",
@@ -1327,7 +1319,7 @@ export const PECES = [ {
     rareza: 5,
     mitico: true,
     celestial: true,
-    monedas: 1000,
+    monedas: 700,
     cm: null,
     fuerza: 1.25,
     estilo: "pesado",
@@ -1344,7 +1336,7 @@ export const PECES = [ {
     rareza: 5,
     mitico: true,
     celestial: true,
-    monedas: 1000,
+    monedas: 700,
     cm: null,
     fuerza: 1.25,
     estilo: "nervioso",
@@ -1362,7 +1354,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 2000,
+    monedas: 1200,
     cm: null,
     fuerza: 1.35,
     estilo: "saltarin",
@@ -1379,7 +1371,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 2000,
+    monedas: 1200,
     cm: null,
     fuerza: 1.35,
     estilo: "tirones",
@@ -1396,7 +1388,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 2000,
+    monedas: 1200,
     cm: null,
     fuerza: 1.35,
     estilo: "saltarin",
@@ -1413,7 +1405,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 2000,
+    monedas: 1200,
     cm: null,
     fuerza: 1.35,
     estilo: "pesado",
@@ -1430,7 +1422,7 @@ export const PECES = [ {
     mitico: true,
     celestial: true,
     eterno: true,
-    monedas: 2000,
+    monedas: 1200,
     cm: null,
     fuerza: 1.35,
     estilo: "pesado",
@@ -1514,7 +1506,7 @@ export const PROB_ETERNO = 1 / 360;
 export const FACTOR_RECAPTURA_CELESTIAL = 1 / 3;
 export const FACTOR_RECAPTURA_ETERNO = 1 / 4;
 export const premioCapturaEspecial = (p, recaptura = false) => !p?.mitico ? 0 :
-    recaptura ? (p.eterno ? 500 : p.celestial ? 250 : 100) : (p.monedas || 0);
+    recaptura ? (p.eterno ? 250 : p.celestial ? 150 : 75) : (p.monedas || 0);
 
 // Usar el libro ANTES de registrar la partida, incluso si trae dos capturas de la misma especie.
 export function premiosEspeciales(peces, libro = {}) {
@@ -2298,7 +2290,7 @@ export function elegirPez(ctx, azar = Math.random) {
             }
         }
         if (!elegido && cel && r < (cel.prob || PROB_CELESTIAL) * suerte * (recaptura(cel) ? FACTOR_RECAPTURA_CELESTIAL : 1)) elegido = cel;
-        if (!elegido && eterno && r >= 1 - PROB_ETERNO * suerte * (cana.suerteEterna ?? 1) * (recaptura(eterno) ? FACTOR_RECAPTURA_ETERNO : 1)) elegido = eterno;
+        if (!elegido && eterno && r >= 1 - PROB_ETERNO * suerte * (recaptura(eterno) ? FACTOR_RECAPTURA_ETERNO : 1)) elegido = eterno;
         if (elegido) {
             // Si se escapa antes de descubrirlo, otra oportunidad en hasta diez picadas.
             if (espera && !recaptura(elegido)) espera[elegido.id] = limiteDeEspera(elegido) - 10;
@@ -3886,19 +3878,12 @@ export function iniciarPesca(contenedor, opts) {
             cana_fibra: [ "rgb(226,230,236)", "rgb(60,120,200)" ],
             cana_carbono: [ "rgb(70,70,80)", "rgb(40,40,48)" ],
             cana_oro: [ "rgb(255,220,110)", "rgb(200,140,40)" ],
-            cana_jade: [ "rgb(107,190,150)", "rgb(40,108,91)" ],
-            cana_eterna: [ "rgb(84,112,208)", "rgb(255,221,116)" ]
+            cana_jade: [ "rgb(107,190,150)", "rgb(40,108,91)" ]
         }[idCana] || [ "rgb(110,78,52)", "rgb(88,60,40)" ];
         const medio = [ (MANO[0] + punta[0]) / 2 + ten * 2, (MANO[1] + punta[1]) / 2 + ten * 3 ];
         linea(MANO, medio, colCana[0]);
         linea(medio, punta, colCana[0]);
         linea([ MANO[0] + 1, MANO[1] ], [ medio[0] + 1, medio[1] ], colCana[1]);
-        if (idCana === "cana_eterna") for (let i = 0; i < 4; i++) {
-            // estrellas que suben por la vara hasta la punta
-            const q = (ahora / 1600 + i / 4) % 1, [ a, b, u ] = q < .5 ? [ MANO, medio, q * 2 ] : [ medio, punta, q * 2 - 1 ];
-            m.fillStyle = i % 2 ? "rgb(255,246,200)" : "rgb(255,255,255)";
-            m.fillRect(Math.round(a[0] + (b[0] - a[0]) * u), Math.round(a[1] + (b[1] - a[1]) * u), 1, 1);
-        }
         let c = posCorcho();
         if (st.estado === "tirando_linea") {
             const t = Math.min(1, (ahora - st.t) / 450);

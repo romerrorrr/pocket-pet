@@ -10,7 +10,7 @@ const id='nudo_destino';
 const pez=PECES.find(p=>p.id==='hilo_rojo');
 assert.ok(pez.celestial && pez.mitico && pez.lugar==='rio');
 assert.equal(pez.prob,1/210);
-assert.equal(pez.monedas,1000);
+assert.equal(pez.monedas,700);
 assert.deepEqual(pez.cuando.hora,['atardecer','noche']);
 const t=Tienda.desdeObjeto({monedas:710,compradas:['movil_lunas']});
 t.recuerdoDelHilo({bai_suzhen:1});

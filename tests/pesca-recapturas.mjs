@@ -7,7 +7,7 @@ import { Tienda } from "../js/tienda.js";
 // caught odds are 1/3 or 1/4, and previously saved pity cannot force a repeat.
 for (const p of PECES.filter(p=>p.celestial)) {
     for (const cana of Object.keys(CANAS)) for (const lluvia of [false,true]) for (const momento of p.cuando.hora) {
-        const c=CANAS[cana], base=(p.eterno?PROB_ETERNO*(c.suerteEterna??1):p.prob||PROB_CELESTIAL)*(1+Math.max(0,c.suerte-1)*.5)*(c.suerteEspecial??1)*(lluvia?2:1);
+        const c=CANAS[cana], base=(p.eterno?PROB_ETERNO:p.prob||PROB_CELESTIAL)*(1+Math.max(0,c.suerte-1)*.5)*(c.suerteEspecial??1)*(lluvia?2:1);
         const ctx={lugar:p.lugar,momento,cana,lluvia};
         const roll=(fraction)=>p.eterno?1-fraction:fraction;
         const draw=(r,more={})=>elegirPez({...ctx,...more},()=>r).id;
@@ -22,7 +22,7 @@ for (const p of PECES.filter(p=>p.celestial)) {
     }
 }
 for (const p of PECES.filter(p=>p.mitico)){
-    const first=p.eterno?2000:p.celestial?1000:500, again=p.eterno?500:p.celestial?250:100;
+    const first=p.eterno?1200:p.celestial?700:350, again=p.eterno?250:p.celestial?150:75;
     assert.equal(premioCapturaEspecial(p),first);
     assert.equal(premioCapturaEspecial(p,true),again);
     assert.deepEqual(premiosEspeciales([p.id,p.id],{}),[first,again]);
@@ -30,7 +30,7 @@ for (const p of PECES.filter(p=>p.mitico)){
     assert.deepEqual(premiosEspeciales([p.id,p.id],history),[again,again]);
     assert.deepEqual(history,{[p.id]:8});
 }
-assert.deepEqual(premiosEspeciales(["carpa","missing","kunpeng","bai_suzhen","dragon_jade"],{kunpeng:1}),[500,1000,500]);
+assert.deepEqual(premiosEspeciales(["carpa","missing","kunpeng","bai_suzhen","dragon_jade"],{kunpeng:1}),[250,700,350]);
 // Execute the real end-of-round settlement in isolation with a real Tienda.
 // Existing old catches do not get a first reward, and no balance is removed.
 const main=readFileSync(new URL("../js/main.js",import.meta.url),"utf8");
@@ -38,9 +38,9 @@ const fn=main.slice(main.indexOf("function terminarPesca("),main.indexOf("functi
 const shop=new Tienda(), inicial=shop.monedas, reg={libro:{kunpeng:1},grande:{},pecera:[]};
 const sandbox={pesca:null,pescaReg:reg,tienda:shop,amigos:{decoraciones:()=>[]},pezPorId,esBasura,premiosEspeciales,PECES_DE_PECERA:new Set(),mascota:{resultadoMinijuego(){}},diario:{anotarJuego(){},anotarHito(){}},ORDEN_LUGARES:[],cobrarRetos:()=>0,eventoDeseo(){},guardarTodo(){},setTimeout(){},vibrar(){},Sonido:{sonar(){}},controller:{},finDePartida(){}};
 vm.runInNewContext(fn+'\nterminarPesca({peces:["kunpeng","bai_suzhen"],capturas:[],puntos:0});',sandbox);
-assert.equal(shop.monedas-inicial,1500);
+assert.equal(shop.monedas-inicial,950);
 assert.deepEqual(reg.libro,{kunpeng:2,bai_suzhen:1});
 vm.runInNewContext(fn+'\nterminarPesca({peces:["kunpeng","bai_suzhen"],capturas:[],puntos:0});',sandbox);
-assert.equal(shop.monedas-inicial,2250);
+assert.equal(shop.monedas-inicial,1350);
 assert.deepEqual(reg.libro,{kunpeng:3,bai_suzhen:2});
 console.log("PASS: all repeat thresholds, pity gates, rewards, and actual settlement with existing history");

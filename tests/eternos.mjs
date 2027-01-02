@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { CANAS, PECES, PROB_CELESTIAL, PROB_ETERNO, elegirPez, notaDe, pistaDe } from "../js/pesca.js";
+import { CANAS, ORDEN_CANAS, PECES, PROB_CELESTIAL, PROB_ETERNO, elegirPez, notaDe, pistaDe } from "../js/pesca.js";
 import { ETERNOS } from "../js/pescaEterna.js";
 import { CUADROS_ETERNOS } from "../js/cuadrosEternos.js";
 import { REVELA, ROMPE } from "../js/introEterna.js";
@@ -39,10 +39,10 @@ for (const p of eternos) {
         assert.notEqual(elegirPez({ ...ctx, yaCelestial: id => id === p.id }, () => .999).id, p.id);
         assert.notEqual(elegirPez({ ...ctx, momento: "dia" }, () => .9999).id, p.id);
         assert.notEqual(elegirPez({ ...ctx, miticoEnPartida: true }, () => .9999).id, p.id);
-        // la caña eterna: la mitad más que la de jade, ni más ni menos, y sin tocar lo demás
+        // Jade es la mejor; la antigua caña no añade suerte
         const jade = PROB_ETERNO * 1.4 * 1.15, sale = (cana, r) => elegirPez({ ...ctx, cana }, () => r).id === p.id;
         assert.ok(sale("cana_jade", 1 - jade * .99) && !sale("cana_jade", 1 - jade * 1.01));
-        assert.ok(sale("cana_eterna", 1 - jade * 1.49) && !sale("cana_eterna", 1 - jade * 1.51));
+        assert.ok(!sale("cana_eterna", 1 - jade * 1.01));
     }
     assert.equal(notaDe(p.id), ETERNOS[p.id].leyenda);
     for (const f of [ `pez_${p.id}`, `celestial_${p.id}`, "eterno_sellado" ]) enElCache(`assets/pesca/${f}.png`);
@@ -67,8 +67,8 @@ for (const p of eternos) {
 }
 // la música vuelve a empezar justo en la revelación: paso 36, de un cuarto de segundo
 assert.deepEqual([ ROMPE * 4, REVELA * 4 ], [ 24, 36 ]);
-const cana = porId("cana_eterna");
-assert.deepEqual([ cana.tipo, cana.precio ], [ "cana", 3000 ]);
-for (const k of [ "linea", "carrete", "suerte", "suerteEspecial" ]) assert.equal(CANAS.cana_eterna[k], CANAS.cana_jade[k]);
-enElCache("assets/tienda/cana_eterna.png");
+assert.equal(porId("cana_eterna"),null);
+assert.equal(CANAS.cana_eterna,undefined);
+assert.equal(ORDEN_CANAS.at(-1),"cana_jade");
+assert.ok(!sw.includes("./assets/tienda/cana_eterna.png"));
 console.log("PASS: los cinco eternos y su caña");

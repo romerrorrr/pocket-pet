@@ -101,10 +101,11 @@ Vale para cualquier pantalla, no solo para los cuartos.
   se modelan con `barro.py`, que funde los bultos en una sola pieza (compila `barro.c` con `cc`). `hornear.py <modulo> <id>` hace
   la secuencia, `fichas.py` las imágenes del libro y `rollos.py` el rollo vivo de Our Room. En `js/`: `introEterna.js` es lo que pasa antes de que salga del agua (cada
   uno tiene la suya), `pescaEterna.js` la picada, el cielo y la cinemática, `eternosMatcha.js` los lugares de Fuzhu y Zhulong, y `trazosEternos.js` lo que comparten. Los tiempos
-  siguen la música. Dos eternos nunca comparten lugar y hora. La caña eterna los atrae 50% más. Ejecutar `node tests/eternos.mjs`.
-- **Economía de pesca:** los míticos, celestiales y eternos dan 500, 1.000 y 2.000 monedas la primera vez por especie;
-  las recapturas dan 100, 250 y 500. Celestiales y eternos ya en el libro pueden volver a picar con un tercio y un cuarto
+  siguen la música. Dos eternos nunca comparten lugar y hora. La caña de Jade es la mejor, sin bonificación exclusiva para eternos. Ejecutar `node tests/eternos.mjs`.
+- **Economía de pesca:** los míticos, celestiales y eternos dan 350, 700 y 1.200 monedas la primera vez por especie;
+  las recapturas dan 75, 150 y 250. Celestiales y eternos ya en el libro pueden volver a picar con un tercio y un cuarto
   de su probabilidad respectivamente, sin garantía de espera. La primera captura mantiene su garantía, clima, caña y horarios.
+  La caña eterna está retirada; las compras antiguas se convierten en Jade con devolución de la diferencia (o devolución completa si ya la tenían).
   El premio se calcula antes de actualizar el libro y las cinemáticas muestran el importe real. Ejecutar `node tests/pesca-recapturas.mjs`.
 - **Canciones:** todas las voces de una canción duran los mismos pasos. Ejecutar `node tests/estaciones.mjs`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
