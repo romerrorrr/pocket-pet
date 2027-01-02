@@ -2600,6 +2600,668 @@ export function tocarSalto(s, pez) {
     return r;
 }
 
+function cinematicaCelestial(area, pez, { arte, sonar, vibrar, reloj, alCerrar }) {
+    const PROLOGO = [ "bai_suzhen", "hilo_rojo", "mariposas" ].includes(pez.id) ? 5 : 0;
+    const tIni = reloj();
+    let t0 = tIni + PROLOGO * 1e3;
+    const serpiente = pez.id === "bai_suzhen", esHilo = pez.id === "hilo_rojo", mariposas = pez.id === "mariposas";
+    const kanji = serpiente ? "白蛇" : esHilo ? "红线" : mariposas ? "梁祝" : pez.nombre;
+    const src = arte(`pesca/celestial_${pez.id}.png`);
+    const div = document.createElement("div");
+    div.className = `pesca-cine cine-${pez.id}${PROLOGO ? " en-prologo" : ""}`;
+    div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>${mariposas ? `<canvas class="cine-amantes" aria-label="${pez.nombre}"></canvas>` : ""}\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>${pez.replay ? "CELESTIAL MEMORY" : "CELESTIAL CATCH"}</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>${pez.replay ? "From your collection" : `+${pez.monedas} coins · ${pez.recaptura ? "Welcome back" : esHilo ? "Red Thread Charm for your room" : "a souvenir for Our Room"}`}</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
+    area.appendChild(div);
+    let pintarSerpiente = null;
+    if (serpiente) {
+        const lz = div.querySelector(".cine-lienzo"), cg = lz.getContext("2d");
+        const im1 = new Image, im2 = new Image;
+        let base = null, orden = null, salida = null, dist = null, dmax = 1;
+        im1.src = arte(`pesca/celestial_${pez.id}_pintura.png`);
+        im2.src = arte(`pesca/celestial_${pez.id}_orden.png`);
+        const leer = i => {
+            const c = document.createElement("canvas");
+            c.width = i.naturalWidth;
+            c.height = i.naturalHeight;
+            const x = c.getContext("2d");
+            x.drawImage(i, 0, 0);
+            return x.getImageData(0, 0, c.width, c.height);
+        };
+        let ultimoBrillo = -1;
+        pintarSerpiente = e => {
+            if (!base) {
+                if (!(im1.complete && im1.naturalWidth && im2.complete && im2.naturalWidth)) return;
+                const w = lz.width = im1.naturalWidth, h = lz.height = im1.naturalHeight;
+                base = leer(im1).data;
+                orden = leer(im2).data;
+                salida = cg.createImageData(w, h);
+                dist = new Float32Array(w * h);
+                const cx = w * .42, cy = h * .4;
+                for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) dist[y * w + x] = Math.hypot(x - cx, y - cy);
+                dmax = Math.max(...[ [ 0, 0 ], [ w, 0 ], [ 0, h ], [ w, h ] ].map(([x, y]) => Math.hypot(x - cx, y - cy)));
+            }
+            const p = Math.max(0, Math.min(1, (e - 2.9) / 1.8));
+            const R = p * p * (3 - 2 * p) * (dmax + 60);
+            const brillo = e > 5.4 ? (e - 5.4) / 2.8 % 1 * 340 - 40 : -999;
+            const clave = p < 1 ? -2 : Math.round(brillo);
+            if (clave === ultimoBrillo && p >= 1) return;
+            ultimoBrillo = clave;
+            const o = salida.data;
+            for (let j = 0, i = 0; j < dist.length; j++, i += 4) {
+                const a = base[i + 3];
+                const f = Math.max(0, Math.min(1, (R - dist[j]) / 70));
+                if (!a || !f) {
+                    o[i + 3] = 0;
+                    continue;
+                }
+                let r = base[i], g = base[i + 1], b = base[i + 2];
+                if (p < 1 && f < 1) {
+                    const k = 1 - f;
+                    r += (255 - r) * k;
+                    g += (232 - g) * k;
+                    b += (160 - b) * k;
+                }
+                const v = orden[i];
+                if (v) {
+                    const d = Math.abs(v - brillo);
+                    if (d < 18) {
+                        const k = (1 - d / 18) * .5;
+                        r += (255 - r) * k;
+                        g += (250 - g) * k;
+                        b += (228 - b) * k;
+                    }
+                }
+                o[i] = r;
+                o[i + 1] = g;
+                o[i + 2] = b;
+                o[i + 3] = a * f;
+            }
+            cg.putImageData(salida, 0, 0);
+        };
+    }
+    let pasos = [], vib = [];
+    const programar = () => {
+        pasos.forEach(clearTimeout);
+        vib.forEach(clearTimeout);
+        const d = Math.max(0, t0 - reloj());
+        pasos = (mariposas ? [ [ 0, "encuentro" ], [ 1500, "encuentro" ], [ 3e3, "descubrimiento" ], [ 5e3, "hito" ], [ 5800, "moneda" ] ] : [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ]).map(([ms, n]) => setTimeout(() => sonar(n), ms + d));
+        if (PROLOGO && d > 0) pasos.push(setTimeout(() => sonar("encuentro"), (pez.id === "bai_suzhen" ? 3e3 : mariposas ? 2100 : 1700) - (PROLOGO * 1e3 - d)));
+        vib = [ setTimeout(() => vibrar([ 30, 50, 30, 50, 30 ]), 2700 + d), setTimeout(() => vibrar(220), 4600 + d) ];
+    };
+    programar();
+    const pintarPrologo = !PROLOGO ? null : mariposas ? prologoMariposas(div.querySelector(".cine-prologo"), arte(fondoPesca("matcha", "atardecer"))) : hacerPrologo(div.querySelector(".cine-prologo"), pez, arte);
+    const pintarAmantes = mariposas ? escenaMariposas(div.querySelector(".cine-amantes"), arte) : null;
+    let enPrologo = !!PROLOGO;
+    const acabarPrologo = () => {
+        if (!enPrologo) return;
+        enPrologo = false;
+        div.classList.remove("en-prologo");
+        const pc = div.querySelector(".cine-prologo");
+        if (pc) pc.remove();
+    };
+    const cv = div.querySelector(".cine-particulas"), g = cv.getContext("2d");
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const ajustar = () => {
+        cv.width = Math.round(cv.clientWidth * dpr);
+        cv.height = Math.round(cv.clientHeight * dpr);
+    };
+    ajustar();
+    const W = () => cv.width, H = () => cv.height;
+    const cols = serpiente ? [ "#ffd9e6", "#ffb6cf", "#fff6fa", "#f59ab9" ] : mariposas ? [ "#8cd8ff", "#ff9cb8", "#ffe0a0", "#fff6ea" ] : [ "#e8304e", "#ff8aa0", "#ffd27a", "#b8102e" ];
+    const luz = serpiente ? "255,236,190" : mariposas ? "255,226,170" : "255,190,200";
+    const bichos = Array.from({
+        length: 34
+    }, () => ({
+        x: Math.random(),
+        y: .55 + Math.random() * .45,
+        v: .02 + Math.random() * .05,
+        f: Math.random() * 6.28,
+        r: 1 + Math.random() * 2.2
+    }));
+    const petalos = Array.from({
+        length: 90
+    }, (_, i) => {
+        const a = Math.random() * 6.28, v = .12 + Math.random() * .35;
+        return {
+            x: .5,
+            y: .52,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v - .12,
+            g: .05 + Math.random() * .05,
+            giro: Math.random() * 6.28,
+            vg: 2 + Math.random() * 4,
+            r: 3 + Math.random() * 4,
+            c: cols[i % cols.length],
+            vida: 0
+        };
+    });
+    const fx = div.querySelector(".cine-fx"), fg = fx.getContext("2d");
+    const rgbT = serpiente ? [ 255, 220, 150 ] : mariposas ? [ 255, 206, 140 ] : [ 255, 150, 165 ];
+    const T = (a, k = 1) => `rgba(${rgbT[0]},${rgbT[1]},${rgbT[2]},${a * k})`;
+    const gotas = Array.from({
+        length: 46
+    }, () => {
+        const a = Math.random() * Math.PI * 2, v = .35 + Math.random() * .9;
+        return {
+            vx: Math.cos(a) * v * .55,
+            vy: -(.6 + Math.random() * 1.1),
+            vz: Math.sin(a) * v * .12,
+            r: .8 + Math.random() * 1.8
+        };
+    });
+    const haces = Array.from({
+        length: 7
+    }, (_, i) => ({
+        x: (i - 3) * .035 + (Math.random() - .5) * .02,
+        w: .02 + Math.random() * .05,
+        f: Math.random() * 6.28,
+        v: .8 + Math.random() * 1.6
+    }));
+    const brillos = Array.from({
+        length: 60
+    }, () => ({
+        x: (Math.random() - .5) * .16,
+        y: Math.random(),
+        f: Math.random() * 6.28,
+        w: 3 + Math.random() * 14
+    }));
+    function efectos(e) {
+        const w = fx.width = Math.round(fx.clientWidth * dpr), h = fx.height = Math.round(fx.clientHeight * dpr);
+        const cx = w * .5, ag = h * .68, iy = h * .705;
+        fg.clearRect(0, 0, w, h);
+        fg.globalCompositeOperation = "lighter";
+        const luzAgua = Math.min(1, Math.max(0, (e - .6) / 1.5));
+        for (const b of brillos) {
+            const y = ag + b.y * (h - ag), k = luzAgua * (.25 + .75 * Math.abs(Math.sin(e * 2.2 + b.f))) * (1 - b.y * .6);
+            fg.fillStyle = T(.5, k);
+            fg.fillRect(cx + b.x * w * (1 + b.y * 1.5) - b.w * dpr / 2, y, b.w * dpr * (1 + b.y), 1.5 * dpr);
+        }
+        if (e > .3 && e < 1.32) {
+            const k = (e - .3) / 1.02, y = -h * .05 + (iy + h * .05) * k * k;
+            const est = fg.createLinearGradient(0, y - h * .22, 0, y);
+            est.addColorStop(0, T(0));
+            est.addColorStop(1, "rgba(255,255,255,.95)");
+            fg.strokeStyle = est;
+            fg.lineWidth = 2.2 * dpr;
+            fg.beginPath();
+            fg.moveTo(cx, Math.max(0, y - h * .22 * k));
+            fg.lineTo(cx, y);
+            fg.stroke();
+            const gr = fg.createRadialGradient(cx, y, 0, cx, y, 26 * dpr);
+            gr.addColorStop(0, "rgba(255,255,255,1)");
+            gr.addColorStop(.25, T(.8));
+            gr.addColorStop(1, T(0));
+            fg.fillStyle = gr;
+            fg.fillRect(cx - 26 * dpr, y - 26 * dpr, 52 * dpr, 52 * dpr);
+            fg.fillStyle = T(.35, k * k);
+            fg.beginPath();
+            fg.ellipse(cx, iy, 40 * dpr * k, 6 * dpr * k, 0, 0, Math.PI * 2);
+            fg.fill();
+        }
+        if (e >= 1.3) {
+            const t = e - 1.3;
+            if (t < .6) {
+                const gr = fg.createRadialGradient(cx, iy, 0, cx, iy, 160 * dpr);
+                gr.addColorStop(0, `rgba(255,255,255,${.9 * (1 - t / .6)})`);
+                gr.addColorStop(.3, T(.5, 1 - t / .6));
+                gr.addColorStop(1, T(0));
+                fg.fillStyle = gr;
+                fg.beginPath();
+                fg.ellipse(cx, iy, 160 * dpr, 40 * dpr, 0, 0, Math.PI * 2);
+                fg.fill();
+            }
+            if (t < .55) {
+                const alto = Math.sin(t / .55 * Math.PI) * h * .11;
+                const gr = fg.createLinearGradient(0, iy - alto, 0, iy);
+                gr.addColorStop(0, "rgba(255,255,255,.9)");
+                gr.addColorStop(1, T(.1));
+                fg.fillStyle = gr;
+                fg.beginPath();
+                fg.ellipse(cx, iy - alto / 2, 3.5 * dpr, alto / 2, 0, 0, Math.PI * 2);
+                fg.fill();
+            }
+            if (t < 1.3) for (const d of gotas) {
+                const x = cx + d.vx * t * h * .6, y = iy + (d.vy * t + 1.6 * t * t) * h * .3 + d.vz * t * h;
+                if (y > iy + d.vz * t * h + 2) continue;
+                fg.fillStyle = `rgba(255,255,255,${.9 * (1 - t / 1.3)})`;
+                fg.beginPath();
+                fg.arc(x, y, d.r * dpr, 0, Math.PI * 2);
+                fg.fill();
+            }
+            fg.globalCompositeOperation = "source-over";
+            const anillo = (rx, ry, fase, ancho, color) => {
+                fg.lineWidth = ancho;
+                fg.strokeStyle = color;
+                fg.beginPath();
+                for (let j = 0; j <= 64; j++) {
+                    const th = j / 64 * Math.PI * 2, m = 1 + .035 * Math.sin(th * 3 + fase) + .02 * Math.sin(th * 7 - fase * 1.7);
+                    const x = cx + Math.cos(th) * rx * m, y = iy + Math.sin(th) * ry * m;
+                    j ? fg.lineTo(x, y) : fg.moveTo(x, y);
+                }
+                fg.stroke();
+            };
+            for (let i = 0; i < 5; i++) {
+                const ti = t - i * .42;
+                if (ti <= 0 || ti > 4) continue;
+                const k = 1 - Math.pow(1 - Math.min(1, ti / 4), 2.6);
+                const rx = 10 * dpr + k * w * .5, ry = rx * .12, a = Math.pow(1 - ti / 4, 1.5) * (1 - i * .14);
+                for (let q = 0; q < 3; q++) {
+                    const d = q * 5 * dpr * (1 + k);
+                    anillo(rx - d, ry - d * .12, e * 1.3 + i + q, Math.max(.8, 1.6 - k) * dpr, `rgba(6,12,24,${.45 * a})`);
+                    anillo(rx - d, ry - d * .12 - 1.2 * dpr, e * 1.3 + i + q, Math.max(.7, 1.3 - k) * dpr, i === 0 && q === 0 && ti < .8 ? T(.75, a) : `rgba(214,228,255,${.38 * a * (1 - q * .25)})`);
+                }
+            }
+            fg.globalCompositeOperation = "lighter";
+        }
+        if (!esHilo && e > 2.6 && e < 5.4) {
+            const sube = Math.min(1, (e - 2.6) / 1.4), baja = e > 4.6 ? 1 - (e - 4.6) / .8 : 1;
+            for (const b of haces) {
+                const x = cx + b.x * w, ancho = b.w * w * (.5 + sube), alto = ag * sube * 1.05;
+                const a = (.16 + .1 * Math.sin(e * b.v * 3 + b.f)) * baja;
+                for (let k = 0; k < 10; k++) {
+                    const y0 = iy - alto * k / 10, y1 = iy - alto * (k + 1) / 10, an = ancho * (.25 + .75 * (k + .5) / 10);
+                    const gr = fg.createLinearGradient(x - an, 0, x + an, 0);
+                    const al = a * Math.pow(1 - k / 10, 1.6) * (k === 0 ? 1.6 : 1);
+                    gr.addColorStop(0, T(0));
+                    gr.addColorStop(.5, k < 2 ? `rgba(255,255,255,${al})` : T(al));
+                    gr.addColorStop(1, T(0));
+                    fg.fillStyle = gr;
+                    fg.fillRect(x - an, y1, an * 2, y0 - y1 + 1);
+                }
+            }
+            const gr = fg.createRadialGradient(cx, iy, 0, cx, iy, 120 * dpr);
+            gr.addColorStop(0, `rgba(255,255,255,${.6 * sube * baja})`);
+            gr.addColorStop(1, T(0));
+            fg.fillStyle = gr;
+            fg.beginPath();
+            fg.ellipse(cx, iy, 120 * dpr, 22 * dpr, 0, 0, Math.PI * 2);
+            fg.fill();
+        }
+        fg.globalCompositeOperation = "source-over";
+    }
+    let pintarHilo = null;
+    if (esHilo) {
+        const guardian = new Image();
+        guardian.alt = pez.nombre;
+        guardian.draggable = false;
+        guardian.style.cssText = "position:absolute;left:50%;top:6%;height:52%;max-width:76%;object-fit:contain;z-index:4;opacity:0;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 0 9px #ef486077)";
+        guardian.src = src;
+        const hv = div.querySelector(".cine-hilo"), hg = hv.getContext("2d");
+        hv.after(guardian);
+        const VUELO = [ [ .5, .7 ], [ .5, .56 ], [ .55, .32 ], [ .7, .15 ], [ .9, .16 ], [ 1.08, .38 ], [ .95, .62 ], [ .7, .71 ], [ .4, .65 ], [ .15, .5 ], [ -.08, .3 ], [ .08, .1 ], [ .32, .06 ], [ .52, .14 ], [ .64, .3 ], [ .58, .46 ], [ .44, .42 ], [ .4, .24 ], [ .47, .13 ], [ .5, .22 ], [ .5, .344 ] ];
+        const F0 = 2.3, F1 = 3.95, F2 = 4.6;
+        let geo = null;
+        const construir = (w, h) => {
+            const P = [];
+            const n = VUELO.length;
+            for (let i = 0; i < n - 1; i++) {
+                const p0 = VUELO[Math.max(0, i - 1)], p1 = VUELO[i], p2 = VUELO[i + 1], p3 = VUELO[Math.min(n - 1, i + 2)];
+                for (let k = 0; k < 30; k++) {
+                    const t = k / 30, t2 = t * t, t3 = t2 * t;
+                    const cr = j => .5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3);
+                    P.push([ cr(0) * w, cr(1) * h ]);
+                }
+            }
+            const nf = P.length, kk = .44 * h / 29;
+            for (let j = 0; j <= 260; j++) {
+                const [x, y] = corazonPunto(j / 260 * Math.PI * 2);
+                P.push([ w * .5 + x * kk, h * .42 + y * kk ]);
+            }
+            const S = [ 0 ];
+            for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+            geo = {
+                w: w,
+                h: h,
+                P: P,
+                S: S,
+                Lf: S[nf - 1],
+                Lh: S[S.length - 1] - S[nf - 1]
+            };
+        };
+        const en = s => {
+            const {P: P, S: S} = geo;
+            s = Math.max(0, Math.min(S[S.length - 1], s));
+            let lo = 0, hi = S.length - 1;
+            while (hi - lo > 1) {
+                const m = lo + hi >> 1;
+                S[m] <= s ? lo = m : hi = m;
+            }
+            const k = (s - S[lo]) / (S[hi] - S[lo] || 1);
+            return [ P[lo][0] + (P[hi][0] - P[lo][0]) * k, P[lo][1] + (P[hi][1] - P[lo][1]) * k ];
+        };
+        const chispas = [];
+        const chispa = (x, y, v, n) => {
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2, vv = v * (.3 + Math.random());
+                chispas.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(a) * vv,
+                    vy: Math.sin(a) * vv,
+                    t: 0,
+                    vida: .5 + Math.random() * .8,
+                    oro: Math.random() < .45,
+                    r: .6 + Math.random() * 1.4
+                });
+            }
+        };
+        let ultCabeza = null, nudoListo = false;
+        const rastro = [ [], [] ];
+        const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        pintarHilo = (e, dt) => {
+            const w = Math.round(hv.clientWidth * dpr), h = Math.round(hv.clientHeight * dpr);
+            if (hv.width !== w || hv.height !== h) {
+                hv.width = w;
+                hv.height = h;
+            }
+            if (!geo || geo.w !== w || geo.h !== h) construir(w, h);
+            hg.clearRect(0, 0, w, h);
+            if (e < F0) return;
+            const {Lf: Lf, Lh: Lh} = geo, grosor = 2.3 * dpr, cola = Math.min(.85 * w, 900 * dpr);
+            if (e < F2 + .3) {
+                let sH, sT;
+                if (e < F1) {
+                    const u = (e - F0) / (F1 - F0);
+                    sH = Lf * (u - Math.sin(2 * Math.PI * u) * .08);
+                } else sH = Lf + Lh * (1 - Math.pow(1 - Math.min(1, (e - F1) / (F2 - F1)), 1.3));
+                sT = sH - cola;
+                if (e > F2) sT += (Lf - (Lf + Lh - cola)) * suave((e - F2) / .3);
+                sT = Math.max(0, Math.min(sT, Lf));
+                const paso = 4 * dpr, N = Math.ceil((sH - sT) / paso), pts = [];
+                for (let i = 0; i <= N; i++) {
+                    const s = sH - i * paso, d = sH - s, [x, y] = en(s), [x2, y2] = en(s + 2 * dpr);
+                    let nx = -(y2 - y), ny = x2 - x;
+                    const l = Math.hypot(nx, ny) || 1;
+                    const amp = s < Lf ? 7 * dpr * Math.min(1, d / (140 * dpr)) * Math.min(1, (Lf - s) / (60 * dpr)) : 0;
+                    const o = Math.sin(d * .03 / dpr - e * 13) * amp;
+                    pts.push([ x + nx / l * o, y + ny / l * o, d ]);
+                }
+                for (let i = 0; i < pts.length - 1; i += 10) {
+                    const tramo = pts.slice(i, i + 11), d = tramo[0][2], s = sH - d;
+                    const a = s >= Lf ? 1 : Math.pow(Math.max(0, 1 - d / Math.max(1, Math.min(cola, sH - sT + 1))), .8);
+                    trazoSeda(hg, tramo, grosor * (.55 + .45 * a), a, 1.2);
+                }
+                if (e < F2) {
+                    const [x, y] = en(sH);
+                    hg.globalCompositeOperation = "lighter";
+                    const gr = hg.createRadialGradient(x, y, 0, x, y, 26 * dpr);
+                    gr.addColorStop(0, "rgba(255,255,255,1)");
+                    gr.addColorStop(.18, "rgba(255,200,205,.9)");
+                    gr.addColorStop(.5, "rgba(255,60,90,.35)");
+                    gr.addColorStop(1, "rgba(255,40,70,0)");
+                    hg.fillStyle = gr;
+                    hg.fillRect(x - 26 * dpr, y - 26 * dpr, 52 * dpr, 52 * dpr);
+                    const fl = hg.createLinearGradient(x - 70 * dpr, 0, x + 70 * dpr, 0);
+                    fl.addColorStop(0, "rgba(255,80,110,0)");
+                    fl.addColorStop(.5, "rgba(255,235,235,.8)");
+                    fl.addColorStop(1, "rgba(255,80,110,0)");
+                    hg.fillStyle = fl;
+                    hg.fillRect(x - 70 * dpr, y - .8 * dpr, 140 * dpr, 1.6 * dpr);
+                    hg.globalCompositeOperation = "source-over";
+                    if (ultCabeza) {
+                        const v = Math.hypot(x - ultCabeza[0], y - ultCabeza[1]) / Math.max(dt, .001);
+                        chispa(x, y, Math.min(140, v * .08) * dpr, Math.min(6, 1 + v / (500 * dpr)) | 0);
+                    }
+                    ultCabeza = [ x, y ];
+                }
+            }
+            // Keep the silk prologue. Leave the original heart on screen if the atlas is unavailable.
+            const revelar = guardian.complete && guardian.naturalWidth > 0
+                ? suave(Math.min(1, Math.max(0, (e - 4.98) / .75))) : 0;
+            if (e >= F2 && revelar < 1) {
+                if (!nudoListo) {
+                    nudoListo = true;
+                    const [x, y] = en(Lf + Lh / 2);
+                    chispa(x, y, 160 * dpr, 90);
+                }
+                const m = suave(Math.min(1, Math.max(0, (e - F2 - .3) / .75)));
+                const flota = e > 5.4 ? Math.sin((e - 5.4) * 1.6) * 3 * dpr : 0;
+                const cy = h * (.42 + (.29 - .42) * m) + flota, kk = h * (.44 + (.29 - .44) * m) / 29, cx = w * .5;
+                const late = 1 + Math.max(0, Math.sin((e - F2) * 2.4)) * .03 * m;
+                const pts = [];
+                for (let j = 0; j <= 200; j++) {
+                    const [x, y] = corazonPunto(j / 200 * Math.PI * 2);
+                    pts.push([ cx + x * kk * late, cy + y * kk * late ]);
+                }
+                const tip = [ cx, cy + 17 * kk * late ], r = 4.6 * kk;
+                const almas = e > 5.2 ? [ 0, Math.PI ].map((f, i) => {
+                    const a = (e - 5.2) * 1.7 + f, en = Math.min(1, (e - 5.2) / .8);
+                    const p = [ cx + Math.cos(a) * 22 * kk, cy + 2 * kk + Math.sin(a) * 6 * kk - Math.cos(a) * 3 * kk ];
+                    const cola = rastro[i];
+                    cola.push(p);
+                    if (cola.length > 26) cola.shift();
+                    return {
+                        p: p,
+                        delante: Math.sin(a) > 0,
+                        en: en,
+                        c: i ? "255,150,180" : "255,220,150",
+                        cola: cola
+                    };
+                }) : [];
+                const alma = q => {
+                    hg.globalCompositeOperation = "lighter";
+                    for (let k = 1; k < q.cola.length; k++) {
+                        hg.strokeStyle = `rgba(${q.c},${k / q.cola.length * .5 * q.en})`;
+                        hg.lineWidth = k / q.cola.length * 3 * dpr;
+                        hg.beginPath();
+                        hg.moveTo(q.cola[k - 1][0], q.cola[k - 1][1]);
+                        hg.lineTo(q.cola[k][0], q.cola[k][1]);
+                        hg.stroke();
+                    }
+                    const rr = (q.delante ? 16 : 11) * dpr, [x, y] = q.p;
+                    const gr = hg.createRadialGradient(x, y, 0, x, y, rr);
+                    gr.addColorStop(0, `rgba(255,255,255,${q.en})`);
+                    gr.addColorStop(.25, `rgba(${q.c},${.8 * q.en})`);
+                    gr.addColorStop(1, `rgba(${q.c},0)`);
+                    hg.fillStyle = gr;
+                    hg.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+                    hg.globalCompositeOperation = "source-over";
+                };
+                almas.filter(q => !q.delante).forEach(alma);
+                const crece = suave(Math.min(1, Math.max(0, (e - 5.05) / .8)));
+                if (crece > 0) for (const sg of [ -1, 1 ]) {
+                    const cab = [], x0 = cx + sg * r * .75, y0 = tip[1] + r, dist = w * .5 + 20 * dpr - r;
+                    for (let i = 0; i <= 60; i++) {
+                        const u = i / 60 * crece;
+                        cab.push([ x0 + sg * dist * u, y0 + (h * .3 - y0) * u + Math.sin(Math.PI * u) * h * .07 + Math.sin(u * 9 - e * 2) * 3 * dpr * u ]);
+                    }
+                    trazoSeda(hg, cab, grosor * .6, .85, .8);
+                }
+                hg.globalCompositeOperation = "lighter";
+                const gr = hg.createRadialGradient(cx, cy, 0, cx, cy, 24 * kk);
+                gr.addColorStop(0, `rgba(255,80,110,${.22 + .08 * Math.sin(e * 2.4)})`);
+                gr.addColorStop(1, "rgba(255,60,90,0)");
+                hg.fillStyle = gr;
+                hg.fillRect(cx - 24 * kk, cy - 24 * kk, 48 * kk, 48 * kk);
+                hg.globalCompositeOperation = "source-over";
+                if (e >= F2 + .3) trazoSeda(hg, pts, grosor * (1.1 - .15 * m), 1, 1.3);
+                if (e > 5.3) {
+                    const u = (e - 5.3) * .42 % 1, i0 = Math.floor(u * 200);
+                    const tramo = [];
+                    for (let i = -14; i <= 14; i++) tramo.push(pts[(i0 + i + 200) % 200]);
+                    hg.globalCompositeOperation = "lighter";
+                    hg.lineCap = "round";
+                    hg.strokeStyle = "rgba(255,225,225,.55)";
+                    hg.lineWidth = grosor * 1.2;
+                    hg.beginPath();
+                    tramo.forEach((p, k) => k ? hg.lineTo(p[0], p[1]) : hg.moveTo(p[0], p[1]));
+                    hg.stroke();
+                    hg.globalCompositeOperation = "source-over";
+                }
+                const q = Math.min(1, (e - F2 - .12) / .45);
+                if (q > 0) dibujarNudo(hg, tip[0], tip[1], r, e, q < 1 ? 1 + Math.sin(q * Math.PI) * .25 - (1 - q) * .9 : 1);
+                almas.filter(q => q.delante).forEach(alma);
+            }
+            guardian.style.opacity = String(revelar);
+            guardian.style.transform = `translate(-50%, ${(1 - revelar) * 38 + Math.sin(e * 1.55) * 1.4}%)`;
+            hv.style.opacity = String(1 - revelar);
+            hg.globalCompositeOperation = "lighter";
+            for (let i = chispas.length - 1; i >= 0; i--) {
+                const c = chispas[i];
+                c.t += dt;
+                if (c.t > c.vida) {
+                    chispas.splice(i, 1);
+                    continue;
+                }
+                c.vx *= 1 - dt * 2;
+                c.vy = c.vy * (1 - dt * 2) + 40 * dpr * dt;
+                c.x += c.vx * dt;
+                c.y += c.vy * dt;
+                const a = 1 - c.t / c.vida, rr = c.r * dpr * 3;
+                const gr = hg.createRadialGradient(c.x, c.y, 0, c.x, c.y, rr);
+                gr.addColorStop(0, c.oro ? `rgba(255,230,160,${a})` : `rgba(255,140,160,${a})`);
+                gr.addColorStop(1, "rgba(255,80,100,0)");
+                hg.fillStyle = gr;
+                hg.fillRect(c.x - rr, c.y - rr, rr * 2, rr * 2);
+            }
+            hg.globalCompositeOperation = "source-over";
+        };
+    }
+    let vivo = true, ult = performance.now();
+    const anima = t => {
+        if (!vivo) return;
+        if (!div.isConnected) { vivo = false; pasos.forEach(clearTimeout); vib.forEach(clearTimeout); return; }
+        const dt = Math.min(.05, (t - ult) / 1e3), e = (reloj() - t0) / 1e3;
+        ult = t;
+        if (enPrologo) {
+            if (e < 0) {
+                pintarPrologo(e + PROLOGO, dt);
+                requestAnimationFrame(anima);
+                return;
+            }
+            acabarPrologo();
+        }
+        if (pintarAmantes) {
+            pintarAmantes(e, matchMedia("(prefers-reduced-motion: reduce)").matches);
+            requestAnimationFrame(anima);
+            return;
+        }
+        if (cv.width !== Math.round(cv.clientWidth * dpr)) ajustar();
+        g.clearRect(0, 0, W(), H());
+        if (e < 6) efectos(e); else if (fx.width) fg.clearRect(0, 0, fx.width, fx.height);
+        if (pintarSerpiente && e > 2.8) pintarSerpiente(e);
+        if (pintarHilo) pintarHilo(e, dt);
+        if (e > 2.7) {
+            g.globalCompositeOperation = "lighter";
+            for (const q of bichos) {
+                q.y -= q.v * dt;
+                q.f += dt * 3;
+                if (q.y < .1) q.y = 1;
+                const a = Math.min(1, (e - 2.7) / 1.5) * (.45 + .55 * Math.abs(Math.sin(q.f)));
+                const x = (q.x + Math.sin(q.f * .4) * .01) * W(), y = q.y * H(), r = q.r * dpr * 4;
+                const gr = g.createRadialGradient(x, y, 0, x, y, r);
+                gr.addColorStop(0, `rgba(${luz},${a})`);
+                gr.addColorStop(1, `rgba(${luz},0)`);
+                g.fillStyle = gr;
+                g.fillRect(x - r, y - r, r * 2, r * 2);
+            }
+            g.globalCompositeOperation = "source-over";
+        }
+        if (e > 4.6) for (const q of petalos) {
+            q.vida += dt;
+            q.vx *= 1 - dt * .9;
+            q.vy = q.vy * (1 - dt * .9) + q.g * dt;
+            q.x += (q.vx + Math.sin(q.giro * .7) * .015) * dt;
+            q.y += q.vy * dt;
+            q.giro += q.vg * dt;
+            if (q.y > 1.1) {
+                q.y = -.05;
+                q.x = Math.random();
+                q.vx = 0;
+                q.vy = .04;
+            }
+            g.save();
+            g.translate(q.x * W(), q.y * H());
+            g.rotate(q.giro * .5);
+            g.scale(Math.cos(q.giro), 1);
+            g.globalAlpha = Math.min(1, q.vida * 3) * .95;
+            g.fillStyle = q.c;
+            g.beginPath();
+            g.ellipse(0, 0, q.r * dpr, q.r * dpr * .55, 0, 0, Math.PI * 2);
+            g.fill();
+            g.restore();
+        }
+        requestAnimationFrame(anima);
+    };
+    requestAnimationFrame(anima);
+    const cerrar = e => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        if (enPrologo) {
+            t0 = reloj();
+            acabarPrologo();
+            programar();
+            return;
+        }
+        if (reloj() - t0 < (esHilo ? 5800 : 5200)) return;
+        terminar(false);
+    };
+    const terminar = inmediato => {
+        if (!vivo) return;
+        vivo = false;
+        pasos.forEach(clearTimeout);
+        vib.forEach(clearTimeout);
+        div.removeEventListener("pointerdown", cerrar);
+        if (inmediato) div.remove(); else {
+            div.classList.add("saliendo");
+            setTimeout(() => div.remove(), 700);
+        }
+        alCerrar();
+    };
+    div.cancelar = () => terminar(true);
+    div.addEventListener("pointerdown", cerrar);
+    return div;
+}
+
+function cinematicaMitica(area, pez, { arte, reloj, cm, alCerrar }) {
+    const t0 = reloj();
+    const div = document.createElement("div");
+    div.className = `pesca-revela pr-${pez.id}`;
+    div.innerHTML = `<i class="pr-rayos" aria-hidden="true"></i>\n          <div class="pr-titulo">✦ ${pez.replay ? "MYTHIC MEMORY" : "MYTHIC CATCH"} ✦</div>\n          <div class="pr-escena">\n            <i class="pr-onda" aria-hidden="true"></i><i class="pr-onda pr-onda2" aria-hidden="true"></i>\n            <img class="pr-criatura" src="${arte(`pesca/mitico_${pez.id}.webp`)}" alt="${pez.nombre}" draggable="false" />\n            ${Array.from({
+        length: 10
+    }, (_, j) => `<i class="pr-gota" style="--x:${j * 37 % 100}%;--d:${(j * .13).toFixed(2)}s;--h:${40 + j * 23 % 50}px"></i>`).join("")}\n          </div>\n          <div class="pr-pie"><b>${pez.nombre}</b><span>${LEYENDA_MITICO[pez.id] || ""}</span><em>${pez.replay ? "From your collection" : `+${pez.monedas} coins${pez.recaptura ? " · Welcome back" : cm ? ` · ${(cm / 100).toFixed(1)} m` : ""}`}</em><small>tap to continue</small></div>`;
+    area.appendChild(div);
+    const cerrar = e => {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        if (reloj() - t0 < 1500) return;
+        terminar(false);
+    };
+    let cerrado = false;
+    const terminar = inmediato => {
+        if (cerrado) return;
+        cerrado = true;
+        div.removeEventListener("pointerdown", cerrar);
+        if (inmediato) div.remove(); else {
+            div.classList.add("saliendo");
+            setTimeout(() => div.remove(), 300);
+        }
+        alCerrar();
+    };
+    div.cancelar = () => terminar(true);
+    div.addEventListener("pointerdown", cerrar);
+    return div;
+}
+
+// The game and the fish book play exactly the same original reveal.
+function mostrarCapturaEspecial(area, pez, opts) {
+    if (pez.eterno) return cinematicaEterna(area, pez, opts);
+    if (pez.celestial) return cinematicaCelestial(area, pez, opts);
+    return cinematicaMitica(area, pez, opts);
+}
+
+// A replay is visual only: no round, catch, payout, or inventory writers.
+export function reproducirCaptura(area, id, { libro, arte, sonar = () => {}, vibrar = () => {}, alCerrar = () => {} }) {
+    const p = pezPorId(id);
+    if (!p?.mitico || !(libro?.[id] > 0)) return null;
+    return mostrarCapturaEspecial(area, { ...p, replay: true }, {
+        arte, sonar: n => { if (n !== "moneda") sonar(n); }, vibrar, reloj: () => performance.now(), alCerrar
+    });
+}
+
 export function iniciarPesca(contenedor, opts) {
     const {arte: arte, momento: momento = "dia", lluvia: lluvia = false, estacion: estacion = "invierno", cana: idCana = "bambu", sonar: sonar = () => {}, vibrar: vibrar = () => {}, alTerminar: alTerminar = () => {}, alSalir: alSalir = () => {}, delDia: delDia = null, miticoBloqueado: miticoBloqueado = () => false, alPicarMitico: alPicarMitico = () => {}, yaCelestial: yaCelestial = () => false, yaEnLibro: yaEnLibro = () => true, grandeDe: grandeDe = () => 0} = opts;
     const cana = CANAS[idCana] || CANAS.bambu;
@@ -2936,631 +3598,14 @@ export function iniciarPesca(contenedor, opts) {
         sonar("no");
         pista("Tap to cast");
     }
-    function cinematica(pez) {
-        const PROLOGO = [ "bai_suzhen", "hilo_rojo", "mariposas" ].includes(pez.id) ? 5 : 0;
-        const tIni = reloj();
-        let t0 = tIni + PROLOGO * 1e3;
-        st.revelando = {
-            t0: tIni
-        };
-        const serpiente = pez.id === "bai_suzhen", esHilo = pez.id === "hilo_rojo", mariposas = pez.id === "mariposas";
-        const kanji = serpiente ? "白蛇" : esHilo ? "红线" : mariposas ? "梁祝" : pez.nombre;
-        const src = arte(`pesca/celestial_${pez.id}.png`);
-        const div = document.createElement("div");
-        div.className = `pesca-cine cine-${pez.id}${PROLOGO ? " en-prologo" : ""}`;
-        div.innerHTML = `<div class="cine-camara">\n            <i class="cine-cielo"></i><i class="cine-estrellas"></i>\n            <i class="cine-luna"></i>\n            <i class="cine-aurora"></i><i class="cine-rayos"></i>\n            <i class="cine-niebla n1"></i><i class="cine-niebla n2"></i>\n            <i class="cine-agua"></i>\n            ${esHilo ? "" : `<img class="cine-reflejo" src="${src}" alt="" draggable="false" />`}\n            <canvas class="cine-fx"></canvas>\n            <i class="cine-aura"></i>\n            ${serpiente ? `<div class="cine-pintura" aria-label="${pez.nombre}"><canvas class="cine-lienzo"></canvas>${ORBES_SERPIENTE.map(([x, y, t], i) => `<img class="cine-orbe" src="${arte("pesca/celestial_orbe.png")}" alt="" draggable="false" style="--x:${x}%;--y:${y}%;--t:${t}%;--i:${i}" />`).join("")}</div>` : esHilo ? "" : `<img class="cine-criatura" src="${src}" alt="${pez.nombre}" draggable="false" />`}\n            <i class="cine-choque"></i>\n          </div>\n          <canvas class="cine-particulas"></canvas>${mariposas ? `<canvas class="cine-amantes" aria-label="${pez.nombre}"></canvas>` : ""}\n          <div class="cine-kanji">${kanji}</div>\n          ${esHilo ? `<canvas class="cine-hilo" aria-label="${pez.nombre}"></canvas>` : ""}\n          <i class="cine-vineta"></i><i class="cine-destello"></i>\n          <div class="cine-titulo">\n            <span class="cine-raya"><i></i><small>CELESTIAL CATCH</small><i></i></span>\n            <b>${pez.nombre}</b>\n            <span class="cine-leyenda">${LEYENDA_CELESTIAL[pez.id] || ""}</span>\n            <em>+${pez.monedas} coins · ${pez.recaptura ? "Welcome back" : esHilo ? "Red Thread Charm for your room" : "a souvenir for Our Room"}</em>\n            <small class="cine-toca">tap to continue</small>\n          </div>\n          <i class="cine-franja arriba"></i><i class="cine-franja abajo"></i>\n          ${PROLOGO ? '<canvas class="cine-prologo"></canvas>' : ""}`;
-        area.appendChild(div);
-        let pintarSerpiente = null;
-        if (serpiente) {
-            const lz = div.querySelector(".cine-lienzo"), cg = lz.getContext("2d");
-            const im1 = new Image, im2 = new Image;
-            let base = null, orden = null, salida = null, dist = null, dmax = 1;
-            im1.src = arte(`pesca/celestial_${pez.id}_pintura.png`);
-            im2.src = arte(`pesca/celestial_${pez.id}_orden.png`);
-            const leer = i => {
-                const c = document.createElement("canvas");
-                c.width = i.naturalWidth;
-                c.height = i.naturalHeight;
-                const x = c.getContext("2d");
-                x.drawImage(i, 0, 0);
-                return x.getImageData(0, 0, c.width, c.height);
-            };
-            let ultimoBrillo = -1;
-            pintarSerpiente = e => {
-                if (!base) {
-                    if (!(im1.complete && im1.naturalWidth && im2.complete && im2.naturalWidth)) return;
-                    const w = lz.width = im1.naturalWidth, h = lz.height = im1.naturalHeight;
-                    base = leer(im1).data;
-                    orden = leer(im2).data;
-                    salida = cg.createImageData(w, h);
-                    dist = new Float32Array(w * h);
-                    const cx = w * .42, cy = h * .4;
-                    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) dist[y * w + x] = Math.hypot(x - cx, y - cy);
-                    dmax = Math.max(...[ [ 0, 0 ], [ w, 0 ], [ 0, h ], [ w, h ] ].map(([x, y]) => Math.hypot(x - cx, y - cy)));
-                }
-                const p = Math.max(0, Math.min(1, (e - 2.9) / 1.8));
-                const R = p * p * (3 - 2 * p) * (dmax + 60);
-                const brillo = e > 5.4 ? (e - 5.4) / 2.8 % 1 * 340 - 40 : -999;
-                const clave = p < 1 ? -2 : Math.round(brillo);
-                if (clave === ultimoBrillo && p >= 1) return;
-                ultimoBrillo = clave;
-                const o = salida.data;
-                for (let j = 0, i = 0; j < dist.length; j++, i += 4) {
-                    const a = base[i + 3];
-                    const f = Math.max(0, Math.min(1, (R - dist[j]) / 70));
-                    if (!a || !f) {
-                        o[i + 3] = 0;
-                        continue;
-                    }
-                    let r = base[i], g = base[i + 1], b = base[i + 2];
-                    if (p < 1 && f < 1) {
-                        const k = 1 - f;
-                        r += (255 - r) * k;
-                        g += (232 - g) * k;
-                        b += (160 - b) * k;
-                    }
-                    const v = orden[i];
-                    if (v) {
-                        const d = Math.abs(v - brillo);
-                        if (d < 18) {
-                            const k = (1 - d / 18) * .5;
-                            r += (255 - r) * k;
-                            g += (250 - g) * k;
-                            b += (228 - b) * k;
-                        }
-                    }
-                    o[i] = r;
-                    o[i + 1] = g;
-                    o[i + 2] = b;
-                    o[i + 3] = a * f;
-                }
-                cg.putImageData(salida, 0, 0);
-            };
-        }
-        let pasos = [], vib = [];
-        const programar = () => {
-            pasos.forEach(clearTimeout);
-            vib.forEach(clearTimeout);
-            const d = Math.max(0, t0 - reloj());
-            pasos = (mariposas ? [ [ 0, "encuentro" ], [ 1500, "encuentro" ], [ 3e3, "descubrimiento" ], [ 5e3, "hito" ], [ 5800, "moneda" ] ] : [ [ 0, "grieta" ], [ 1300, "encuentro" ], [ 2700, "descubrimiento" ], [ 4600, "hito" ], [ 5600, "moneda" ] ]).map(([ms, n]) => setTimeout(() => sonar(n), ms + d));
-            if (PROLOGO && d > 0) pasos.push(setTimeout(() => sonar("encuentro"), (pez.id === "bai_suzhen" ? 3e3 : mariposas ? 2100 : 1700) - (PROLOGO * 1e3 - d)));
-            vib = [ setTimeout(() => vibrar([ 30, 50, 30, 50, 30 ]), 2700 + d), setTimeout(() => vibrar(220), 4600 + d) ];
-        };
-        programar();
-        const pintarPrologo = !PROLOGO ? null : mariposas ? prologoMariposas(div.querySelector(".cine-prologo"), arte(fondoPesca("matcha", "atardecer"))) : hacerPrologo(div.querySelector(".cine-prologo"), pez, arte);
-        const pintarAmantes = mariposas ? escenaMariposas(div.querySelector(".cine-amantes"), arte) : null;
-        let enPrologo = !!PROLOGO;
-        const acabarPrologo = () => {
-            if (!enPrologo) return;
-            enPrologo = false;
-            div.classList.remove("en-prologo");
-            const pc = div.querySelector(".cine-prologo");
-            if (pc) pc.remove();
-        };
-        const cv = div.querySelector(".cine-particulas"), g = cv.getContext("2d");
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const ajustar = () => {
-            cv.width = Math.round(cv.clientWidth * dpr);
-            cv.height = Math.round(cv.clientHeight * dpr);
-        };
-        ajustar();
-        const W = () => cv.width, H = () => cv.height;
-        const cols = serpiente ? [ "#ffd9e6", "#ffb6cf", "#fff6fa", "#f59ab9" ] : mariposas ? [ "#8cd8ff", "#ff9cb8", "#ffe0a0", "#fff6ea" ] : [ "#e8304e", "#ff8aa0", "#ffd27a", "#b8102e" ];
-        const luz = serpiente ? "255,236,190" : mariposas ? "255,226,170" : "255,190,200";
-        const bichos = Array.from({
-            length: 34
-        }, () => ({
-            x: Math.random(),
-            y: .55 + Math.random() * .45,
-            v: .02 + Math.random() * .05,
-            f: Math.random() * 6.28,
-            r: 1 + Math.random() * 2.2
-        }));
-        const petalos = Array.from({
-            length: 90
-        }, (_, i) => {
-            const a = Math.random() * 6.28, v = .12 + Math.random() * .35;
-            return {
-                x: .5,
-                y: .52,
-                vx: Math.cos(a) * v,
-                vy: Math.sin(a) * v - .12,
-                g: .05 + Math.random() * .05,
-                giro: Math.random() * 6.28,
-                vg: 2 + Math.random() * 4,
-                r: 3 + Math.random() * 4,
-                c: cols[i % cols.length],
-                vida: 0
-            };
-        });
-        const fx = div.querySelector(".cine-fx"), fg = fx.getContext("2d");
-        const rgbT = serpiente ? [ 255, 220, 150 ] : mariposas ? [ 255, 206, 140 ] : [ 255, 150, 165 ];
-        const T = (a, k = 1) => `rgba(${rgbT[0]},${rgbT[1]},${rgbT[2]},${a * k})`;
-        const gotas = Array.from({
-            length: 46
-        }, () => {
-            const a = Math.random() * Math.PI * 2, v = .35 + Math.random() * .9;
-            return {
-                vx: Math.cos(a) * v * .55,
-                vy: -(.6 + Math.random() * 1.1),
-                vz: Math.sin(a) * v * .12,
-                r: .8 + Math.random() * 1.8
-            };
-        });
-        const haces = Array.from({
-            length: 7
-        }, (_, i) => ({
-            x: (i - 3) * .035 + (Math.random() - .5) * .02,
-            w: .02 + Math.random() * .05,
-            f: Math.random() * 6.28,
-            v: .8 + Math.random() * 1.6
-        }));
-        const brillos = Array.from({
-            length: 60
-        }, () => ({
-            x: (Math.random() - .5) * .16,
-            y: Math.random(),
-            f: Math.random() * 6.28,
-            w: 3 + Math.random() * 14
-        }));
-        function efectos(e) {
-            const w = fx.width = Math.round(fx.clientWidth * dpr), h = fx.height = Math.round(fx.clientHeight * dpr);
-            const cx = w * .5, ag = h * .68, iy = h * .705;
-            fg.clearRect(0, 0, w, h);
-            fg.globalCompositeOperation = "lighter";
-            const luzAgua = Math.min(1, Math.max(0, (e - .6) / 1.5));
-            for (const b of brillos) {
-                const y = ag + b.y * (h - ag), k = luzAgua * (.25 + .75 * Math.abs(Math.sin(e * 2.2 + b.f))) * (1 - b.y * .6);
-                fg.fillStyle = T(.5, k);
-                fg.fillRect(cx + b.x * w * (1 + b.y * 1.5) - b.w * dpr / 2, y, b.w * dpr * (1 + b.y), 1.5 * dpr);
-            }
-            if (e > .3 && e < 1.32) {
-                const k = (e - .3) / 1.02, y = -h * .05 + (iy + h * .05) * k * k;
-                const est = fg.createLinearGradient(0, y - h * .22, 0, y);
-                est.addColorStop(0, T(0));
-                est.addColorStop(1, "rgba(255,255,255,.95)");
-                fg.strokeStyle = est;
-                fg.lineWidth = 2.2 * dpr;
-                fg.beginPath();
-                fg.moveTo(cx, Math.max(0, y - h * .22 * k));
-                fg.lineTo(cx, y);
-                fg.stroke();
-                const gr = fg.createRadialGradient(cx, y, 0, cx, y, 26 * dpr);
-                gr.addColorStop(0, "rgba(255,255,255,1)");
-                gr.addColorStop(.25, T(.8));
-                gr.addColorStop(1, T(0));
-                fg.fillStyle = gr;
-                fg.fillRect(cx - 26 * dpr, y - 26 * dpr, 52 * dpr, 52 * dpr);
-                fg.fillStyle = T(.35, k * k);
-                fg.beginPath();
-                fg.ellipse(cx, iy, 40 * dpr * k, 6 * dpr * k, 0, 0, Math.PI * 2);
-                fg.fill();
-            }
-            if (e >= 1.3) {
-                const t = e - 1.3;
-                if (t < .6) {
-                    const gr = fg.createRadialGradient(cx, iy, 0, cx, iy, 160 * dpr);
-                    gr.addColorStop(0, `rgba(255,255,255,${.9 * (1 - t / .6)})`);
-                    gr.addColorStop(.3, T(.5, 1 - t / .6));
-                    gr.addColorStop(1, T(0));
-                    fg.fillStyle = gr;
-                    fg.beginPath();
-                    fg.ellipse(cx, iy, 160 * dpr, 40 * dpr, 0, 0, Math.PI * 2);
-                    fg.fill();
-                }
-                if (t < .55) {
-                    const alto = Math.sin(t / .55 * Math.PI) * h * .11;
-                    const gr = fg.createLinearGradient(0, iy - alto, 0, iy);
-                    gr.addColorStop(0, "rgba(255,255,255,.9)");
-                    gr.addColorStop(1, T(.1));
-                    fg.fillStyle = gr;
-                    fg.beginPath();
-                    fg.ellipse(cx, iy - alto / 2, 3.5 * dpr, alto / 2, 0, 0, Math.PI * 2);
-                    fg.fill();
-                }
-                if (t < 1.3) for (const d of gotas) {
-                    const x = cx + d.vx * t * h * .6, y = iy + (d.vy * t + 1.6 * t * t) * h * .3 + d.vz * t * h;
-                    if (y > iy + d.vz * t * h + 2) continue;
-                    fg.fillStyle = `rgba(255,255,255,${.9 * (1 - t / 1.3)})`;
-                    fg.beginPath();
-                    fg.arc(x, y, d.r * dpr, 0, Math.PI * 2);
-                    fg.fill();
-                }
-                fg.globalCompositeOperation = "source-over";
-                const anillo = (rx, ry, fase, ancho, color) => {
-                    fg.lineWidth = ancho;
-                    fg.strokeStyle = color;
-                    fg.beginPath();
-                    for (let j = 0; j <= 64; j++) {
-                        const th = j / 64 * Math.PI * 2, m = 1 + .035 * Math.sin(th * 3 + fase) + .02 * Math.sin(th * 7 - fase * 1.7);
-                        const x = cx + Math.cos(th) * rx * m, y = iy + Math.sin(th) * ry * m;
-                        j ? fg.lineTo(x, y) : fg.moveTo(x, y);
-                    }
-                    fg.stroke();
-                };
-                for (let i = 0; i < 5; i++) {
-                    const ti = t - i * .42;
-                    if (ti <= 0 || ti > 4) continue;
-                    const k = 1 - Math.pow(1 - Math.min(1, ti / 4), 2.6);
-                    const rx = 10 * dpr + k * w * .5, ry = rx * .12, a = Math.pow(1 - ti / 4, 1.5) * (1 - i * .14);
-                    for (let q = 0; q < 3; q++) {
-                        const d = q * 5 * dpr * (1 + k);
-                        anillo(rx - d, ry - d * .12, e * 1.3 + i + q, Math.max(.8, 1.6 - k) * dpr, `rgba(6,12,24,${.45 * a})`);
-                        anillo(rx - d, ry - d * .12 - 1.2 * dpr, e * 1.3 + i + q, Math.max(.7, 1.3 - k) * dpr, i === 0 && q === 0 && ti < .8 ? T(.75, a) : `rgba(214,228,255,${.38 * a * (1 - q * .25)})`);
-                    }
-                }
-                fg.globalCompositeOperation = "lighter";
-            }
-            if (!esHilo && e > 2.6 && e < 5.4) {
-                const sube = Math.min(1, (e - 2.6) / 1.4), baja = e > 4.6 ? 1 - (e - 4.6) / .8 : 1;
-                for (const b of haces) {
-                    const x = cx + b.x * w, ancho = b.w * w * (.5 + sube), alto = ag * sube * 1.05;
-                    const a = (.16 + .1 * Math.sin(e * b.v * 3 + b.f)) * baja;
-                    for (let k = 0; k < 10; k++) {
-                        const y0 = iy - alto * k / 10, y1 = iy - alto * (k + 1) / 10, an = ancho * (.25 + .75 * (k + .5) / 10);
-                        const gr = fg.createLinearGradient(x - an, 0, x + an, 0);
-                        const al = a * Math.pow(1 - k / 10, 1.6) * (k === 0 ? 1.6 : 1);
-                        gr.addColorStop(0, T(0));
-                        gr.addColorStop(.5, k < 2 ? `rgba(255,255,255,${al})` : T(al));
-                        gr.addColorStop(1, T(0));
-                        fg.fillStyle = gr;
-                        fg.fillRect(x - an, y1, an * 2, y0 - y1 + 1);
-                    }
-                }
-                const gr = fg.createRadialGradient(cx, iy, 0, cx, iy, 120 * dpr);
-                gr.addColorStop(0, `rgba(255,255,255,${.6 * sube * baja})`);
-                gr.addColorStop(1, T(0));
-                fg.fillStyle = gr;
-                fg.beginPath();
-                fg.ellipse(cx, iy, 120 * dpr, 22 * dpr, 0, 0, Math.PI * 2);
-                fg.fill();
-            }
-            fg.globalCompositeOperation = "source-over";
-        }
-        let pintarHilo = null;
-        if (esHilo) {
-            const guardian = new Image();
-            guardian.alt = pez.nombre;
-            guardian.draggable = false;
-            guardian.style.cssText = "position:absolute;left:50%;top:6%;height:52%;max-width:76%;object-fit:contain;z-index:4;opacity:0;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 0 9px #ef486077)";
-            guardian.src = src;
-            const hv = div.querySelector(".cine-hilo"), hg = hv.getContext("2d");
-            hv.after(guardian);
-            const VUELO = [ [ .5, .7 ], [ .5, .56 ], [ .55, .32 ], [ .7, .15 ], [ .9, .16 ], [ 1.08, .38 ], [ .95, .62 ], [ .7, .71 ], [ .4, .65 ], [ .15, .5 ], [ -.08, .3 ], [ .08, .1 ], [ .32, .06 ], [ .52, .14 ], [ .64, .3 ], [ .58, .46 ], [ .44, .42 ], [ .4, .24 ], [ .47, .13 ], [ .5, .22 ], [ .5, .344 ] ];
-            const F0 = 2.3, F1 = 3.95, F2 = 4.6;
-            let geo = null;
-            const construir = (w, h) => {
-                const P = [];
-                const n = VUELO.length;
-                for (let i = 0; i < n - 1; i++) {
-                    const p0 = VUELO[Math.max(0, i - 1)], p1 = VUELO[i], p2 = VUELO[i + 1], p3 = VUELO[Math.min(n - 1, i + 2)];
-                    for (let k = 0; k < 30; k++) {
-                        const t = k / 30, t2 = t * t, t3 = t2 * t;
-                        const cr = j => .5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3);
-                        P.push([ cr(0) * w, cr(1) * h ]);
-                    }
-                }
-                const nf = P.length, kk = .44 * h / 29;
-                for (let j = 0; j <= 260; j++) {
-                    const [x, y] = corazonPunto(j / 260 * Math.PI * 2);
-                    P.push([ w * .5 + x * kk, h * .42 + y * kk ]);
-                }
-                const S = [ 0 ];
-                for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-                geo = {
-                    w: w,
-                    h: h,
-                    P: P,
-                    S: S,
-                    Lf: S[nf - 1],
-                    Lh: S[S.length - 1] - S[nf - 1]
-                };
-            };
-            const en = s => {
-                const {P: P, S: S} = geo;
-                s = Math.max(0, Math.min(S[S.length - 1], s));
-                let lo = 0, hi = S.length - 1;
-                while (hi - lo > 1) {
-                    const m = lo + hi >> 1;
-                    S[m] <= s ? lo = m : hi = m;
-                }
-                const k = (s - S[lo]) / (S[hi] - S[lo] || 1);
-                return [ P[lo][0] + (P[hi][0] - P[lo][0]) * k, P[lo][1] + (P[hi][1] - P[lo][1]) * k ];
-            };
-            const chispas = [];
-            const chispa = (x, y, v, n) => {
-                for (let i = 0; i < n; i++) {
-                    const a = Math.random() * Math.PI * 2, vv = v * (.3 + Math.random());
-                    chispas.push({
-                        x: x,
-                        y: y,
-                        vx: Math.cos(a) * vv,
-                        vy: Math.sin(a) * vv,
-                        t: 0,
-                        vida: .5 + Math.random() * .8,
-                        oro: Math.random() < .45,
-                        r: .6 + Math.random() * 1.4
-                    });
-                }
-            };
-            let ultCabeza = null, nudoListo = false;
-            const rastro = [ [], [] ];
-            const suave = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-            pintarHilo = (e, dt) => {
-                const w = Math.round(hv.clientWidth * dpr), h = Math.round(hv.clientHeight * dpr);
-                if (hv.width !== w || hv.height !== h) {
-                    hv.width = w;
-                    hv.height = h;
-                }
-                if (!geo || geo.w !== w || geo.h !== h) construir(w, h);
-                hg.clearRect(0, 0, w, h);
-                if (e < F0) return;
-                const {Lf: Lf, Lh: Lh} = geo, grosor = 2.3 * dpr, cola = Math.min(.85 * w, 900 * dpr);
-                if (e < F2 + .3) {
-                    let sH, sT;
-                    if (e < F1) {
-                        const u = (e - F0) / (F1 - F0);
-                        sH = Lf * (u - Math.sin(2 * Math.PI * u) * .08);
-                    } else sH = Lf + Lh * (1 - Math.pow(1 - Math.min(1, (e - F1) / (F2 - F1)), 1.3));
-                    sT = sH - cola;
-                    if (e > F2) sT += (Lf - (Lf + Lh - cola)) * suave((e - F2) / .3);
-                    sT = Math.max(0, Math.min(sT, Lf));
-                    const paso = 4 * dpr, N = Math.ceil((sH - sT) / paso), pts = [];
-                    for (let i = 0; i <= N; i++) {
-                        const s = sH - i * paso, d = sH - s, [x, y] = en(s), [x2, y2] = en(s + 2 * dpr);
-                        let nx = -(y2 - y), ny = x2 - x;
-                        const l = Math.hypot(nx, ny) || 1;
-                        const amp = s < Lf ? 7 * dpr * Math.min(1, d / (140 * dpr)) * Math.min(1, (Lf - s) / (60 * dpr)) : 0;
-                        const o = Math.sin(d * .03 / dpr - e * 13) * amp;
-                        pts.push([ x + nx / l * o, y + ny / l * o, d ]);
-                    }
-                    for (let i = 0; i < pts.length - 1; i += 10) {
-                        const tramo = pts.slice(i, i + 11), d = tramo[0][2], s = sH - d;
-                        const a = s >= Lf ? 1 : Math.pow(Math.max(0, 1 - d / Math.max(1, Math.min(cola, sH - sT + 1))), .8);
-                        trazoSeda(hg, tramo, grosor * (.55 + .45 * a), a, 1.2);
-                    }
-                    if (e < F2) {
-                        const [x, y] = en(sH);
-                        hg.globalCompositeOperation = "lighter";
-                        const gr = hg.createRadialGradient(x, y, 0, x, y, 26 * dpr);
-                        gr.addColorStop(0, "rgba(255,255,255,1)");
-                        gr.addColorStop(.18, "rgba(255,200,205,.9)");
-                        gr.addColorStop(.5, "rgba(255,60,90,.35)");
-                        gr.addColorStop(1, "rgba(255,40,70,0)");
-                        hg.fillStyle = gr;
-                        hg.fillRect(x - 26 * dpr, y - 26 * dpr, 52 * dpr, 52 * dpr);
-                        const fl = hg.createLinearGradient(x - 70 * dpr, 0, x + 70 * dpr, 0);
-                        fl.addColorStop(0, "rgba(255,80,110,0)");
-                        fl.addColorStop(.5, "rgba(255,235,235,.8)");
-                        fl.addColorStop(1, "rgba(255,80,110,0)");
-                        hg.fillStyle = fl;
-                        hg.fillRect(x - 70 * dpr, y - .8 * dpr, 140 * dpr, 1.6 * dpr);
-                        hg.globalCompositeOperation = "source-over";
-                        if (ultCabeza) {
-                            const v = Math.hypot(x - ultCabeza[0], y - ultCabeza[1]) / Math.max(dt, .001);
-                            chispa(x, y, Math.min(140, v * .08) * dpr, Math.min(6, 1 + v / (500 * dpr)) | 0);
-                        }
-                        ultCabeza = [ x, y ];
-                    }
-                }
-                // Keep the silk prologue. Leave the original heart on screen if the atlas is unavailable.
-                const revelar = guardian.complete && guardian.naturalWidth > 0
-                    ? suave(Math.min(1, Math.max(0, (e - 4.98) / .75))) : 0;
-                if (e >= F2 && revelar < 1) {
-                    if (!nudoListo) {
-                        nudoListo = true;
-                        const [x, y] = en(Lf + Lh / 2);
-                        chispa(x, y, 160 * dpr, 90);
-                    }
-                    const m = suave(Math.min(1, Math.max(0, (e - F2 - .3) / .75)));
-                    const flota = e > 5.4 ? Math.sin((e - 5.4) * 1.6) * 3 * dpr : 0;
-                    const cy = h * (.42 + (.29 - .42) * m) + flota, kk = h * (.44 + (.29 - .44) * m) / 29, cx = w * .5;
-                    const late = 1 + Math.max(0, Math.sin((e - F2) * 2.4)) * .03 * m;
-                    const pts = [];
-                    for (let j = 0; j <= 200; j++) {
-                        const [x, y] = corazonPunto(j / 200 * Math.PI * 2);
-                        pts.push([ cx + x * kk * late, cy + y * kk * late ]);
-                    }
-                    const tip = [ cx, cy + 17 * kk * late ], r = 4.6 * kk;
-                    const almas = e > 5.2 ? [ 0, Math.PI ].map((f, i) => {
-                        const a = (e - 5.2) * 1.7 + f, en = Math.min(1, (e - 5.2) / .8);
-                        const p = [ cx + Math.cos(a) * 22 * kk, cy + 2 * kk + Math.sin(a) * 6 * kk - Math.cos(a) * 3 * kk ];
-                        const cola = rastro[i];
-                        cola.push(p);
-                        if (cola.length > 26) cola.shift();
-                        return {
-                            p: p,
-                            delante: Math.sin(a) > 0,
-                            en: en,
-                            c: i ? "255,150,180" : "255,220,150",
-                            cola: cola
-                        };
-                    }) : [];
-                    const alma = q => {
-                        hg.globalCompositeOperation = "lighter";
-                        for (let k = 1; k < q.cola.length; k++) {
-                            hg.strokeStyle = `rgba(${q.c},${k / q.cola.length * .5 * q.en})`;
-                            hg.lineWidth = k / q.cola.length * 3 * dpr;
-                            hg.beginPath();
-                            hg.moveTo(q.cola[k - 1][0], q.cola[k - 1][1]);
-                            hg.lineTo(q.cola[k][0], q.cola[k][1]);
-                            hg.stroke();
-                        }
-                        const rr = (q.delante ? 16 : 11) * dpr, [x, y] = q.p;
-                        const gr = hg.createRadialGradient(x, y, 0, x, y, rr);
-                        gr.addColorStop(0, `rgba(255,255,255,${q.en})`);
-                        gr.addColorStop(.25, `rgba(${q.c},${.8 * q.en})`);
-                        gr.addColorStop(1, `rgba(${q.c},0)`);
-                        hg.fillStyle = gr;
-                        hg.fillRect(x - rr, y - rr, rr * 2, rr * 2);
-                        hg.globalCompositeOperation = "source-over";
-                    };
-                    almas.filter(q => !q.delante).forEach(alma);
-                    const crece = suave(Math.min(1, Math.max(0, (e - 5.05) / .8)));
-                    if (crece > 0) for (const sg of [ -1, 1 ]) {
-                        const cab = [], x0 = cx + sg * r * .75, y0 = tip[1] + r, dist = w * .5 + 20 * dpr - r;
-                        for (let i = 0; i <= 60; i++) {
-                            const u = i / 60 * crece;
-                            cab.push([ x0 + sg * dist * u, y0 + (h * .3 - y0) * u + Math.sin(Math.PI * u) * h * .07 + Math.sin(u * 9 - e * 2) * 3 * dpr * u ]);
-                        }
-                        trazoSeda(hg, cab, grosor * .6, .85, .8);
-                    }
-                    hg.globalCompositeOperation = "lighter";
-                    const gr = hg.createRadialGradient(cx, cy, 0, cx, cy, 24 * kk);
-                    gr.addColorStop(0, `rgba(255,80,110,${.22 + .08 * Math.sin(e * 2.4)})`);
-                    gr.addColorStop(1, "rgba(255,60,90,0)");
-                    hg.fillStyle = gr;
-                    hg.fillRect(cx - 24 * kk, cy - 24 * kk, 48 * kk, 48 * kk);
-                    hg.globalCompositeOperation = "source-over";
-                    if (e >= F2 + .3) trazoSeda(hg, pts, grosor * (1.1 - .15 * m), 1, 1.3);
-                    if (e > 5.3) {
-                        const u = (e - 5.3) * .42 % 1, i0 = Math.floor(u * 200);
-                        const tramo = [];
-                        for (let i = -14; i <= 14; i++) tramo.push(pts[(i0 + i + 200) % 200]);
-                        hg.globalCompositeOperation = "lighter";
-                        hg.lineCap = "round";
-                        hg.strokeStyle = "rgba(255,225,225,.55)";
-                        hg.lineWidth = grosor * 1.2;
-                        hg.beginPath();
-                        tramo.forEach((p, k) => k ? hg.lineTo(p[0], p[1]) : hg.moveTo(p[0], p[1]));
-                        hg.stroke();
-                        hg.globalCompositeOperation = "source-over";
-                    }
-                    const q = Math.min(1, (e - F2 - .12) / .45);
-                    if (q > 0) dibujarNudo(hg, tip[0], tip[1], r, e, q < 1 ? 1 + Math.sin(q * Math.PI) * .25 - (1 - q) * .9 : 1);
-                    almas.filter(q => q.delante).forEach(alma);
-                }
-                guardian.style.opacity = String(revelar);
-                guardian.style.transform = `translate(-50%, ${(1 - revelar) * 38 + Math.sin(e * 1.55) * 1.4}%)`;
-                hv.style.opacity = String(1 - revelar);
-                hg.globalCompositeOperation = "lighter";
-                for (let i = chispas.length - 1; i >= 0; i--) {
-                    const c = chispas[i];
-                    c.t += dt;
-                    if (c.t > c.vida) {
-                        chispas.splice(i, 1);
-                        continue;
-                    }
-                    c.vx *= 1 - dt * 2;
-                    c.vy = c.vy * (1 - dt * 2) + 40 * dpr * dt;
-                    c.x += c.vx * dt;
-                    c.y += c.vy * dt;
-                    const a = 1 - c.t / c.vida, rr = c.r * dpr * 3;
-                    const gr = hg.createRadialGradient(c.x, c.y, 0, c.x, c.y, rr);
-                    gr.addColorStop(0, c.oro ? `rgba(255,230,160,${a})` : `rgba(255,140,160,${a})`);
-                    gr.addColorStop(1, "rgba(255,80,100,0)");
-                    hg.fillStyle = gr;
-                    hg.fillRect(c.x - rr, c.y - rr, rr * 2, rr * 2);
-                }
-                hg.globalCompositeOperation = "source-over";
-            };
-        }
-        let vivo = true, ult = performance.now();
-        const anima = t => {
-            if (!vivo) return;
-            const dt = Math.min(.05, (t - ult) / 1e3), e = (reloj() - t0) / 1e3;
-            ult = t;
-            if (enPrologo) {
-                if (e < 0) {
-                    pintarPrologo(e + PROLOGO, dt);
-                    requestAnimationFrame(anima);
-                    return;
-                }
-                acabarPrologo();
-            }
-            if (pintarAmantes) {
-                pintarAmantes(e, matchMedia("(prefers-reduced-motion: reduce)").matches);
-                requestAnimationFrame(anima);
-                return;
-            }
-            if (cv.width !== Math.round(cv.clientWidth * dpr)) ajustar();
-            g.clearRect(0, 0, W(), H());
-            if (e < 6) efectos(e); else if (fx.width) fg.clearRect(0, 0, fx.width, fx.height);
-            if (pintarSerpiente && e > 2.8) pintarSerpiente(e);
-            if (pintarHilo) pintarHilo(e, dt);
-            if (e > 2.7) {
-                g.globalCompositeOperation = "lighter";
-                for (const q of bichos) {
-                    q.y -= q.v * dt;
-                    q.f += dt * 3;
-                    if (q.y < .1) q.y = 1;
-                    const a = Math.min(1, (e - 2.7) / 1.5) * (.45 + .55 * Math.abs(Math.sin(q.f)));
-                    const x = (q.x + Math.sin(q.f * .4) * .01) * W(), y = q.y * H(), r = q.r * dpr * 4;
-                    const gr = g.createRadialGradient(x, y, 0, x, y, r);
-                    gr.addColorStop(0, `rgba(${luz},${a})`);
-                    gr.addColorStop(1, `rgba(${luz},0)`);
-                    g.fillStyle = gr;
-                    g.fillRect(x - r, y - r, r * 2, r * 2);
-                }
-                g.globalCompositeOperation = "source-over";
-            }
-            if (e > 4.6) for (const q of petalos) {
-                q.vida += dt;
-                q.vx *= 1 - dt * .9;
-                q.vy = q.vy * (1 - dt * .9) + q.g * dt;
-                q.x += (q.vx + Math.sin(q.giro * .7) * .015) * dt;
-                q.y += q.vy * dt;
-                q.giro += q.vg * dt;
-                if (q.y > 1.1) {
-                    q.y = -.05;
-                    q.x = Math.random();
-                    q.vx = 0;
-                    q.vy = .04;
-                }
-                g.save();
-                g.translate(q.x * W(), q.y * H());
-                g.rotate(q.giro * .5);
-                g.scale(Math.cos(q.giro), 1);
-                g.globalAlpha = Math.min(1, q.vida * 3) * .95;
-                g.fillStyle = q.c;
-                g.beginPath();
-                g.ellipse(0, 0, q.r * dpr, q.r * dpr * .55, 0, 0, Math.PI * 2);
-                g.fill();
-                g.restore();
-            }
-            requestAnimationFrame(anima);
-        };
-        requestAnimationFrame(anima);
-        const cerrar = e => {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            if (enPrologo) {
-                t0 = reloj();
-                acabarPrologo();
-                programar();
-                return;
-            }
-            if (reloj() - t0 < (esHilo ? 5800 : 5200)) return;
-            vivo = false;
-            pasos.forEach(clearTimeout);
-            vib.forEach(clearTimeout);
-            div.removeEventListener("pointerdown", cerrar);
-            div.classList.add("saliendo");
-            setTimeout(() => div.remove(), 700);
-            st.empezo += reloj() - tIni;
-            st.revelando = null;
-            cambiar("listo");
-            pista("Tap to cast");
-            if (st.trasRevelar) {
-                const f = st.trasRevelar;
-                st.trasRevelar = null;
-                setTimeout(f, 800);
-            }
-        };
-        div.addEventListener("pointerdown", cerrar);
-    }
-    function eterna(pez) {
+    function revelar(pez, cm) {
+        const recaptura = (pez.celestial ? yaCelestial(pez.id) : !!opts.yaEnLibro?.(pez.id)) ||
+            st.capturas.slice(0, -1).some(c => c.id === pez.id);
+        pez = { ...pez, recaptura, monedas: premioCapturaEspecial(pez, recaptura) };
         const ini = reloj();
-        st.revelando = {
-            t0: ini
-        };
-        cinematicaEterna(area, pez, {
-            arte: arte,
-            sonar: sonar,
-            vibrar: vibrar,
-            reloj: reloj,
+        st.revelando = { t0: ini };
+        mostrarCapturaEspecial(area, pez, {
+            arte, sonar, vibrar, reloj, cm,
             alCerrar: () => {
                 st.empezo += reloj() - ini;
                 st.revelando = null;
@@ -3569,47 +3614,10 @@ export function iniciarPesca(contenedor, opts) {
                 if (st.trasRevelar) {
                     const f = st.trasRevelar;
                     st.trasRevelar = null;
-                    setTimeout(f, 800);
+                    setTimeout(f, pez.celestial ? 800 : 500);
                 }
             }
         });
-    }
-    function revelar(pez, cm) {
-        const recaptura = (pez.celestial ? yaCelestial(pez.id) : !!opts.yaEnLibro?.(pez.id)) ||
-            st.capturas.slice(0, -1).some(c => c.id === pez.id);
-        pez = { ...pez, recaptura, monedas: premioCapturaEspecial(pez, recaptura) };
-        if (pez.eterno) return eterna(pez);
-        if (pez.celestial) return cinematica(pez);
-        const t0 = reloj();
-        st.revelando = {
-            t0: t0
-        };
-        const div = document.createElement("div");
-        div.className = `pesca-revela pr-${pez.id}`;
-        div.innerHTML = `<i class="pr-rayos" aria-hidden="true"></i>\n          <div class="pr-titulo">✦ MYTHIC CATCH ✦</div>\n          <div class="pr-escena">\n            <i class="pr-onda" aria-hidden="true"></i><i class="pr-onda pr-onda2" aria-hidden="true"></i>\n            <img class="pr-criatura" src="${arte(`pesca/mitico_${pez.id}.webp`)}" alt="${pez.nombre}" draggable="false" />\n            ${Array.from({
-            length: 10
-        }, (_, j) => `<i class="pr-gota" style="--x:${j * 37 % 100}%;--d:${(j * .13).toFixed(2)}s;--h:${40 + j * 23 % 50}px"></i>`).join("")}\n          </div>\n          <div class="pr-pie"><b>${pez.nombre}</b><span>${LEYENDA_MITICO[pez.id] || ""}</span><em>+${pez.monedas} coins${pez.recaptura ? " · Welcome back" : cm ? ` · ${(cm / 100).toFixed(1)} m` : ""}</em><small>tap to continue</small></div>`;
-        area.appendChild(div);
-        const cerrar = e => {
-            if (e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            if (reloj() - t0 < 1500) return;
-            div.removeEventListener("pointerdown", cerrar);
-            div.classList.add("saliendo");
-            setTimeout(() => div.remove(), 300);
-            st.empezo += reloj() - t0;
-            st.revelando = null;
-            cambiar("listo");
-            pista("Tap to cast");
-            if (st.trasRevelar) {
-                const f = st.trasRevelar;
-                st.trasRevelar = null;
-                setTimeout(f, 500);
-            }
-        };
-        div.addEventListener("pointerdown", cerrar);
     }
     function posCorcho() {
         if (!st.corcho) return null;

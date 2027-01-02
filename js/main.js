@@ -71,7 +71,7 @@ import { NuestroCuarto, catalogo as catalogoNuestro, abrirNuestroCuarto, MUEBLES
 
 import { NC_ITEMS, NC_ESTILOS } from "./nuestroCatalogo.js";
 
-import { iniciarPesca, soltarPeces, leerRecordPesca, PECES, pecesConHistorial, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, premiosEspeciales, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, ORDEN_LUGARES, disponible as pezDisponible } from "./pesca.js";
+import { iniciarPesca, soltarPeces, leerRecordPesca, PECES, pecesConHistorial, PECES_HD, pezDelDia, encargosDelDia, cuentaPara, PREMIO_PEZ_DEL_DIA, premiosEspeciales, reproducirCaptura, pezPorId, esPezRegistrable, esBasura, momentoDelDia as momentoDePesca, estacionDe, pistaDe, notaDe, ORDEN_CANAS, ORDEN_LUGARES, disponible as pezDisponible } from "./pesca.js";
 
 import { iniciarTorre, leerRecordTorre } from "./torre.js";
 
@@ -4717,6 +4717,44 @@ function abrirLibroPeces() {
                 if (pest) quedan ? pest.textContent = `${quedan} new` : pest.remove();
             }
             document.getElementById("btn-libro-detalle-volver").addEventListener("click", () => detalle.classList.add("oculto"));
+            const repetir = detalle.querySelector("[data-replay-catch]");
+            if (repetir) repetir.addEventListener("click", () => {
+                if (hoja.querySelector(".libro-replay") || !(pescaReg.libro[p.id] > 0)) return;
+                const sala = document.createElement("div");
+                sala.className = "libro-replay";
+                sala.setAttribute("role", "dialog");
+                sala.setAttribute("aria-label", "Replay " + p.nombre);
+                sala.setAttribute("aria-modal", "true");
+                hoja.appendChild(sala);
+                detalle.inert = true;
+                const volver = document.createElement("button");
+                volver.type = "button";
+                volver.className = "boton chico libro-replay-volver";
+                volver.textContent = "← Back";
+                const cerrar = () => {
+                    if (!sala.isConnected) return;
+                    sala.remove();
+                    detalle.inert = false;
+                    repetir.focus({ preventScroll: true });
+                };
+                let escena;
+                try {
+                    escena = reproducirCaptura(sala, p.id, {
+                        libro: pescaReg.libro, arte, sonar: n => Sonido.sonar(n), vibrar,
+                        alCerrar: () => setTimeout(cerrar, 700)
+                    });
+                } catch (e) { cerrar(); console.error("Could not replay catch", e); return; }
+                if (!escena) { cerrar(); return; }
+                const salir = () => { escena.cancelar?.(); cerrar(); };
+                volver.addEventListener("pointerdown", e => e.stopPropagation());
+                volver.addEventListener("click", e => { e.stopPropagation(); salir(); });
+                sala.addEventListener("keydown", e => {
+                    if (e.key === "Escape") { e.preventDefault(); salir(); }
+                });
+                sala.appendChild(volver);
+                volver.focus({ preventScroll: true });
+            });
+
         });
     }
     document.getElementById("btn-libro-cerrar").addEventListener("click", cerrarLibro);

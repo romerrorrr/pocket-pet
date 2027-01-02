@@ -107,6 +107,9 @@ Vale para cualquier pantalla, no solo para los cuartos.
   de su probabilidad respectivamente, sin garantía de espera. La primera captura mantiene su garantía, clima, caña y horarios.
   La caña eterna está retirada; las compras antiguas se convierten en Jade sin devolución de monedas.
   El premio se calcula antes de actualizar el libro y las cinemáticas muestran el importe real. Ejecutar `node tests/pesca-recapturas.mjs`.
+- **Recuerdos de pesca:** en Collections → Fish book, los especiales ya atrapados permiten reproducir la cinemática original.
+  Compartir el mismo camino visual de captura, sin ejecutar el cierre de partida ni volver a dar monedas, peces o recuerdos.
+  Ejecutar `node tests/replay-capturas.mjs`.
 - **Canciones:** todas las voces de una canción duran los mismos pasos. Ejecutar `node tests/estaciones.mjs`.
 - **En el cuarto viven los dos personajes.** Ocupan de x 170 a 280, desde la repisa hasta el piso: ninguna decoración
   va ahí. Los sitios libres están en `ESPACIOS`, en `herramientas/arte/mueble.py`.

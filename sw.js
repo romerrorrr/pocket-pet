@@ -1,4 +1,4 @@
-const VERSION = "baozi-17a49a7a9d";
+const VERSION = "baozi-06d72b7001";
 
 const HASHES = {
     "./js/pecesMatcha.js": "100795c4ac48",
@@ -204,7 +204,7 @@ const HASHES = {
     "./js/climaAfuera.js": "7acd1f30d101",
     "./js/lecciones.js": "bfe0b6c87cb9",
     "./js/guiones.js": "22915089d0ea",
-    "./css/lugares.css": "90eab336a5e2",
+    "./css/lugares.css": "b541e7fed03d",
     "./assets/encuentro/depto_vidrio.png": "8d6087eaa6b9",
     "./assets/encuentro/bote_vidrio.png": "f12438d2cd06",
     "./assets/encuentro/cabana_vidrio.png": "24c0a828c0e0",
@@ -1808,7 +1808,7 @@ const HASHES = {
     "./js/juego.js": "92074a64546a",
     "./js/juegoComun.js": "9132f57f41f6",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "1d4e047b8886",
+    "./js/main.js": "3b0b76f850bc",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
@@ -1823,15 +1823,15 @@ const HASHES = {
     "./js/introEterna.js": "34159c223a6b",
     "./js/prologoMariposas.js": "1865357241bc",
     "./js/eternosMatcha.js": "4342b48edf1e",
-    "./js/pescaEterna.js": "f4b4d23f8153",
-    "./js/pesca.js": "e621af47bce7",
+    "./js/pescaEterna.js": "6e660fb7bef1",
+    "./js/pesca.js": "32eebb2008ee",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d96eba4a3fe6",
     "./js/pieza_datos.js": "bb4ebcf16e65",
     "./js/pixelar.js": "783661a7613b",
     "./js/pregunta.js": "75865efc6a8d",
     "./js/preguntas.js": "f59a75695297",
-    "./js/render.js": "e66e8bfb390b",
+    "./js/render.js": "eca647fe3578",
     "./js/restaurante.js": "c098feff9352",
     "./js/sensores.js": "15eacf4f7fb2",
     "./js/sonido.js": "8a08e2c98145",

@@ -329,7 +329,7 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
     div.className = `pesca-eterna pe-${pez.id}`;
     div.innerHTML = `<canvas class="pe-lienzo" aria-label="${pez.nombre}"></canvas>
       <p class="pe-verso" aria-live="polite"></p>
-      <div class="pe-titulo"><small>ETERNAL CATCH</small><b>${pez.nombre}</b><span>${E.leyenda}</span><em>+${pez.monedas} coins · ${pez.recaptura ? "Welcome back" : "a scroll for Our Room"}</em><i>tap to continue</i></div>`;
+      <div class="pe-titulo"><small>${pez.replay ? "ETERNAL MEMORY" : "ETERNAL CATCH"}</small><b>${pez.nombre}</b><span>${E.leyenda}</span><em>${pez.replay ? "From your collection" : `+${pez.monedas} coins · ${pez.recaptura ? "Welcome back" : "a scroll for Our Room"}`}</em><i>tap to continue</i></div>`;
     area.appendChild(div);
     const cv = div.querySelector("canvas"), m = cv.getContext("2d"), verso = div.querySelector(".pe-verso");
     const sec = CUADROS_ETERNOS[pez.id], Q = SECUENCIA[pez.id], hojas = Array.from({
@@ -774,6 +774,7 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
         requestAnimationFrame(anima);
     };
     requestAnimationFrame(anima);
+    let cerrado = false;
     const tocar = ev => {
         ev.preventDefault();
         ev.stopPropagation();
@@ -787,15 +788,21 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
             return;
         }
         if (e < CIERRA) return;
+        terminar(false);
+    };
+    const terminar = inmediato => {
+        if (cerrado) return;
+        cerrado = true;
         div.removeEventListener("pointerdown", tocar);
-        div.classList.add("saliendo");
-        Musica.detener(.7);
-        setTimeout(() => {
-            vivo = false;
-            div.remove();
-        }, 700);
+        Musica.detener(inmediato ? .15 : .7);
+        if (inmediato) { vivo = false; div.remove(); }
+        else {
+            div.classList.add("saliendo");
+            setTimeout(() => { vivo = false; div.remove(); }, 700);
+        }
         alCerrar();
     };
+    div.cancelar = () => terminar(true);
     div.addEventListener("pointerdown", tocar);
     return div;
 }

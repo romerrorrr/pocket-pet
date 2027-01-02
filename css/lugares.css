@@ -1465,3 +1465,13 @@ button.look.vacio:disabled { opacity: .45; }
 .libro-detalle.t-eterno.e-zhulong .ld-nombre { text-shadow: 0 2px 0 rgb(28, 6, 20), 0 0 14px rgba(255, 156, 64, .85); }
 .libro-detalle.t-eterno.e-yinyang .ld-nombre { text-shadow: 0 2px 0 rgb(5, 6, 26), 0 0 14px rgba(255, 220, 156, .8); }
 @media (max-height: 420px) { .ritmo-canciones .boton, .ritmo-canciones .boton.boton-fantasma { min-height: 30px; padding-block: 5px; } }
+
+
+/* Fish book: replay the original reveal without leaving the collection. */
+.ld-replay { min-height: 32px; padding: 5px 10px; font-family: var(--fuente-cuerpo); font-size: 13px; }
+.libro-replay { position: absolute; inset: 0; z-index: 80; overflow: hidden; background: #100e18; }
+.libro-replay-volver { position: absolute; z-index: 30; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); font-size: 13px; }
+@media (max-height: 400px) {
+  .libro-detalle:has(.ld-replay) .libro-detalle-texto { gap: 4px; overflow-y: auto; align-content: start; }
+  .ld-replay { min-height: 27px; padding: 3px 8px; }
+}
