@@ -18,8 +18,8 @@ assert.equal(store.comprar("cana_jade", now), "ya-lo-tiene");
 assert.equal(active(Tienda.desdeObjeto(store.aObjeto(), now)), "cana_jade");
 const gold = CANAS.cana_oro, jade = CANAS.cana_jade;
 for (const k of ["linea", "carrete", "suerte"]) assert.equal(jade[k], gold[k]);
-assert.equal(probMitico(gold), (1 / 300) * 1.4);
-assert.equal(probMitico(jade), (1 / 300) * (1.4 * 1.15));
+assert.equal(probMitico(gold), (1 / 120) * 1.4);
+assert.equal(probMitico(jade), (1 / 120) * (1.4 * 1.15));
 const draw = (ctx, cana, ...rolls) => elegirPez({ ...ctx, cana }, () => rolls.shift() ?? .99);
 for (const [lugar, id] of [["lago", "bai_suzhen"], ["rio", "hilo_rojo"]]) {
     const ctx = { lugar, momento: "dia", estacion: "invierno" };

@@ -614,6 +614,11 @@ function cargarPesca(datos) {
         ...pescaReg.miticos || {},
         [p.lugar]: Date.now()
     };
+    pescaReg.espera = {};
+    for (const p of PECES) {
+        const n = datos.espera?.[p.id];
+        if (p.celestial && !pescaReg.libro[p.id] && Number.isSafeInteger(n) && n > 0) pescaReg.espera[p.id] = Math.min(180,n);
+    }
     pescaReg.intentos = {};
     for(const l of ["lago","rio"]) if(Number.isFinite(datos.intentos?.[l])) pescaReg.intentos[l]=datos.intentos[l];
     const d = datos.dia;
@@ -6694,10 +6699,10 @@ function iniciarPescaJuego() {
         yaCelestial: id => (pescaReg.libro[id] || 0) > 0,
         yaEnLibro: id => (pescaReg.libro[id] || 0) > 0,
         grandeDe: id => pescaReg.grande[id] || 0,
-        miticoBloqueado: lugar => Date.now() - (pescaReg.miticos?.[lugar] || 0) < 5 * 864e5 ||
-            Date.now() - (pescaReg.intentos?.[lugar] || 0) < 864e5,
-        alPicarMitico: lugar => {
-            pescaReg.intentos = {...pescaReg.intentos, [lugar]: Date.now()};
+        espera: pescaReg.espera ??= {},
+        miticoBloqueado: lugar => Date.now() - (pescaReg.miticos?.[lugar] || 0) < 864e5,
+        alPicarMitico: (lugar, pez) => {
+            if (!pez.celestial) pescaReg.intentos = {...pescaReg.intentos, [lugar]: Date.now()};
             guardarTodo();
         }
     });
@@ -6718,7 +6723,7 @@ function terminarPesca(r = {}) {
     mascota.resultadoMinijuego(buenos.length, Date.now());
     diario.anotarJuego(puntos);
     const miticos = peces.map(pezPorId).filter(p => p && p.mitico);
-    if(miticos.length) pescaReg.miticos = {...pescaReg.miticos,[r.lugar]: Date.now()};
+    if(miticos.some(p => !p.celestial)) pescaReg.miticos = {...pescaReg.miticos,[r.lugar]: Date.now()};
     r.pecesLimpios = buenos.length;
     for (const p of miticos) if(nuevos.includes(p.id)) diario.anotarHito("Caught " + p.nombre);
     const monedasMitico = miticos.reduce((n, p) => n + tienda.ganar("mitico", p.monedas || 0), 0);

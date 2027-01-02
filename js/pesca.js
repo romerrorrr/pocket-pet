@@ -1293,7 +1293,7 @@ export const PECES = [ {
     cm: null,
     fuerza: 1.25,
     estilo: "pesado",
-    prob: 1 / 560,
+    prob: 1 / 210,
     cuando: {
         hora: [ "atardecer", "noche" ]
     }
@@ -1413,13 +1413,13 @@ soltarPeces();
 
 for (const id of [ ...PECES_HD_SEMANALES, ...PECES_2027.map(p => p.id) ]) PECES_HD.add(id);
 
-export const PROB_MITICO = 1 / 300;
+export const PROB_MITICO = 1 / 120;
 
-export const PROB_CELESTIAL = 1 / 400;
+export const PROB_CELESTIAL = 1 / 170;
 
 // Los eternos van por encima de los celestiales. Comparten con ellos lo demás: una sola vez en la vida.
 // En cada lugar y a cada hora hay uno solo: no se reparten la suerte entre ellos.
-export const PROB_ETERNO = 1 / 900;
+export const PROB_ETERNO = 1 / 360;
 
 export const esCelestial = p => !!(p && p.celestial);
 
@@ -2135,6 +2135,13 @@ export function fishingEvent(date,place,time,rain) {
     return "Migration";
 }
 
+// One counter per uncollected species, shared across rods and outings.
+// Count only actual eligible draws. On a tie the other species stays due.
+export const limiteDeEspera = pez => pez.eterno ? 180 : 110;
+const margenSalto = pez => pez.mitico ? .42 : .3;
+const ritmo = pez => pez.eterno ? .81 : pez.celestial ? .86 : pez.mitico ? .91 : pez.rareza >= 5 ? .72 : .85;
+export const ventanaPicada = (pez,dif) => dif.ventana * (pez?.eterno ? 5 : pez?.mitico ? 3 : pez?.rareza >= 5 ? 1.8 : 1);
+
 export function elegirPez(ctx, azar = Math.random) {
     const cana = CANAS[ctx.cana] || CANAS.bambu;
     const unaVez = PECES.filter(p => p.celestial && p.lugar === ctx.lugar && disponible(p, ctx) && !(ctx.yaCelestial && ctx.yaCelestial(p.id)));
@@ -2142,13 +2149,26 @@ export function elegirPez(ctx, azar = Math.random) {
     if ((cel || eterno) && !(ctx.miticoEnPartida ?? ctx.sinMitico)) {
         // Un solo sorteo para los dos: el celestial gana por abajo y el eterno por arriba, sin quitarse probabilidad.
         const r = azar(), suerte = (ctx.lluvia ? 2 : 1) * suerteEspecial(cana);
-        if (cel && r < (cel.prob || PROB_CELESTIAL) * suerte) return cel;
-        if (eterno && r >= 1 - PROB_ETERNO * suerte * (cana.suerteEterna ?? 1)) return eterno;
+        const espera = ctx.espera;
+        let elegido;
+        if (espera) {
+            for (const p of unaVez) {
+                espera[p.id] = (espera[p.id] || 0) + 1;
+                if (!elegido && espera[p.id] >= limiteDeEspera(p)) elegido = p;
+            }
+        }
+        if (!elegido && cel && r < (cel.prob || PROB_CELESTIAL) * suerte) elegido = cel;
+        if (!elegido && eterno && r >= 1 - PROB_ETERNO * suerte * (cana.suerteEterna ?? 1)) elegido = eterno;
+        if (elegido) {
+            // A catch retires the species. Otherwise give another chance within ten draws.
+            if (espera) espera[elegido.id] = limiteDeEspera(elegido) - 10;
+            return elegido;
+        }
     }
     if (!ctx.sinMitico && azar() < probMitico(cana)) {
         const ms = PECES.filter(p => p.mitico && !p.celestial && p.lugar === ctx.lugar);
-        // The special roll itself is unchanged. An unseen species gets one extra ticket in four.
-        const pool=ms.flatMap(p=>Array(ctx.yaEnLibro && !ctx.yaEnLibro(p.id)?5:4).fill(p));
+        // Favor species missing from the book.
+        const pool=ms.flatMap(p=>Array(ctx.yaEnLibro && !ctx.yaEnLibro(p.id)?8:4).fill(p));
         const m = pool.length ? pool[Math.min(pool.length - 1, Math.floor(azar() * pool.length))] : null;
         if (m) return m;
     }
@@ -2274,7 +2294,7 @@ export function pasoPelea(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_PESCA
     s.vel += (v - s.vel) * Math.min(1, dt * 9);
     s.pez = limitar(s.pez + s.vel * dt, .02, .98);
     s.fase = Math.abs(s.vel) > .45 ? "tiron" : "calma";
-    const ancho = dif.red * (1 + Math.max(0, cana.linea - 1) * .3);
+    const ancho = dif.red * (pez.mitico ? 1.10 : 1) * (1 + Math.max(0, cana.linea - 1) * .3);
     const medio = ancho / 2;
     const empuje = 2.7 * cana.carrete;
     s.redVel += (recogiendo ? empuje : -empuje * .95) * dt;
@@ -2289,8 +2309,8 @@ export function pasoPelea(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_PESCA
     }
     s.ancho = ancho;
     s.dentro = Math.abs(s.pez - s.red) <= medio;
-    const fuerte = pez.rareza >= 5, lento = !fuerte ? .85 : pez.eterno ? .66 : pez.celestial ? .72 : pez.mitico ? .78 : .72;
-    if (s.dentro) s.captura += .3 * lento * (1 - .35 * Math.min(1, F)) * dif.recoge * dt; else s.captura -= (.13 + .12 * F) * dif.tension * 1.1 * dt;
+    const lento = ritmo(pez);
+    if (s.dentro) s.captura += .3 * lento * (1 - .35 * Math.min(1, F)) * dif.recoge * dt; else s.captura -= (pez.mitico ? .82 : 1) * (.13 + .12 * F) * dif.tension * 1.1 * dt;
     s.captura = Math.min(1, s.captura);
     if (pez.mitico) s.captura = Math.max(.03, s.captura);
     s.dist = 1 - s.captura;
@@ -2338,8 +2358,8 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
     s.t += dt;
     const est = pez.rareza >= 5 ? [ "tirones", "nervioso", "pesado", "saltarin" ][Math.floor(s.t / 3) % 4] : pez.estilo;
     if (s.salto) {
-        if (s.t > s.salto.t0 + s.salto.dur + .3) {
-            s.dist += .09;
+        if (s.t > s.salto.t0 + s.salto.dur + margenSalto(pez)) {
+            s.dist += pez.mitico ? .04 : .09;
             s.salto = null;
             s.aviso = {
                 texto: "Missed…",
@@ -2358,7 +2378,7 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
         s.vistoSalto = true;
         s.salto = {
             t0: s.t,
-            dur: dif.anillo * (pez.rareza >= 5 ? .85 : 1) * (pez.mitico ? .9 : 1) * (primero ? 1.7 : 1),
+            dur: dif.anillo * (pez.rareza >= 5 ? .85 : 1) * (pez.mitico ? 1.08 : 1) * (primero ? 1.7 : 1),
             lento: primero
         };
         s.fase = "calma";
@@ -2379,14 +2399,14 @@ export function pasoPeleaTira(s, dt, recogiendo, pez, {dif: dif = DIFICULTADES_P
         }
     }
     const tiron = s.fase === "tiron";
-    const fuerte = pez.rareza >= 5, lento = !fuerte ? .85 : pez.eterno ? .66 : pez.celestial ? .72 : pez.mitico ? .78 : .72;
+    const fuerte = pez.rareza >= 5, lento = ritmo(pez);
     if (recogiendo) {
         s.dist -= .32 * cana.carrete * dif.recoge * lento * (tiron ? .2 : 1) * (1 - .3 * F) * dt;
-        const aviso = tiron && s.t - s.desdeTiron < .18;
+        const aviso = tiron && s.t - s.desdeTiron < (pez.mitico ? .32 : .18);
         s.tension += (tiron ? aviso ? .15 : .85 + 1.3 * F : .16 + .3 * F) * dif.tension * 1.25 / cana.linea * dt;
     } else {
         s.tension -= .95 * dt;
-        s.dist += (tiron ? .03 + .07 * F : .015) * (fuerte ? 1.4 : 1.1) * dt;
+        s.dist += (tiron ? .03 + .07 * F : .015) * (pez.mitico ? .76 : fuerte ? 1.4 : 1.1) * dt;
     }
     s.tension = Math.max(0, s.tension);
     if (pez.mitico) {
@@ -2425,14 +2445,14 @@ export function tocarSalto(s, pez) {
             bien: true,
             perfecto: true
         };
-    } else if (err < .3) {
+    } else if (err < margenSalto(pez)) {
         s.dist -= .13;
         r = {
             texto: "Good!",
             bien: true
         };
     } else {
-        s.dist += .06;
+        s.dist += pez.mitico ? .03 : .06;
         r = {
             texto: s.t < s.salto.t0 + s.salto.dur ? "A bit early…" : "Too late…",
             bien: false
@@ -2483,6 +2503,7 @@ export function iniciarPesca(contenedor, opts) {
         cana: idCana,
         sinMitico: !!st.yaMitico || !!miticoBloqueado(lugar),
         miticoEnPartida: !!st.yaMitico,
+        espera: opts.espera,
         yaEnLibro,
         yaCelestial: yaCelestial
     });
@@ -3862,7 +3883,7 @@ export function iniciarPesca(contenedor, opts) {
                         }
                         rad = 17;
                     }
-                    const err = Math.abs(p.t - (p.salto.t0 + p.salto.dur)), listo = err < .3 && k >= .5;
+                    const err = Math.abs(p.t - (p.salto.t0 + p.salto.dur)), listo = err < margenSalto(st.pez) && k >= .5;
                     const cR = listo ? [ 150, 255, 160 ] : [ 255, 222, 110 ];
                     m.lineWidth = 3;
                     m.strokeStyle = "rgba(255,255,255,0.14)";
@@ -4056,7 +4077,7 @@ export function iniciarPesca(contenedor, opts) {
                 if (st.pez?.mitico && !st.pez.celestial) E.img(`pesca/mitico_${st.pez.id}.webp`);
                 if (st.pez && st.pez.mitico) {
                     st.yaMitico = true;
-                    alPicarMitico(lugar);
+                    alPicarMitico(lugar, st.pez);
                 }
                 cambiar("pica", ahora);
                 if (st.pez && st.pez.eterno) {
@@ -4067,7 +4088,7 @@ export function iniciarPesca(contenedor, opts) {
                     pista(`${ETERNOS[st.pez.id].aviso} · TAP NOW!`);
                 } else vibrar(40);
                 sonar("encuentro");
-            } else if (st.estado === "pica" && ahora - st.t > D.ventana * (st.pez && st.pez.eterno ? 4 : st.pez && st.pez.rareza >= 5 ? 1.8 : 1)) {
+            } else if (st.estado === "pica" && ahora - st.t > ventanaPicada(st.pez, D)) {
                 escapar(ahora, "Too slow! It got away…");
             } else if (st.estado === "pelea" && modo !== "red") {
                 const dt = Math.min(.05, Math.max(0, (ahora - st.ultimo) / 1e3));

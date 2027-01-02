@@ -9,7 +9,7 @@ import {CUARTOS_DECO} from '../js/decoEspacios.js';
 const id='nudo_destino';
 const pez=PECES.find(p=>p.id==='hilo_rojo');
 assert.ok(pez.celestial && pez.mitico && pez.lugar==='rio');
-assert.equal(pez.prob,1/560);
+assert.equal(pez.prob,1/210);
 assert.equal(pez.monedas,2500);
 assert.deepEqual(pez.cuando.hora,['atardecer','noche']);
 const t=Tienda.desdeObjeto({monedas:710,compradas:['movil_lunas']});

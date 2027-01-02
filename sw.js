@@ -1,4 +1,4 @@
-const VERSION = "baozi-9b6ac98150";
+const VERSION = "baozi-612840617c";
 
 const HASHES = {
     "./js/medianoche.js": "c0b48ded419a",
@@ -1807,7 +1807,7 @@ const HASHES = {
     "./js/juego.js": "92074a64546a",
     "./js/juegoComun.js": "9132f57f41f6",
     "./js/lente.js": "533e610f8c81",
-    "./js/main.js": "62f4067b31af",
+    "./js/main.js": "4dcdb45b3386",
     "./js/mapaDia.js": "225a21516f0e",
     "./js/mapa_final.js": "60f1ab66021a",
     "./js/mundo.js": "9df6ad3ad1a8",
@@ -1821,7 +1821,7 @@ const HASHES = {
     "./js/trazosEternos.js": "05417979ef82",
     "./js/introEterna.js": "01da92a95e1b",
     "./js/pescaEterna.js": "2ee726fba03b",
-    "./js/pesca.js": "9d9b5a2fd09f",
+    "./js/pesca.js": "6cd067936c59",
     "./js/petState.js": "4c8afd29ccc1",
     "./js/pieza.js": "d96eba4a3fe6",
     "./js/pieza_datos.js": "bb4ebcf16e65",

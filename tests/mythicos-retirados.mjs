@@ -38,7 +38,7 @@ for (const [lugar, ids] of Object.entries({lago: ["qilin_lunar","fenix_tinta"], 
     }
 }
 assert.deepEqual(PECES.filter(p => p.celestial && !p.eterno).map(p => p.id), ["bai_suzhen", "hilo_rojo"]);
-assert.equal(PROB_MITICO, 1/300);
+assert.equal(PROB_MITICO, 1/120);
 for (const [lugar, mythical, celestial] of [["lago", "dragon_jade", "bai_suzhen"], ["rio", "mohan", "hilo_rojo"]]) {
     assert.equal(elegirPez({ lugar, momento: "dia", cana: "bambu" }, () => 0).id, mythical);
     assert.equal(elegirPez({ lugar, momento: "noche", cana: "bambu" }, () => 0).id, celestial);
@@ -64,3 +64,4 @@ for (const file of ["js/pesca.js", "js/main.js", "css/style.css"]) {
     assert.ok(sw.includes(`"./${file}": "${expected}"`));
 }
 console.log("PASS: retired mythics hidden, old catches retained, remaining mythics and cache valid");
+
