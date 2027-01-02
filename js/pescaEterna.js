@@ -6,6 +6,20 @@ import { ESTRELLAS, TAU, TONOS_GALAXIA, anillo, azar, ballena, carpa, degradado,
 import { OJO, REVELA, ROMPE, TRAGA, pintarIntro } from "./introEterna.js";
 
 export const ETERNOS = {
+    jaguar_del_sol: {
+        signo: "ORO",
+        aviso: "GOLD IS RISING FROM THE RIVER",
+        lugar: "RÍO MAGDALENA",
+        leyenda: "They sailed for a city of gold. At sunset it stood up, stretched, and walked across the water.",
+        verso: [ "They followed the gold upstream…", "…until it left paw prints." ],
+        escapo: "The last two emeralds blinked and slid beneath the water…",
+        musica: "eterno_jaguar_del_sol",
+        luz: [ 255, 201, 80 ], luz2: [ 88, 251, 184 ], oro: [ 255, 230, 129 ],
+        cielo: [ "#150e29", "#371636", "#732437", "#bd452a", "#eb7932", "#ffcd67" ],
+        agua: [ "#a8472a", "#632039", "#35152f", "#161026", "#080b20" ],
+        sombra: "#09071a",
+        iris: [ "#053034", "#00674e", "#00ab79", "#30e79d", "#77ffc5", "#efffe7" ]
+    },
     kunpeng: {
         signo: "鲲鹏",
         aviso: "THE STARS ARE SWIMMING",
@@ -54,6 +68,7 @@ export const ETERNOS = {
 // Las secuencias en 3D (herramientas/guardian): segundos desde que se rompe el agua.
 // golpes: cuando las alas empujan el aire; cortes: cambio de toma; titulo: cuando ya está quieto para leer.
 const SECUENCIA = {
+    jaguar_del_sol: { golpes: [ .5, 1.5, 2.5, 3.5, 5.6, 7.9 ], cada: 0, cortes: [], titulo: 8 },
     kunpeng: { golpes: [ 3.25, 4.25, 5.35, 6.9 ], cada: 2, desde: 8.4, cortes: [], titulo: 6.7 },
     yuma: { golpes: [ .45, 1.5, 2.85, 6.95 ], cada: 0, cortes: [ 3, 6.2 ], titulo: 7.5 },
     yinyang: { golpes: [ .12, 1.3, 2.55, 4.3, 7.95 ], cada: 0, cortes: [ 4.85 ], titulo: 7.7 }
@@ -203,7 +218,55 @@ function sombraEterna(m, id, E, t, x, y, fuerza, W, H, HOR) {
 }
 
 // El cielo y el agua mientras pica y pelea. W, H y HOR son los del lienzo de pesca.
-export function cieloEterno(m, id, { t, pelea = false, captura = 0, x = 240, y = 110, W = 360, H = 160, HOR = 70 }) {
+function ciudad(m, W, H, hor, t, alza) {
+    const cx = Math.floor(W / 2), cy = Math.round(hor * .7), R = Math.round(hor * .46);
+    for (let j = 0; j < 48; j++) {
+        const a = j * TAU / 48 + t * .035;
+        m.fillStyle = "#ffcd6780";
+        for (let r = R + 4; r < R * (j % 3 ? 1.14 : 1.4); r++)
+            m.fillRect(Math.round(cx + r * Math.cos(a)), Math.round(cy + r * Math.sin(a)), 2, 2);
+    }
+    m.fillStyle = "#ffc34f";
+    elipse(m, cx, cy, R, R);
+    m.fillStyle = "#ffef9f";
+    elipse(m, cx, cy, R - 4, R - 4);
+    for (let z = 0; z < 3; z++) {
+        for (let x = 0; x < W; x++) {
+            const u = x / W;
+            const y = Math.floor(hor * (1 - (.34 - .1*z) * (Math.abs(u-.5)+.35+.23*Math.sin(15*u+z)+.1*Math.cos(46*u+z)+.03*Math.sin(x))));
+            m.fillStyle = [ "#b24832", "#7d2c32", "#44162d" ][z];
+            m.fillRect(x, y, 1, hor-y);
+        }
+    }
+    if (alza > 0) for (let j = -14; j <= 14; j++) {
+        const x = cx + j * 24, alto = Math.round((18 + azar(j+20)*30 + (j%4 ? 0 : 34)) * alza);
+        for (let h = 0; h < alto; h+=4) {
+            const a = Math.ceil(4 + (alto-h)*.21);
+            m.fillStyle = "#793124";
+            m.fillRect(x-a,hor-h-4,a*2,4);
+            m.fillStyle = "#e38726";
+            m.fillRect(x-a,hor-h-4,a,4);
+            m.fillStyle = "#ffda63";
+            m.fillRect(x-a,hor-h-4,a*2,1);
+            m.fillStyle = "#4e182b";
+            m.fillRect(x-2,hor-h-3,4,3);
+        }
+        if (alto > 14) {
+            m.fillStyle = "#ffe883";
+            m.fillRect(x-5,hor-alto-7,11,6);
+            m.fillRect(x,hor-alto-14,1,9);
+            m.fillStyle = "#8a3025";
+            m.fillRect(x-2,hor-alto-6,5,5);
+        }
+    }
+    for (let j=0; j<170; j++) {
+        const v=azar(j+55), x=Math.round(cx+(azar(j)-.5)*W), y=hor+Math.round(v*(H-hor));
+        m.fillStyle=rgba([255,196,67],Math.abs(x-cx)<R*(1-v*.6) ? .6 : .21);
+        m.fillRect(x+Math.round(Math.sin(t*3+j)*5),y,2+j%10,1);
+    }
+}
+
+export function cieloEterno(m, id, { paso, t, pelea = false, captura = 0, x = 240, y = 110, W = 360, H = 160, HOR = 70 }) {
     const E = ETERNOS[id], k = suave(t / 1.1), fuerza = pelea ? 1 : .75, calma = quieto();
     m.save();
     // un temblor corto al picar
@@ -225,6 +288,18 @@ export function cieloEterno(m, id, { t, pelea = false, captura = 0, x = 240, y =
         }
         m.globalAlpha = 1;
         constelacion(m, W, HOR, lim(captura * 1.25), k, t);
+    } else if (id === "jaguar_del_sol") {
+        ciudad(m,W,H,HOR+6,calma ? 0 : t,0);
+        if (pelea && paso?.naturalWidth && !calma) {
+            const u = (t % 5) / 5, px = Math.round((W+96)*u)-96;
+            const f = Math.floor(t*12)%12;
+            m.drawImage(tenido(paso,E.sombra,"jaguar-paso"), f*96,0,96,60,px,HOR-38,96,60);
+            for(let i=0;i<6;i++) {
+                const a=(t*2+i/6)%1;
+                m.fillStyle=rgba(E.oro,1-a);
+                anillo(m,px+60-a*50,HOR+13,2+22*a,1+4*a);
+            }
+        }
     } else if (id === "yuma") cieloTormenta(m, E, t, k, W, H, HOR, pelea, calma); else cieloPartido(m, t, k, captura, W, H, HOR, calma);
     gotasArriba(m, W, H, t, pelea ? 110 : 60, E.luz, k * .8);
     // horizonte encendido
@@ -232,7 +307,15 @@ export function cieloEterno(m, id, { t, pelea = false, captura = 0, x = 240, y =
     m.fillRect(-4, HOR + 5, W + 8, 1);
     m.fillStyle = rgba(E.luz2, k * .35);
     m.fillRect(-4, HOR + 3, W + 8, 2);
-    sombraEterna(m, id, E, t, x, y, fuerza, W, H, HOR);
+    if (id !== "jaguar_del_sol") sombraEterna(m, id, E, t, x, y, fuerza, W, H, HOR);
+    else if (!pelea) for (const d of [-1,1]) {
+        m.fillStyle = E.sombra;
+        elipse(m, x+d*17, y+8, 11, 6);
+        m.fillStyle = "#64ffc2";
+        elipse(m, x+d*17, y+8, 7, 3);
+        m.fillStyle = E.sombra;
+        elipse(m, x+d*17, y+8, 2, 3);
+    }
     // ondas desde el corcho
     for (let i = 0; i < 5; i++) {
         const q = (t * .55 + i / 5) % 1;
@@ -562,11 +645,11 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
     };
     // El animal entero, cuadro por cuadro: primero su sombra, después él, con el aire que empuja.
     const actuar = (e, hor) => {
-        const s = e - ROMPE, r = e - REVELA, n = Math.floor(s * sec.fps), x = (W - sec.w) / 2, y = (H - sec.h) / 2;
+        const s = e - ROMPE, r = e - REVELA, n = Math.floor(s * sec.fps), x = (W - sec.w) / 2 + (pez.id === "jaguar_del_sol" ? suave((s - 6.15) / 1.85) * Math.min(W * .206, Math.max(0,W / 2 - 124)) : 0), y = (H - sec.h) / 2;
         const i = calma && r > 0 ? sec.salto + Math.floor(s * 4) % sec.ciclo : n < sec.salto ? n : sec.salto + (n - sec.salto) % sec.ciclo;
         m.save();
         // mientras sale, el agua le tapa lo que falta
-        const filo = yuma || dual ? H : s < 1.3 ? hor + 12 : hor + 12 + (H - hor) * suave((s - 1.3) / .8);
+        const filo = pez.id === "jaguar_del_sol" || yuma || dual ? H : s < 1.3 ? hor + 12 : hor + 12 + (H - hor) * suave((s - 1.3) / .8);
         if (filo < H) {
             m.beginPath();
             m.rect(-20, -20, W + 40, filo + 20);
@@ -605,6 +688,13 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
         if (!dual) for (let z = 0; z < 2; z++) anillo(m, cx, hor + 20, 30 + u * W * .6 + z * 3, (30 + u * W * .6) * .16);
     };
     const fondo = e => {
+        if (pez.id === "jaguar_del_sol") {
+            const hor = Math.round(H * .72);
+            m.drawImage(degradado(W,hor,E.cielo),0,0);
+            m.drawImage(degradado(W,H-hor,E.agua),0,hor);
+            ciudad(m,W,H,hor,calma ? 0 : e,suave((e-REVELA)/3));
+            return hor;
+        }
         if (yuma) return fondoYuma(e);
         if (dual) return fondoDual(e);
         // Kun Peng: la galaxia entera gira detrás de él
@@ -675,7 +765,7 @@ export function cinematicaEterna(area, pez, { arte, sonar = () => {}, vibrar = (
             const b = s < .15 ? s / .15 : 1 - suave((s - .4) / .6);
             if (b > 0) pilar(m, W / 2 + g * 118, hor + 16, hor + 18, 6 + 26 * b, e, g < 0 ? E : { luz: E.luz2, luz2: E.oro }, b);
         }
-        if (s < 2.4 && !dual) {
+        if (s < 2.4 && !dual && pez.id !== "jaguar_del_sol") {
             const b = s < .2 ? s / .2 : 1 - suave((s - 1.4) / 1);
             if (b > 0) pilar(m, W / 2, hor + 6, hor + 8, 10 + 46 * b, e, E, b);
             for (let i = 0; i < 130; i++) {

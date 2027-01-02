@@ -17,11 +17,13 @@ const enElCache = f => {
     assert.ok(sw.includes(`"./${f}": "${createHash("sha256").update(leer(f)).digest("hex").slice(0, 12)}"`), `${f} con su hash`);
     assert.ok(sw.slice(sw.indexOf("const ARTE =")).includes(`"./${f}"`), `${f} se instala`);
 };
-assert.deepEqual(eternos.map(p => [ p.id, p.lugar ]), [ [ "kunpeng", "lago" ], [ "yinyang", "lago" ], [ "yuma", "rio" ] ]);
+assert.deepEqual(eternos.map(p => [ p.id, p.lugar ]), [ [ "kunpeng", "lago" ], [ "yinyang", "lago" ], [ "jaguar_del_sol", "rio" ], [ "yuma", "rio" ] ]);
 assert.deepEqual(Object.keys(ETERNOS).sort(), eternos.map(p => p.id).sort());
 assert.deepEqual(Object.keys(CUADROS_ETERNOS).sort(), eternos.map(p => p.id).sort());
 assert.ok(PROB_ETERNO < PROB_CELESTIAL / 2);
 // dos eternos no comparten lugar y hora: si no, uno le taparía el turno al otro
+enElCache("assets/pesca/paso_jaguar_del_sol.png");
+assert.equal(new Set(PECES.map(p => p.id)).size, PECES.length);
 const turnos = eternos.flatMap(p => p.cuando.hora.map(h => `${p.lugar} ${h}`));
 assert.equal(new Set(turnos).size, turnos.length);
 for (const p of eternos) {
@@ -69,4 +71,5 @@ const cana = porId("cana_eterna");
 assert.deepEqual([ cana.tipo, cana.precio ], [ "cana", 3000 ]);
 for (const k of [ "linea", "carrete", "suerte", "suerteEspecial" ]) assert.equal(CANAS.cana_eterna[k], CANAS.cana_jade[k]);
 enElCache("assets/tienda/cana_eterna.png");
-console.log("PASS: los tres eternos y su caña");
+console.log("PASS: los cuatro eternos y su caña");
+

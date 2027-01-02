@@ -1332,6 +1332,21 @@ export const PECES = [ {
         hora: [ "amanecer", "atardecer" ]
     }
 }, {
+    id: "jaguar_del_sol",
+    nombre: "El Dorado, Jaguar of the Sun",
+    lugar: "rio",
+    puntos: 250,
+    peso: 0,
+    rareza: 5,
+    mitico: true,
+    celestial: true,
+    eterno: true,
+    monedas: 6e3,
+    cm: null,
+    fuerza: 1.35,
+    estilo: "saltarin",
+    cuando: { hora: [ "atardecer" ] }
+}, {
     id: "yuma",
     nombre: "Yuma, the River That Woke Up",
     lugar: "rio",
@@ -3554,6 +3569,7 @@ export function iniciarPesca(contenedor, opts) {
             if (!st.eternoT) st.eternoT = ahora;
             const c = posCorcho() || { x: 240, y: 110 };
             cieloEterno(m, eterno, {
+                paso: eterno === "jaguar_del_sol" && !st.pelea?.salto && E.img("pesca/paso_jaguar_del_sol.png"),
                 t: (ahora - st.eternoT) / 1e3,
                 pelea: st.estado === "pelea",
                 captura: st.pelea ? st.pelea.captura || 0 : 0,

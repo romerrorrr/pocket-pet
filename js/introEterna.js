@@ -6,6 +6,7 @@ import { BAYER, ESTRELLAS, TAU, TONOS_GALAXIA, anillo, azar, ballena, carpa, deg
 export const OJO = 2.6, TRAGA = 4.5, ROMPE = 6, REVELA = 9;
 
 const PIEL = {
+    jaguar_del_sol: [ "#080618", "#101126", "#191c34", "#29324a", "#79432a", "#fac953" ],
     kunpeng: [ "#04040f", "#0a0b26", "#121640", "#1e2868", "#3352b0", "#6fa4e8" ],
     yuma: [ "#020d0e", "#06211f", "#0d3a30", "#1a5c40", "#3c9450", "#b0e070" ],
     noche: [ "#04050e", "#0a0d24", "#131a42", "#223068", "#4868ac", "#a8ccff" ],
@@ -205,7 +206,7 @@ function ojo(m, W, H, k, id, E, d) {
         return;
     }
     const kun = id === "kunpeng", mira = Math.sin(k * 7) * 4;
-    const o = { cx: cx + mira, cy: cy + H * .02, R: H * (.33 + .05 * k) * zoom, abre: Math.max(.001, abre(.05, .34) * guino), pupila: .3 - .17 * suave((k - .3) / .2) + .9 * lim((k - .84) / .16) ** 2, iris: numeros(E.iris), blanco: ESCLERA, estrellas: ESTRELLITAS, ladea: .07, filo: kun ? [ 240, 181, 58 ] : d > .4 ? [ 255, 255, 255 ] : [ 176, 224, 112 ], piel: { tonos: PIEL[id], escamas: !kun } };
+    const o = { cx: cx + mira, cy: cy + H * .02, R: H * (.33 + .05 * k) * zoom, abre: Math.max(.001, abre(.05, .34) * guino), pupila: .3 - .17 * suave((k - .3) / .2) + .9 * lim((k - .84) / .16) ** 2, iris: numeros(E.iris), blanco: ESCLERA, estrellas: ESTRELLITAS, ladea: .07, filo: kun ? [ 240, 181, 58 ] : d > .4 ? [ 255, 255, 255 ] : [ 176, 224, 112 ], piel: { tonos: PIEL[id], escamas: !kun && id !== "jaguar_del_sol" } };
     o.blanco = kun ? ESCLERA_NOCHE : ESCLERA_SELVA;
     porPunto(m, W, H, (x, y, b) => puntoDeOjo(x, y, b + d * 1.5, o));
     if (kun && o.abre > .8 && zoom === 1) {
@@ -273,7 +274,28 @@ function recoge(m, W, H, e, E, hor, id, calma) {
 // Pinta un instante de la intro. `fondo` dibuja el cielo y el lago de ese pez y devuelve dónde queda el horizonte.
 export function pintarIntro(m, W, H, e, id, E, { fondo, destello, calma }) {
     if (e < OJO) {
-        if (id === "kunpeng") lagoDeEstrellas(m, W, H, e, E); else if (id === "yuma") {
+        if (id === "jaguar_del_sol") {
+            const h = fondo(e), k = suave(e / OJO), cx = W / 2, cy = h + 12;
+            for (let j = 0; j < 4; j++) {
+                const a = (k * 2 + j / 4) % 1;
+                m.fillStyle = rgba(E.oro, 1 - a);
+                anillo(m, cx, cy, a * W * .46, a * H * .1);
+            }
+            // Los dos ojos se abren bajo el reflejo del sol.
+            for (const d of [-1, 1]) {
+                m.save();
+                m.translate(cx + d * W * (.055 + k * .08), cy);
+                m.rotate(-d * .28);
+                const r = (calma ? 18 : 10 + k * 31), a = .1 + suave((k - .2) * 2) * r * .36;
+                m.fillStyle = E.sombra;
+                elipse(m, 0, 0, r + 6, a + 5);
+                m.fillStyle = "#5dffbd";
+                elipse(m, 0, 0, r, a);
+                m.fillStyle = E.sombra;
+                elipse(m, 0, 0, r * .21, a);
+                m.restore();
+            }
+        } else if (id === "kunpeng") lagoDeEstrellas(m, W, H, e, E); else if (id === "yuma") {
             const d = calma ? 0 : destello(e);
             rioDormido(m, W, H, e, E, d);
             if (d) rayo(m, W * (.2 + .6 * azar(Math.floor(e * 2))), 0, H * .24, Math.floor(e * 9), d);
